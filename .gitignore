@@ -1,0 +1,16 @@
+.DS_Store
+.vscode/
+.cursor/
+__pycache__/
+build/
+
+# Visual Studio builds
+Builds/VisualStudio2022/.vs/
+Builds/VisualStudio2022/x64/
+
+# Grosse sortie binaire / debug
+*.pdb
+*.ilk
+*.db
+*.tlog
+*.exe

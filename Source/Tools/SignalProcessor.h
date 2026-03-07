@@ -1,0 +1,47 @@
+#pragma once
+#include <JuceHeader.h>
+#include "Recording.h"
+#include <vector>
+#include <complex>
+
+/**
+    Classe utilitaire pour le traitement du signal (filtrage, etc.)
+*/
+class SignalProcessor
+{
+public:
+    SignalProcessor() = default;
+    ~SignalProcessor() = default;
+
+    /**
+        Applique les filtres définis dans l'enregistrement à un échantillon spécifique d'un canal.
+        Note: Pour un traitement efficace, il vaut mieux utiliser processChannel.
+    */
+    static float processSample(float sample, double sampleRate, const std::vector<Recording::ToolInstance>& tools, std::vector<juce::IIRFilter>& filters);
+
+    /**
+        Prépare les filtres pour un canal donné en fonction des outils appliqués.
+    */
+    static void prepareFilters(double sampleRate, const std::vector<Recording::ToolInstance>& tools, std::vector<juce::IIRFilter>& filters);
+
+    /**
+        Traite un canal entier.
+    */
+    static std::vector<float> processChannel(const std::vector<float>& inputSamples, double sampleRate, const std::vector<Recording::ToolInstance>& tools);
+
+    /**
+        Calcule le spectre FFT d'un signal.
+        Retourne un vecteur de magnitudes en dB.
+    */
+    static std::vector<float> calculateFFT(const std::vector<float>& samples, double sampleRate, int fftSize = 1024);
+
+    /**
+        Calcule la FFT complexe (demi‑spectre 0..Nyquist) d'un signal.
+        Utile pour les overlays de phase / réponse fréquentielle.
+    */
+    static std::vector< std::complex<float> > calculateFFTComplex(const std::vector<float>& samples, int fftSize = 1024);
+
+private:
+    static void performFFT(std::vector<std::complex<float>>& data);
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SignalProcessor)
+};
