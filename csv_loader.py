@@ -12,6 +12,8 @@ import csv
 import numpy as np
 import time
 
+from channel_positions import resolve_channel_positions
+
 # Try to import FOOOF analysis module
 FOOOF_AVAILABLE = False
 FOOOF_IMPORT_ERROR = None
@@ -237,6 +239,10 @@ if __name__ == "__main__":
         sys.stderr.flush()
         
         json_serialization_start_time = time.time()
+
+        # Resolve 10-20 positions for all channels (normalized head coordinates)
+        channel_positions = resolve_channel_positions(channel_names)
+
         output = {
             "eeg_data": eeg_data,
             "channel_names": channel_names,
@@ -244,6 +250,7 @@ if __name__ == "__main__":
             "timestamps": timestamps[::decimation_factor] if decimation_factor and len(timestamps) > 0 else timestamps,
             "original_total_duration": total_duration,
             "fooof_quality_analysis": fooof_results,  # Include FOOOF results in JSON
+            "channel_positions": channel_positions,
             "error": None
         }
         json_output = json.dumps(output)

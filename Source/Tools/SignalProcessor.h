@@ -30,6 +30,12 @@ public:
     static std::vector<float> processChannel(const std::vector<float>& inputSamples, double sampleRate, const std::vector<Recording::ToolInstance>& tools);
 
     /**
+        Traite un ensemble de canaux (multi‑channel).
+        Supporte les tools "globaux" comme RE-REF (re-referencing), en plus des filtres par canal.
+    */
+    static void processChannelsInPlace(std::vector<Recording::Channel>& channels, double sampleRate, const std::vector<Recording::ToolInstance>& tools);
+
+    /**
         Calcule le spectre FFT d'un signal.
         Retourne un vecteur de magnitudes en dB.
     */
@@ -42,6 +48,17 @@ public:
     static std::vector< std::complex<float> > calculateFFTComplex(const std::vector<float>& samples, int fftSize = 1024);
 
 private:
+    static void applyToolInPlace(std::vector<float>& samples,
+                                 double sampleRate,
+                                 const Recording::ToolInstance& tool,
+                                 bool hasB1Solo,
+                                 bool hasB2Solo);
+
+    static void applyReRefInPlace(std::vector<Recording::Channel>& channels, int refChannelIndex);
+    static void applyReRefLinkedMastoidsInPlace(std::vector<Recording::Channel>& channels, int ref1Index, int ref2Index);
+    static void applyReRefRESTInPlace(std::vector<Recording::Channel>& channels);
+    static void applyLaplacianInPlace(std::vector<Recording::Channel>& channels);
+
     static void performFFT(std::vector<std::complex<float>>& data);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SignalProcessor)
 };

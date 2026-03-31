@@ -213,6 +213,7 @@ MainComponent::Toolbox::Toolbox()
     filtersSection.addTool(&notchTool);
     filtersSection.addTool(&bandB1Tool);
     filtersSection.addTool(&bandB2Tool);
+    filtersSection.addTool(&reRefTool);
     visualizersSection.addTool(&signalProcessorTool);
     visualizersSection.addTool(&templateTool);
     visualizersSection.addTool(&testTool);
@@ -418,7 +419,17 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
             {
                 settingsCallback = [this, i]() {
                     auto* newWindow = new NotchWindow("NOTCH", parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
-                    newWindow->onParameterChanged = [this]() { parent.updateVisualizerProcessing(); };
+                    newWindow->onParameterChanged = [this, newWindow]() {
+                        parent.updateVisualizerProcessing();
+                        if (auto* bandContent = dynamic_cast<BandB1Window::ContentComponent*>(newWindow->getContentComponent()))
+                        {
+                            const float low = bandContent->getBandFreqLow();
+                            const float high = bandContent->getBandFreqHigh();
+                            for (auto* topoWin : parent.testWindows)
+                                if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                                    topoContent->setActiveBand(low, high);
+                        }
+                    };
                     newWindow->onClose = [this, newWindow]() {
                         juce::MessageManager::callAsync([this, newWindow]() { parent.notchWindows.removeObject(newWindow); });
                     };
@@ -651,6 +662,13 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
             {
                 settingsCallback = [this, name = toolInfo.name, i]() {
                     auto* newWindow = new TestWindow(name, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+                    newWindow->setOnElectrodeClicked([this](int channelIndex) {
+                        if (parent.selectedRecordingIdx < 0 || parent.selectedRecordingIdx >= (int)parent.recordings.size()) return;
+                        Recording* rec = parent.recordings[parent.selectedRecordingIdx].get();
+                        if (!rec) return;
+                        rec->psdReferenceChannelIndex = channelIndex;
+                        parent.updateVisualizerProcessing();
+                    });
 
                     newWindow->onClose = [this, newWindow]() {
                         juce::MessageManager::callAsync([this, newWindow]() {
@@ -744,6 +762,7 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "NOTCH") initialVal = 50.0;
         else if (toolName == "BAND B1" || toolName == "BAND B2") initialVal = 1.0;
         else if (toolName == "FILTER PRO") initialVal = 50.0;
+        else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
         else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
         else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
         else if (toolName == "STATSS") initialVal = 1.0; // Initial value for STATSS
@@ -775,7 +794,17 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
             auto* newWindow = new NotchWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
             if (auto* content = dynamic_cast<NotchWindow::ContentComponent*>(newWindow->getContentComponent()))
                 content->setNotchToolIndex(toolIdx);
-            newWindow->onParameterChanged = [this]() { parent.updateVisualizerProcessing(); };
+            newWindow->onParameterChanged = [this, newWindow]() {
+                parent.updateVisualizerProcessing();
+                if (auto* bandContent = dynamic_cast<BandB1Window::ContentComponent*>(newWindow->getContentComponent()))
+                {
+                    const float low = bandContent->getBandFreqLow();
+                    const float high = bandContent->getBandFreqHigh();
+                    for (auto* topoWin : parent.testWindows)
+                        if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                            topoContent->setActiveBand(low, high);
+                }
+            };
             newWindow->onClose = [this, newWindow]() {
                 juce::MessageManager::callAsync([this, newWindow]() { parent.notchWindows.removeObject(newWindow); });
             };
@@ -853,6 +882,41 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
                 juce::MessageManager::callAsync([this, newWindow]() { parent.bandB1Windows.removeObject(newWindow); });
             };
             parent.bandB1Windows.add(newWindow);
+        }
+        else if (toolName == "RE-REF")
+        {
+            int toolIdx = (int)parent.recordings[parent.selectedRecordingIdx]->appliedTools.size() - 1;
+            auto* newWindow = new ReRefWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
+            if (auto* content = dynamic_cast<ReRefWindow::ContentComponent*>(newWindow->getContentComponent()))
+            {
+                content->setRecording(parent.recordings[parent.selectedRecordingIdx].get());
+                content->setToolIndex(toolIdx);
+            }
+            newWindow->onParameterChanged = [this]() { parent.updateVisualizerProcessing(); };
+            newWindow->onTopoBandSelected = [this](float lowHz, float highHz) {
+                for (auto* topoWin : parent.testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setActiveBand(lowHz, highHz);
+            };
+            newWindow->onLinesToggled = [this](bool show) {
+                for (auto* topoWin : parent.testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setShowContaminationLinesAfter(show);
+            };
+            newWindow->onDeltaHeadToggled = [this](bool show) {
+                for (auto* topoWin : parent.testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setShowDeltaHead(show);
+            };
+            newWindow->onVisualBypassChanged = [this, toolIdx](bool enabled) {
+                if (parent.selectedRecordingIdx < 0) return;
+                parent.toolVisualBypassByRecAndTool_[{ parent.selectedRecordingIdx, toolIdx }] = enabled;
+                parent.updateVisualizerProcessing();
+            };
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() { parent.reRefWindows.removeObject(newWindow); });
+            };
+            parent.reRefWindows.add(newWindow);
         }
         else if (toolName == "LOW PASS" || toolName == "HIGH PASS" || toolName == "FILTER PRO")
         {
@@ -966,6 +1030,13 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "Exponent")
         {
             auto* newWindow = new TestWindow(toolName, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+            newWindow->setOnElectrodeClicked([this](int channelIndex) {
+                if (parent.selectedRecordingIdx < 0 || parent.selectedRecordingIdx >= (int)parent.recordings.size()) return;
+                Recording* rec = parent.recordings[parent.selectedRecordingIdx].get();
+                if (!rec) return;
+                rec->psdReferenceChannelIndex = channelIndex;
+                parent.updateVisualizerProcessing();
+            });
             
             newWindow->onClose = [this, newWindow]() {
                 juce::MessageManager::callAsync([this, newWindow]() {
@@ -1472,10 +1543,12 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             std::vector<std::pair<juce::String, juce::String>> params;
             if (tool.name == "LOW PASS" || tool.name == "HIGH PASS" || tool.name == "NOTCH" || tool.name.contains("FILTER"))
                 params = { {"Type", tool.name == "FILTER PRO" ? tool.filterType : tool.name}, {"Cutoff", juce::String((int)tool.value) + " Hz"} };
+            else if (tool.name == "RE-REF")
+                params = { {"Ref", (tool.value >= 0.0) ? ("CH " + juce::String((int)std::llround(tool.value))) : juce::String("AVG")} };
             else
                 params = { {"Value", juce::String(tool.value, 2)} };
             bool connected = (mc.getToolInputSource(recIdx, i) >= -1);
-            bool active = (tool.name != "NOTCH" && tool.name != "BAND B1") || (tool.order != 0);
+            bool active = (tool.name != "NOTCH" && tool.name != "BAND B1" && tool.name != "BAND B2" && tool.name != "RE-REF") || (tool.order != 0);
             bool inPipeline = connected && active;
             drawCrate(toolPositions[i], cat, tool.name, params, (draggedToolIndex >= 0 && i == draggedToolIndex), false, crateColourForCategory(cat), true, inPipeline, false, i);
         }
@@ -1957,6 +2030,7 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
     else if (toolName == "NOTCH") initialVal = 50.0;
     else if (toolName == "BAND B1" || toolName == "BAND B2") initialVal = 1.0;
     else if (toolName == "FILTER PRO") initialVal = 50.0;
+    else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
     else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
     else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
     else if (toolName == "STATSS") initialVal = 1.0;
@@ -1989,9 +2063,17 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 content->setNotchToolIndex(toolIdx);
                 content->setRecording(mc.recordings[recIdx].get());
             }
-            newWindow->onParameterChanged = [this]() {
+            newWindow->onParameterChanged = [this, newWindow]() {
                 if (canvas.parent.selectedRecordingIdx >= 0)
                     canvas.parent.updateVisualizerProcessing();
+                if (auto* bandContent = dynamic_cast<BandB1Window::ContentComponent*>(newWindow->getContentComponent()))
+                {
+                    const float low = bandContent->getBandFreqLow();
+                    const float high = bandContent->getBandFreqHigh();
+                    for (auto* topoWin : canvas.parent.testWindows)
+                        if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                            topoContent->setActiveBand(low, high);
+                }
             };
             newWindow->onClose = [&mc, newWindow]() {
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.notchWindows.removeObject(newWindow); });
@@ -2093,6 +2175,40 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.filterWindows.removeObject(newWindow); });
             };
             mc.filterWindows.add(newWindow);
+        } else if (name == "RE-REF") {
+            auto* newWindow = new ReRefWindow(name, mc.recordings[recIdx].get());
+            if (auto* content = dynamic_cast<ReRefWindow::ContentComponent*>(newWindow->getContentComponent()))
+            {
+                content->setRecording(mc.recordings[recIdx].get());
+                content->setToolIndex(toolIdx);
+            }
+            newWindow->onParameterChanged = [this]() {
+                if (canvas.parent.selectedRecordingIdx >= 0)
+                    canvas.parent.updateVisualizerProcessing();
+            };
+            newWindow->onTopoBandSelected = [&mc](float lowHz, float highHz) {
+                for (auto* topoWin : mc.testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setActiveBand(lowHz, highHz);
+            };
+            newWindow->onLinesToggled = [&mc](bool show) {
+                for (auto* topoWin : mc.testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setShowContaminationLinesAfter(show);
+            };
+            newWindow->onDeltaHeadToggled = [&mc](bool show) {
+                for (auto* topoWin : mc.testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setShowDeltaHead(show);
+            };
+            newWindow->onVisualBypassChanged = [&mc, recIdx, toolIdx](bool enabled) {
+                mc.toolVisualBypassByRecAndTool_[{ recIdx, toolIdx }] = enabled;
+                if (mc.selectedRecordingIdx >= 0) mc.updateVisualizerProcessing();
+            };
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.reRefWindows.removeObject(newWindow); });
+            };
+            mc.reRefWindows.add(newWindow);
         } else if (name == "SIGNAL PROCESSOR") {
             auto* newWindow = new SignalProcessorWindow(name, mc.recordings[recIdx].get());
             newWindow->onParameterChanged = [this]() {
@@ -4160,7 +4276,18 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             content->setNotchToolIndex(toolIdx);
             content->setRecording(recordings[recIdx].get());
         }
-        newWindow->onParameterChanged = [this]() { if (selectedRecordingIdx >= 0) updateVisualizerProcessing(); };
+        newWindow->onParameterChanged = [this, newWindow]() {
+            if (selectedRecordingIdx >= 0) updateVisualizerProcessing();
+            // BAND-MB active band -> topo follows (BandPower)
+            if (auto* bandContent = dynamic_cast<BandB1Window::ContentComponent*>(newWindow->getContentComponent()))
+            {
+                const float low = bandContent->getBandFreqLow();
+                const float high = bandContent->getBandFreqHigh();
+                for (auto* topoWin : testWindows)
+                    if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                        topoContent->setActiveBand(low, high);
+            }
+        };
         newWindow->onClose = [this, newWindow]() {
             juce::MessageManager::callAsync([this, newWindow]() { notchWindows.removeObject(newWindow); });
         };
@@ -4266,6 +4393,39 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { filterWindows.removeObject(newWindow); });
         };
         filterWindows.add(newWindow);
+    } else if (name == "RE-REF") {
+        auto* newWindow = new ReRefWindow(name, recordings[recIdx].get());
+        if (auto* content = dynamic_cast<ReRefWindow::ContentComponent*>(newWindow->getContentComponent()))
+        {
+            content->setRecording(recordings[recIdx].get());
+            content->setToolIndex(toolIdx);
+        }
+        newWindow->onParameterChanged = [this]() { if (selectedRecordingIdx >= 0) updateVisualizerProcessing(); };
+        newWindow->onTopoBandSelected = [this](float lowHz, float highHz) {
+            for (auto* topoWin : testWindows)
+                if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                    topoContent->setActiveBand(lowHz, highHz);
+        };
+        newWindow->onLinesToggled = [this](bool show) {
+            for (auto* topoWin : testWindows)
+                if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                    topoContent->setShowContaminationLinesAfter(show);
+        };
+        newWindow->onDeltaHeadToggled = [this](bool show) {
+            for (auto* topoWin : testWindows)
+                if (auto* topoContent = dynamic_cast<TestWindow::ContentComponent*>(topoWin->getContentComponent()))
+                    topoContent->setShowDeltaHead(show);
+        };
+        newWindow->onVisualBypassChanged = [this, recIdx, toolIdx](bool enabled) {
+            toolVisualBypassByRecAndTool_[{ recIdx, toolIdx }] = enabled;
+            if (recIdx >= 0 && recIdx < (int)recordings.size())
+                recordings[recIdx]->reRefBypass = enabled;
+            if (selectedRecordingIdx >= 0) updateVisualizerProcessing();
+        };
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { reRefWindows.removeObject(newWindow); });
+        };
+        reRefWindows.add(newWindow);
     } else if (name == "SIGNAL PROCESSOR") {
         auto* newWindow = new SignalProcessorWindow(name, recordings[recIdx].get());
         newWindow->onParameterChanged = [this]() { if (selectedRecordingIdx >= 0) updateVisualizerProcessing(); };
@@ -4294,6 +4454,57 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
         templateWindows.add(newWindow);
     } else if (name == "Exponent") {
         auto* newWindow = new TestWindow(name, recordings[recIdx].get());
+        // Click electrode -> set PSD reference channel
+        newWindow->setOnElectrodeClicked([this](int channelIndex) {
+            if (selectedRecordingIdx < 0 || selectedRecordingIdx >= (int)recordings.size()) return;
+            Recording* rec = recordings[selectedRecordingIdx].get();
+            if (!rec) return;
+            rec->psdReferenceChannelIndex = channelIndex;
+
+            auto computeSpec = [](const std::vector<Recording::Channel>& chs, double sr, int fftSize, int refIdx) -> std::vector<float> {
+                if (chs.empty()) return {};
+                if (refIdx >= 0 && refIdx < (int)chs.size())
+                    return SignalProcessor::calculateFFT(chs[(size_t)refIdx].samples, sr, fftSize);
+                // fallback: average across channels
+                std::vector<float> avg;
+                for (int i = 0; i < (int)chs.size(); ++i)
+                {
+                    auto spec = SignalProcessor::calculateFFT(chs[(size_t)i].samples, sr, fftSize);
+                    if (i == 0) avg = spec;
+                    else for (size_t f = 0; f < spec.size() && f < avg.size(); ++f) avg[f] += spec[f];
+                }
+                if ((int)chs.size() > 1 && !avg.empty())
+                    for (auto& v : avg) v /= (float)chs.size();
+                return avg;
+            };
+
+            const int fftSize = 4096;
+            rec->originalFftDataDb = computeSpec(rec->originalChannels, rec->sampleRate, fftSize, rec->psdReferenceChannelIndex);
+            rec->fftDataDb = computeSpec(rec->channels, rec->sampleRate, fftSize, rec->psdReferenceChannelIndex);
+
+            if (!rec->originalFftDataDb.empty())
+            {
+                rec->fftFreqs.resize(rec->originalFftDataDb.size());
+                for (size_t f = 0; f < rec->fftFreqs.size(); ++f)
+                    rec->fftFreqs[f] = (float)f * (float)rec->sampleRate / (float)fftSize;
+            }
+
+            for (auto* win : bandB1Windows)
+            {
+                if (auto* content = dynamic_cast<BandB1Window::ContentComponent*>(win->getContentComponent()))
+                {
+                    if (!rec->fftFreqs.empty() && !rec->originalFftDataDb.empty())
+                        content->setPsdIn(rec->fftFreqs, rec->originalFftDataDb);
+                    if (!rec->fftFreqs.empty() && !rec->fftDataDb.empty())
+                        content->setPsdOut(rec->fftFreqs, rec->fftDataDb);
+                    updateBandB2ZScorePsd(rec, content);
+                    content->repaint();
+                }
+            }
+
+            // Re-run processing so OUT spectrum stays consistent with tools
+            updateVisualizerProcessing();
+        });
         newWindow->onClose = [this, newWindow]() {
             juce::MessageManager::callAsync([this, newWindow]() { testWindows.removeObject(newWindow); });
         };
@@ -4313,22 +4524,29 @@ void MainComponent::selectRecording(int index)
         }
         auto& rec = *recordings[index];
         
-        // Calculer le spectre original UNE SEULE FOIS au chargement
-        if (rec.originalFftDataDb.empty() && !rec.originalChannels.empty()) {
-            int fftSize = 4096;
-            int numChannels = (int)rec.originalChannels.size();
-            std::vector<float> avgSpec;
-            for (int i = 0; i < numChannels; ++i) {
-                auto spec = SignalProcessor::calculateFFT(rec.originalChannels[i].samples, rec.sampleRate, fftSize);
-                if (i == 0) avgSpec = spec;
-                else { for (size_t f = 0; f < spec.size(); ++f) if (f < avgSpec.size()) avgSpec[f] += spec[f]; }
-            }
-            if (numChannels > 1) { for (auto& s : avgSpec) s /= (float)numChannels; }
-            rec.originalFftDataDb = avgSpec;
-            
-            // Initialiser les fréquences
-            rec.fftFreqs.resize(avgSpec.size());
-            for (size_t f = 0; f < avgSpec.size(); ++f)
+        // Calculer le spectre original UNE SEULE FOIS au chargement (canal ref PSD si défini)
+        if (rec.originalFftDataDb.empty() && !rec.originalChannels.empty())
+        {
+            const int fftSize = 4096;
+            auto computeSpec = [](const std::vector<Recording::Channel>& chs, double sr, int fftSize, int refIdx) -> std::vector<float> {
+                if (chs.empty()) return {};
+                if (refIdx >= 0 && refIdx < (int)chs.size())
+                    return SignalProcessor::calculateFFT(chs[(size_t)refIdx].samples, sr, fftSize);
+                std::vector<float> avg;
+                for (int i = 0; i < (int)chs.size(); ++i)
+                {
+                    auto spec = SignalProcessor::calculateFFT(chs[(size_t)i].samples, sr, fftSize);
+                    if (i == 0) avg = spec;
+                    else for (size_t f = 0; f < spec.size() && f < avg.size(); ++f) avg[f] += spec[f];
+                }
+                if ((int)chs.size() > 1 && !avg.empty())
+                    for (auto& v : avg) v /= (float)chs.size();
+                return avg;
+            };
+
+            rec.originalFftDataDb = computeSpec(rec.originalChannels, rec.sampleRate, fftSize, rec.psdReferenceChannelIndex);
+            rec.fftFreqs.resize(rec.originalFftDataDb.size());
+            for (size_t f = 0; f < rec.originalFftDataDb.size(); ++f)
                 rec.fftFreqs[f] = (float)f * (float)rec.sampleRate / (float)fftSize;
         }
 
@@ -4425,7 +4643,16 @@ void MainComponent::runBackgroundProcessing()
     std::vector<Recording::ToolInstance> tools;
     for (int idx : order)
         if (idx >= 0 && idx < (int)recPtr->appliedTools.size())
-            tools.push_back(recPtr->appliedTools[idx]);
+        {
+            const auto& t = recPtr->appliedTools[(size_t)idx];
+            const bool visualBypass = [&]() -> bool {
+                auto it = toolVisualBypassByRecAndTool_.find({ selectedRecordingIdx, idx });
+                return it != toolVisualBypassByRecAndTool_.end() && it->second;
+            }();
+            if (visualBypass && t.name.equalsIgnoreCase("RE-REF"))
+                continue;
+            tools.push_back(t);
+        }
     auto sampleRate = recPtr->sampleRate;
     auto originalChannels = recPtr->originalChannels;
     const auto bandB2Mode = bandB2ThresholdMode_;
@@ -4442,14 +4669,14 @@ void MainComponent::runBackgroundProcessing()
         for (int k = 0; k < (int)tools.size(); ++k)
         {
             std::vector<Recording::ToolInstance> subset(tools.begin(), tools.begin() + k + 1);
-            for (int i = 0; i < numChannels; ++i)
-                processedChannels[i].samples = SignalProcessor::processChannel(originalChannels[i].samples, sampleRate, subset);
-            stages.push_back(processedChannels);
+            auto stageChannels = originalChannels;
+            SignalProcessor::processChannelsInPlace(stageChannels, sampleRate, subset);
+            stages.push_back(std::move(stageChannels));
         }
 
         // 2. Dernier état = sortie complète (pour recPtr->channels)
-        for (int i = 0; i < numChannels; ++i)
-            processedChannels[i].samples = SignalProcessor::processChannel(originalChannels[i].samples, sampleRate, tools);
+        processedChannels = originalChannels;
+        SignalProcessor::processChannelsInPlace(processedChannels, sampleRate, tools);
 
         // 2b. Calcul des flags de dépassement de threshold pour les bandes B2
         std::vector<Recording::BandB2EpochThresholdFlags> bandB2Flags;
@@ -4617,17 +4844,25 @@ void MainComponent::runBackgroundProcessing()
             }
         }
 
-        // 3. Spectre filtré
+        // 3. Spectre filtré (canal ref PSD si défini)
         int fftSize = 4096;
         std::vector<float> avgFilteredSpectrum;
-        for (int i = 0; i < numChannels; ++i)
+        const int refIdx = recPtr->psdReferenceChannelIndex;
+        if (refIdx >= 0 && refIdx < (int)processedChannels.size())
         {
-            auto spec = SignalProcessor::calculateFFT(processedChannels[i].samples, sampleRate, fftSize);
-            if (i == 0) avgFilteredSpectrum = spec;
-            else { for (size_t f = 0; f < spec.size(); ++f) if (f < avgFilteredSpectrum.size()) avgFilteredSpectrum[f] += spec[f]; }
+            avgFilteredSpectrum = SignalProcessor::calculateFFT(processedChannels[(size_t)refIdx].samples, sampleRate, fftSize);
         }
-        if (numChannels > 1 && !avgFilteredSpectrum.empty()) {
-            for (auto& s : avgFilteredSpectrum) s /= (float)numChannels;
+        else
+        {
+            for (int i = 0; i < numChannels; ++i)
+            {
+                auto spec = SignalProcessor::calculateFFT(processedChannels[(size_t)i].samples, sampleRate, fftSize);
+                if (i == 0) avgFilteredSpectrum = spec;
+                else { for (size_t f = 0; f < spec.size() && f < avgFilteredSpectrum.size(); ++f) avgFilteredSpectrum[f] += spec[f]; }
+            }
+            if (numChannels > 1 && !avgFilteredSpectrum.empty()) {
+                for (auto& s : avgFilteredSpectrum) s /= (float)numChannels;
+            }
         }
 
         // 4. Mise à jour UI (dont étapes pour les crates)
@@ -4929,7 +5164,7 @@ void MainComponent::loadCsvFileDirect(const juce::File& file) {
     }
     
     // Use Python script for CSV loading with FOOOF
-    juce::String command = "python \"" + pythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + file.getFullPathName().replace("\\\\", "/") + "\"";
+    juce::String command = "python3 \"" + pythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + file.getFullPathName().replace("\\\\", "/") + "\"";
     DBG_TO_FILE("DEBUG (C++): Python command: " << command);
     
     juce::ChildProcess pythonProcess;
@@ -5354,7 +5589,7 @@ void MainComponent::loadEeglabFile() {
                                                     .getChildFile("eeglab_loader.py");
                 if (eeglabPythonScript.existsAsFile())
                 {
-                    juce::String eeglabCommand = "python \"" + eeglabPythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + setFile.getFullPathName().replace("\\\\", "/") + "\"";
+                    juce::String eeglabCommand = "python3 \"" + eeglabPythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + setFile.getFullPathName().replace("\\\\", "/") + "\"";
                     DBG_TO_FILE("[EEGLAB] Trying Python eeglab_loader: " << eeglabPythonScript.getFullPathName());
                     juce::ChildProcess eeglabPythonProcess;
                     if (eeglabPythonProcess.start(eeglabCommand))
@@ -5832,12 +6067,17 @@ void MainComponent::loadXdfFile()
                 return;
             }
 
-            juce::String command = "python \"" + pythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + file.getFullPathName().replace("\\\\", "/") + "\""; // Corrected: escape backslashes for C++ string literal
-            DBG_TO_FILE("DEBUG (C++): Python command: " << command);
+            // Build Python3 command without manual shell quoting to avoid path/quote issues
+            const juce::String pythonExe { "/Library/Developer/CommandLineTools/usr/bin/python3" };
+            juce::StringArray pyArgs;
+            pyArgs.add(pythonExe);
+            pyArgs.add(pythonScript.getFullPathName());
+            pyArgs.add(file.getFullPathName());
+            DBG_TO_FILE("DEBUG (C++): Python args: " << pyArgs.joinIntoString(" | "));
 
                 juce::uint32 startPythonProcessTime = juce::Time::getMillisecondCounter();
             juce::ChildProcess pythonProcess;
-            if (pythonProcess.start(command))
+            if (pythonProcess.start(pyArgs))
             {
                 juce::uint32 endPythonProcessTime = juce::Time::getMillisecondCounter();
                     auto pythonProcessStartDurationMs = static_cast<int> (endPythonProcessTime - startPythonProcessTime);
@@ -6043,6 +6283,28 @@ void MainComponent::loadXdfFile()
                                     newRec->channels.push_back(newChannel);
                                 }
 
+                                // Read optional channel_positions and store in each channel
+                                juce::var channelPositionsVar = parsedJson.getProperty("channel_positions", juce::var());
+                                juce::DynamicObject* channelPositionsObj = channelPositionsVar.isObject() ? channelPositionsVar.getDynamicObject() : nullptr;
+                                for (auto& ch : newRec->channels)
+                                {
+                                    ch.originalName = ch.name;
+
+                                    if (channelPositionsObj == nullptr)
+                                        continue;
+
+                                    juce::var xyVar = channelPositionsObj->getProperty(ch.name);
+                                    juce::Array<juce::var>* xyArr = xyVar.getArray();
+                                    if (xyArr == nullptr || xyArr->size() < 2)
+                                        continue;
+
+                                    double x = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
+                                    double y = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
+                                    ch.positionX = (float)x;
+                                    ch.positionY = (float)y;
+                                    ch.hasPosition = true;
+                                }
+
                                 juce::String unit = parsedJson.getProperty("unit", juce::var("uV")).toString();
                                 normalizeRecordingUnits(*newRec, unit);
                                 // Populate original channels for processing
@@ -6169,7 +6431,7 @@ void MainComponent::loadXdfFile()
             else
             {
                 updateStatus ("Failed to start Python script.");
-                DBG_TO_FILE("ERROR (C++): Failed to start Python script. Command: " << command);
+                DBG_TO_FILE("ERROR (C++): Failed to start Python script. Args: " << pyArgs.joinIntoString(" "));
             }
             juce::uint32 endOverallTime = juce::Time::getMillisecondCounter();
             auto overallDurationMs = static_cast<int> (endOverallTime - startOverallTime);
@@ -6249,6 +6511,28 @@ void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce:
                     newChannel.samples.push_back(0.0f);
                 }
                 newRec->channels.push_back(newChannel);
+            }
+
+            // Read optional channel_positions and store in each channel
+            juce::var channelPositionsVar = parsedJson.getProperty("channel_positions", juce::var());
+            juce::DynamicObject* channelPositionsObj = channelPositionsVar.isObject() ? channelPositionsVar.getDynamicObject() : nullptr;
+            for (auto& ch : newRec->channels)
+            {
+                ch.originalName = ch.name;
+
+                if (channelPositionsObj == nullptr)
+                    continue;
+
+                juce::var xyVar = channelPositionsObj->getProperty(ch.name);
+                juce::Array<juce::var>* xyArr = xyVar.getArray();
+                if (xyArr == nullptr || xyArr->size() < 2)
+                    continue;
+
+                double x = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
+                double y = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
+                ch.positionX = (float)x;
+                ch.positionY = (float)y;
+                ch.hasPosition = true;
             }
             juce::String unit = parsedJson.getProperty("unit", juce::var("uV")).toString();
             normalizeRecordingUnits(*newRec, unit);

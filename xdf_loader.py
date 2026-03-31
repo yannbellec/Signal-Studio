@@ -1,35 +1,17 @@
 import sys
 import os
-import time # Import time module
+import time  # Import time module
 import datetime
-from scipy.signal import decimate # Import decimate from scipy.signal
+import traceback
+from scipy.signal import decimate  # Import decimate from scipy.signal
 import xml.etree.ElementTree as ET
 import xml.dom.minidom
 
 # Keep stderr separate for debug logs (XML dumps)
 # stdout will only contain JSON output for C++ parsing
 
-import pyxdf
-import numpy as np
 import json
 from typing import Dict, Any, List, Tuple, Optional
-
-# Import FOOOF analysis function
-try:
-    from fooof_quality_analysis import analyze_signal_quality
-    FOOOF_AVAILABLE = True
-except ImportError:
-    try:
-        # Try alternative import path
-        import sys
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        sys.path.insert(0, script_dir)
-        from fooof_quality_analysis import analyze_signal_quality
-        FOOOF_AVAILABLE = True
-    except ImportError:
-        FOOOF_AVAILABLE = False
-        print("WARNING: FOOOF analysis not available. Signal quality analysis will be skipped.", file=sys.stderr)
-        sys.stderr.flush()
 
 
 class XDFEEGDataLoader:
@@ -935,33 +917,74 @@ class XDFEEGDataLoader:
 
 if __name__ == "__main__":
     # Redirect stderr to a log file
-    log_filename = f"xdf_loader_error_{datetime.datetime.now().strftime("%Y%m%d_%H%M%S")}.log"
+    log_filename = f"xdf_loader_error_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
     script_dir = os.path.dirname(os.path.abspath(__file__))
     log_filepath = os.path.join(script_dir, log_filename)
 
+    # Try to open log file for stderr redirection
     try:
-        sys.stderr = open(log_filepath, 'w')
-        print(f"PYTHON_ERROR_LOG_PATH: {log_filepath}") # Print to stdout for C++ to capture
-        sys.stdout.flush() # Ensure this is written immediately
+        sys.stderr = open(log_filepath, "w")
+        # Tell C++ where the Python log file is
+        print(f"PYTHON_ERROR_LOG_PATH: {log_filepath}")
+        sys.stdout.flush()  # Ensure this is written immediately
     except Exception as e:
-        print(f"ERROR: Could not open Python error log file: {log_filepath} - {e}", file=sys.stderr)
-        sys.stderr.flush()
+        # If we cannot open the file, at least report something on original stderr
+        original_stderr = sys.__stderr__
+        print(f"ERROR: Could not open Python error log file: {log_filepath} - {e}", file=original_stderr)
+        original_stderr.flush()
 
     overall_start_time = time.time()
-    if len(sys.argv) < 2:
-        output = {"error": "No XDF file path provided."}
-        json_output = json.dumps(output)
-        print(json_output)
-        sys.stdout.flush()
-        sys.stderr.write(f"ERROR: No XDF file path provided.\n")
-        sys.stderr.flush()
-        sys.exit(1)
 
-    xdf_file_path = sys.argv[1]
-    
-    loader = XDFEEGDataLoader()
-    
     try:
+        # Import third-party and local modules *after* stderr redirection so that
+        # any ImportError is captured in our log file.
+        try:
+            import pyxdf  # type: ignore
+            import numpy as np  # type: ignore
+            from channel_positions import resolve_channel_positions  # type: ignore
+        except Exception as import_err:
+            msg = f"Import error in xdf_loader: {import_err}"
+            output = {"error": msg}
+            # JSON vers stdout pour le C++
+            print(json.dumps(output))
+            sys.stdout.flush()
+            # Log lisible + stacktrace à la fois sur stderr et stdout
+            print(f"ERROR: {msg}", file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
+            print(f"ERROR: {msg}")
+            print("ERROR: " + traceback.format_exc())
+            sys.stderr.flush()
+            sys.exit(1)
+
+        # Import FOOOF analysis function (optional)
+        try:
+            from fooof_quality_analysis import analyze_signal_quality  # type: ignore
+            FOOOF_AVAILABLE = True
+        except ImportError:
+            try:
+                script_dir_for_fooof = os.path.dirname(os.path.abspath(__file__))
+                if script_dir_for_fooof not in sys.path:
+                    sys.path.insert(0, script_dir_for_fooof)
+                from fooof_quality_analysis import analyze_signal_quality  # type: ignore
+                FOOOF_AVAILABLE = True
+            except ImportError:
+                FOOOF_AVAILABLE = False
+                print("WARNING: FOOOF analysis not available. Signal quality analysis will be skipped.", file=sys.stderr)
+                sys.stderr.flush()
+
+        if len(sys.argv) < 2:
+            msg = "No XDF file path provided."
+            output = {"error": msg}
+            print(json.dumps(output))
+            sys.stdout.flush()
+            print(f"ERROR: {msg}", file=sys.stderr)
+            sys.stderr.flush()
+            sys.exit(1)
+
+        xdf_file_path = sys.argv[1]
+
+        loader = XDFEEGDataLoader()
+
         print("DEBUG: Starting XDF loading process...", file=sys.stderr)
         sys.stderr.flush()
         streams, header = loader._load_xdf_file(xdf_file_path)
@@ -972,6 +995,10 @@ if __name__ == "__main__":
         sys.stderr.flush()
 
         json_serialization_start_time = time.time()
+
+        # Resolve 10-20 positions for all channels (normalized head coordinates)
+        channel_positions = resolve_channel_positions(channel_names)
+
         output = {
             "eeg_data": eeg_data,
             "channel_names": channel_names,
@@ -979,13 +1006,15 @@ if __name__ == "__main__":
             "timestamps": timestamps,
             "original_total_duration": original_total_duration,
             "fooof_quality_analysis": fooof_results,  # Include FOOOF results in JSON
-            "error": None
+            "channel_positions": channel_positions,
+            "error": None,
         }
         json_output = json.dumps(output)
         print(f"DEBUG: JSON dump complete. JSON string length: {len(json_output)}", file=sys.stderr)
         sys.stderr.flush()
         print(f"DEBUG: JSON serialization took {time.time() - json_serialization_start_time:.2f} seconds.", file=sys.stderr)
         sys.stderr.flush()
+
         # ONLY JSON goes to stdout - this is the only print to stdout
         print(json_output)
         sys.stdout.flush()
@@ -993,30 +1022,46 @@ if __name__ == "__main__":
         sys.stderr.flush()
 
     except FileNotFoundError as e:
-        output = {"error": str(e)}
-        json_output = json.dumps(output)
-        print(json_output)
+        msg = str(e)
+        output = {"error": msg}
+        print(json.dumps(output))
         sys.stdout.flush()
-        sys.stderr.write(f"ERROR: {str(e)}\n")
+        print(f"ERROR: {msg}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        print(f"ERROR: {msg}")
+        print("ERROR: " + traceback.format_exc())
         sys.stderr.flush()
         sys.exit(1)
     except ValueError as e:
-        output = {"error": str(e)}
-        json_output = json.dumps(output)
-        print(json_output)
+        msg = str(e)
+        output = {"error": msg}
+        print(json.dumps(output))
         sys.stdout.flush()
-        sys.stderr.write(f"ERROR: {str(e)}\n")
+        print(f"ERROR: {msg}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        print(f"ERROR: {msg}")
+        print("ERROR: " + traceback.format_exc())
         sys.stderr.flush()
         sys.exit(1)
     except Exception as e:
-        output = {"error": f"An unexpected error occurred: {str(e)}"}
-        json_output = json.dumps(output)
-        print(json_output)
+        msg = f"An unexpected error occurred: {str(e)}"
+        output = {"error": msg}
+        print(json.dumps(output))
         sys.stdout.flush()
-        sys.stderr.write(f"ERROR: An unexpected error occurred: {str(e)}\n")
+        print(f"ERROR: {msg}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        print(f"ERROR: {msg}")
+        print("ERROR: " + traceback.format_exc())
         sys.stderr.flush()
         sys.exit(1)
     finally:
-        sys.stderr.write(f"DEBUG: Overall Python script execution took {time.time() - overall_start_time:.2f} seconds.\n")
-        sys.stderr.flush()
-        sys.stderr.close()
+        try:
+            sys.stderr.write(f"DEBUG: Overall Python script execution took {time.time() - overall_start_time:.2f} seconds.\n")
+            sys.stderr.flush()
+        except Exception:
+            pass
+        try:
+            if sys.stderr not in (None, sys.__stderr__):
+                sys.stderr.close()
+        except Exception:
+            pass

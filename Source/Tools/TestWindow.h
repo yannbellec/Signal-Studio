@@ -4,10 +4,12 @@
 #include "Recording.h"
 #include "SignalProcessorColours.h"
 #include "SignalProcessorLayout.h"
+#include "TopoEngine.h"
 #include "../Components/RotaryKnob3D.h"
 #include "../Components/RotaryKnobWithArc.h"
 #include "../Components/RotaryKnobContainer.h"
 #include "../Components/FLStudioKnob.h"
+#include <functional>
 
 //==============================================================================
 /*
@@ -21,6 +23,9 @@ public:
 
     void closeButtonPressed() override;
     void minimiseButtonPressed() override;
+
+    /** Callback: click électrode -> sélection canal de référence (PSD BAND). */
+    void setOnElectrodeClicked(std::function<void(int channelIndex)> cb) { content.onElectrodeClicked = std::move(cb); }
 
     // Classe interne pour le composant de contenu de la fenêtre
     class ContentComponent : public juce::Component,
@@ -39,26 +44,40 @@ public:
         void updateStatus(const juce::String& status);
         void updateFromFOOOFResults(const juce::String& jsonOutput, const std::vector<int>& electrodeToChannelMap);
         void showFOOOFInfoDialog(); // Show info dialog about FOOOF
+        void setActiveBand(float lowHz, float highHz);
+        void setShowDeltaHead(bool show);
+        void setShowContaminationLinesAfter(bool show);
 
     private:
         Recording* currentRecording = nullptr;
         juce::String lastAnalyzedRecordingName;
+        std::function<void(int channelIndex)> onElectrodeClicked;
+        friend class TestWindow;
         
         // Composant pour afficher le topoplot
         class TopoplotView : public juce::Component
         {
         public:
-            TopoplotView();
+            enum class DataSource { Before, After, Delta };
+
+            explicit TopoplotView(DataSource src);
             ~TopoplotView() override;
             
             void paint(juce::Graphics& g) override;
             void resized() override;
             void mouseMove(const juce::MouseEvent& e) override;
             void mouseExit(const juce::MouseEvent& e) override;
+            void mouseDown(const juce::MouseEvent& e) override;
             
             void setRecording(Recording* rec);
             void updateData();
             void setParentComponent(ContentComponent* parent);
+
+            enum class TopoMode { BandPower, RMS, ZScore };
+            void setTopoMode(TopoMode m);
+            void setBand(float lowHz, float highHz);
+            void setShowContaminationLines(bool show);
+            void setAbMix(float mix) { abMix_ = juce::jlimit(0.0f, 1.0f, mix); }
             
             // Allow ContentComponent to access parseFOOOFResults
             friend class ContentComponent;
@@ -66,6 +85,8 @@ public:
         private:
             Recording* recording = nullptr;
             ContentComponent* parentComponent = nullptr;
+            DataSource dataSource_ = DataSource::After;
+            bool showContaminationLines_ = false;
             
             // Positions des électrodes (normalisées 0-1)
             struct ElectrodePosition
@@ -73,6 +94,7 @@ public:
                 float x, y;
                 juce::String name;
                 int channelIndex; // Index in recording->channels
+                bool includeInTopo = true; // false for non-EEG / unlocalized channels (shown in grey, excluded from IDW)
             };
             
             // FOOOF quality analysis results
@@ -93,14 +115,35 @@ public:
             int hoveredElectrodeIndex = -1;
             juce::Point<float> tooltipPosition;
             juce::String tooltipText;
-            
+
+            // Topo scalar values (one per electrodePosition, smoothed)
+            std::vector<float> topoValuesSmoothed;
+            std::vector<float> baselineMean;
+            std::vector<float> baselineStd;
+            bool baselineValid = false;
+            TopoMode topoMode = TopoMode::BandPower;
+            float bandLowHz = 8.0f;
+            float bandHighHz = 13.0f;
+            float abMix_ = 1.0f; // 0.0 = AVANT, 1.0 = APRÈS (par défaut 100% APRÈS)
+
+            // Moteur d'interpolation topo partagé (IDW + colormap).
+            TopoEngine topoEngine;
+
             void calculateElectrodePositions();
             void runFOOOFAnalysis();
             void parseFOOOFResults(const juce::String& jsonOutput, ContentComponent* parent, const std::vector<int>& electrodeToChannelMap);
             void loadFOOOFResultsFromRecording(); // Load FOOOF results from Recording object
+
+            void ensureTopoStateSized();
+            void computeBaselineIfNeeded();
+            void updateTopoValues();
         };
         
-        TopoplotView topoplotView;
+        TopoplotView topoplotViewBefore { TopoplotView::DataSource::Before };
+        TopoplotView topoplotViewAfter  { TopoplotView::DataSource::After };
+        TopoplotView topoplotViewDelta  { TopoplotView::DataSource::Delta };
+        bool showDeltaHead_ = true;
+        bool showContaminationLinesAfter_ = false;
         
         // UI components for quality summary
         juce::Label statusLabel;

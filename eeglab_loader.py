@@ -11,6 +11,8 @@ import json
 import numpy as np
 from typing import Dict, Any, List, Tuple, Optional
 
+from channel_positions import resolve_channel_positions
+
 # Keep stderr for debug logs; stdout only contains JSON for C++ parsing.
 
 try:
@@ -198,6 +200,9 @@ if __name__ == "__main__":
         print(f"DEBUG: Loaded {len(channel_names)} channels, {len(timestamps)} samples, {sampling_rate} Hz", file=sys.stderr)
         sys.stderr.flush()
 
+        # Resolve 10-20 positions for all channels (normalized head coordinates)
+        channel_positions = resolve_channel_positions(channel_names)
+
         output = {
             "eeg_data": eeg_data,
             "channel_names": channel_names,
@@ -205,6 +210,7 @@ if __name__ == "__main__":
             "timestamps": timestamps,
             "original_total_duration": original_total_duration,
             "fooof_quality_analysis": None,
+            "channel_positions": channel_positions,
             "error": None,
         }
         json_output = json.dumps(output)

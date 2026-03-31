@@ -498,7 +498,7 @@ public:
 
         g.setColour(textCol);
         g.setFont(juce::Font("Courier New", 7.0f, juce::Font::plain));
-        g.drawText("\xe2\x86\x92BAND", getLocalBounds(), juce::Justification::centred, true); // "→BAND"
+        g.drawText(u8"\u2192BAND", getLocalBounds(), juce::Justification::centred, true); // "→BAND"
     }
 
     void mouseEnter(const juce::MouseEvent&) override

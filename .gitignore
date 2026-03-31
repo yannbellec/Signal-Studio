@@ -1,12 +1,17 @@
 .DS_Store
 .vscode/
 .cursor/
+.clinerules
 __pycache__/
 build/
 
 # Visual Studio builds
+Builds/
 Builds/VisualStudio2022/.vs/
 Builds/VisualStudio2022/x64/
+
+# Ninja / CMake builds (macOS)
+build-ninja/
 
 # Grosse sortie binaire / debug
 *.pdb
@@ -14,3 +19,8 @@ Builds/VisualStudio2022/x64/
 *.db
 *.tlog
 *.exe
+
+# Local data dumps / logs (ne pas versionner)
+out.json
+raw_chat_data.json
+xdf_loader_error_*.log

@@ -89,6 +89,9 @@ TemplateWindow::ContentComponent::TopoplotView::TopoplotView()
 
 void TemplateWindow::ContentComponent::TopoplotView::paint(juce::Graphics& g)
 {
+    // Fond global du canvas topo
+    g.fillAll(juce::Colour(0xff080808));
+
     auto bounds = getLocalBounds().toFloat();
     
     if (recording == nullptr || recording->channels.empty())
@@ -146,27 +149,54 @@ void TemplateWindow::ContentComponent::TopoplotView::paint(juce::Graphics& g)
     // Oreille droite
     g.drawEllipse(centerX + radius - earRadius * 1.5f, earY - earRadius, earRadius * 2, earRadius * 2, 2.0f);
     
-    // Dessiner les électrodes comme des cercles (points) avec leurs noms
+    // Dessiner les électrodes comme des cercles (points) avec leurs noms.
+    // On applique un culling global des labels pour éviter les chevauchements,
+    // valable quel que soit le montage ou le nombre de canaux.
+    std::vector<juce::Rectangle<int>> drawnLabelBounds;
+
     for (size_t i = 0; i < electrodePositions.size(); ++i)
     {
         float x = centerX + (electrodePositions[i].x - 0.5f) * radius * 2;
         float y = centerY + (electrodePositions[i].y - 0.5f) * radius * 2;
         
         // Cercle de l'électrode (point)
-        g.setColour(juce::Colours::white);
+        g.setColour(electrodePositions[i].hasPosition ? juce::Colours::white : juce::Colours::grey);
         g.fillEllipse(x - 4, y - 4, 8, 8);
         
         // Bordure noire pour contraste
         g.setColour(juce::Colours::black);
         g.drawEllipse(x - 4, y - 4, 8, 8, 1.0f);
         
-        // Nom de l'électrode (show_names=True comme dans MNE)
+        // Nom affiché + originalName (diagnostic), avec largeur adaptée au texte
         g.setFont(9.0f);
-        auto textBounds = juce::Rectangle<int>((int)(x - 20), (int)(y + 10), 40, 12);
+        const juce::String label = (electrodePositions[i].originalName.isNotEmpty() && electrodePositions[i].originalName != electrodePositions[i].name)
+            ? (electrodePositions[i].name + " (" + electrodePositions[i].originalName + ")")
+            : electrodePositions[i].name;
+
+        const int padding = 4;
+        const int textWidth = juce::jlimit(20, 160, (int)g.getCurrentFont().getStringWidth(label) + padding * 2);
+        const int textHeight = 12;
+        auto textBounds = juce::Rectangle<int>((int)(x - textWidth / 2), (int)(y + 10), textWidth, textHeight);
+
+        // Culling: si ce label chevauche un label déjà dessiné, on le masque
+        bool overlaps = false;
+        for (const auto& r : drawnLabelBounds)
+        {
+            if (r.intersects(textBounds))
+            {
+                overlaps = true;
+                break;
+            }
+        }
+        if (overlaps)
+            continue;
+
+        drawnLabelBounds.push_back(textBounds);
+
         g.setColour(juce::Colours::black.withAlpha(0.6f));
         g.fillRoundedRectangle(textBounds.toFloat(), 2.0f);
-        g.setColour(juce::Colours::white);
-        g.drawText(electrodePositions[i].name, textBounds, juce::Justification::centred, false);
+        g.setColour(juce::Colours::white.withAlpha(electrodePositions[i].hasPosition ? 1.0f : 0.75f));
+        g.drawText(label, textBounds, juce::Justification::centred, false);
     }
 }
 
@@ -192,6 +222,8 @@ void TemplateWindow::ContentComponent::TopoplotView::updateData()
 {
     if (recording)
     {
+        // Recompute each tick so renames reflect immediately
+        calculateElectrodePositions();
         repaint();
     }
 }
@@ -202,81 +234,73 @@ void TemplateWindow::ContentComponent::TopoplotView::calculateElectrodePositions
     
     if (recording == nullptr)
         return;
-    
-    // Mapping standard 10-05 pour les positions des électrodes
-    // Positions exactes de MNE standard_1005 montage (projection azimuthale équidistante)
-    // Y inversé: MNE a 0=nez (haut), 1=nuque (bas) -> nous avons 0=bas, 1=haut (nez)
-    std::map<juce::String, std::pair<float, float>> standardPositions = {
-        // Frontaux (Frontopolar)
-        {"FP1", {0.3680f, 0.1237f}}, {"FPZ", {0.5005f, 0.1001f}}, {"FP2", {0.6324f, 0.1238f}},
-        {"Fp1", {0.3680f, 0.1237f}}, {"Fpz", {0.5005f, 0.1001f}}, {"Fp2", {0.6324f, 0.1238f}},
-        
-        // Anterior Frontal
-        {"AF7", {0.2520f, 0.1899f}}, {"AF3", {0.3478f, 0.1529f}}, {"AFZ", {0.5009f, 0.1684f}}, {"AF4", {0.6578f, 0.1565f}}, {"AF8", {0.7481f, 0.1899f}},
-        {"Af7", {0.2520f, 0.1899f}}, {"Af3", {0.3478f, 0.1529f}}, {"Afz", {0.5009f, 0.1684f}}, {"Af4", {0.6578f, 0.1565f}}, {"Af8", {0.7481f, 0.1899f}},
-        
-        // Frontal - Système 10-20 standard
-        {"F9", {0.2068f, 0.3258f}}, {"F7", {0.1609f, 0.2950f}}, {"F5", {0.1868f, 0.2666f}}, {"F3", {0.2938f, 0.2820f}}, {"F1", {0.3992f, 0.2914f}}, 
-        {"FZ", {0.5011f, 0.2932f}}, {"F2", {0.6080f, 0.2891f}}, {"F4", {0.7122f, 0.2777f}}, {"F6", {0.8185f, 0.2663f}}, {"F8", {0.8384f, 0.2942f}}, {"F10", {0.7957f, 0.3275f}},
-        {"Fz", {0.5011f, 0.2932f}},
-        
-        // Frontotemporal / Frontocentral
-        {"FT9", {0.1607f, 0.4412f}}, {"FT7", {0.1096f, 0.4317f}}, {"FC5", {0.1458f, 0.4145f}}, {"FC3", {0.2699f, 0.4131f}}, {"FC1", {0.3880f, 0.4145f}}, 
-        {"FCZ", {0.5012f, 0.4142f}}, {"FC2", {0.6155f, 0.4122f}}, {"FC4", {0.7343f, 0.4108f}}, {"FC6", {0.8560f, 0.4108f}}, {"FT8", {0.8895f, 0.4266f}}, {"FT10", {0.8393f, 0.4421f}},
-        {"Fcz", {0.5012f, 0.4142f}},
-        
-        // Temporal / Central - Système 10-20 standard
-        {"T9", {0.1557f, 0.5634f}}, {"T7", {0.1094f, 0.5743f}}, {"C5", {0.1535f, 0.5594f}}, {"C3", {0.2741f, 0.5402f}}, {"C1", {0.3907f, 0.5302f}}, 
-        {"CZ", {0.5011f, 0.5261f}}, {"C2", {0.6150f, 0.5294f}}, {"C4", {0.7316f, 0.5376f}}, {"C6", {0.8505f, 0.5537f}}, {"T8", {0.8916f, 0.5691f}}, {"T10", {0.8436f, 0.5657f}},
-        {"Cz", {0.5011f, 0.5261f}},
-        
-        // Temporoparietal / Centroparietal
-        {"TP9", {0.1818f, 0.6729f}}, {"TP7", {0.1493f, 0.6902f}}, {"CP5", {0.1916f, 0.6803f}}, {"CP3", {0.2978f, 0.6496f}}, {"CP1", {0.4011f, 0.6317f}}, 
-        {"CPZ", {0.5010f, 0.6272f}}, {"CP2", {0.6068f, 0.6310f}}, {"CP4", {0.7094f, 0.6466f}}, {"CP6", {0.8144f, 0.6739f}}, {"TP8", {0.8521f, 0.6875f}}, {"TP10", {0.8181f, 0.6736f}},
-        {"Cpz", {0.5010f, 0.6272f}},
-        
-        // Parietal - Système 10-20 standard
-        {"P9", {0.2383f, 0.7644f}}, {"P7", {0.2192f, 0.7847f}}, {"P5", {0.2539f, 0.7791f}}, {"P3", {0.3339f, 0.7468f}}, {"P1", {0.4187f, 0.7288f}}, 
-        {"PZ", {0.5009f, 0.7224f}}, {"P2", {0.5893f, 0.7252f}}, {"P4", {0.6722f, 0.7430f}}, {"P6", {0.7486f, 0.7779f}}, {"P8", {0.7827f, 0.7828f}}, {"P10", {0.7624f, 0.7641f}},
-        {"Pz", {0.5009f, 0.7224f}},
-        
-        // Parieto-occipital - Positions exactes de MNE
-        {"PO7", {0.2829f, 0.8860f}}, {"PO3", {0.3793f, 0.8333f}}, {"POZ", {0.5007f, 0.8183f}}, {"PO4", {0.6221f, 0.8348f}}, {"PO8", {0.7195f, 0.8849f}},
-        {"Poz", {0.5007f, 0.8183f}},
-        // PO9 et PO10 ne sont pas dans standard_1005, positions approximatives basées sur PO7/PO8
-        {"PO9", {0.2600f, 0.8900f}}, {"PO10", {0.7400f, 0.8900f}},
-        
-        // Occipital - Positions exactes de MNE
-        {"O1", {0.3916f, 0.9143f}}, {"OZ", {0.5004f, 0.9136f}}, {"O2", {0.6101f, 0.9139f}},
-        {"Oz", {0.5004f, 0.9136f}},
-        {"OI1", {0.4400f, 0.8800f}}, {"OI2", {0.5600f, 0.8800f}}, {"IZ", {0.5000f, 0.9000f}},
-        {"Iz", {0.5000f, 0.9000f}},
-        {"I1", {0.4400f, 0.8800f}}, {"I2", {0.5600f, 0.8800f}}
-    };
-    
-    for (const auto& channel : recording->channels)
+
+    // Use positions provided by loaders (channel_positions parsed into Recording::Channel).
+    // Channels without positions are placed on an outer circle for visual diagnostics.
+    std::vector<int> unresolvedIndices;
+    unresolvedIndices.reserve(recording->channels.size());
+
+    for (int i = 0; i < (int)recording->channels.size(); ++i)
     {
-        juce::String channelName = channel.name.toUpperCase().trim();
-        
-        // Filtrer les canaux AUX (auxiliaires) - ne pas les afficher
-        if (channelName.startsWith("AUX") || channelName.contains("AUX") || 
-            channelName.startsWith("EOG") || channelName.startsWith("EMG") ||
-            channelName.startsWith("ECG") || channelName.startsWith("REF"))
+        const auto& ch = recording->channels[(size_t)i];
+
+        // Filtrer les canaux auxiliaires / non-EEG (accéléromètres, EOG, etc.)
+        const juce::String upperName = ch.name.toUpperCase().trim();
+        if (upperName.startsWith("ACC_") ||
+            upperName.startsWith("AUX")  ||
+            upperName.startsWith("EOG")  ||
+            upperName.startsWith("EMG")  ||
+            upperName.startsWith("ECG")  ||
+            upperName.startsWith("REF"))
         {
-            continue; // Ignorer les canaux auxiliaires
+            continue;
         }
-        
-        // Chercher dans les positions standard
-        auto it = standardPositions.find(channelName);
-        if (it != standardPositions.end())
+
+        if (!ch.hasPosition || std::isnan(ch.positionX) || std::isnan(ch.positionY))
+            unresolvedIndices.push_back(i);
+    }
+
+    const int unresolvedCount = (int)unresolvedIndices.size();
+    int unresolvedCursor = 0;
+
+    for (int i = 0; i < (int)recording->channels.size(); ++i)
+    {
+        const auto& ch = recording->channels[(size_t)i];
+
+        const juce::String upperName = ch.name.toUpperCase().trim();
+        if (upperName.startsWith("ACC_") ||
+            upperName.startsWith("AUX")  ||
+            upperName.startsWith("EOG")  ||
+            upperName.startsWith("EMG")  ||
+            upperName.startsWith("ECG")  ||
+            upperName.startsWith("REF"))
         {
-            ElectrodePosition pos;
-            pos.x = it->second.first;
-            pos.y = it->second.second;
-            pos.name = channel.name;
-            electrodePositions.push_back(pos);
+            continue;
         }
-        // Si pas trouvé, ne pas l'ajouter (ne pas utiliser de position par défaut pour éviter les chevauchements)
+
+        ElectrodePosition pos;
+        pos.channelIndex = i;
+        pos.name = ch.name;
+        pos.originalName = ch.originalName;
+        pos.hasPosition = ch.hasPosition && !std::isnan(ch.positionX) && !std::isnan(ch.positionY);
+
+        if (pos.hasPosition)
+        {
+            pos.x = ch.positionX;
+            pos.y = ch.positionY;
+        }
+        else
+        {
+            // Outer circle, uniform angles, nose at top
+            const float t = (unresolvedCount > 0) ? ((float)unresolvedCursor / (float)unresolvedCount) : 0.0f;
+            const float angle = (2.0f * (float)M_PI * t) - ((float)M_PI / 2.0f);
+            const float r = 0.48f;
+            pos.x = 0.5f + r * std::cos(angle);
+            pos.y = 0.5f + r * std::sin(angle);
+            ++unresolvedCursor;
+        }
+
+        electrodePositions.push_back(pos);
     }
 }
 

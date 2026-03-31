@@ -56,6 +56,9 @@ public:
             {
                 float x, y;
                 juce::String name;
+                juce::String originalName;
+                int channelIndex = -1;
+                bool hasPosition = false;
             };
             
             std::vector<ElectrodePosition> electrodePositions;

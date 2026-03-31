@@ -8,9 +8,18 @@
 struct Recording {
     juce::String fileName;
     
-    struct Channel { 
-        juce::String name; 
-        std::vector<float> samples; 
+    struct Channel {
+        juce::String name;
+        juce::String originalName;
+        float positionX = std::numeric_limits<float>::quiet_NaN();
+        float positionY = std::numeric_limits<float>::quiet_NaN();
+        bool hasPosition = false;
+        /** Si true, le canal est exclu du calcul de la moyenne CAR, mais reçoit quand même la soustraction. */
+        bool excluded = false;
+        /** Signal courant (après outils) en µV. Longueur = totalSamples, index t en [0, totalSamples-1]. */
+        std::vector<float> samples;
+        /** Snapshot du signal au moment du premier re-référencement appliqué à ce canal (en µV, même longueur que samples). */
+        std::vector<float> originalSamples;
     };
     
     struct Marker { 
@@ -26,6 +35,9 @@ struct Recording {
     std::vector<float> fftFreqs;
     std::vector<float> fftDataDb;
     std::vector<float> originalFftDataDb; // Nouveau : spectre avant filtrage current session
+
+    /** Canal de référence pour la PSD (BAND B1/B2). -1 = moyenne sur tous les canaux EEG. */
+    int psdReferenceChannelIndex = -1;
 
     /** Fenêtre de baseline pour le mode z-score PSD (secondes). Si end > start, une baseline est définie. */
     double psdBaselineStartSec = -1.0;
@@ -112,6 +124,9 @@ struct Recording {
     std::vector<float> electrodeFlatScores;    // Nouveau: scores de détection de flatline
     std::vector<float> electrodeClipScores;    // Nouveau: scores de détection de clipping
     std::vector<float> electrodeQualityScores; // Nouveau: score composite de qualité par électrode
+
+    // Etat global RE-REF: true = BYPASS (visual), false = ON.
+    bool reRefBypass = false;
 
     // FOOOF Signal Quality Analysis Results (from xdf_loader.py)
     struct FOOOFResults {

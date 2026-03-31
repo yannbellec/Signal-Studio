@@ -13,6 +13,7 @@
 #include "Tools/TemplateWindow.h"
 #include "Tools/TestWindow.h"
 #include "Tools/PreferencesWindow.h"
+#include "Tools/ReRefWindow.h"
 
 //==============================================================================
 /*
@@ -92,6 +93,7 @@ private:
         ToolItem notchTool { "NOTCH", ToolCategory::Filters };
         ToolItem bandB1Tool { "BAND B1", ToolCategory::Filters };
         ToolItem bandB2Tool { "BAND B2", ToolCategory::Filters };
+        ToolItem reRefTool { "RE-REF", ToolCategory::Filters };
         ToolItem signalProcessorTool { "SIGNAL PROCESSOR", ToolCategory::Visualizers };
         ToolItem sensorHealthCheckTool { "SENSOR HEALTH CHECK", ToolCategory::Analyzers };
         ToolItem statssTool { "STATSS", ToolCategory::Analyzers };
@@ -568,7 +570,11 @@ private:
     juce::OwnedArray<StatssWindow> statssWindows;
     juce::OwnedArray<TemplateWindow> templateWindows;
     juce::OwnedArray<TestWindow> testWindows;
+    juce::OwnedArray<ReRefWindow> reRefWindows;
     juce::OwnedArray<PreferencesWindow> preferenceWindows;
+
+    /** Bypass visuel (sans modifier Recording) pour certains tools (ex: RE-REF). (recIdx, toolIdx) -> true = bypass visuel */
+    std::map<std::pair<int, int>, bool> toolVisualBypassByRecAndTool_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };
