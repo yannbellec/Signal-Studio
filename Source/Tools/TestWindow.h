@@ -129,6 +129,17 @@ public:
             // Moteur d'interpolation topo partagé (IDW + colormap).
             TopoEngine topoEngine;
 
+            // IDW legacy cache (utilisé par l'implémentation actuelle dans TestWindow.cpp).
+            // TODO: migrer entièrement vers TopoEngine et supprimer ce cache.
+            static constexpr int topoGridW = 200;
+            static constexpr int topoGridH = 200;
+            std::vector<float> idwWeights;      // topoGridW*topoGridH*nEl
+            std::vector<uint8_t> headMask;      // topoGridW*topoGridH
+            int idwNumElectrodes = 0;
+            std::vector<int> idwElectrodeToAll; // maps IDW electrode index -> electrodePositions index
+            bool idwValid = false;
+            juce::Image topoImage;
+
             void calculateElectrodePositions();
             void runFOOOFAnalysis();
             void parseFOOOFResults(const juce::String& jsonOutput, ContentComponent* parent, const std::vector<int>& electrodeToChannelMap);
