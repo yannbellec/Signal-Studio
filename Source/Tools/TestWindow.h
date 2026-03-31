@@ -145,6 +145,9 @@ public:
             void parseFOOOFResults(const juce::String& jsonOutput, ContentComponent* parent, const std::vector<int>& electrodeToChannelMap);
             void loadFOOOFResultsFromRecording(); // Load FOOOF results from Recording object
 
+            void buildIdwWeightMatrix();
+            void renderTopoImage();
+
             void ensureTopoStateSized();
             void computeBaselineIfNeeded();
             void updateTopoValues();
