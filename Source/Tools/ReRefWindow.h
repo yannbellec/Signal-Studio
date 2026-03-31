@@ -2090,26 +2090,6 @@ inline float ReRefWindow::ContentComponent::computeReferenceScore(RefMode mode) 
             refSignalPtr = &refSignalOwned;
         }
     }
-
-inline void ReRefWindow::ContentComponent::updateQualityScoreDisplay()
-{
-    if (!currentRecording_)
-    {
-        qualityScoreLabel_.setText("--", juce::dontSendNotification);
-        return;
-    }
-
-    RefMode mode = RefMode::CAR;
-    if (carButton_.isSelected())           mode = RefMode::CAR;
-    else if (m1Button_.isSelected())       mode = RefMode::M1;
-    else if (m2Button_.isSelected())       mode = RefMode::M2;
-    else if (linkButton_.isSelected())     mode = RefMode::LINK;
-    else if (restButton_.isSelected())     mode = RefMode::REST;
-
-    const float score = computeReferenceScore(mode);
-    const int   scoreInt = (int)std::round(score);
-    qualityScoreLabel_.setText(juce::String(scoreInt), juce::dontSendNotification);
-}
     else if (mode == RefMode::CAR)
     {
         // Référence CAR = moyenne des canaux actifs (non exclus).
@@ -2325,6 +2305,26 @@ inline void ReRefWindow::ContentComponent::updateQualityScoreDisplay()
 
     const float total = juce::jlimit(0.0f, 100.0f, metric1 + metric2 + metric3);
     return total;
+}
+
+inline void ReRefWindow::ContentComponent::updateQualityScoreDisplay()
+{
+    if (!currentRecording_)
+    {
+        qualityScoreLabel_.setText("--", juce::dontSendNotification);
+        return;
+    }
+
+    RefMode mode = RefMode::CAR;
+    if (carButton_.isSelected())           mode = RefMode::CAR;
+    else if (m1Button_.isSelected())       mode = RefMode::M1;
+    else if (m2Button_.isSelected())       mode = RefMode::M2;
+    else if (linkButton_.isSelected())     mode = RefMode::LINK;
+    else if (restButton_.isSelected())     mode = RefMode::REST;
+
+    const float score = computeReferenceScore(mode);
+    const int   scoreInt = (int)std::round(score);
+    qualityScoreLabel_.setText(juce::String(scoreInt), juce::dontSendNotification);
 }
 
 inline std::pair<juce::String, juce::String> ReRefWindow::ContentComponent::getActiveReferenceStatusText() const
