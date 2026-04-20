@@ -1,0 +1,7003 @@
+{
+  "_meta": {
+    "convention": "MNE_head",
+    "axes": {
+      "x": "right (T8 x≈+1)",
+      "y": "anterior/nose (FP1 y≈+1)",
+      "z": "superior/vertex (CZ z≈+1)"
+    },
+    "coords_3d_space": "unit_sphere",
+    "coords_2d_projection": "azimuthal_equidistant",
+    "coords_2d_theta_def": "colatitude_deg_from_vertex",
+    "coords_2d_phi_def": "azimuth_deg_ccw_from_nose"
+  },
+  "FP1": {
+    "system": "10-05",
+    "aliases": [
+      "FP1",
+      "Fp1",
+      "fp1"
+    ],
+    "coords_2d": {
+      "theta": 94.4943,
+      "phi": 109.33
+    },
+    "coords_2d_projected": {
+      "x": -0.347538,
+      "y": 0.990749
+    },
+    "coords_3d": {
+      "x": -0.329991,
+      "y": 0.940726,
+      "z": -0.078359
+    },
+    "region": "frontal"
+  },
+  "FPZ": {
+    "system": "10-05",
+    "aliases": [
+      "FPZ",
+      "FPz",
+      "Fpz",
+      "fpz"
+    ],
+    "coords_2d": {
+      "theta": 91.1121,
+      "phi": 89.9271
+    },
+    "coords_2d_projected": {
+      "x": 0.001288,
+      "y": 1.012355
+    },
+    "coords_3d": {
+      "x": 0.001272,
+      "y": 0.999811,
+      "z": -0.019408
+    },
+    "region": "frontal"
+  },
+  "FP2": {
+    "system": "10-05",
+    "aliases": [
+      "FP2",
+      "Fp2",
+      "fp2"
+    ],
+    "coords_2d": {
+      "theta": 94.4981,
+      "phi": 70.6146
+    },
+    "coords_2d_projected": {
+      "x": 0.34851,
+      "y": 0.990453
+    },
+    "coords_3d": {
+      "x": 0.330899,
+      "y": 0.940402,
+      "z": -0.078426
+    },
+    "region": "frontal"
+  },
+  "AF9": {
+    "system": "10-05",
+    "aliases": [
+      "AF9"
+    ],
+    "coords_2d": {
+      "theta": 120.5913,
+      "phi": 127.3844
+    },
+    "coords_2d_projected": {
+      "x": -0.813536,
+      "y": 1.06466
+    },
+    "coords_3d": {
+      "x": -0.522655,
+      "y": 0.683989,
+      "z": -0.508911
+    },
+    "region": ""
+  },
+  "AF7": {
+    "system": "10-05",
+    "aliases": [
+      "AF7",
+      "Af7",
+      "af7"
+    ],
+    "coords_2d": {
+      "theta": 96.8772,
+      "phi": 128.6506
+    },
+    "coords_2d_projected": {
+      "x": -0.672295,
+      "y": 0.840646
+    },
+    "coords_3d": {
+      "x": -0.620076,
+      "y": 0.77535,
+      "z": -0.119742
+    },
+    "region": "frontal"
+  },
+  "AF5": {
+    "system": "10-05",
+    "aliases": [
+      "AF5"
+    ],
+    "coords_2d": {
+      "theta": 86.0175,
+      "phi": 121.9442
+    },
+    "coords_2d_projected": {
+      "x": -0.50568,
+      "y": 0.811015
+    },
+    "coords_3d": {
+      "x": -0.527815,
+      "y": 0.846515,
+      "z": 0.069453
+    },
+    "region": ""
+  },
+  "AF3": {
+    "system": "10-05",
+    "aliases": [
+      "AF3",
+      "Af3",
+      "af3"
+    ],
+    "coords_2d": {
+      "theta": 75.8024,
+      "phi": 113.6822
+    },
+    "coords_2d_projected": {
+      "x": -0.338301,
+      "y": 0.77132
+    },
+    "coords_3d": {
+      "x": -0.389395,
+      "y": 0.887815,
+      "z": 0.245268
+    },
+    "region": "frontal"
+  },
+  "AF1": {
+    "system": "10-05",
+    "aliases": [
+      "AF1"
+    ],
+    "coords_2d": {
+      "theta": 68.2303,
+      "phi": 103.0166
+    },
+    "coords_2d_projected": {
+      "x": -0.170753,
+      "y": 0.738634
+    },
+    "coords_3d": {
+      "x": -0.20917,
+      "y": 0.904819,
+      "z": 0.370878
+    },
+    "region": ""
+  },
+  "AFZ": {
+    "system": "10-05",
+    "aliases": [
+      "AFZ",
+      "AFz",
+      "Afz",
+      "afz"
+    ],
+    "coords_2d": {
+      "theta": 66.3233,
+      "phi": 89.8359
+    },
+    "coords_2d_projected": {
+      "x": 0.00211,
+      "y": 0.736922
+    },
+    "coords_3d": {
+      "x": 0.002623,
+      "y": 0.915822,
+      "z": 0.401576
+    },
+    "region": "frontal"
+  },
+  "AF2": {
+    "system": "10-05",
+    "aliases": [
+      "AF2"
+    ],
+    "coords_2d": {
+      "theta": 68.3904,
+      "phi": 76.1352
+    },
+    "coords_2d_projected": {
+      "x": 0.182094,
+      "y": 0.737753
+    },
+    "coords_3d": {
+      "x": 0.222788,
+      "y": 0.902626,
+      "z": 0.368281
+    },
+    "region": ""
+  },
+  "AF4": {
+    "system": "10-05",
+    "aliases": [
+      "AF4",
+      "Af4",
+      "af4"
+    ],
+    "coords_2d": {
+      "theta": 75.604,
+      "phi": 65.3229
+    },
+    "coords_2d_projected": {
+      "x": 0.350722,
+      "y": 0.763327
+    },
+    "coords_3d": {
+      "x": 0.404395,
+      "y": 0.880143,
+      "z": 0.248623
+    },
+    "region": "frontal"
+  },
+  "AF6": {
+    "system": "10-05",
+    "aliases": [
+      "AF6"
+    ],
+    "coords_2d": {
+      "theta": 86.0452,
+      "phi": 57.7416
+    },
+    "coords_2d_projected": {
+      "x": 0.510284,
+      "y": 0.80849
+    },
+    "coords_3d": {
+      "x": 0.532467,
+      "y": 0.843636,
+      "z": 0.06897
+    },
+    "region": ""
+  },
+  "AF8": {
+    "system": "10-05",
+    "aliases": [
+      "AF8",
+      "Af8",
+      "af8"
+    ],
+    "coords_2d": {
+      "theta": 96.8739,
+      "phi": 51.3312
+    },
+    "coords_2d_projected": {
+      "x": 0.672538,
+      "y": 0.840404
+    },
+    "coords_3d": {
+      "x": 0.620326,
+      "y": 0.775159,
+      "z": -0.119684
+    },
+    "region": "frontal"
+  },
+  "AF10": {
+    "system": "10-05",
+    "aliases": [
+      "AF10"
+    ],
+    "coords_2d": {
+      "theta": 120.5351,
+      "phi": 51.7034
+    },
+    "coords_2d_projected": {
+      "x": 0.829995,
+      "y": 1.051084
+    },
+    "coords_3d": {
+      "x": 0.533787,
+      "y": 0.675973,
+      "z": -0.508066
+    },
+    "region": ""
+  },
+  "F9": {
+    "system": "10-05",
+    "aliases": [
+      "F9",
+      "f9"
+    ],
+    "coords_2d": {
+      "theta": 121.4911,
+      "phi": 149.2826
+    },
+    "coords_2d_projected": {
+      "x": -1.160506,
+      "y": 0.689536
+    },
+    "coords_3d": {
+      "x": -0.733082,
+      "y": 0.435574,
+      "z": -0.522367
+    },
+    "region": "frontal"
+  },
+  "F7": {
+    "system": "10-05",
+    "aliases": [
+      "F7",
+      "f7"
+    ],
+    "coords_2d": {
+      "theta": 97.9186,
+      "phi": 148.8468
+    },
+    "coords_2d_projected": {
+      "x": -0.931084,
+      "y": 0.562845
+    },
+    "coords_3d": {
+      "x": -0.847627,
+      "y": 0.512395,
+      "z": -0.137767
+    },
+    "region": "frontal"
+  },
+  "F5": {
+    "system": "10-05",
+    "aliases": [
+      "F5",
+      "f5"
+    ],
+    "coords_2d": {
+      "theta": 78.1141,
+      "phi": 143.3092
+    },
+    "coords_2d_projected": {
+      "x": -0.695972,
+      "y": 0.518588
+    },
+    "coords_3d": {
+      "x": -0.784679,
+      "y": 0.584687,
+      "z": 0.205963
+    },
+    "region": "frontal"
+  },
+  "F3": {
+    "system": "10-05",
+    "aliases": [
+      "F3",
+      "f3"
+    ],
+    "coords_2d": {
+      "theta": 60.011,
+      "phi": 133.4108
+    },
+    "coords_2d_projected": {
+      "x": -0.458234,
+      "y": 0.484385
+    },
+    "coords_3d": {
+      "x": -0.59522,
+      "y": 0.629189,
+      "z": 0.499834
+    },
+    "region": "frontal"
+  },
+  "F1": {
+    "system": "10-05",
+    "aliases": [
+      "F1",
+      "f1"
+    ],
+    "coords_2d": {
+      "theta": 46.3357,
+      "phi": 115.779
+    },
+    "coords_2d_projected": {
+      "x": -0.223905,
+      "y": 0.463604
+    },
+    "coords_3d": {
+      "x": -0.314606,
+      "y": 0.651404,
+      "z": 0.690432
+    },
+    "region": "frontal"
+  },
+  "FZ": {
+    "system": "10-05",
+    "aliases": [
+      "FZ",
+      "Fz",
+      "fz"
+    ],
+    "coords_2d": {
+      "theta": 41.3605,
+      "phi": 89.6943
+    },
+    "coords_2d_projected": {
+      "x": 0.002452,
+      "y": 0.459555
+    },
+    "coords_3d": {
+      "x": 0.003526,
+      "y": 0.660786,
+      "z": 0.750566
+    },
+    "region": "frontal"
+  },
+  "F2": {
+    "system": "10-05",
+    "aliases": [
+      "F2",
+      "f2"
+    ],
+    "coords_2d": {
+      "theta": 47.3884,
+      "phi": 62.8702
+    },
+    "coords_2d_projected": {
+      "x": 0.240105,
+      "y": 0.468606
+    },
+    "coords_3d": {
+      "x": 0.335604,
+      "y": 0.654987,
+      "z": 0.677025
+    },
+    "region": "frontal"
+  },
+  "F4": {
+    "system": "10-05",
+    "aliases": [
+      "F4",
+      "f4"
+    ],
+    "coords_2d": {
+      "theta": 61.4691,
+      "phi": 46.3323
+    },
+    "coords_2d_projected": {
+      "x": 0.471587,
+      "y": 0.494045
+    },
+    "coords_3d": {
+      "x": 0.606623,
+      "y": 0.635512,
+      "z": 0.477633
+    },
+    "region": "frontal"
+  },
+  "F6": {
+    "system": "10-05",
+    "aliases": [
+      "F6",
+      "f6"
+    ],
+    "coords_2d": {
+      "theta": 79.0042,
+      "phi": 36.2681
+    },
+    "coords_2d_projected": {
+      "x": 0.707753,
+      "y": 0.519289
+    },
+    "coords_3d": {
+      "x": 0.791456,
+      "y": 0.580704,
+      "z": 0.190737
+    },
+    "region": "frontal"
+  },
+  "F8": {
+    "system": "10-05",
+    "aliases": [
+      "F8",
+      "f8"
+    ],
+    "coords_2d": {
+      "theta": 97.9902,
+      "phi": 31.3062
+    },
+    "coords_2d_projected": {
+      "x": 0.930257,
+      "y": 0.565743
+    },
+    "coords_3d": {
+      "x": 0.846108,
+      "y": 0.514567,
+      "z": -0.139004
+    },
+    "region": "frontal"
+  },
+  "F10": {
+    "system": "10-05",
+    "aliases": [
+      "F10",
+      "f10"
+    ],
+    "coords_2d": {
+      "theta": 121.145,
+      "phi": 30.2565
+    },
+    "coords_2d_projected": {
+      "x": 1.162694,
+      "y": 0.67824
+    },
+    "coords_3d": {
+      "x": 0.739274,
+      "y": 0.431245,
+      "z": -0.517206
+    },
+    "region": "frontal"
+  },
+  "FT9": {
+    "system": "10-05",
+    "aliases": [
+      "FT9",
+      "Ft9",
+      "ft9"
+    ],
+    "coords_2d": {
+      "theta": 120.583,
+      "phi": 170.1703
+    },
+    "coords_2d_projected": {
+      "x": -1.320142,
+      "y": 0.228733
+    },
+    "coords_3d": {
+      "x": -0.848255,
+      "y": 0.146972,
+      "z": -0.508786
+    },
+    "region": "frontal"
+  },
+  "FT7": {
+    "system": "10-05",
+    "aliases": [
+      "FT7",
+      "Ft7",
+      "ft7"
+    ],
+    "coords_2d": {
+      "theta": 97.7331,
+      "phi": 170.0843
+    },
+    "coords_2d_projected": {
+      "x": -1.069702,
+      "y": 0.186995
+    },
+    "coords_3d": {
+      "x": -0.976104,
+      "y": 0.170633,
+      "z": -0.134558
+    },
+    "region": "frontal"
+  },
+  "FC5": {
+    "system": "10-05",
+    "aliases": [
+      "FC5",
+      "Fc5",
+      "fc5"
+    ],
+    "coords_2d": {
+      "theta": 72.8848,
+      "phi": 166.4259
+    },
+    "coords_2d_projected": {
+      "x": -0.787211,
+      "y": 0.19007
+    },
+    "coords_3d": {
+      "x": -0.929019,
+      "y": 0.224309,
+      "z": 0.294293
+    },
+    "region": "frontal"
+  },
+  "FC3": {
+    "system": "10-05",
+    "aliases": [
+      "FC3",
+      "Fc3",
+      "fc3"
+    ],
+    "coords_2d": {
+      "theta": 49.1903,
+      "phi": 159.3205
+    },
+    "coords_2d_projected": {
+      "x": -0.511345,
+      "y": 0.193012
+    },
+    "coords_3d": {
+      "x": -0.708119,
+      "y": 0.267286,
+      "z": 0.653548
+    },
+    "region": "frontal"
+  },
+  "FC1": {
+    "system": "10-05",
+    "aliases": [
+      "FC1",
+      "Fc1",
+      "fc1"
+    ],
+    "coords_2d": {
+      "theta": 28.1828,
+      "phi": 142.6331
+    },
+    "coords_2d_projected": {
+      "x": -0.248875,
+      "y": 0.190051
+    },
+    "coords_3d": {
+      "x": -0.375357,
+      "y": 0.286639,
+      "z": 0.881445
+    },
+    "region": "frontal"
+  },
+  "FCZ": {
+    "system": "10-05",
+    "aliases": [
+      "FCZ",
+      "FCz",
+      "Fcz",
+      "fcz"
+    ],
+    "coords_2d": {
+      "theta": 17.1677,
+      "phi": 89.2133
+    },
+    "coords_2d_projected": {
+      "x": 0.002619,
+      "y": 0.190734
+    },
+    "coords_3d": {
+      "x": 0.004053,
+      "y": 0.295142,
+      "z": 0.955445
+    },
+    "region": "frontal"
+  },
+  "FC2": {
+    "system": "10-05",
+    "aliases": [
+      "FC2",
+      "Fc2",
+      "fc2"
+    ],
+    "coords_2d": {
+      "theta": 29.0039,
+      "phi": 37.2369
+    },
+    "coords_2d_projected": {
+      "x": 0.256568,
+      "y": 0.195006
+    },
+    "coords_3d": {
+      "x": 0.386023,
+      "y": 0.2934,
+      "z": 0.874587
+    },
+    "region": "frontal"
+  },
+  "FC4": {
+    "system": "10-05",
+    "aliases": [
+      "FC4",
+      "Fc4",
+      "fc4"
+    ],
+    "coords_2d": {
+      "theta": 50.1527,
+      "phi": 20.8481
+    },
+    "coords_2d_projected": {
+      "x": 0.520768,
+      "y": 0.198322
+    },
+    "coords_3d": {
+      "x": 0.717488,
+      "y": 0.273238,
+      "z": 0.640743
+    },
+    "region": "frontal"
+  },
+  "FC6": {
+    "system": "10-05",
+    "aliases": [
+      "FC6",
+      "Fc6",
+      "fc6"
+    ],
+    "coords_2d": {
+      "theta": 73.4036,
+      "phi": 14.0716
+    },
+    "coords_2d_projected": {
+      "x": 0.791122,
+      "y": 0.198299
+    },
+    "coords_3d": {
+      "x": 0.929583,
+      "y": 0.233006,
+      "z": 0.285628
+    },
+    "region": "frontal"
+  },
+  "FT8": {
+    "system": "10-05",
+    "aliases": [
+      "FT8",
+      "Ft8",
+      "ft8"
+    ],
+    "coords_2d": {
+      "theta": 97.7497,
+      "phi": 10.6713
+    },
+    "coords_2d_projected": {
+      "x": 1.067324,
+      "y": 0.201119
+    },
+    "coords_3d": {
+      "x": 0.97373,
+      "y": 0.183483,
+      "z": -0.134845
+    },
+    "region": "frontal"
+  },
+  "FT10": {
+    "system": "10-05",
+    "aliases": [
+      "FT10",
+      "Ft10",
+      "ft10"
+    ],
+    "coords_2d": {
+      "theta": 120.6365,
+      "phi": 9.6914
+    },
+    "coords_2d_projected": {
+      "x": 1.321277,
+      "y": 0.225646
+    },
+    "coords_3d": {
+      "x": 0.848138,
+      "y": 0.144844,
+      "z": -0.50959
+    },
+    "region": "frontal"
+  },
+  "T9": {
+    "system": "10-05",
+    "aliases": [
+      "T9",
+      "t9"
+    ],
+    "coords_2d": {
+      "theta": 118.9344,
+      "phi": -169.5586
+    },
+    "coords_2d_projected": {
+      "x": -1.299611,
+      "y": -0.239494
+    },
+    "coords_3d": {
+      "x": -0.860682,
+      "y": -0.158608,
+      "z": -0.483808
+    },
+    "region": "central"
+  },
+  "T7": {
+    "system": "10-05",
+    "aliases": [
+      "T7",
+      "t7"
+    ],
+    "coords_2d": {
+      "theta": 96.2258,
+      "phi": -169.2236
+    },
+    "coords_2d_projected": {
+      "x": -1.05032,
+      "y": -0.199911
+    },
+    "coords_3d": {
+      "x": -0.976571,
+      "y": -0.185874,
+      "z": -0.108447
+    },
+    "region": "central"
+  },
+  "C5": {
+    "system": "10-05",
+    "aliases": [
+      "C5",
+      "c5"
+    ],
+    "coords_2d": {
+      "theta": 70.3022,
+      "phi": -170.2742
+    },
+    "coords_2d_projected": {
+      "x": -0.769909,
+      "y": -0.131959
+    },
+    "coords_3d": {
+      "x": -0.927952,
+      "y": -0.159047,
+      "z": 0.337058
+    },
+    "region": "central"
+  },
+  "C3": {
+    "system": "10-05",
+    "aliases": [
+      "C3",
+      "c3"
+    ],
+    "coords_2d": {
+      "theta": 45.8883,
+      "phi": -169.9088
+    },
+    "coords_2d_projected": {
+      "x": -0.501982,
+      "y": -0.089337
+    },
+    "coords_3d": {
+      "x": -0.706876,
+      "y": -0.125802,
+      "z": 0.69606
+    },
+    "region": "central"
+  },
+  "C1": {
+    "system": "10-05",
+    "aliases": [
+      "C1",
+      "c1"
+    ],
+    "coords_2d": {
+      "theta": 22.6821,
+      "phi": -164.5642
+    },
+    "coords_2d_projected": {
+      "x": -0.242932,
+      "y": -0.067078
+    },
+    "coords_3d": {
+      "x": -0.371708,
+      "y": -0.102635,
+      "z": 0.922659
+    },
+    "region": "central"
+  },
+  "CZ": {
+    "system": "10-05",
+    "aliases": [
+      "CZ",
+      "Cz",
+      "cz"
+    ],
+    "coords_2d": {
+      "theta": 5.23,
+      "phi": -87.4959
+    },
+    "coords_2d_projected": {
+      "x": 0.002539,
+      "y": -0.058055
+    },
+    "coords_3d": {
+      "x": 0.003983,
+      "y": -0.091066,
+      "z": 0.995837
+    },
+    "region": "central"
+  },
+  "C2": {
+    "system": "10-05",
+    "aliases": [
+      "C2",
+      "c2"
+    ],
+    "coords_2d": {
+      "theta": 23.739,
+      "phi": -14.3309
+    },
+    "coords_2d_projected": {
+      "x": 0.255559,
+      "y": -0.065288
+    },
+    "coords_3d": {
+      "x": 0.390044,
+      "y": -0.099645,
+      "z": 0.915389
+    },
+    "region": "central"
+  },
+  "C4": {
+    "system": "10-05",
+    "aliases": [
+      "C4",
+      "c4"
+    ],
+    "coords_2d": {
+      "theta": 46.9228,
+      "phi": -9.2246
+    },
+    "coords_2d_projected": {
+      "x": 0.514622,
+      "y": -0.083577
+    },
+    "coords_3d": {
+      "x": 0.720988,
+      "y": -0.117092,
+      "z": 0.682983
+    },
+    "region": "central"
+  },
+  "C6": {
+    "system": "10-05",
+    "aliases": [
+      "C6",
+      "c6"
+    ],
+    "coords_2d": {
+      "theta": 70.9169,
+      "phi": -8.7039
+    },
+    "coords_2d_projected": {
+      "x": 0.778891,
+      "y": -0.119241
+    },
+    "coords_3d": {
+      "x": 0.934162,
+      "y": -0.143011,
+      "z": 0.326939
+    },
+    "region": "central"
+  },
+  "T8": {
+    "system": "10-05",
+    "aliases": [
+      "T8",
+      "t8"
+    ],
+    "coords_2d": {
+      "theta": 96.2684,
+      "phi": -10.012
+    },
+    "coords_2d_projected": {
+      "x": 1.05336,
+      "y": -0.185964
+    },
+    "coords_3d": {
+      "x": 0.978884,
+      "y": -0.172815,
+      "z": -0.109187
+    },
+    "region": "central"
+  },
+  "T10": {
+    "system": "10-05",
+    "aliases": [
+      "T10",
+      "t10"
+    ],
+    "coords_2d": {
+      "theta": 118.9925,
+      "phi": -10.8258
+    },
+    "coords_2d_projected": {
+      "x": 1.298608,
+      "y": -0.248328
+    },
+    "coords_3d": {
+      "x": 0.859117,
+      "y": -0.164286,
+      "z": -0.484695
+    },
+    "region": "central"
+  },
+  "TP9": {
+    "system": "10-05",
+    "aliases": [
+      "TP9",
+      "Tp9",
+      "tp9"
+    ],
+    "coords_2d": {
+      "theta": 115.1306,
+      "phi": -151.4859
+    },
+    "coords_2d_projected": {
+      "x": -1.124058,
+      "y": -0.610672
+    },
+    "coords_3d": {
+      "x": -0.795524,
+      "y": -0.432188,
+      "z": -0.424683
+    },
+    "region": "central"
+  },
+  "TP7": {
+    "system": "10-05",
+    "aliases": [
+      "TP7",
+      "Tp7",
+      "tp7"
+    ],
+    "coords_2d": {
+      "theta": 94.1816,
+      "phi": -151.5195
+    },
+    "coords_2d_projected": {
+      "x": -0.919818,
+      "y": -0.499016
+    },
+    "coords_3d": {
+      "x": -0.876639,
+      "y": -0.475591,
+      "z": -0.072917
+    },
+    "region": "central"
+  },
+  "CP5": {
+    "system": "10-05",
+    "aliases": [
+      "CP5",
+      "Cp5",
+      "cp5"
+    ],
+    "coords_2d": {
+      "theta": 71.4456,
+      "phi": -149.6781
+    },
+    "coords_2d_projected": {
+      "x": -0.685245,
+      "y": -0.400776
+    },
+    "coords_3d": {
+      "x": -0.818335,
+      "y": -0.478616,
+      "z": 0.318205
+    },
+    "region": "central"
+  },
+  "CP3": {
+    "system": "10-05",
+    "aliases": [
+      "CP3",
+      "Cp3",
+      "cp3"
+    ],
+    "coords_2d": {
+      "theta": 50.3027,
+      "phi": -143.5118
+    },
+    "coords_2d_projected": {
+      "x": -0.449359,
+      "y": -0.332365
+    },
+    "coords_3d": {
+      "x": -0.618606,
+      "y": -0.457546,
+      "z": 0.638732
+    },
+    "region": "central"
+  },
+  "CP1": {
+    "system": "10-05",
+    "aliases": [
+      "CP1",
+      "Cp1",
+      "cp1"
+    ],
+    "coords_2d": {
+      "theta": 32.9297,
+      "phi": -126.9041
+    },
+    "coords_2d_projected": {
+      "x": -0.219706,
+      "y": -0.292577
+    },
+    "coords_3d": {
+      "x": -0.326425,
+      "y": -0.434692,
+      "z": 0.839339
+    },
+    "region": "central"
+  },
+  "CPZ": {
+    "system": "10-05",
+    "aliases": [
+      "CPZ",
+      "CPz",
+      "Cpz",
+      "cpz"
+    ],
+    "coords_2d": {
+      "theta": 25.4497,
+      "phi": -89.5329
+    },
+    "coords_2d_projected": {
+      "x": 0.002305,
+      "y": -0.282765
+    },
+    "coords_3d": {
+      "x": 0.003504,
+      "y": -0.429705,
+      "z": 0.902963
+    },
+    "region": "central"
+  },
+  "CP2": {
+    "system": "10-05",
+    "aliases": [
+      "CP2",
+      "Cp2",
+      "cp2"
+    ],
+    "coords_2d": {
+      "theta": 33.8103,
+      "phi": -50.8059
+    },
+    "coords_2d_projected": {
+      "x": 0.237405,
+      "y": -0.291148
+    },
+    "coords_3d": {
+      "x": 0.351645,
+      "y": -0.431251,
+      "z": 0.830884
+    },
+    "region": "central"
+  },
+  "CP4": {
+    "system": "10-05",
+    "aliases": [
+      "CP4",
+      "Cp4",
+      "cp4"
+    ],
+    "coords_2d": {
+      "theta": 51.1141,
+      "phi": -34.9972
+    },
+    "coords_2d_projected": {
+      "x": 0.465241,
+      "y": -0.325731
+    },
+    "coords_3d": {
+      "x": 0.637648,
+      "y": -0.446439,
+      "z": 0.627771
+    },
+    "region": "central"
+  },
+  "CP6": {
+    "system": "10-05",
+    "aliases": [
+      "CP6",
+      "Cp6",
+      "cp6"
+    ],
+    "coords_2d": {
+      "theta": 71.8557,
+      "phi": -28.9554
+    },
+    "coords_2d_projected": {
+      "x": 0.698594,
+      "y": -0.386527
+    },
+    "coords_3d": {
+      "x": 0.831488,
+      "y": -0.460056,
+      "z": 0.311412
+    },
+    "region": "central"
+  },
+  "TP8": {
+    "system": "10-05",
+    "aliases": [
+      "TP8",
+      "Tp8",
+      "tp8"
+    ],
+    "coords_2d": {
+      "theta": 94.2075,
+      "phi": -28.0304
+    },
+    "coords_2d_projected": {
+      "x": 0.923965,
+      "y": -0.49191
+    },
+    "coords_3d": {
+      "x": 0.88032,
+      "y": -0.468673,
+      "z": -0.07337
+    },
+    "region": "central"
+  },
+  "TP10": {
+    "system": "10-05",
+    "aliases": [
+      "TP10",
+      "Tp10",
+      "tp10"
+    ],
+    "coords_2d": {
+      "theta": 115.0452,
+      "phi": -28.6299
+    },
+    "coords_2d_projected": {
+      "x": 1.121989,
+      "y": -0.612488
+    },
+    "coords_3d": {
+      "x": 0.795203,
+      "y": -0.434097,
+      "z": -0.423333
+    },
+    "region": "central"
+  },
+  "P9": {
+    "system": "10-05",
+    "aliases": [
+      "P9",
+      "p9"
+    ],
+    "coords_2d": {
+      "theta": 111.555,
+      "phi": -134.7047
+    },
+    "coords_2d_projected": {
+      "x": -0.871931,
+      "y": -0.880964
+    },
+    "coords_3d": {
+      "x": -0.654257,
+      "y": -0.661036,
+      "z": -0.367395
+    },
+    "region": "parietal"
+  },
+  "P7": {
+    "system": "10-05",
+    "aliases": [
+      "P7",
+      "p7"
+    ],
+    "coords_2d": {
+      "theta": 91.381,
+      "phi": -134.6
+    },
+    "coords_2d_projected": {
+      "x": -0.712928,
+      "y": -0.722951
+    },
+    "coords_3d": {
+      "x": -0.70195,
+      "y": -0.711819,
+      "z": -0.024101
+    },
+    "region": "parietal"
+  },
+  "P5": {
+    "system": "10-05",
+    "aliases": [
+      "P5",
+      "p5"
+    ],
+    "coords_2d": {
+      "theta": 74.409,
+      "phi": -131.4055
+    },
+    "coords_2d_projected": {
+      "x": -0.54681,
+      "y": -0.620114
+    },
+    "coords_3d": {
+      "x": -0.637048,
+      "y": -0.722449,
+      "z": 0.268769
+    },
+    "region": "parietal"
+  },
+  "P3": {
+    "system": "10-05",
+    "aliases": [
+      "P3",
+      "p3"
+    ],
+    "coords_2d": {
+      "theta": 59.4979,
+      "phi": -123.9321
+    },
+    "coords_2d_projected": {
+      "x": -0.369026,
+      "y": -0.548505
+    },
+    "coords_3d": {
+      "x": -0.48096,
+      "y": -0.714878,
+      "z": 0.50757
+    },
+    "region": "parietal"
+  },
+  "P1": {
+    "system": "10-05",
+    "aliases": [
+      "P1",
+      "p1"
+    ],
+    "coords_2d": {
+      "theta": 48.5649,
+      "phi": -109.5663
+    },
+    "coords_2d_projected": {
+      "x": -0.180714,
+      "y": -0.50845
+    },
+    "coords_3d": {
+      "x": -0.251075,
+      "y": -0.706414,
+      "z": 0.661771
+    },
+    "region": "parietal"
+  },
+  "PZ": {
+    "system": "10-05",
+    "aliases": [
+      "PZ",
+      "Pz",
+      "pz"
+    ],
+    "coords_2d": {
+      "theta": 44.4753,
+      "phi": -89.7706
+    },
+    "coords_2d_projected": {
+      "x": 0.001978,
+      "y": -0.494166
+    },
+    "coords_3d": {
+      "x": 0.002804,
+      "y": -0.700597,
+      "z": 0.713552
+    },
+    "region": "parietal"
+  },
+  "P2": {
+    "system": "10-05",
+    "aliases": [
+      "P2",
+      "p2"
+    ],
+    "coords_2d": {
+      "theta": 48.4586,
+      "phi": -68.3676
+    },
+    "coords_2d_projected": {
+      "x": 0.198492,
+      "y": -0.500506
+    },
+    "coords_3d": {
+      "x": 0.275926,
+      "y": -0.69576,
+      "z": 0.663161
+    },
+    "region": "parietal"
+  },
+  "P4": {
+    "system": "10-05",
+    "aliases": [
+      "P4",
+      "p4"
+    ],
+    "coords_2d": {
+      "theta": 59.5682,
+      "phi": -54.6791
+    },
+    "coords_2d_projected": {
+      "x": 0.382663,
+      "y": -0.540037
+    },
+    "coords_3d": {
+      "x": 0.498504,
+      "y": -0.703519,
+      "z": 0.506513
+    },
+    "region": "parietal"
+  },
+  "P6": {
+    "system": "10-05",
+    "aliases": [
+      "P6",
+      "p6"
+    ],
+    "coords_2d": {
+      "theta": 74.5785,
+      "phi": -48.191
+    },
+    "coords_2d_projected": {
+      "x": 0.552419,
+      "y": -0.617652
+    },
+    "coords_3d": {
+      "x": 0.642647,
+      "y": -0.718535,
+      "z": 0.265919
+    },
+    "region": "parietal"
+  },
+  "P8": {
+    "system": "10-05",
+    "aliases": [
+      "P8",
+      "p8"
+    ],
+    "coords_2d": {
+      "theta": 91.4082,
+      "phi": -45.0049
+    },
+    "coords_2d_projected": {
+      "x": 0.718109,
+      "y": -0.718233
+    },
+    "coords_3d": {
+      "x": 0.706832,
+      "y": -0.706954,
+      "z": -0.024575
+    },
+    "region": "parietal"
+  },
+  "P10": {
+    "system": "10-05",
+    "aliases": [
+      "P10",
+      "p10"
+    ],
+    "coords_2d": {
+      "theta": 111.4607,
+      "phi": -45.1915
+    },
+    "coords_2d_projected": {
+      "x": 0.872786,
+      "y": -0.87864
+    },
+    "coords_3d": {
+      "x": 0.655879,
+      "y": -0.660278,
+      "z": -0.365863
+    },
+    "region": "parietal"
+  },
+  "PO9": {
+    "system": "10-05",
+    "aliases": [
+      "PO9",
+      "Po9",
+      "po9"
+    ],
+    "coords_2d": {
+      "theta": 107.5156,
+      "phi": -119.2512
+    },
+    "coords_2d_projected": {
+      "x": -0.583737,
+      "y": -1.042287
+    },
+    "coords_3d": {
+      "x": -0.465984,
+      "y": -0.832033,
+      "z": -0.300965
+    },
+    "region": "parietal"
+  },
+  "PO7": {
+    "system": "10-05",
+    "aliases": [
+      "PO7",
+      "Po7",
+      "po7"
+    ],
+    "coords_2d": {
+      "theta": 88.5706,
+      "phi": -119.3493
+    },
+    "coords_2d_projected": {
+      "x": -0.482347,
+      "y": -0.857804
+    },
+    "coords_3d": {
+      "x": -0.489979,
+      "y": -0.871377,
+      "z": 0.024946
+    },
+    "region": "parietal"
+  },
+  "PO5": {
+    "system": "10-05",
+    "aliases": [
+      "PO5"
+    ],
+    "coords_2d": {
+      "theta": 78.9415,
+      "phi": -115.9873
+    },
+    "coords_2d_projected": {
+      "x": -0.384332,
+      "y": -0.788443
+    },
+    "coords_3d": {
+      "x": -0.430035,
+      "y": -0.882201,
+      "z": 0.191811
+    },
+    "region": ""
+  },
+  "PO3": {
+    "system": "10-05",
+    "aliases": [
+      "PO3",
+      "Po3",
+      "po3"
+    ],
+    "coords_2d": {
+      "theta": 70.8879,
+      "phi": -109.9016
+    },
+    "coords_2d_projected": {
+      "x": -0.268118,
+      "y": -0.740604
+    },
+    "coords_3d": {
+      "x": -0.321642,
+      "y": -0.88845,
+      "z": 0.327418
+    },
+    "region": "parietal"
+  },
+  "PO1": {
+    "system": "10-05",
+    "aliases": [
+      "PO1"
+    ],
+    "coords_2d": {
+      "theta": 65.7946,
+      "phi": -100.5603
+    },
+    "coords_2d_projected": {
+      "x": -0.13398,
+      "y": -0.718669
+    },
+    "coords_3d": {
+      "x": -0.167158,
+      "y": -0.896633,
+      "z": 0.410008
+    },
+    "region": ""
+  },
+  "POZ": {
+    "system": "10-05",
+    "aliases": [
+      "POZ",
+      "POz",
+      "Poz",
+      "poz"
+    ],
+    "coords_2d": {
+      "theta": 63.6512,
+      "phi": -89.8791
+    },
+    "coords_2d_projected": {
+      "x": 0.001492,
+      "y": -0.707234
+    },
+    "coords_3d": {
+      "x": 0.001891,
+      "y": -0.896107,
+      "z": 0.443835
+    },
+    "region": "parietal"
+  },
+  "PO2": {
+    "system": "10-05",
+    "aliases": [
+      "PO2"
+    ],
+    "coords_2d": {
+      "theta": 65.9006,
+      "phi": -78.9506
+    },
+    "coords_2d_projected": {
+      "x": 0.140335,
+      "y": -0.718655
+    },
+    "coords_3d": {
+      "x": 0.17495,
+      "y": -0.895916,
+      "z": 0.408321
+    },
+    "region": ""
+  },
+  "PO4": {
+    "system": "10-05",
+    "aliases": [
+      "PO4",
+      "Po4",
+      "po4"
+    ],
+    "coords_2d": {
+      "theta": 71.2703,
+      "phi": -69.9621
+    },
+    "coords_2d_projected": {
+      "x": 0.271335,
+      "y": -0.743956
+    },
+    "coords_3d": {
+      "x": 0.324496,
+      "y": -0.889716,
+      "z": 0.321103
+    },
+    "region": "parietal"
+  },
+  "PO6": {
+    "system": "10-05",
+    "aliases": [
+      "PO6"
+    ],
+    "coords_2d": {
+      "theta": 78.9471,
+      "phi": -63.3905
+    },
+    "coords_2d_projected": {
+      "x": 0.3929,
+      "y": -0.784278
+    },
+    "coords_3d": {
+      "x": 0.439599,
+      "y": -0.877495,
+      "z": 0.191715
+    },
+    "region": ""
+  },
+  "PO8": {
+    "system": "10-05",
+    "aliases": [
+      "PO8",
+      "Po8",
+      "po8"
+    ],
+    "coords_2d": {
+      "theta": 88.6084,
+      "phi": -60.3079
+    },
+    "coords_2d_projected": {
+      "x": 0.48768,
+      "y": -0.855268
+    },
+    "coords_3d": {
+      "x": 0.495193,
+      "y": -0.868443,
+      "z": 0.024285
+    },
+    "region": "parietal"
+  },
+  "PO10": {
+    "system": "10-05",
+    "aliases": [
+      "PO10",
+      "Po10",
+      "po10"
+    ],
+    "coords_2d": {
+      "theta": 107.5394,
+      "phi": -60.726
+    },
+    "coords_2d_projected": {
+      "x": 0.584281,
+      "y": -1.042285
+    },
+    "coords_3d": {
+      "x": 0.466253,
+      "y": -0.831739,
+      "z": -0.301361
+    },
+    "region": "parietal"
+  },
+  "O1": {
+    "system": "10-05",
+    "aliases": [
+      "O1",
+      "o1"
+    ],
+    "coords_2d": {
+      "theta": 85.6513,
+      "phi": -104.6585
+    },
+    "coords_2d_projected": {
+      "x": -0.24083,
+      "y": -0.920705
+    },
+    "coords_3d": {
+      "x": -0.252329,
+      "y": -0.964666,
+      "z": 0.075827
+    },
+    "region": "occipital"
+  },
+  "OZ": {
+    "system": "10-05",
+    "aliases": [
+      "OZ",
+      "Oz",
+      "oz"
+    ],
+    "coords_2d": {
+      "theta": 82.7299,
+      "phi": -89.9463
+    },
+    "coords_2d_projected": {
+      "x": 0.000861,
+      "y": -0.919221
+    },
+    "coords_3d": {
+      "x": 0.000929,
+      "y": -0.99196,
+      "z": 0.126546
+    },
+    "region": "occipital"
+  },
+  "O2": {
+    "system": "10-05",
+    "aliases": [
+      "O2",
+      "o2"
+    ],
+    "coords_2d": {
+      "theta": 85.6639,
+      "phi": -75.0999
+    },
+    "coords_2d_projected": {
+      "x": 0.244746,
+      "y": -0.919817
+    },
+    "coords_3d": {
+      "x": 0.256398,
+      "y": -0.96361,
+      "z": 0.075607
+    },
+    "region": "occipital"
+  },
+  "I1": {
+    "system": "10-05",
+    "aliases": [
+      "I1",
+      "i1"
+    ],
+    "coords_2d": {
+      "theta": 103.8627,
+      "phi": -104.5884
+    },
+    "coords_2d_projected": {
+      "x": -0.290669,
+      "y": -1.116825
+    },
+    "coords_3d": {
+      "x": -0.244536,
+      "y": -0.939572,
+      "z": -0.239596
+    },
+    "region": "occipital"
+  },
+  "IZ": {
+    "system": "10-05",
+    "aliases": [
+      "IZ",
+      "Iz",
+      "iz"
+    ],
+    "coords_2d": {
+      "theta": 101.0146,
+      "phi": -89.9978
+    },
+    "coords_2d_projected": {
+      "x": 4.3e-05,
+      "y": -1.122384
+    },
+    "coords_3d": {
+      "x": 3.7e-05,
+      "y": -0.981579,
+      "z": -0.191059
+    },
+    "region": "occipital"
+  },
+  "I2": {
+    "system": "10-05",
+    "aliases": [
+      "I2",
+      "i2"
+    ],
+    "coords_2d": {
+      "theta": 103.917,
+      "phi": -75.4098
+    },
+    "coords_2d_projected": {
+      "x": 0.290856,
+      "y": -1.1174
+    },
+    "coords_3d": {
+      "x": 0.244509,
+      "y": -0.939344,
+      "z": -0.240517
+    },
+    "region": "occipital"
+  },
+  "AFP9H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP9H"
+    ],
+    "coords_2d": {
+      "theta": 107.9205,
+      "phi": 119.7129
+    },
+    "coords_2d_projected": {
+      "x": -0.594347,
+      "y": 1.041456
+    },
+    "coords_3d": {
+      "x": -0.471608,
+      "y": 0.826383,
+      "z": -0.307696
+    },
+    "region": ""
+  },
+  "AFP7H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP7H"
+    ],
+    "coords_2d": {
+      "theta": 93.2209,
+      "phi": 115.7424
+    },
+    "coords_2d_projected": {
+      "x": -0.449868,
+      "y": 0.932992
+    },
+    "coords_3d": {
+      "x": -0.433639,
+      "y": 0.899333,
+      "z": -0.056185
+    },
+    "region": ""
+  },
+  "AFP5H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP5H"
+    ],
+    "coords_2d": {
+      "theta": 88.2227,
+      "phi": 108.7466
+    },
+    "coords_2d_projected": {
+      "x": -0.315037,
+      "y": 0.928249
+    },
+    "coords_3d": {
+      "x": -0.321229,
+      "y": 0.946493,
+      "z": 0.031014
+    },
+    "region": ""
+  },
+  "AFP3H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP3H"
+    ],
+    "coords_2d": {
+      "theta": 83.3934,
+      "phi": 101.4559
+    },
+    "coords_2d_projected": {
+      "x": -0.184034,
+      "y": 0.908134
+    },
+    "coords_3d": {
+      "x": -0.197294,
+      "y": 0.97357,
+      "z": 0.115051
+    },
+    "region": ""
+  },
+  "AFP1H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP1H"
+    ],
+    "coords_2d": {
+      "theta": 79.4614,
+      "phi": 93.9059
+    },
+    "coords_2d_projected": {
+      "x": -0.060141,
+      "y": 0.880854
+    },
+    "coords_3d": {
+      "x": -0.066969,
+      "y": 0.980849,
+      "z": 0.182897
+    },
+    "region": ""
+  },
+  "AFP2H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP2H"
+    ],
+    "coords_2d": {
+      "theta": 79.3244,
+      "phi": 85.335
+    },
+    "coords_2d_projected": {
+      "x": 0.071683,
+      "y": 0.878462
+    },
+    "coords_3d": {
+      "x": 0.079923,
+      "y": 0.979436,
+      "z": 0.185249
+    },
+    "region": ""
+  },
+  "AFP4H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP4H"
+    ],
+    "coords_2d": {
+      "theta": 82.5631,
+      "phi": 77.5339
+    },
+    "coords_2d_projected": {
+      "x": 0.198025,
+      "y": 0.895739
+    },
+    "coords_3d": {
+      "x": 0.214047,
+      "y": 0.96821,
+      "z": 0.129435
+    },
+    "region": ""
+  },
+  "AFP6H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP6H"
+    ],
+    "coords_2d": {
+      "theta": 88.1548,
+      "phi": 70.9547
+    },
+    "coords_2d_projected": {
+      "x": 0.319625,
+      "y": 0.925881
+    },
+    "coords_3d": {
+      "x": 0.326146,
+      "y": 0.944771,
+      "z": 0.0322
+    },
+    "region": ""
+  },
+  "AFP8H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP8H"
+    ],
+    "coords_2d": {
+      "theta": 93.0134,
+      "phi": 64.0191
+    },
+    "coords_2d_projected": {
+      "x": 0.452739,
+      "y": 0.929038
+    },
+    "coords_3d": {
+      "x": 0.437466,
+      "y": 0.897697,
+      "z": -0.052569
+    },
+    "region": ""
+  },
+  "AFP10H": {
+    "system": "10-05",
+    "aliases": [
+      "AFP10H"
+    ],
+    "coords_2d": {
+      "theta": 107.7938,
+      "phi": 60.2077
+    },
+    "coords_2d_projected": {
+      "x": 0.595091,
+      "y": 1.03941
+    },
+    "coords_3d": {
+      "x": 0.473089,
+      "y": 0.826317,
+      "z": -0.305592
+    },
+    "region": ""
+  },
+  "AFF9H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF9H"
+    ],
+    "coords_2d": {
+      "theta": 110.0479,
+      "phi": 139.5873
+    },
+    "coords_2d_projected": {
+      "x": -0.931,
+      "y": 0.792697
+    },
+    "coords_3d": {
+      "x": -0.715259,
+      "y": 0.609006,
+      "z": -0.342806
+    },
+    "region": ""
+  },
+  "AFF7H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF7H"
+    ],
+    "coords_2d": {
+      "theta": 89.3952,
+      "phi": 136.2166
+    },
+    "coords_2d_projected": {
+      "x": -0.717109,
+      "y": 0.687285
+    },
+    "coords_3d": {
+      "x": -0.72192,
+      "y": 0.691896,
+      "z": 0.010555
+    },
+    "region": ""
+  },
+  "AFF5H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF5H"
+    ],
+    "coords_2d": {
+      "theta": 74.2272,
+      "phi": 128.4227
+    },
+    "coords_2d_projected": {
+      "x": -0.512546,
+      "y": 0.646145
+    },
+    "coords_3d": {
+      "x": -0.598059,
+      "y": 0.753948,
+      "z": 0.271824
+    },
+    "region": ""
+  },
+  "AFF3H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF3H"
+    ],
+    "coords_2d": {
+      "theta": 61.7077,
+      "phi": 116.6448
+    },
+    "coords_2d_projected": {
+      "x": -0.307482,
+      "y": 0.612829
+    },
+    "coords_3d": {
+      "x": -0.394887,
+      "y": 0.787031,
+      "z": 0.473969
+    },
+    "region": ""
+  },
+  "AFF1H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF1H"
+    ],
+    "coords_2d": {
+      "theta": 54.9137,
+      "phi": 99.1808
+    },
+    "coords_2d_projected": {
+      "x": -0.09735,
+      "y": 0.602336
+    },
+    "coords_3d": {
+      "x": -0.130558,
+      "y": 0.807804,
+      "z": 0.57481
+    },
+    "region": ""
+  },
+  "AFF2H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF2H"
+    ],
+    "coords_2d": {
+      "theta": 54.7704,
+      "phi": 79.28
+    },
+    "coords_2d_projected": {
+      "x": 0.113198,
+      "y": 0.597939
+    },
+    "coords_3d": {
+      "x": 0.151941,
+      "y": 0.802591,
+      "z": 0.576854
+    },
+    "region": ""
+  },
+  "AFF4H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF4H"
+    ],
+    "coords_2d": {
+      "theta": 62.1395,
+      "phi": 62.3791
+    },
+    "coords_2d_projected": {
+      "x": 0.320101,
+      "y": 0.611753
+    },
+    "coords_3d": {
+      "x": 0.40988,
+      "y": 0.783333,
+      "z": 0.46732
+    },
+    "region": ""
+  },
+  "AFF6H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF6H"
+    ],
+    "coords_2d": {
+      "theta": 74.6956,
+      "phi": 51.1578
+    },
+    "coords_2d_projected": {
+      "x": 0.520527,
+      "y": 0.64643
+    },
+    "coords_3d": {
+      "x": 0.604936,
+      "y": 0.751255,
+      "z": 0.263946
+    },
+    "region": ""
+  },
+  "AFF8H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF8H"
+    ],
+    "coords_2d": {
+      "theta": 89.585,
+      "phi": 43.6627
+    },
+    "coords_2d_projected": {
+      "x": 0.72008,
+      "y": 0.687228
+    },
+    "coords_3d": {
+      "x": 0.723398,
+      "y": 0.690394,
+      "z": 0.007244
+    },
+    "region": ""
+  },
+  "AFF10H": {
+    "system": "10-05",
+    "aliases": [
+      "AFF10H"
+    ],
+    "coords_2d": {
+      "theta": 109.8392,
+      "phi": 40.3209
+    },
+    "coords_2d_projected": {
+      "x": 0.930499,
+      "y": 0.789705
+    },
+    "coords_3d": {
+      "x": 0.717181,
+      "y": 0.608664,
+      "z": -0.339382
+    },
+    "region": ""
+  },
+  "FFT9H": {
+    "system": "10-05",
+    "aliases": [
+      "FFT9H"
+    ],
+    "coords_2d": {
+      "theta": 110.4293,
+      "phi": 160.4471
+    },
+    "coords_2d_projected": {
+      "x": -1.156235,
+      "y": 0.410647
+    },
+    "coords_3d": {
+      "x": -0.883063,
+      "y": 0.313628,
+      "z": -0.349051
+    },
+    "region": ""
+  },
+  "FFT7H": {
+    "system": "10-05",
+    "aliases": [
+      "FFT7H"
+    ],
+    "coords_2d": {
+      "theta": 86.5681,
+      "phi": 157.2108
+    },
+    "coords_2d_projected": {
+      "x": -0.886781,
+      "y": 0.372571
+    },
+    "coords_3d": {
+      "x": -0.920283,
+      "y": 0.386647,
+      "z": 0.059862
+    },
+    "region": ""
+  },
+  "FFC5H": {
+    "system": "10-05",
+    "aliases": [
+      "FFC5H"
+    ],
+    "coords_2d": {
+      "theta": 64.1856,
+      "phi": 150.8214
+    },
+    "coords_2d_projected": {
+      "x": -0.622675,
+      "y": 0.347695
+    },
+    "coords_3d": {
+      "x": -0.785977,
+      "y": 0.438882,
+      "z": 0.435458
+    },
+    "region": ""
+  },
+  "FFC3H": {
+    "system": "10-05",
+    "aliases": [
+      "FFC3H"
+    ],
+    "coords_2d": {
+      "theta": 44.3381,
+      "phi": 137.4523
+    },
+    "coords_2d_projected": {
+      "x": -0.362939,
+      "y": 0.333129
+    },
+    "coords_3d": {
+      "x": -0.514883,
+      "y": 0.472593,
+      "z": 0.715228
+    },
+    "region": ""
+  },
+  "FFC1H": {
+    "system": "10-05",
+    "aliases": [
+      "FFC1H"
+    ],
+    "coords_2d": {
+      "theta": 30.7981,
+      "phi": 109.4568
+    },
+    "coords_2d_projected": {
+      "x": -0.113986,
+      "y": 0.322659
+    },
+    "coords_3d": {
+      "x": -0.17055,
+      "y": 0.482775,
+      "z": 0.858977
+    },
+    "region": ""
+  },
+  "FFC2H": {
+    "system": "10-05",
+    "aliases": [
+      "FFC2H"
+    ],
+    "coords_2d": {
+      "theta": 31.3757,
+      "phi": 68.2316
+    },
+    "coords_2d_projected": {
+      "x": 0.129287,
+      "y": 0.323759
+    },
+    "coords_3d": {
+      "x": 0.193085,
+      "y": 0.48352,
+      "z": 0.853772
+    },
+    "region": ""
+  },
+  "FFC4H": {
+    "system": "10-05",
+    "aliases": [
+      "FFC4H"
+    ],
+    "coords_2d": {
+      "theta": 45.5984,
+      "phi": 42.2313
+    },
+    "coords_2d_projected": {
+      "x": 0.375142,
+      "y": 0.340531
+    },
+    "coords_3d": {
+      "x": 0.529008,
+      "y": 0.480202,
+      "z": 0.699684
+    },
+    "region": ""
+  },
+  "FFC6H": {
+    "system": "10-05",
+    "aliases": [
+      "FFC6H"
+    ],
+    "coords_2d": {
+      "theta": 65.3848,
+      "phi": 29.3838
+    },
+    "coords_2d_projected": {
+      "x": 0.633035,
+      "y": 0.356462
+    },
+    "coords_3d": {
+      "x": 0.792168,
+      "y": 0.44607,
+      "z": 0.416523
+    },
+    "region": ""
+  },
+  "FFT8H": {
+    "system": "10-05",
+    "aliases": [
+      "FFT8H"
+    ],
+    "coords_2d": {
+      "theta": 86.9715,
+      "phi": 22.9067
+    },
+    "coords_2d_projected": {
+      "x": 0.890144,
+      "y": 0.376134
+    },
+    "coords_3d": {
+      "x": 0.919853,
+      "y": 0.388688,
+      "z": 0.052832
+    },
+    "region": ""
+  },
+  "FFT10H": {
+    "system": "10-05",
+    "aliases": [
+      "FFT10H"
+    ],
+    "coords_2d": {
+      "theta": 110.2334,
+      "phi": 19.5952
+    },
+    "coords_2d_projected": {
+      "x": 1.153882,
+      "y": 0.410769
+    },
+    "coords_3d": {
+      "x": 0.883951,
+      "y": 0.314677,
+      "z": -0.345846
+    },
+    "region": ""
+  },
+  "FTT9H": {
+    "system": "10-05",
+    "aliases": [
+      "FTT9H"
+    ],
+    "coords_2d": {
+      "theta": 109.4979,
+      "phi": -178.7425
+    },
+    "coords_2d_projected": {
+      "x": -1.216351,
+      "y": -0.026701
+    },
+    "coords_3d": {
+      "x": -0.942426,
+      "y": -0.020688,
+      "z": -0.333773
+    },
+    "region": ""
+  },
+  "FTT7H": {
+    "system": "10-05",
+    "aliases": [
+      "FTT7H"
+    ],
+    "coords_2d": {
+      "theta": 84.0532,
+      "phi": 179.4251
+    },
+    "coords_2d_projected": {
+      "x": -0.933877,
+      "y": 0.00937
+    },
+    "coords_3d": {
+      "x": -0.994568,
+      "y": 0.009979,
+      "z": 0.103605
+    },
+    "region": ""
+  },
+  "FCC5H": {
+    "system": "10-05",
+    "aliases": [
+      "FCC5H"
+    ],
+    "coords_2d": {
+      "theta": 58.8017,
+      "phi": 176.7026
+    },
+    "coords_2d_projected": {
+      "x": -0.652271,
+      "y": 0.03758
+    },
+    "coords_3d": {
+      "x": -0.853964,
+      "y": 0.0492,
+      "z": 0.518001
+    },
+    "region": ""
+  },
+  "FCC3H": {
+    "system": "10-05",
+    "aliases": [
+      "FCC3H"
+    ],
+    "coords_2d": {
+      "theta": 34.727,
+      "phi": 171.9973
+    },
+    "coords_2d_projected": {
+      "x": -0.382098,
+      "y": 0.053719
+    },
+    "coords_3d": {
+      "x": -0.564119,
+      "y": 0.079309,
+      "z": 0.821876
+    },
+    "region": ""
+  },
+  "FCC1H": {
+    "system": "10-05",
+    "aliases": [
+      "FCC1H"
+    ],
+    "coords_2d": {
+      "theta": 12.4111,
+      "phi": 153.4737
+    },
+    "coords_2d_projected": {
+      "x": -0.123384,
+      "y": 0.061588
+    },
+    "coords_3d": {
+      "x": -0.192299,
+      "y": 0.095987,
+      "z": 0.976631
+    },
+    "region": ""
+  },
+  "FCC2H": {
+    "system": "10-05",
+    "aliases": [
+      "FCC2H"
+    ],
+    "coords_2d": {
+      "theta": 12.8817,
+      "phi": 26.2087
+    },
+    "coords_2d_projected": {
+      "x": 0.128415,
+      "y": 0.063212
+    },
+    "coords_3d": {
+      "x": 0.200019,
+      "y": 0.09846,
+      "z": 0.974832
+    },
+    "region": ""
+  },
+  "FCC4H": {
+    "system": "10-05",
+    "aliases": [
+      "FCC4H"
+    ],
+    "coords_2d": {
+      "theta": 35.5185,
+      "phi": 8.547
+    },
+    "coords_2d_projected": {
+      "x": 0.390267,
+      "y": 0.058653
+    },
+    "coords_3d": {
+      "x": 0.574513,
+      "y": 0.086343,
+      "z": 0.813928
+    },
+    "region": ""
+  },
+  "FCC6H": {
+    "system": "10-05",
+    "aliases": [
+      "FCC6H"
+    ],
+    "coords_2d": {
+      "theta": 59.5642,
+      "phi": 3.9639
+    },
+    "coords_2d_projected": {
+      "x": 0.660241,
+      "y": 0.04575
+    },
+    "coords_3d": {
+      "x": 0.860135,
+      "y": 0.059601,
+      "z": 0.506573
+    },
+    "region": ""
+  },
+  "FTT8H": {
+    "system": "10-05",
+    "aliases": [
+      "FTT8H"
+    ],
+    "coords_2d": {
+      "theta": 84.2151,
+      "phi": 1.3287
+    },
+    "coords_2d_projected": {
+      "x": 0.935472,
+      "y": 0.021697
+    },
+    "coords_3d": {
+      "x": 0.99464,
+      "y": 0.02307,
+      "z": 0.100794
+    },
+    "region": ""
+  },
+  "FTT10H": {
+    "system": "10-05",
+    "aliases": [
+      "FTT10H"
+    ],
+    "coords_2d": {
+      "theta": 109.4041,
+      "phi": -1.2314
+    },
+    "coords_2d_projected": {
+      "x": 1.21532,
+      "y": -0.026124
+    },
+    "coords_3d": {
+      "x": 0.942981,
+      "y": -0.02027,
+      "z": -0.332229
+    },
+    "region": ""
+  },
+  "TTP9H": {
+    "system": "10-05",
+    "aliases": [
+      "TTP9H"
+    ],
+    "coords_2d": {
+      "theta": 106.7126,
+      "phi": -159.6749
+    },
+    "coords_2d_projected": {
+      "x": -1.111871,
+      "y": -0.411848
+    },
+    "coords_3d": {
+      "x": -0.898126,
+      "y": -0.332675,
+      "z": -0.287572
+    },
+    "region": ""
+  },
+  "TTP7H": {
+    "system": "10-05",
+    "aliases": [
+      "TTP7H"
+    ],
+    "coords_2d": {
+      "theta": 83.0037,
+      "phi": -160.3048
+    },
+    "coords_2d_projected": {
+      "x": -0.868309,
+      "y": -0.310818
+    },
+    "coords_3d": {
+      "x": -0.934488,
+      "y": -0.334507,
+      "z": 0.121806
+    },
+    "region": ""
+  },
+  "CCP5H": {
+    "system": "10-05",
+    "aliases": [
+      "CCP5H"
+    ],
+    "coords_2d": {
+      "theta": 59.0237,
+      "phi": -158.7385
+    },
+    "coords_2d_projected": {
+      "x": -0.611181,
+      "y": -0.237816
+    },
+    "coords_3d": {
+      "x": -0.799023,
+      "y": -0.310907,
+      "z": 0.514684
+    },
+    "region": ""
+  },
+  "CCP3H": {
+    "system": "10-05",
+    "aliases": [
+      "CCP3H"
+    ],
+    "coords_2d": {
+      "theta": 36.9059,
+      "phi": -151.3596
+    },
+    "coords_2d_projected": {
+      "x": -0.359892,
+      "y": -0.196549
+    },
+    "coords_3d": {
+      "x": -0.527029,
+      "y": -0.287828,
+      "z": 0.799622
+    },
+    "region": ""
+  },
+  "CCP1H": {
+    "system": "10-05",
+    "aliases": [
+      "CCP1H"
+    ],
+    "coords_2d": {
+      "theta": 18.9631,
+      "phi": -122.9454
+    },
+    "coords_2d_projected": {
+      "x": -0.114588,
+      "y": -0.176818
+    },
+    "coords_3d": {
+      "x": -0.176726,
+      "y": -0.272702,
+      "z": 0.945728
+    },
+    "region": ""
+  },
+  "CCP2H": {
+    "system": "10-05",
+    "aliases": [
+      "CCP2H"
+    ],
+    "coords_2d": {
+      "theta": 19.4446,
+      "phi": -54.3088
+    },
+    "coords_2d_projected": {
+      "x": 0.126048,
+      "y": -0.175471
+    },
+    "coords_3d": {
+      "x": 0.194217,
+      "y": -0.270369,
+      "z": 0.942964
+    },
+    "region": ""
+  },
+  "CCP4H": {
+    "system": "10-05",
+    "aliases": [
+      "CCP4H"
+    ],
+    "coords_2d": {
+      "theta": 37.6095,
+      "phi": -27.2506
+    },
+    "coords_2d_projected": {
+      "x": 0.371503,
+      "y": -0.191341
+    },
+    "coords_3d": {
+      "x": 0.542543,
+      "y": -0.279435,
+      "z": 0.792189
+    },
+    "region": ""
+  },
+  "CCP6H": {
+    "system": "10-05",
+    "aliases": [
+      "CCP6H"
+    ],
+    "coords_2d": {
+      "theta": 59.4714,
+      "phi": -20.1475
+    },
+    "coords_2d_projected": {
+      "x": 0.620359,
+      "y": -0.227602
+    },
+    "coords_3d": {
+      "x": 0.808667,
+      "y": -0.29669,
+      "z": 0.507969
+    },
+    "region": ""
+  },
+  "TTP8H": {
+    "system": "10-05",
+    "aliases": [
+      "TTP8H"
+    ],
+    "coords_2d": {
+      "theta": 82.9555,
+      "phi": -19.1239
+    },
+    "coords_2d_projected": {
+      "x": 0.87086,
+      "y": -0.301969
+    },
+    "coords_3d": {
+      "x": 0.93768,
+      "y": -0.325139,
+      "z": 0.12264
+    },
+    "region": ""
+  },
+  "TTP10H": {
+    "system": "10-05",
+    "aliases": [
+      "TTP10H"
+    ],
+    "coords_2d": {
+      "theta": 106.5345,
+      "phi": -20.0088
+    },
+    "coords_2d_projected": {
+      "x": 1.112267,
+      "y": -0.405026
+    },
+    "coords_3d": {
+      "x": 0.900784,
+      "y": -0.328016,
+      "z": -0.284592
+    },
+    "region": ""
+  },
+  "TPP9H": {
+    "system": "10-05",
+    "aliases": [
+      "TPP9H"
+    ],
+    "coords_2d": {
+      "theta": 103.5312,
+      "phi": -142.1408
+    },
+    "coords_2d_projected": {
+      "x": -0.908223,
+      "y": -0.705994
+    },
+    "coords_3d": {
+      "x": -0.767607,
+      "y": -0.596688,
+      "z": -0.233974
+    },
+    "region": ""
+  },
+  "TPP7H": {
+    "system": "10-05",
+    "aliases": [
+      "TPP7H"
+    ],
+    "coords_2d": {
+      "theta": 82.5035,
+      "phi": -141.5744
+    },
+    "coords_2d_projected": {
+      "x": -0.718162,
+      "y": -0.56973
+    },
+    "coords_3d": {
+      "x": -0.77672,
+      "y": -0.616185,
+      "z": 0.130466
+    },
+    "region": ""
+  },
+  "CPP5H": {
+    "system": "10-05",
+    "aliases": [
+      "CPP5H"
+    ],
+    "coords_2d": {
+      "theta": 63.0071,
+      "phi": -137.2456
+    },
+    "coords_2d_projected": {
+      "x": -0.514048,
+      "y": -0.475254
+    },
+    "coords_3d": {
+      "x": -0.654281,
+      "y": -0.604904,
+      "z": 0.45388
+    },
+    "region": ""
+  },
+  "CPP3H": {
+    "system": "10-05",
+    "aliases": [
+      "CPP3H"
+    ],
+    "coords_2d": {
+      "theta": 46.7033,
+      "phi": -125.9499
+    },
+    "coords_2d_projected": {
+      "x": -0.30465,
+      "y": -0.420087
+    },
+    "coords_3d": {
+      "x": -0.427282,
+      "y": -0.589187,
+      "z": 0.685776
+    },
+    "region": ""
+  },
+  "CPP1H": {
+    "system": "10-05",
+    "aliases": [
+      "CPP1H"
+    ],
+    "coords_2d": {
+      "theta": 36.5092,
+      "phi": -103.5587
+    },
+    "coords_2d_projected": {
+      "x": -0.095103,
+      "y": -0.394353
+    },
+    "coords_3d": {
+      "x": -0.139481,
+      "y": -0.578371,
+      "z": 0.803761
+    },
+    "region": ""
+  },
+  "CPP2H": {
+    "system": "10-05",
+    "aliases": [
+      "CPP2H"
+    ],
+    "coords_2d": {
+      "theta": 36.5133,
+      "phi": -73.5083
+    },
+    "coords_2d_projected": {
+      "x": 0.11517,
+      "y": -0.389013
+    },
+    "coords_3d": {
+      "x": 0.168909,
+      "y": -0.570531,
+      "z": 0.803719
+    },
+    "region": ""
+  },
+  "CPP4H": {
+    "system": "10-05",
+    "aliases": [
+      "CPP4H"
+    ],
+    "coords_2d": {
+      "theta": 47.1297,
+      "phi": -51.8377
+    },
+    "coords_2d_projected": {
+      "x": 0.323567,
+      "y": -0.411738
+    },
+    "coords_3d": {
+      "x": 0.45285,
+      "y": -0.576249,
+      "z": 0.680341
+    },
+    "region": ""
+  },
+  "CPP6H": {
+    "system": "10-05",
+    "aliases": [
+      "CPP6H"
+    ],
+    "coords_2d": {
+      "theta": 63.4562,
+      "phi": -41.375
+    },
+    "coords_2d_projected": {
+      "x": 0.529083,
+      "y": -0.46604
+    },
+    "coords_3d": {
+      "x": 0.671302,
+      "y": -0.591312,
+      "z": 0.446881
+    },
+    "region": ""
+  },
+  "TPP8H": {
+    "system": "10-05",
+    "aliases": [
+      "TPP8H"
+    ],
+    "coords_2d": {
+      "theta": 82.581,
+      "phi": -37.5835
+    },
+    "coords_2d_projected": {
+      "x": 0.72714,
+      "y": -0.559639
+    },
+    "coords_3d": {
+      "x": 0.785831,
+      "y": -0.604811,
+      "z": 0.129124
+    },
+    "region": ""
+  },
+  "TPP10H": {
+    "system": "10-05",
+    "aliases": [
+      "TPP10H"
+    ],
+    "coords_2d": {
+      "theta": 103.4282,
+      "phi": -37.6874
+    },
+    "coords_2d_projected": {
+      "x": 0.90943,
+      "y": -0.702569
+    },
+    "coords_3d": {
+      "x": 0.769723,
+      "y": -0.59464,
+      "z": -0.232226
+    },
+    "region": ""
+  },
+  "PPO9H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO9H"
+    ],
+    "coords_2d": {
+      "theta": 99.9052,
+      "phi": -126.3881
+    },
+    "coords_2d_projected": {
+      "x": -0.658544,
+      "y": -0.893616
+    },
+    "coords_3d": {
+      "x": -0.584408,
+      "y": -0.793017,
+      "z": -0.172019
+    },
+    "region": ""
+  },
+  "PPO7H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO7H"
+    ],
+    "coords_2d": {
+      "theta": 83.1488,
+      "phi": -125.7355
+    },
+    "coords_2d_projected": {
+      "x": -0.539584,
+      "y": -0.74993
+    },
+    "coords_3d": {
+      "x": -0.579873,
+      "y": -0.805926,
+      "z": 0.119292
+    },
+    "region": ""
+  },
+  "PPO5H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO5H"
+    ],
+    "coords_2d": {
+      "theta": 70.4061,
+      "phi": -120.997
+    },
+    "coords_2d_projected": {
+      "x": -0.402874,
+      "y": -0.670574
+    },
+    "coords_3d": {
+      "x": -0.485172,
+      "y": -0.807557,
+      "z": 0.335352
+    },
+    "region": ""
+  },
+  "PPO3H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO3H"
+    ],
+    "coords_2d": {
+      "theta": 60.5845,
+      "phi": -111.3802
+    },
+    "coords_2d_projected": {
+      "x": -0.245405,
+      "y": -0.626835
+    },
+    "coords_3d": {
+      "x": -0.317558,
+      "y": -0.811135,
+      "z": 0.491139
+    },
+    "region": ""
+  },
+  "PPO1H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO1H"
+    ],
+    "coords_2d": {
+      "theta": 54.9516,
+      "phi": -97.4121
+    },
+    "coords_2d_projected": {
+      "x": -0.078767,
+      "y": -0.605472
+    },
+    "coords_3d": {
+      "x": -0.105612,
+      "y": -0.811827,
+      "z": 0.574268
+    },
+    "region": ""
+  },
+  "PPO2H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO2H"
+    ],
+    "coords_2d": {
+      "theta": 54.4602,
+      "phi": -81.4581
+    },
+    "coords_2d_projected": {
+      "x": 0.08988,
+      "y": -0.598401
+    },
+    "coords_3d": {
+      "x": 0.120863,
+      "y": -0.804685,
+      "z": 0.581269
+    },
+    "region": ""
+  },
+  "PPO4H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO4H"
+    ],
+    "coords_2d": {
+      "theta": 60.2144,
+      "phi": -67.583
+    },
+    "coords_2d_projected": {
+      "x": 0.255138,
+      "y": -0.618491
+    },
+    "coords_3d": {
+      "x": 0.330965,
+      "y": -0.802307,
+      "z": 0.496755
+    },
+    "region": ""
+  },
+  "PPO6H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO6H"
+    ],
+    "coords_2d": {
+      "theta": 70.5654,
+      "phi": -58.6503
+    },
+    "coords_2d_projected": {
+      "x": 0.407915,
+      "y": -0.669593
+    },
+    "coords_3d": {
+      "x": 0.490617,
+      "y": -0.805348,
+      "z": 0.332731
+    },
+    "region": ""
+  },
+  "PPO8H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO8H"
+    ],
+    "coords_2d": {
+      "theta": 83.1907,
+      "phi": -54.1134
+    },
+    "coords_2d_projected": {
+      "x": 0.541834,
+      "y": -0.748881
+    },
+    "coords_3d": {
+      "x": 0.582049,
+      "y": -0.804464,
+      "z": 0.118565
+    },
+    "region": ""
+  },
+  "PPO10H": {
+    "system": "10-05",
+    "aliases": [
+      "PPO10H"
+    ],
+    "coords_2d": {
+      "theta": 99.8409,
+      "phi": -53.4829
+    },
+    "coords_2d_projected": {
+      "x": 0.660129,
+      "y": -0.891556
+    },
+    "coords_3d": {
+      "x": 0.586307,
+      "y": -0.791854,
+      "z": -0.170913
+    },
+    "region": ""
+  },
+  "POO9H": {
+    "system": "10-05",
+    "aliases": [
+      "POO9H"
+    ],
+    "coords_2d": {
+      "theta": 96.4536,
+      "phi": -111.6336
+    },
+    "coords_2d_projected": {
+      "x": -0.395105,
+      "y": -0.996216
+    },
+    "coords_3d": {
+      "x": -0.366333,
+      "y": -0.92367,
+      "z": -0.112398
+    },
+    "region": ""
+  },
+  "POO7H": {
+    "system": "10-05",
+    "aliases": [
+      "POO7H"
+    ],
+    "coords_2d": {
+      "theta": 83.9814,
+      "phi": -110.5312
+    },
+    "coords_2d_projected": {
+      "x": -0.327264,
+      "y": -0.873856
+    },
+    "coords_3d": {
+      "x": -0.348784,
+      "y": -0.931319,
+      "z": 0.104852
+    },
+    "region": ""
+  },
+  "POO5H": {
+    "system": "10-05",
+    "aliases": [
+      "POO5H"
+    ],
+    "coords_2d": {
+      "theta": 78.4593,
+      "phi": -106.4444
+    },
+    "coords_2d_projected": {
+      "x": -0.246784,
+      "y": -0.83611
+    },
+    "coords_3d": {
+      "x": -0.277361,
+      "y": -0.939705,
+      "z": 0.200064
+    },
+    "region": ""
+  },
+  "POO3H": {
+    "system": "10-05",
+    "aliases": [
+      "POO3H"
+    ],
+    "coords_2d": {
+      "theta": 74.9576,
+      "phi": -100.3327
+    },
+    "coords_2d_projected": {
+      "x": -0.149386,
+      "y": -0.819355
+    },
+    "coords_3d": {
+      "x": -0.173218,
+      "y": -0.950072,
+      "z": 0.259534
+    },
+    "region": ""
+  },
+  "POO1H": {
+    "system": "10-05",
+    "aliases": [
+      "POO1H"
+    ],
+    "coords_2d": {
+      "theta": 73.365,
+      "phi": -93.6237
+    },
+    "coords_2d_projected": {
+      "x": -0.051521,
+      "y": -0.813536
+    },
+    "coords_3d": {
+      "x": -0.060558,
+      "y": -0.956232,
+      "z": 0.286274
+    },
+    "region": ""
+  },
+  "POO2H": {
+    "system": "10-05",
+    "aliases": [
+      "POO2H"
+    ],
+    "coords_2d": {
+      "theta": 73.8939,
+      "phi": -86.4336
+    },
+    "coords_2d_projected": {
+      "x": 0.051073,
+      "y": -0.819453
+    },
+    "coords_3d": {
+      "x": 0.059763,
+      "y": -0.958889,
+      "z": 0.277417
+    },
+    "region": ""
+  },
+  "POO4H": {
+    "system": "10-05",
+    "aliases": [
+      "POO4H"
+    ],
+    "coords_2d": {
+      "theta": 75.3585,
+      "phi": -79.4453
+    },
+    "coords_2d_projected": {
+      "x": 0.153375,
+      "y": -0.823149
+    },
+    "coords_3d": {
+      "x": 0.177226,
+      "y": -0.951156,
+      "z": 0.252771
+    },
+    "region": ""
+  },
+  "POO6H": {
+    "system": "10-05",
+    "aliases": [
+      "POO6H"
+    ],
+    "coords_2d": {
+      "theta": 78.8519,
+      "phi": -73.4465
+    },
+    "coords_2d_projected": {
+      "x": 0.249619,
+      "y": -0.83982
+    },
+    "coords_3d": {
+      "x": 0.279534,
+      "y": -0.940467,
+      "z": 0.193346
+    },
+    "region": ""
+  },
+  "POO8H": {
+    "system": "10-05",
+    "aliases": [
+      "POO8H"
+    ],
+    "coords_2d": {
+      "theta": 83.967,
+      "phi": -69.0326
+    },
+    "coords_2d_projected": {
+      "x": 0.333851,
+      "y": -0.87119
+    },
+    "coords_3d": {
+      "x": 0.355856,
+      "y": -0.928612,
+      "z": 0.1051
+    },
+    "region": ""
+  },
+  "POO10H": {
+    "system": "10-05",
+    "aliases": [
+      "POO10H"
+    ],
+    "coords_2d": {
+      "theta": 96.3886,
+      "phi": -68.0883
+    },
+    "coords_2d_projected": {
+      "x": 0.399667,
+      "y": -0.993617
+    },
+    "coords_3d": {
+      "x": 0.370859,
+      "y": -0.921999,
+      "z": -0.111272
+    },
+    "region": ""
+  },
+  "OI1H": {
+    "system": "10-05",
+    "aliases": [
+      "OI1H"
+    ],
+    "coords_2d": {
+      "theta": 93.3304,
+      "phi": -97.1738
+    },
+    "coords_2d_projected": {
+      "x": -0.1295,
+      "y": -1.028886
+    },
+    "coords_3d": {
+      "x": -0.124669,
+      "y": -0.990496,
+      "z": -0.058093
+    },
+    "region": ""
+  },
+  "OI2H": {
+    "system": "10-05",
+    "aliases": [
+      "OI2H"
+    ],
+    "coords_2d": {
+      "theta": 93.3349,
+      "phi": -82.7114
+    },
+    "coords_2d_projected": {
+      "x": 0.131568,
+      "y": -1.028675
+    },
+    "coords_3d": {
+      "x": 0.126653,
+      "y": -0.99024,
+      "z": -0.058172
+    },
+    "region": ""
+  },
+  "FP1H": {
+    "system": "10-05",
+    "aliases": [
+      "FP1H"
+    ],
+    "coords_2d": {
+      "theta": 92.8965,
+      "phi": 99.6357
+    },
+    "coords_2d_projected": {
+      "x": -0.172771,
+      "y": 1.017621
+    },
+    "coords_3d": {
+      "x": -0.16717,
+      "y": 0.984632,
+      "z": -0.050532
+    },
+    "region": ""
+  },
+  "FP2H": {
+    "system": "10-05",
+    "aliases": [
+      "FP2H"
+    ],
+    "coords_2d": {
+      "theta": 92.9146,
+      "phi": 80.2339
+    },
+    "coords_2d_projected": {
+      "x": 0.17512,
+      "y": 1.017424
+    },
+    "coords_3d": {
+      "x": 0.169407,
+      "y": 0.984234,
+      "z": -0.050848
+    },
+    "region": ""
+  },
+  "AF9H": {
+    "system": "10-05",
+    "aliases": [
+      "AF9H"
+    ],
+    "coords_2d": {
+      "theta": 109.0296,
+      "phi": 129.5426
+    },
+    "coords_2d_projected": {
+      "x": -0.771265,
+      "y": 0.934204
+    },
+    "coords_3d": {
+      "x": -0.601859,
+      "y": 0.729008,
+      "z": -0.326057
+    },
+    "region": ""
+  },
+  "AF7H": {
+    "system": "10-05",
+    "aliases": [
+      "AF7H"
+    ],
+    "coords_2d": {
+      "theta": 91.1505,
+      "phi": 125.8463
+    },
+    "coords_2d_projected": {
+      "x": -0.593099,
+      "y": 0.820953
+    },
+    "coords_3d": {
+      "x": -0.585494,
+      "y": 0.810428,
+      "z": -0.020079
+    },
+    "region": ""
+  },
+  "AF5H": {
+    "system": "10-05",
+    "aliases": [
+      "AF5H"
+    ],
+    "coords_2d": {
+      "theta": 80.8281,
+      "phi": 117.9004
+    },
+    "coords_2d_projected": {
+      "x": -0.420248,
+      "y": 0.793699
+    },
+    "coords_3d": {
+      "x": -0.461953,
+      "y": 0.872463,
+      "z": 0.159397
+    },
+    "region": ""
+  },
+  "AF3H": {
+    "system": "10-05",
+    "aliases": [
+      "AF3H"
+    ],
+    "coords_2d": {
+      "theta": 71.1856,
+      "phi": 109.0761
+    },
+    "coords_2d_projected": {
+      "x": -0.258502,
+      "y": 0.747517
+    },
+    "coords_3d": {
+      "x": -0.309361,
+      "y": 0.894588,
+      "z": 0.322503
+    },
+    "region": ""
+  },
+  "AF1H": {
+    "system": "10-05",
+    "aliases": [
+      "AF1H"
+    ],
+    "coords_2d": {
+      "theta": 66.5847,
+      "phi": 96.5098
+    },
+    "coords_2d_projected": {
+      "x": -0.083876,
+      "y": 0.73506
+    },
+    "coords_3d": {
+      "x": -0.104036,
+      "y": 0.911732,
+      "z": 0.397393
+    },
+    "region": ""
+  },
+  "AF2H": {
+    "system": "10-05",
+    "aliases": [
+      "AF2H"
+    ],
+    "coords_2d": {
+      "theta": 66.5569,
+      "phi": 82.6141
+    },
+    "coords_2d_projected": {
+      "x": 0.095067,
+      "y": 0.733385
+    },
+    "coords_3d": {
+      "x": 0.11794,
+      "y": 0.909843,
+      "z": 0.397838
+    },
+    "region": ""
+  },
+  "AF4H": {
+    "system": "10-05",
+    "aliases": [
+      "AF4H"
+    ],
+    "coords_2d": {
+      "theta": 71.3382,
+      "phi": 70.1811
+    },
+    "coords_2d_projected": {
+      "x": 0.268745,
+      "y": 0.745697
+    },
+    "coords_3d": {
+      "x": 0.321222,
+      "y": 0.891307,
+      "z": 0.319982
+    },
+    "region": ""
+  },
+  "AF6H": {
+    "system": "10-05",
+    "aliases": [
+      "AF6H"
+    ],
+    "coords_2d": {
+      "theta": 80.8549,
+      "phi": 61.6071
+    },
+    "coords_2d_projected": {
+      "x": 0.427197,
+      "y": 0.790318
+    },
+    "coords_3d": {
+      "x": 0.469471,
+      "y": 0.868525,
+      "z": 0.158936
+    },
+    "region": ""
+  },
+  "AF8H": {
+    "system": "10-05",
+    "aliases": [
+      "AF8H"
+    ],
+    "coords_2d": {
+      "theta": 91.2399,
+      "phi": 54.0891
+    },
+    "coords_2d_projected": {
+      "x": 0.594607,
+      "y": 0.821088
+    },
+    "coords_3d": {
+      "x": 0.58639,
+      "y": 0.80974,
+      "z": -0.021639
+    },
+    "region": ""
+  },
+  "AF10H": {
+    "system": "10-05",
+    "aliases": [
+      "AF10H"
+    ],
+    "coords_2d": {
+      "theta": 108.8627,
+      "phi": 50.3057
+    },
+    "coords_2d_projected": {
+      "x": 0.772552,
+      "y": 0.930731
+    },
+    "coords_3d": {
+      "x": 0.604391,
+      "y": 0.72814,
+      "z": -0.323301
+    },
+    "region": ""
+  },
+  "F9H": {
+    "system": "10-05",
+    "aliases": [
+      "F9H"
+    ],
+    "coords_2d": {
+      "theta": 110.5081,
+      "phi": 150.0997
+    },
+    "coords_2d_projected": {
+      "x": -1.064431,
+      "y": 0.612082
+    },
+    "coords_3d": {
+      "x": -0.811953,
+      "y": 0.466899,
+      "z": -0.350339
+    },
+    "region": ""
+  },
+  "F7H": {
+    "system": "10-05",
+    "aliases": [
+      "F7H"
+    ],
+    "coords_2d": {
+      "theta": 87.9075,
+      "phi": 146.5534
+    },
+    "coords_2d_projected": {
+      "x": -0.815,
+      "y": 0.538345
+    },
+    "coords_3d": {
+      "x": -0.833843,
+      "y": 0.550792,
+      "z": 0.036513
+    },
+    "region": ""
+  },
+  "F5H": {
+    "system": "10-05",
+    "aliases": [
+      "F5H"
+    ],
+    "coords_2d": {
+      "theta": 68.6867,
+      "phi": 139.0953
+    },
+    "coords_2d_projected": {
+      "x": -0.576815,
+      "y": 0.499736
+    },
+    "coords_3d": {
+      "x": -0.704108,
+      "y": 0.610019,
+      "z": 0.363468
+    },
+    "region": ""
+  },
+  "F3H": {
+    "system": "10-05",
+    "aliases": [
+      "F3H"
+    ],
+    "coords_2d": {
+      "theta": 52.3609,
+      "phi": 125.8851
+    },
+    "coords_2d_projected": {
+      "x": -0.341022,
+      "y": 0.47136
+    },
+    "coords_3d": {
+      "x": -0.464166,
+      "y": 0.64157,
+      "z": 0.610686
+    },
+    "region": ""
+  },
+  "F1H": {
+    "system": "10-05",
+    "aliases": [
+      "F1H"
+    ],
+    "coords_2d": {
+      "theta": 42.7312,
+      "phi": 103.0151
+    },
+    "coords_2d_projected": {
+      "x": -0.106926,
+      "y": 0.462594
+    },
+    "coords_3d": {
+      "x": -0.152817,
+      "y": 0.661128,
+      "z": 0.734545
+    },
+    "region": ""
+  },
+  "F2H": {
+    "system": "10-05",
+    "aliases": [
+      "F2H"
+    ],
+    "coords_2d": {
+      "theta": 42.9795,
+      "phi": 74.8437
+    },
+    "coords_2d_projected": {
+      "x": 0.124856,
+      "y": 0.460939
+    },
+    "coords_3d": {
+      "x": 0.178241,
+      "y": 0.658023,
+      "z": 0.731598
+    },
+    "region": ""
+  },
+  "F4H": {
+    "system": "10-05",
+    "aliases": [
+      "F4H"
+    ],
+    "coords_2d": {
+      "theta": 53.6807,
+      "phi": 53.3756
+    },
+    "coords_2d_projected": {
+      "x": 0.355823,
+      "y": 0.478691
+    },
+    "coords_3d": {
+      "x": 0.480671,
+      "y": 0.646648,
+      "z": 0.592285
+    },
+    "region": ""
+  },
+  "F6H": {
+    "system": "10-05",
+    "aliases": [
+      "F6H"
+    ],
+    "coords_2d": {
+      "theta": 70.1435,
+      "phi": 40.9365
+    },
+    "coords_2d_projected": {
+      "x": 0.588766,
+      "y": 0.510662
+    },
+    "coords_3d": {
+      "x": 0.710523,
+      "y": 0.616266,
+      "z": 0.339666
+    },
+    "region": ""
+  },
+  "F8H": {
+    "system": "10-05",
+    "aliases": [
+      "F8H"
+    ],
+    "coords_2d": {
+      "theta": 88.3526,
+      "phi": 33.2573
+    },
+    "coords_2d_projected": {
+      "x": 0.820909,
+      "y": 0.538362
+    },
+    "coords_3d": {
+      "x": 0.83587,
+      "y": 0.548174,
+      "z": 0.028749
+    },
+    "region": ""
+  },
+  "F10H": {
+    "system": "10-05",
+    "aliases": [
+      "F10H"
+    ],
+    "coords_2d": {
+      "theta": 110.2818,
+      "phi": 29.8769
+    },
+    "coords_2d_projected": {
+      "x": 1.062501,
+      "y": 0.610396
+    },
+    "coords_3d": {
+      "x": 0.813336,
+      "y": 0.467254,
+      "z": -0.346638
+    },
+    "region": ""
+  },
+  "FT9H": {
+    "system": "10-05",
+    "aliases": [
+      "FT9H"
+    ],
+    "coords_2d": {
+      "theta": 110.137,
+      "phi": 170.8778
+    },
+    "coords_2d_projected": {
+      "x": -1.208268,
+      "y": 0.194013
+    },
+    "coords_3d": {
+      "x": -0.926998,
+      "y": 0.148849,
+      "z": -0.344267
+    },
+    "region": ""
+  },
+  "FT7H": {
+    "system": "10-05",
+    "aliases": [
+      "FT7H"
+    ],
+    "coords_2d": {
+      "theta": 85.2116,
+      "phi": 168.4376
+    },
+    "coords_2d_projected": {
+      "x": -0.927582,
+      "y": 0.189772
+    },
+    "coords_3d": {
+      "x": -0.976287,
+      "y": 0.199736,
+      "z": 0.083476
+    },
+    "region": ""
+  },
+  "FC5H": {
+    "system": "10-05",
+    "aliases": [
+      "FC5H"
+    ],
+    "coords_2d": {
+      "theta": 60.8825,
+      "phi": 163.7022
+    },
+    "coords_2d_projected": {
+      "x": -0.649289,
+      "y": 0.189839
+    },
+    "coords_3d": {
+      "x": -0.838518,
+      "y": 0.245165,
+      "z": 0.486602
+    },
+    "region": ""
+  },
+  "FC3H": {
+    "system": "10-05",
+    "aliases": [
+      "FC3H"
+    ],
+    "coords_2d": {
+      "theta": 38.1775,
+      "phi": 153.1773
+    },
+    "coords_2d_projected": {
+      "x": -0.378554,
+      "y": 0.191409
+    },
+    "coords_3d": {
+      "x": -0.551597,
+      "y": 0.278905,
+      "z": 0.7861
+    },
+    "region": ""
+  },
+  "FC1H": {
+    "system": "10-05",
+    "aliases": [
+      "FC1H"
+    ],
+    "coords_2d": {
+      "theta": 20.2752,
+      "phi": 122.6921
+    },
+    "coords_2d_projected": {
+      "x": -0.121679,
+      "y": 0.189592
+    },
+    "coords_3d": {
+      "x": -0.187169,
+      "y": 0.291634,
+      "z": 0.938039
+    },
+    "region": ""
+  },
+  "FC2H": {
+    "system": "10-05",
+    "aliases": [
+      "FC2H"
+    ],
+    "coords_2d": {
+      "theta": 20.8426,
+      "phi": 55.9659
+    },
+    "coords_2d_projected": {
+      "x": 0.129615,
+      "y": 0.191915
+    },
+    "coords_3d": {
+      "x": 0.199137,
+      "y": 0.294854,
+      "z": 0.934561
+    },
+    "region": ""
+  },
+  "FC4H": {
+    "system": "10-05",
+    "aliases": [
+      "FC4H"
+    ],
+    "coords_2d": {
+      "theta": 39.0969,
+      "phi": 26.9925
+    },
+    "coords_2d_projected": {
+      "x": 0.387088,
+      "y": 0.197167
+    },
+    "coords_3d": {
+      "x": 0.561937,
+      "y": 0.286228,
+      "z": 0.776081
+    },
+    "region": ""
+  },
+  "FC6H": {
+    "system": "10-05",
+    "aliases": [
+      "FC6H"
+    ],
+    "coords_2d": {
+      "theta": 61.6243,
+      "phi": 16.7287
+    },
+    "coords_2d_projected": {
+      "x": 0.655737,
+      "y": 0.197088
+    },
+    "coords_3d": {
+      "x": 0.842614,
+      "y": 0.253256,
+      "z": 0.475251
+    },
+    "region": ""
+  },
+  "FT8H": {
+    "system": "10-05",
+    "aliases": [
+      "FT8H"
+    ],
+    "coords_2d": {
+      "theta": 85.5038,
+      "phi": 12.2305
+    },
+    "coords_2d_projected": {
+      "x": 0.92848,
+      "y": 0.201262
+    },
+    "coords_3d": {
+      "x": 0.974296,
+      "y": 0.211193,
+      "z": 0.078393
+    },
+    "region": ""
+  },
+  "FT10H": {
+    "system": "10-05",
+    "aliases": [
+      "FT10H"
+    ],
+    "coords_2d": {
+      "theta": 110.0038,
+      "phi": 9.2298
+    },
+    "coords_2d_projected": {
+      "x": 1.20644,
+      "y": 0.196045
+    },
+    "coords_3d": {
+      "x": 0.927504,
+      "y": 0.150718,
+      "z": -0.342083
+    },
+    "region": ""
+  },
+  "T9H": {
+    "system": "10-05",
+    "aliases": [
+      "T9H"
+    ],
+    "coords_2d": {
+      "theta": 108.31,
+      "phi": -168.6711
+    },
+    "coords_2d_projected": {
+      "x": -1.179996,
+      "y": -0.236405
+    },
+    "coords_3d": {
+      "x": -0.930873,
+      "y": -0.186495,
+      "z": -0.314158
+    },
+    "region": ""
+  },
+  "T7H": {
+    "system": "10-05",
+    "aliases": [
+      "T7H"
+    ],
+    "coords_2d": {
+      "theta": 83.2266,
+      "phi": -169.8279
+    },
+    "coords_2d_projected": {
+      "x": -0.910205,
+      "y": -0.163315
+    },
+    "coords_3d": {
+      "x": -0.977412,
+      "y": -0.175373,
+      "z": 0.117943
+    },
+    "region": ""
+  },
+  "C5H": {
+    "system": "10-05",
+    "aliases": [
+      "C5H"
+    ],
+    "coords_2d": {
+      "theta": 57.894,
+      "phi": -170.4705
+    },
+    "coords_2d_projected": {
+      "x": -0.63439,
+      "y": -0.106496
+    },
+    "coords_3d": {
+      "x": -0.835377,
+      "y": -0.140236,
+      "z": 0.531488
+    },
+    "region": ""
+  },
+  "C3H": {
+    "system": "10-05",
+    "aliases": [
+      "C3H"
+    ],
+    "coords_2d": {
+      "theta": 34.0278,
+      "phi": -168.2224
+    },
+    "coords_2d_projected": {
+      "x": -0.370127,
+      "y": -0.077172
+    },
+    "coords_3d": {
+      "x": -0.547814,
+      "y": -0.114221,
+      "z": 0.828766
+    },
+    "region": ""
+  },
+  "C1H": {
+    "system": "10-05",
+    "aliases": [
+      "C1H"
+    ],
+    "coords_2d": {
+      "theta": 11.9298,
+      "phi": -152.7064
+    },
+    "coords_2d_projected": {
+      "x": -0.117796,
+      "y": -0.060782
+    },
+    "coords_3d": {
+      "x": -0.183699,
+      "y": -0.094788,
+      "z": 0.978402
+    },
+    "region": ""
+  },
+  "C2H": {
+    "system": "10-05",
+    "aliases": [
+      "C2H"
+    ],
+    "coords_2d": {
+      "theta": 12.813,
+      "phi": -25.3056
+    },
+    "coords_2d_projected": {
+      "x": 0.128705,
+      "y": -0.060854
+    },
+    "coords_3d": {
+      "x": 0.200489,
+      "y": -0.094795,
+      "z": 0.975099
+    },
+    "region": ""
+  },
+  "C4H": {
+    "system": "10-05",
+    "aliases": [
+      "C4H"
+    ],
+    "coords_2d": {
+      "theta": 35.1613,
+      "phi": -10.6768
+    },
+    "coords_2d_projected": {
+      "x": 0.383917,
+      "y": -0.072381
+    },
+    "coords_3d": {
+      "x": 0.56591,
+      "y": -0.106693,
+      "z": 0.817534
+    },
+    "region": ""
+  },
+  "C6H": {
+    "system": "10-05",
+    "aliases": [
+      "C6H"
+    ],
+    "coords_2d": {
+      "theta": 58.8026,
+      "phi": -8.5426
+    },
+    "coords_2d_projected": {
+      "x": 0.646114,
+      "y": -0.097054
+    },
+    "coords_3d": {
+      "x": 0.845898,
+      "y": -0.127064,
+      "z": 0.517988
+    },
+    "region": ""
+  },
+  "T8H": {
+    "system": "10-05",
+    "aliases": [
+      "T8H"
+    ],
+    "coords_2d": {
+      "theta": 83.4598,
+      "phi": -9.2768
+    },
+    "coords_2d_projected": {
+      "x": 0.915203,
+      "y": -0.14949
+    },
+    "coords_3d": {
+      "x": 0.980498,
+      "y": -0.160155,
+      "z": 0.1139
+    },
+    "region": ""
+  },
+  "T10H": {
+    "system": "10-05",
+    "aliases": [
+      "T10H"
+    ],
+    "coords_2d": {
+      "theta": 108.1385,
+      "phi": -11.2257
+    },
+    "coords_2d_projected": {
+      "x": 1.178551,
+      "y": -0.233908
+    },
+    "coords_3d": {
+      "x": 0.932126,
+      "y": -0.185,
+      "z": -0.311315
+    },
+    "region": ""
+  },
+  "TP9H": {
+    "system": "10-05",
+    "aliases": [
+      "TP9H"
+    ],
+    "coords_2d": {
+      "theta": 105.1139,
+      "phi": -150.8789
+    },
+    "coords_2d_projected": {
+      "x": -1.020297,
+      "y": -0.568383
+    },
+    "coords_3d": {
+      "x": -0.843375,
+      "y": -0.469824,
+      "z": -0.260739
+    },
+    "region": ""
+  },
+  "TP7H": {
+    "system": "10-05",
+    "aliases": [
+      "TP7H"
+    ],
+    "coords_2d": {
+      "theta": 82.7998,
+      "phi": -150.76
+    },
+    "coords_2d_projected": {
+      "x": -0.802772,
+      "y": -0.449391
+    },
+    "coords_3d": {
+      "x": -0.8657,
+      "y": -0.484618,
+      "z": 0.125337
+    },
+    "region": ""
+  },
+  "CP5H": {
+    "system": "10-05",
+    "aliases": [
+      "CP5H"
+    ],
+    "coords_2d": {
+      "theta": 60.546,
+      "phi": -147.4479
+    },
+    "coords_2d_projected": {
+      "x": -0.567049,
+      "y": -0.361975
+    },
+    "coords_3d": {
+      "x": -0.733959,
+      "y": -0.468521,
+      "z": 0.491724
+    },
+    "region": ""
+  },
+  "CP3H": {
+    "system": "10-05",
+    "aliases": [
+      "CP3H"
+    ],
+    "coords_2d": {
+      "theta": 40.9807,
+      "phi": -137.2582
+    },
+    "coords_2d_projected": {
+      "x": -0.334412,
+      "y": -0.309038
+    },
+    "coords_3d": {
+      "x": -0.481636,
+      "y": -0.445092,
+      "z": 0.754931
+    },
+    "region": ""
+  },
+  "CP1H": {
+    "system": "10-05",
+    "aliases": [
+      "CP1H"
+    ],
+    "coords_2d": {
+      "theta": 27.3675,
+      "phi": -110.1315
+    },
+    "coords_2d_projected": {
+      "x": -0.104658,
+      "y": -0.285505
+    },
+    "coords_3d": {
+      "x": -0.158216,
+      "y": -0.431611,
+      "z": 0.888076
+    },
+    "region": ""
+  },
+  "CP2H": {
+    "system": "10-05",
+    "aliases": [
+      "CP2H"
+    ],
+    "coords_2d": {
+      "theta": 27.7329,
+      "phi": -66.3546
+    },
+    "coords_2d_projected": {
+      "x": 0.123589,
+      "y": -0.282274
+    },
+    "coords_3d": {
+      "x": 0.186641,
+      "y": -0.426282,
+      "z": 0.885126
+    },
+    "region": ""
+  },
+  "CP4H": {
+    "system": "10-05",
+    "aliases": [
+      "CP4H"
+    ],
+    "coords_2d": {
+      "theta": 41.7672,
+      "phi": -40.9707
+    },
+    "coords_2d_projected": {
+      "x": 0.350401,
+      "y": -0.304285
+    },
+    "coords_3d": {
+      "x": 0.50294,
+      "y": -0.436747,
+      "z": 0.745857
+    },
+    "region": ""
+  },
+  "CP6H": {
+    "system": "10-05",
+    "aliases": [
+      "CP6H"
+    ],
+    "coords_2d": {
+      "theta": 61.2312,
+      "phi": -31.2072
+    },
+    "coords_2d_projected": {
+      "x": 0.5819,
+      "y": -0.352511
+    },
+    "coords_3d": {
+      "x": 0.749729,
+      "y": -0.45418,
+      "z": 0.481277
+    },
+    "region": ""
+  },
+  "TP8H": {
+    "system": "10-05",
+    "aliases": [
+      "TP8H"
+    ],
+    "coords_2d": {
+      "theta": 82.8689,
+      "phi": -28.2645
+    },
+    "coords_2d_projected": {
+      "x": 0.810984,
+      "y": -0.436022
+    },
+    "coords_3d": {
+      "x": 0.873958,
+      "y": -0.46988,
+      "z": 0.124139
+    },
+    "region": ""
+  },
+  "TP10H": {
+    "system": "10-05",
+    "aliases": [
+      "TP10H"
+    ],
+    "coords_2d": {
+      "theta": 105.0098,
+      "phi": -28.9279
+    },
+    "coords_2d_projected": {
+      "x": 1.021196,
+      "y": -0.56438
+    },
+    "coords_3d": {
+      "x": 0.845367,
+      "y": -0.467206,
+      "z": -0.258984
+    },
+    "region": ""
+  },
+  "P9H": {
+    "system": "10-05",
+    "aliases": [
+      "P9H"
+    ],
+    "coords_2d": {
+      "theta": 101.7189,
+      "phi": -134.0437
+    },
+    "coords_2d_projected": {
+      "x": -0.78573,
+      "y": -0.812405
+    },
+    "coords_3d": {
+      "x": -0.680716,
+      "y": -0.703826,
+      "z": -0.20311
+    },
+    "region": ""
+  },
+  "P7H": {
+    "system": "10-05",
+    "aliases": [
+      "P7H"
+    ],
+    "coords_2d": {
+      "theta": 82.7774,
+      "phi": -133.1218
+    },
+    "coords_2d_projected": {
+      "x": -0.628695,
+      "y": -0.671327
+    },
+    "coords_3d": {
+      "x": -0.678127,
+      "y": -0.724111,
+      "z": 0.125725
+    },
+    "region": ""
+  },
+  "P5H": {
+    "system": "10-05",
+    "aliases": [
+      "P5H"
+    ],
+    "coords_2d": {
+      "theta": 66.5461,
+      "phi": -128.4926
+    },
+    "coords_2d_projected": {
+      "x": -0.460213,
+      "y": -0.578721
+    },
+    "coords_3d": {
+      "x": -0.57099,
+      "y": -0.718024,
+      "z": 0.398011
+    },
+    "region": ""
+  },
+  "P3H": {
+    "system": "10-05",
+    "aliases": [
+      "P3H"
+    ],
+    "coords_2d": {
+      "theta": 53.4465,
+      "phi": -117.5885
+    },
+    "coords_2d_projected": {
+      "x": -0.275022,
+      "y": -0.526327
+    },
+    "coords_3d": {
+      "x": -0.372023,
+      "y": -0.711963,
+      "z": 0.595573
+    },
+    "region": ""
+  },
+  "P1H": {
+    "system": "10-05",
+    "aliases": [
+      "P1H"
+    ],
+    "coords_2d": {
+      "theta": 45.4193,
+      "phi": -99.7792
+    },
+    "coords_2d_projected": {
+      "x": -0.085717,
+      "y": -0.497326
+    },
+    "coords_3d": {
+      "x": -0.120979,
+      "y": -0.701913,
+      "z": 0.701914
+    },
+    "region": ""
+  },
+  "P2H": {
+    "system": "10-05",
+    "aliases": [
+      "P2H"
+    ],
+    "coords_2d": {
+      "theta": 45.4065,
+      "phi": -77.9427
+    },
+    "coords_2d_projected": {
+      "x": 0.105388,
+      "y": -0.493387
+    },
+    "coords_3d": {
+      "x": 0.148752,
+      "y": -0.696396,
+      "z": 0.702072
+    },
+    "region": ""
+  },
+  "P4H": {
+    "system": "10-05",
+    "aliases": [
+      "P4H"
+    ],
+    "coords_2d": {
+      "theta": 53.4684,
+      "phi": -60.6606
+    },
+    "coords_2d_projected": {
+      "x": 0.291095,
+      "y": -0.517891
+    },
+    "coords_3d": {
+      "x": 0.393715,
+      "y": -0.700462,
+      "z": 0.595266
+    },
+    "region": ""
+  },
+  "P6H": {
+    "system": "10-05",
+    "aliases": [
+      "P6H"
+    ],
+    "coords_2d": {
+      "theta": 66.6997,
+      "phi": -50.5425
+    },
+    "coords_2d_projected": {
+      "x": 0.470978,
+      "y": -0.572207
+    },
+    "coords_3d": {
+      "x": 0.583676,
+      "y": -0.709128,
+      "z": 0.39555
+    },
+    "region": ""
+  },
+  "P8H": {
+    "system": "10-05",
+    "aliases": [
+      "P8H"
+    ],
+    "coords_2d": {
+      "theta": 82.8395,
+      "phi": -45.9362
+    },
+    "coords_2d_projected": {
+      "x": 0.640128,
+      "y": -0.661395
+    },
+    "coords_3d": {
+      "x": 0.690035,
+      "y": -0.712961,
+      "z": 0.12465
+    },
+    "region": ""
+  },
+  "P10H": {
+    "system": "10-05",
+    "aliases": [
+      "P10H"
+    ],
+    "coords_2d": {
+      "theta": 101.6212,
+      "phi": -45.6934
+    },
+    "coords_2d_projected": {
+      "x": 0.78869,
+      "y": -0.808015
+    },
+    "coords_3d": {
+      "x": 0.684179,
+      "y": -0.700943,
+      "z": -0.20144
+    },
+    "region": ""
+  },
+  "PO9H": {
+    "system": "10-05",
+    "aliases": [
+      "PO9H"
+    ],
+    "coords_2d": {
+      "theta": 98.1463,
+      "phi": -118.9609
+    },
+    "coords_2d_projected": {
+      "x": -0.52804,
+      "y": -0.954146
+    },
+    "coords_3d": {
+      "x": -0.479326,
+      "y": -0.866122,
+      "z": -0.141701
+    },
+    "region": ""
+  },
+  "PO7H": {
+    "system": "10-05",
+    "aliases": [
+      "PO7H"
+    ],
+    "coords_2d": {
+      "theta": 83.6917,
+      "phi": -117.8113
+    },
+    "coords_2d_projected": {
+      "x": -0.433859,
+      "y": -0.822493
+    },
+    "coords_3d": {
+      "x": -0.463736,
+      "y": -0.879133,
+      "z": 0.109878
+    },
+    "region": ""
+  },
+  "PO5H": {
+    "system": "10-05",
+    "aliases": [
+      "PO5H"
+    ],
+    "coords_2d": {
+      "theta": 74.6257,
+      "phi": -113.3991
+    },
+    "coords_2d_projected": {
+      "x": -0.329292,
+      "y": -0.760984
+    },
+    "coords_3d": {
+      "x": -0.382921,
+      "y": -0.884919,
+      "z": 0.265123
+    },
+    "region": ""
+  },
+  "PO3H": {
+    "system": "10-05",
+    "aliases": [
+      "PO3H"
+    ],
+    "coords_2d": {
+      "theta": 68.0506,
+      "phi": -105.4462
+    },
+    "coords_2d_projected": {
+      "x": -0.201379,
+      "y": -0.728808
+    },
+    "coords_3d": {
+      "x": -0.247028,
+      "y": -0.894014,
+      "z": 0.373787
+    },
+    "region": ""
+  },
+  "PO1H": {
+    "system": "10-05",
+    "aliases": [
+      "PO1H"
+    ],
+    "coords_2d": {
+      "theta": 64.2604,
+      "phi": -95.3198
+    },
+    "coords_2d_projected": {
+      "x": -0.066199,
+      "y": -0.710929
+    },
+    "coords_3d": {
+      "x": -0.083515,
+      "y": -0.896897,
+      "z": 0.434282
+    },
+    "region": ""
+  },
+  "PO2H": {
+    "system": "10-05",
+    "aliases": [
+      "PO2H"
+    ],
+    "coords_2d": {
+      "theta": 64.4853,
+      "phi": -84.2712
+    },
+    "coords_2d_projected": {
+      "x": 0.071521,
+      "y": -0.712924
+    },
+    "coords_3d": {
+      "x": 0.090085,
+      "y": -0.897967,
+      "z": 0.430743
+    },
+    "region": ""
+  },
+  "PO4H": {
+    "system": "10-05",
+    "aliases": [
+      "PO4H"
+    ],
+    "coords_2d": {
+      "theta": 68.2013,
+      "phi": -74.2225
+    },
+    "coords_2d_projected": {
+      "x": 0.206046,
+      "y": -0.729242
+    },
+    "coords_3d": {
+      "x": 0.252461,
+      "y": -0.893513,
+      "z": 0.371346
+    },
+    "region": ""
+  },
+  "PO6H": {
+    "system": "10-05",
+    "aliases": [
+      "PO6H"
+    ],
+    "coords_2d": {
+      "theta": 74.7775,
+      "phi": -66.191
+    },
+    "coords_2d_projected": {
+      "x": 0.335409,
+      "y": -0.760152
+    },
+    "coords_3d": {
+      "x": 0.389524,
+      "y": -0.882796,
+      "z": 0.262569
+    },
+    "region": ""
+  },
+  "PO8H": {
+    "system": "10-05",
+    "aliases": [
+      "PO8H"
+    ],
+    "coords_2d": {
+      "theta": 83.7475,
+      "phi": -61.7982
+    },
+    "coords_2d_projected": {
+      "x": 0.439748,
+      "y": -0.820063
+    },
+    "coords_3d": {
+      "x": 0.469768,
+      "y": -0.876046,
+      "z": 0.10891
+    },
+    "region": ""
+  },
+  "PO10H": {
+    "system": "10-05",
+    "aliases": [
+      "PO10H"
+    ],
+    "coords_2d": {
+      "theta": 98.0603,
+      "phi": -60.7866
+    },
+    "coords_2d_projected": {
+      "x": 0.531775,
+      "y": -0.950976
+    },
+    "coords_3d": {
+      "x": 0.483243,
+      "y": -0.864185,
+      "z": -0.140216
+    },
+    "region": ""
+  },
+  "O1H": {
+    "system": "10-05",
+    "aliases": [
+      "O1H"
+    ],
+    "coords_2d": {
+      "theta": 84.1798,
+      "phi": -97.3298
+    },
+    "coords_2d_projected": {
+      "x": -0.119329,
+      "y": -0.927688
+    },
+    "coords_3d": {
+      "x": -0.126922,
+      "y": -0.986716,
+      "z": 0.101406
+    },
+    "region": ""
+  },
+  "O2H": {
+    "system": "10-05",
+    "aliases": [
+      "O2H"
+    ],
+    "coords_2d": {
+      "theta": 84.1846,
+      "phi": -82.5096
+    },
+    "coords_2d_projected": {
+      "x": 0.121937,
+      "y": -0.927402
+    },
+    "coords_3d": {
+      "x": 0.12969,
+      "y": -0.986364,
+      "z": 0.101324
+    },
+    "region": ""
+  },
+  "I1H": {
+    "system": "10-05",
+    "aliases": [
+      "I1H"
+    ],
+    "coords_2d": {
+      "theta": 102.3257,
+      "phi": -97.3054
+    },
+    "coords_2d_projected": {
+      "x": -0.144572,
+      "y": -1.127723
+    },
+    "coords_3d": {
+      "x": -0.124226,
+      "y": -0.969019,
+      "z": -0.213469
+    },
+    "region": ""
+  },
+  "I2H": {
+    "system": "10-05",
+    "aliases": [
+      "I2H"
+    ],
+    "coords_2d": {
+      "theta": 102.3503,
+      "phi": -82.7033
+    },
+    "coords_2d_projected": {
+      "x": 0.144436,
+      "y": -1.128016
+    },
+    "coords_3d": {
+      "x": 0.124068,
+      "y": -0.968947,
+      "z": -0.213888
+    },
+    "region": ""
+  },
+  "AFP9": {
+    "system": "10-05",
+    "aliases": [
+      "AFP9"
+    ],
+    "coords_2d": {
+      "theta": 119.5452,
+      "phi": 116.5237
+    },
+    "coords_2d_projected": {
+      "x": -0.593166,
+      "y": 1.188479
+    },
+    "coords_3d": {
+      "x": -0.388499,
+      "y": 0.778403,
+      "z": -0.49311
+    },
+    "region": ""
+  },
+  "AFP7": {
+    "system": "10-05",
+    "aliases": [
+      "AFP7"
+    ],
+    "coords_2d": {
+      "theta": 95.8733,
+      "phi": 118.9743
+    },
+    "coords_2d_projected": {
+      "x": -0.51603,
+      "y": 0.931928
+    },
+    "coords_3d": {
+      "x": -0.481875,
+      "y": 0.870244,
+      "z": -0.102329
+    },
+    "region": ""
+  },
+  "AFP5": {
+    "system": "10-05",
+    "aliases": [
+      "AFP5"
+    ],
+    "coords_2d": {
+      "theta": 90.7442,
+      "phi": 112.2875
+    },
+    "coords_2d_projected": {
+      "x": -0.38239,
+      "y": 0.932944
+    },
+    "coords_3d": {
+      "x": -0.379222,
+      "y": 0.925215,
+      "z": -0.012988
+    },
+    "region": ""
+  },
+  "AFP3": {
+    "system": "10-05",
+    "aliases": [
+      "AFP3"
+    ],
+    "coords_2d": {
+      "theta": 85.9853,
+      "phi": 104.9752
+    },
+    "coords_2d_projected": {
+      "x": -0.246875,
+      "y": 0.922945
+    },
+    "coords_3d": {
+      "x": -0.257768,
+      "y": 0.963667,
+      "z": 0.070013
+    },
+    "region": ""
+  },
+  "AFP1": {
+    "system": "10-05",
+    "aliases": [
+      "AFP1"
+    ],
+    "coords_2d": {
+      "theta": 80.7439,
+      "phi": 98.0834
+    },
+    "coords_2d_projected": {
+      "x": -0.126152,
+      "y": 0.888241
+    },
+    "coords_3d": {
+      "x": -0.138783,
+      "y": 0.977173,
+      "z": 0.160848
+    },
+    "region": ""
+  },
+  "AFPZ": {
+    "system": "10-05",
+    "aliases": [
+      "AFPZ"
+    ],
+    "coords_2d": {
+      "theta": 78.7042,
+      "phi": 89.8883
+    },
+    "coords_2d_projected": {
+      "x": 0.001705,
+      "y": 0.87449
+    },
+    "coords_3d": {
+      "x": 0.001912,
+      "y": 0.980627,
+      "z": 0.195874
+    },
+    "region": ""
+  },
+  "AFP2": {
+    "system": "10-05",
+    "aliases": [
+      "AFP2"
+    ],
+    "coords_2d": {
+      "theta": 80.1159,
+      "phi": 81.0766
+    },
+    "coords_2d_projected": {
+      "x": 0.13808,
+      "y": 0.879403
+    },
+    "coords_3d": {
+      "x": 0.152812,
+      "y": 0.973233,
+      "z": 0.171655
+    },
+    "region": ""
+  },
+  "AFP4": {
+    "system": "10-05",
+    "aliases": [
+      "AFP4"
+    ],
+    "coords_2d": {
+      "theta": 85.1583,
+      "phi": 74.0586
+    },
+    "coords_2d_projected": {
+      "x": 0.259878,
+      "y": 0.909816
+    },
+    "coords_3d": {
+      "x": 0.273674,
+      "y": 0.958112,
+      "z": 0.084403
+    },
+    "region": ""
+  },
+  "AFP6": {
+    "system": "10-05",
+    "aliases": [
+      "AFP6"
+    ],
+    "coords_2d": {
+      "theta": 90.6696,
+      "phi": 67.4846
+    },
+    "coords_2d_projected": {
+      "x": 0.38578,
+      "y": 0.930649
+    },
+    "coords_3d": {
+      "x": 0.382905,
+      "y": 0.923714,
+      "z": -0.011686
+    },
+    "region": ""
+  },
+  "AFP8": {
+    "system": "10-05",
+    "aliases": [
+      "AFP8"
+    ],
+    "coords_2d": {
+      "theta": 95.857,
+      "phi": 61.0034
+    },
+    "coords_2d_projected": {
+      "x": 0.516305,
+      "y": 0.931568
+    },
+    "coords_3d": {
+      "x": 0.482228,
+      "y": 0.870082,
+      "z": -0.102045
+    },
+    "region": ""
+  },
+  "AFP10": {
+    "system": "10-05",
+    "aliases": [
+      "AFP10"
+    ],
+    "coords_2d": {
+      "theta": 119.568,
+      "phi": 62.4101
+    },
+    "coords_2d_projected": {
+      "x": 0.615297,
+      "y": 1.177459
+    },
+    "coords_3d": {
+      "x": 0.402826,
+      "y": 0.770865,
+      "z": -0.493456
+    },
+    "region": ""
+  },
+  "AFF9": {
+    "system": "10-05",
+    "aliases": [
+      "AFF9"
+    ],
+    "coords_2d": {
+      "theta": 121.5757,
+      "phi": 138.4022
+    },
+    "coords_2d_projected": {
+      "x": -1.010191,
+      "y": 0.896819
+    },
+    "coords_3d": {
+      "x": -0.637108,
+      "y": 0.565607,
+      "z": -0.523624
+    },
+    "region": ""
+  },
+  "AFF7": {
+    "system": "10-05",
+    "aliases": [
+      "AFF7"
+    ],
+    "coords_2d": {
+      "theta": 97.5338,
+      "phi": 138.4884
+    },
+    "coords_2d_projected": {
+      "x": -0.811505,
+      "y": 0.718252
+    },
+    "coords_3d": {
+      "x": -0.742357,
+      "y": 0.657051,
+      "z": -0.131112
+    },
+    "region": ""
+  },
+  "AFF5": {
+    "system": "10-05",
+    "aliases": [
+      "AFF5"
+    ],
+    "coords_2d": {
+      "theta": 81.8496,
+      "phi": 132.2763
+    },
+    "coords_2d_projected": {
+      "x": -0.611786,
+      "y": 0.672903
+    },
+    "coords_3d": {
+      "x": -0.665911,
+      "y": 0.732436,
+      "z": 0.141772
+    },
+    "region": ""
+  },
+  "AFF3": {
+    "system": "10-05",
+    "aliases": [
+      "AFF3"
+    ],
+    "coords_2d": {
+      "theta": 67.5192,
+      "phi": 123.1711
+    },
+    "coords_2d_projected": {
+      "x": -0.410473,
+      "y": 0.627959
+    },
+    "coords_3d": {
+      "x": -0.505563,
+      "y": 0.773432,
+      "z": 0.382374
+    },
+    "region": ""
+  },
+  "AFF1": {
+    "system": "10-05",
+    "aliases": [
+      "AFF1"
+    ],
+    "coords_2d": {
+      "theta": 57.3425,
+      "phi": 108.6383
+    },
+    "coords_2d_projected": {
+      "x": -0.203625,
+      "y": 0.603725
+    },
+    "coords_3d": {
+      "x": -0.269068,
+      "y": 0.797758,
+      "z": 0.539616
+    },
+    "region": ""
+  },
+  "AFFZ": {
+    "system": "10-05",
+    "aliases": [
+      "AFFZ"
+    ],
+    "coords_2d": {
+      "theta": 53.8406,
+      "phi": 89.7779
+    },
+    "coords_2d_projected": {
+      "x": 0.002319,
+      "y": 0.598224
+    },
+    "coords_3d": {
+      "x": 0.00313,
+      "y": 0.807372,
+      "z": 0.590034
+    },
+    "region": ""
+  },
+  "AFF2": {
+    "system": "10-05",
+    "aliases": [
+      "AFF2"
+    ],
+    "coords_2d": {
+      "theta": 57.4893,
+      "phi": 70.0875
+    },
+    "coords_2d_projected": {
+      "x": 0.217555,
+      "y": 0.60058
+    },
+    "coords_3d": {
+      "x": 0.287212,
+      "y": 0.792874,
+      "z": 0.537457
+    },
+    "region": ""
+  },
+  "AFF4": {
+    "system": "10-05",
+    "aliases": [
+      "AFF4"
+    ],
+    "coords_2d": {
+      "theta": 68.0025,
+      "phi": 56.132
+    },
+    "coords_2d_projected": {
+      "x": 0.421072,
+      "y": 0.627379
+    },
+    "coords_3d": {
+      "x": 0.516711,
+      "y": 0.769877,
+      "z": 0.374566
+    },
+    "region": ""
+  },
+  "AFF6": {
+    "system": "10-05",
+    "aliases": [
+      "AFF6"
+    ],
+    "coords_2d": {
+      "theta": 82.0617,
+      "phi": 47.1842
+    },
+    "coords_2d_projected": {
+      "x": 0.619697,
+      "y": 0.668841
+    },
+    "coords_3d": {
+      "x": 0.673131,
+      "y": 0.726513,
+      "z": 0.138107
+    },
+    "region": ""
+  },
+  "AFF8": {
+    "system": "10-05",
+    "aliases": [
+      "AFF8"
+    ],
+    "coords_2d": {
+      "theta": 97.5566,
+      "phi": 41.5277
+    },
+    "coords_2d_projected": {
+      "x": 0.811492,
+      "y": 0.718647
+    },
+    "coords_3d": {
+      "x": 0.742134,
+      "y": 0.657225,
+      "z": -0.131505
+    },
+    "region": ""
+  },
+  "AFF10": {
+    "system": "10-05",
+    "aliases": [
+      "AFF10"
+    ],
+    "coords_2d": {
+      "theta": 121.4986,
+      "phi": 40.7768
+    },
+    "coords_2d_projected": {
+      "x": 1.022289,
+      "y": 0.881695
+    },
+    "coords_3d": {
+      "x": 0.645679,
+      "y": 0.55688,
+      "z": -0.522478
+    },
+    "region": ""
+  },
+  "FFT9": {
+    "system": "10-05",
+    "aliases": [
+      "FFT9"
+    ],
+    "coords_2d": {
+      "theta": 121.1486,
+      "phi": 159.8683
+    },
+    "coords_2d_projected": {
+      "x": -1.263854,
+      "y": 0.463298
+    },
+    "coords_3d": {
+      "x": -0.803541,
+      "y": 0.294559,
+      "z": -0.517259
+    },
+    "region": ""
+  },
+  "FFT7": {
+    "system": "10-05",
+    "aliases": [
+      "FFT7"
+    ],
+    "coords_2d": {
+      "theta": 98.0083,
+      "phi": 159.4946
+    },
+    "coords_2d_projected": {
+      "x": -1.019983,
+      "y": 0.381465
+    },
+    "coords_3d": {
+      "x": -0.927505,
+      "y": 0.346879,
+      "z": -0.139317
+    },
+    "region": ""
+  },
+  "FFC5": {
+    "system": "10-05",
+    "aliases": [
+      "FFC5"
+    ],
+    "coords_2d": {
+      "theta": 75.1447,
+      "phi": 154.6178
+    },
+    "coords_2d_projected": {
+      "x": -0.754343,
+      "y": 0.357901
+    },
+    "coords_3d": {
+      "x": -0.873271,
+      "y": 0.414328,
+      "z": 0.256379
+    },
+    "region": ""
+  },
+  "FFC3": {
+    "system": "10-05",
+    "aliases": [
+      "FFC3"
+    ],
+    "coords_2d": {
+      "theta": 53.8017,
+      "phi": 145.3128
+    },
+    "coords_2d_projected": {
+      "x": -0.491551,
+      "y": 0.340204
+    },
+    "coords_3d": {
+      "x": -0.663555,
+      "y": 0.459248,
+      "z": 0.590581
+    },
+    "region": ""
+  },
+  "FFC1": {
+    "system": "10-05",
+    "aliases": [
+      "FFC1"
+    ],
+    "coords_2d": {
+      "theta": 36.378,
+      "phi": 125.8569
+    },
+    "coords_2d_projected": {
+      "x": -0.236765,
+      "y": 0.327597
+    },
+    "coords_3d": {
+      "x": -0.347422,
+      "y": 0.480705,
+      "z": 0.805121
+    },
+    "region": ""
+  },
+  "FFCZ": {
+    "system": "10-05",
+    "aliases": [
+      "FFCZ"
+    ],
+    "coords_2d": {
+      "theta": 29.1144,
+      "phi": 89.5435
+    },
+    "coords_2d_projected": {
+      "x": 0.002578,
+      "y": 0.323483
+    },
+    "coords_3d": {
+      "x": 0.003877,
+      "y": 0.48654,
+      "z": 0.87365
+    },
+    "region": ""
+  },
+  "FFC2": {
+    "system": "10-05",
+    "aliases": [
+      "FFC2"
+    ],
+    "coords_2d": {
+      "theta": 37.3701,
+      "phi": 52.8593
+    },
+    "coords_2d_projected": {
+      "x": 0.250701,
+      "y": 0.330998
+    },
+    "coords_3d": {
+      "x": 0.366468,
+      "y": 0.483843,
+      "z": 0.794731
+    },
+    "region": ""
+  },
+  "FFC4": {
+    "system": "10-05",
+    "aliases": [
+      "FFC4"
+    ],
+    "coords_2d": {
+      "theta": 55.0979,
+      "phi": 34.7229
+    },
+    "coords_2d_projected": {
+      "x": 0.503177,
+      "y": 0.348714
+    },
+    "coords_3d": {
+      "x": 0.674079,
+      "y": 0.467153,
+      "z": 0.572175
+    },
+    "region": ""
+  },
+  "FFC6": {
+    "system": "10-05",
+    "aliases": [
+      "FFC6"
+    ],
+    "coords_2d": {
+      "theta": 76.0916,
+      "phi": 25.5529
+    },
+    "coords_2d_projected": {
+      "x": 0.762765,
+      "y": 0.364686
+    },
+    "coords_3d": {
+      "x": 0.875736,
+      "y": 0.418698,
+      "z": 0.24037
+    },
+    "region": ""
+  },
+  "FFT8": {
+    "system": "10-05",
+    "aliases": [
+      "FFT8"
+    ],
+    "coords_2d": {
+      "theta": 98.0657,
+      "phi": 21.0034
+    },
+    "coords_2d_projected": {
+      "x": 1.017224,
+      "y": 0.390544
+    },
+    "coords_3d": {
+      "x": 0.924324,
+      "y": 0.354877,
+      "z": -0.140308
+    },
+    "region": ""
+  },
+  "FFT10": {
+    "system": "10-05",
+    "aliases": [
+      "FFT10"
+    ],
+    "coords_2d": {
+      "theta": 120.9214,
+      "phi": 19.907
+    },
+    "coords_2d_projected": {
+      "x": 1.263288,
+      "y": 0.457478
+    },
+    "coords_3d": {
+      "x": 0.806612,
+      "y": 0.292101,
+      "z": -0.513861
+    },
+    "region": ""
+  },
+  "FTT9": {
+    "system": "10-05",
+    "aliases": [
+      "FTT9"
+    ],
+    "coords_2d": {
+      "theta": 119.7028,
+      "phi": -179.6624
+    },
+    "coords_2d_projected": {
+      "x": -1.330008,
+      "y": -0.007836
+    },
+    "coords_3d": {
+      "x": -0.868592,
+      "y": -0.005117,
+      "z": -0.495502
+    },
+    "region": ""
+  },
+  "FTT7": {
+    "system": "10-05",
+    "aliases": [
+      "FTT7"
+    ],
+    "coords_2d": {
+      "theta": 97.0908,
+      "phi": -179.3474
+    },
+    "coords_2d_projected": {
+      "x": -1.078716,
+      "y": -0.012288
+    },
+    "coords_3d": {
+      "x": -0.992287,
+      "y": -0.011303,
+      "z": -0.123442
+    },
+    "region": ""
+  },
+  "FCC5": {
+    "system": "10-05",
+    "aliases": [
+      "FCC5"
+    ],
+    "coords_2d": {
+      "theta": 71.1883,
+      "phi": 178.1521
+    },
+    "coords_2d_projected": {
+      "x": -0.79057,
+      "y": 0.025506
+    },
+    "coords_3d": {
+      "x": -0.946091,
+      "y": 0.030523,
+      "z": 0.322459
+    },
+    "region": ""
+  },
+  "FCC3": {
+    "system": "10-05",
+    "aliases": [
+      "FCC3"
+    ],
+    "coords_2d": {
+      "theta": 46.6184,
+      "phi": 174.8069
+    },
+    "coords_2d_projected": {
+      "x": -0.515856,
+      "y": 0.046884
+    },
+    "coords_3d": {
+      "x": -0.723812,
+      "y": 0.065784,
+      "z": 0.686855
+    },
+    "region": ""
+  },
+  "FCC1": {
+    "system": "10-05",
+    "aliases": [
+      "FCC1"
+    ],
+    "coords_2d": {
+      "theta": 23.242,
+      "phi": 166.9151
+    },
+    "coords_2d_projected": {
+      "x": -0.251539,
+      "y": 0.058465
+    },
+    "coords_3d": {
+      "x": -0.38437,
+      "y": 0.089339,
+      "z": 0.918846
+    },
+    "region": ""
+  },
+  "FCCZ": {
+    "system": "10-05",
+    "aliases": [
+      "FCCZ"
+    ],
+    "coords_2d": {
+      "theta": 5.6869,
+      "phi": 87.6445
+    },
+    "coords_2d_projected": {
+      "x": 0.002597,
+      "y": 0.063134
+    },
+    "coords_3d": {
+      "x": 0.004073,
+      "y": 0.099008,
+      "z": 0.995078
+    },
+    "region": ""
+  },
+  "FCC2": {
+    "system": "10-05",
+    "aliases": [
+      "FCC2"
+    ],
+    "coords_2d": {
+      "theta": 23.8679,
+      "phi": 13.4884
+    },
+    "coords_2d_projected": {
+      "x": 0.257884,
+      "y": 0.061857
+    },
+    "coords_3d": {
+      "x": 0.393469,
+      "y": 0.094379,
+      "z": 0.91448
+    },
+    "region": ""
+  },
+  "FCC4": {
+    "system": "10-05",
+    "aliases": [
+      "FCC4"
+    ],
+    "coords_2d": {
+      "theta": 47.4844,
+      "phi": 5.8006
+    },
+    "coords_2d_projected": {
+      "x": 0.524903,
+      "y": 0.053323
+    },
+    "coords_3d": {
+      "x": 0.733319,
+      "y": 0.074495,
+      "z": 0.675791
+    },
+    "region": ""
+  },
+  "FCC6": {
+    "system": "10-05",
+    "aliases": [
+      "FCC6"
+    ],
+    "coords_2d": {
+      "theta": 71.5699,
+      "phi": 2.5725
+    },
+    "coords_2d_projected": {
+      "x": 0.79442,
+      "y": 0.035693
+    },
+    "coords_3d": {
+      "x": 0.947754,
+      "y": 0.042582,
+      "z": 0.316147
+    },
+    "region": ""
+  },
+  "FTT8": {
+    "system": "10-05",
+    "aliases": [
+      "FTT8"
+    ],
+    "coords_2d": {
+      "theta": 97.1033,
+      "phi": 0.1252
+    },
+    "coords_2d_projected": {
+      "x": 1.078923,
+      "y": 0.002357
+    },
+    "coords_3d": {
+      "x": 0.992322,
+      "y": 0.002168,
+      "z": -0.123658
+    },
+    "region": ""
+  },
+  "FTT10": {
+    "system": "10-05",
+    "aliases": [
+      "FTT10"
+    ],
+    "coords_2d": {
+      "theta": 120.1082,
+      "phi": -0.6389
+    },
+    "coords_2d_projected": {
+      "x": 1.334453,
+      "y": -0.014882
+    },
+    "coords_3d": {
+      "x": 0.865026,
+      "y": -0.009647,
+      "z": -0.501635
+    },
+    "region": ""
+  },
+  "TTP9": {
+    "system": "10-05",
+    "aliases": [
+      "TTP9"
+    ],
+    "coords_2d": {
+      "theta": 117.1257,
+      "phi": -160.1718
+    },
+    "coords_2d_projected": {
+      "x": -1.224242,
+      "y": -0.441436
+    },
+    "coords_3d": {
+      "x": -0.837243,
+      "y": -0.301892,
+      "z": -0.455945
+    },
+    "region": ""
+  },
+  "TTP7": {
+    "system": "10-05",
+    "aliases": [
+      "TTP7"
+    ],
+    "coords_2d": {
+      "theta": 95.2978,
+      "phi": -160.1086
+    },
+    "coords_2d_projected": {
+      "x": -0.995692,
+      "y": -0.360266
+    },
+    "coords_3d": {
+      "x": -0.936323,
+      "y": -0.338784,
+      "z": -0.092332
+    },
+    "region": ""
+  },
+  "CCP5": {
+    "system": "10-05",
+    "aliases": [
+      "CCP5"
+    ],
+    "coords_2d": {
+      "theta": 70.8029,
+      "phi": -159.6944
+    },
+    "coords_2d_projected": {
+      "x": -0.73781,
+      "y": -0.273005
+    },
+    "coords_3d": {
+      "x": -0.885704,
+      "y": -0.32773,
+      "z": 0.328819
+    },
+    "region": ""
+  },
+  "CCP3": {
+    "system": "10-05",
+    "aliases": [
+      "CCP3"
+    ],
+    "coords_2d": {
+      "theta": 47.6629,
+      "phi": -156.106
+    },
+    "coords_2d_projected": {
+      "x": -0.4842,
+      "y": -0.214508
+    },
+    "coords_3d": {
+      "x": -0.675843,
+      "y": -0.299408,
+      "z": 0.673491
+    },
+    "region": ""
+  },
+  "CCP1": {
+    "system": "10-05",
+    "aliases": [
+      "CCP1"
+    ],
+    "coords_2d": {
+      "theta": 26.9754,
+      "phi": -142.2737
+    },
+    "coords_2d_projected": {
+      "x": -0.237067,
+      "y": -0.1834
+    },
+    "coords_3d": {
+      "x": -0.358778,
+      "y": -0.277558,
+      "z": 0.891201
+    },
+    "region": ""
+  },
+  "CCPZ": {
+    "system": "10-05",
+    "aliases": [
+      "CCPZ"
+    ],
+    "coords_2d": {
+      "theta": 15.5428,
+      "phi": -89.1946
+    },
+    "coords_2d_projected": {
+      "x": 0.002427,
+      "y": -0.17268
+    },
+    "coords_3d": {
+      "x": 0.003766,
+      "y": -0.267931,
+      "z": 0.963431
+    },
+    "region": ""
+  },
+  "CCP2": {
+    "system": "10-05",
+    "aliases": [
+      "CCP2"
+    ],
+    "coords_2d": {
+      "theta": 27.7033,
+      "phi": -36.2176
+    },
+    "coords_2d_projected": {
+      "x": 0.248338,
+      "y": -0.181873
+    },
+    "coords_3d": {
+      "x": 0.375066,
+      "y": -0.274683,
+      "z": 0.885367
+    },
+    "region": ""
+  },
+  "CCP4": {
+    "system": "10-05",
+    "aliases": [
+      "CCP4"
+    ],
+    "coords_2d": {
+      "theta": 48.3137,
+      "phi": -22.5852
+    },
+    "coords_2d_projected": {
+      "x": 0.49565,
+      "y": -0.206169
+    },
+    "coords_3d": {
+      "x": 0.689525,
+      "y": -0.286813,
+      "z": 0.665051
+    },
+    "region": ""
+  },
+  "CCP6": {
+    "system": "10-05",
+    "aliases": [
+      "CCP6"
+    ],
+    "coords_2d": {
+      "theta": 70.9675,
+      "phi": -19.16
+    },
+    "coords_2d_projected": {
+      "x": 0.744848,
+      "y": -0.258801
+    },
+    "coords_3d": {
+      "x": 0.892968,
+      "y": -0.310266,
+      "z": 0.326104
+    },
+    "region": ""
+  },
+  "TTP8": {
+    "system": "10-05",
+    "aliases": [
+      "TTP8"
+    ],
+    "coords_2d": {
+      "theta": 95.2856,
+      "phi": -19.397
+    },
+    "coords_2d_projected": {
+      "x": 0.998636,
+      "y": -0.351617
+    },
+    "coords_3d": {
+      "x": 0.939229,
+      "y": -0.3307,
+      "z": -0.092121
+    },
+    "region": ""
+  },
+  "TTP10": {
+    "system": "10-05",
+    "aliases": [
+      "TTP10"
+    ],
+    "coords_2d": {
+      "theta": 117.0895,
+      "phi": -20.0889
+    },
+    "coords_2d_projected": {
+      "x": 1.221843,
+      "y": -0.446863
+    },
+    "coords_3d": {
+      "x": 0.836132,
+      "y": -0.305797,
+      "z": -0.455381
+    },
+    "region": ""
+  },
+  "TPP9": {
+    "system": "10-05",
+    "aliases": [
+      "TPP9"
+    ],
+    "coords_2d": {
+      "theta": 113.3545,
+      "phi": -143.0805
+    },
+    "coords_2d_projected": {
+      "x": -1.006941,
+      "y": -0.756569
+    },
+    "coords_3d": {
+      "x": -0.733978,
+      "y": -0.551478,
+      "z": -0.396419
+    },
+    "region": ""
+  },
+  "TPP7": {
+    "system": "10-05",
+    "aliases": [
+      "TPP7"
+    ],
+    "coords_2d": {
+      "theta": 92.7595,
+      "phi": -142.7706
+    },
+    "coords_2d_projected": {
+      "x": -0.820632,
+      "y": -0.623558
+    },
+    "coords_3d": {
+      "x": -0.795296,
+      "y": -0.604307,
+      "z": -0.048143
+    },
+    "region": ""
+  },
+  "CPP5": {
+    "system": "10-05",
+    "aliases": [
+      "CPP5"
+    ],
+    "coords_2d": {
+      "theta": 72.4795,
+      "phi": -139.9493
+    },
+    "coords_2d_projected": {
+      "x": -0.616459,
+      "y": -0.5182
+    },
+    "coords_3d": {
+      "x": -0.729965,
+      "y": -0.613614,
+      "z": 0.301046
+    },
+    "region": ""
+  },
+  "CPP3": {
+    "system": "10-05",
+    "aliases": [
+      "CPP3"
+    ],
+    "coords_2d": {
+      "theta": 54.3164,
+      "phi": -132.9041
+    },
+    "coords_2d_projected": {
+      "x": -0.410858,
+      "y": -0.442072
+    },
+    "coords_3d": {
+      "x": -0.552959,
+      "y": -0.594969,
+      "z": 0.583308
+    },
+    "region": ""
+  },
+  "CPP1": {
+    "system": "10-05",
+    "aliases": [
+      "CPP1"
+    ],
+    "coords_2d": {
+      "theta": 40.3677,
+      "phi": -116.613
+    },
+    "coords_2d_projected": {
+      "x": -0.200924,
+      "y": -0.401009
+    },
+    "coords_3d": {
+      "x": -0.29014,
+      "y": -0.579069,
+      "z": 0.761904
+    },
+    "region": ""
+  },
+  "CPPZ": {
+    "system": "10-05",
+    "aliases": [
+      "CPPZ"
+    ],
+    "coords_2d": {
+      "theta": 34.9554,
+      "phi": -89.6812
+    },
+    "coords_2d_projected": {
+      "x": 0.002161,
+      "y": -0.388387
+    },
+    "coords_3d": {
+      "x": 0.003187,
+      "y": -0.572929,
+      "z": 0.819598
+    },
+    "region": ""
+  },
+  "CPP2": {
+    "system": "10-05",
+    "aliases": [
+      "CPP2"
+    ],
+    "coords_2d": {
+      "theta": 40.8595,
+      "phi": -61.1448
+    },
+    "coords_2d_projected": {
+      "x": 0.219097,
+      "y": -0.397628
+    },
+    "coords_3d": {
+      "x": 0.315719,
+      "y": -0.572982,
+      "z": 0.756316
+    },
+    "region": ""
+  },
+  "CPP4": {
+    "system": "10-05",
+    "aliases": [
+      "CPP4"
+    ],
+    "coords_2d": {
+      "theta": 54.8302,
+      "phi": -45.6188
+    },
+    "coords_2d_projected": {
+      "x": 0.426109,
+      "y": -0.435414
+    },
+    "coords_3d": {
+      "x": 0.571748,
+      "y": -0.584232,
+      "z": 0.576001
+    },
+    "region": ""
+  },
+  "CPP6": {
+    "system": "10-05",
+    "aliases": [
+      "CPP6"
+    ],
+    "coords_2d": {
+      "theta": 72.7425,
+      "phi": -38.7561
+    },
+    "coords_2d_projected": {
+      "x": 0.630287,
+      "y": -0.50597
+    },
+    "coords_3d": {
+      "x": 0.744711,
+      "y": -0.597825,
+      "z": 0.296667
+    },
+    "region": ""
+  },
+  "TPP8": {
+    "system": "10-05",
+    "aliases": [
+      "TPP8"
+    ],
+    "coords_2d": {
+      "theta": 92.7979,
+      "phi": -36.7839
+    },
+    "coords_2d_projected": {
+      "x": 0.825797,
+      "y": -0.617414
+    },
+    "coords_3d": {
+      "x": 0.799945,
+      "y": -0.598085,
+      "z": -0.048812
+    },
+    "region": ""
+  },
+  "TPP10": {
+    "system": "10-05",
+    "aliases": [
+      "TPP10"
+    ],
+    "coords_2d": {
+      "theta": 113.2439,
+      "phi": -36.8903
+    },
+    "coords_2d_projected": {
+      "x": 1.006344,
+      "y": -0.755318
+    },
+    "coords_3d": {
+      "x": 0.73487,
+      "y": -0.551562,
+      "z": -0.394647
+    },
+    "region": ""
+  },
+  "PPO9": {
+    "system": "10-05",
+    "aliases": [
+      "PPO9"
+    ],
+    "coords_2d": {
+      "theta": 109.5561,
+      "phi": -126.7622
+    },
+    "coords_2d_projected": {
+      "x": -0.728542,
+      "y": -0.975203
+    },
+    "coords_3d": {
+      "x": -0.56397,
+      "y": -0.754913,
+      "z": -0.33473
+    },
+    "region": ""
+  },
+  "PPO7": {
+    "system": "10-05",
+    "aliases": [
+      "PPO7"
+    ],
+    "coords_2d": {
+      "theta": 89.9824,
+      "phi": -126.8346
+    },
+    "coords_2d_projected": {
+      "x": -0.59939,
+      "y": -0.800214
+    },
+    "coords_3d": {
+      "x": -0.599506,
+      "y": -0.80037,
+      "z": 0.000306
+    },
+    "region": ""
+  },
+  "PPO5": {
+    "system": "10-05",
+    "aliases": [
+      "PPO5"
+    ],
+    "coords_2d": {
+      "theta": 76.676,
+      "phi": -123.4999
+    },
+    "coords_2d_projected": {
+      "x": -0.470225,
+      "y": -0.710434
+    },
+    "coords_3d": {
+      "x": -0.537079,
+      "y": -0.81144,
+      "z": 0.230457
+    },
+    "region": ""
+  },
+  "PPO3": {
+    "system": "10-05",
+    "aliases": [
+      "PPO3"
+    ],
+    "coords_2d": {
+      "theta": 65.0409,
+      "phi": -116.9252
+    },
+    "coords_2d_projected": {
+      "x": -0.327247,
+      "y": -0.644337
+    },
+    "coords_3d": {
+      "x": -0.410537,
+      "y": -0.808331,
+      "z": 0.421972
+    },
+    "region": ""
+  },
+  "PPO1": {
+    "system": "10-05",
+    "aliases": [
+      "PPO1"
+    ],
+    "coords_2d": {
+      "theta": 56.983,
+      "phi": -104.9529
+    },
+    "coords_2d_projected": {
+      "x": -0.163367,
+      "y": -0.611705
+    },
+    "coords_3d": {
+      "x": -0.216357,
+      "y": -0.810115,
+      "z": 0.544888
+    },
+    "region": ""
+  },
+  "PPOZ": {
+    "system": "10-05",
+    "aliases": [
+      "PPOZ"
+    ],
+    "coords_2d": {
+      "theta": 54.0206,
+      "phi": -89.8316
+    },
+    "coords_2d_projected": {
+      "x": 0.001765,
+      "y": -0.600226
+    },
+    "coords_3d": {
+      "x": 0.002379,
+      "y": -0.809225,
+      "z": 0.587494
+    },
+    "region": ""
+  },
+  "PPO2": {
+    "system": "10-05",
+    "aliases": [
+      "PPO2"
+    ],
+    "coords_2d": {
+      "theta": 56.644,
+      "phi": -74.0163
+    },
+    "coords_2d_projected": {
+      "x": 0.173307,
+      "y": -0.605046
+    },
+    "coords_3d": {
+      "x": 0.230003,
+      "y": -0.802979,
+      "z": 0.549839
+    },
+    "region": ""
+  },
+  "PPO4": {
+    "system": "10-05",
+    "aliases": [
+      "PPO4"
+    ],
+    "coords_2d": {
+      "theta": 64.9969,
+      "phi": -62.5388
+    },
+    "coords_2d_projected": {
+      "x": 0.333035,
+      "y": -0.640814
+    },
+    "coords_3d": {
+      "x": 0.417931,
+      "y": -0.804168,
+      "z": 0.422668
+    },
+    "region": ""
+  },
+  "PPO6": {
+    "system": "10-05",
+    "aliases": [
+      "PPO6"
+    ],
+    "coords_2d": {
+      "theta": 76.5598,
+      "phi": -55.5064
+    },
+    "coords_2d_projected": {
+      "x": 0.481743,
+      "y": -0.701108
+    },
+    "coords_3d": {
+      "x": 0.550805,
+      "y": -0.801617,
+      "z": 0.232431
+    },
+    "region": ""
+  },
+  "PPO8": {
+    "system": "10-05",
+    "aliases": [
+      "PPO8"
+    ],
+    "coords_2d": {
+      "theta": 90.0048,
+      "phi": -52.835
+    },
+    "coords_2d_projected": {
+      "x": 0.604144,
+      "y": -0.796942
+    },
+    "coords_3d": {
+      "x": 0.604112,
+      "y": -0.796899,
+      "z": -8.3e-05
+    },
+    "region": ""
+  },
+  "PPO10": {
+    "system": "10-05",
+    "aliases": [
+      "PPO10"
+    ],
+    "coords_2d": {
+      "theta": 109.5294,
+      "phi": -53.1305
+    },
+    "coords_2d_projected": {
+      "x": 0.730189,
+      "y": -0.9736
+    },
+    "coords_3d": {
+      "x": 0.565477,
+      "y": -0.75398,
+      "z": -0.33429
+    },
+    "region": ""
+  },
+  "POO9": {
+    "system": "10-05",
+    "aliases": [
+      "POO9"
+    ],
+    "coords_2d": {
+      "theta": 105.6197,
+      "phi": -111.8574
+    },
+    "coords_2d_projected": {
+      "x": -0.436911,
+      "y": -1.089189
+    },
+    "coords_3d": {
+      "x": -0.358549,
+      "y": -0.893838,
+      "z": -0.26925
+    },
+    "region": ""
+  },
+  "POO7": {
+    "system": "10-05",
+    "aliases": [
+      "POO7"
+    ],
+    "coords_2d": {
+      "theta": 87.1221,
+      "phi": -111.9771
+    },
+    "coords_2d_projected": {
+      "x": -0.362269,
+      "y": -0.897681
+    },
+    "coords_3d": {
+      "x": -0.373764,
+      "y": -0.926164,
+      "z": 0.050207
+    },
+    "region": ""
+  },
+  "POO5": {
+    "system": "10-05",
+    "aliases": [
+      "POO5"
+    ],
+    "coords_2d": {
+      "theta": 81.123,
+      "phi": -108.5923
+    },
+    "coords_2d_projected": {
+      "x": -0.287385,
+      "y": -0.854325
+    },
+    "coords_3d": {
+      "x": -0.315013,
+      "y": -0.936458,
+      "z": 0.154314
+    },
+    "region": ""
+  },
+  "POO3": {
+    "system": "10-05",
+    "aliases": [
+      "POO3"
+    ],
+    "coords_2d": {
+      "theta": 76.6302,
+      "phi": -103.4541
+    },
+    "coords_2d_projected": {
+      "x": -0.198103,
+      "y": -0.82808
+    },
+    "coords_3d": {
+      "x": -0.226361,
+      "y": -0.946198,
+      "z": 0.231236
+    },
+    "region": ""
+  },
+  "POO1": {
+    "system": "10-05",
+    "aliases": [
+      "POO1"
+    ],
+    "coords_2d": {
+      "theta": 73.3863,
+      "phi": -97.1282
+    },
+    "coords_2d_projected": {
+      "x": -0.101183,
+      "y": -0.809101
+    },
+    "coords_3d": {
+      "x": -0.11891,
+      "y": -0.950848,
+      "z": 0.285917
+    },
+    "region": ""
+  },
+  "POOZ": {
+    "system": "10-05",
+    "aliases": [
+      "POOZ"
+    ],
+    "coords_2d": {
+      "theta": 73.2973,
+      "phi": -89.9121
+    },
+    "coords_2d_projected": {
+      "x": 0.001249,
+      "y": -0.814414
+    },
+    "coords_3d": {
+      "x": 0.001469,
+      "y": -0.957808,
+      "z": 0.287405
+    },
+    "region": ""
+  },
+  "POO2": {
+    "system": "10-05",
+    "aliases": [
+      "POO2"
+    ],
+    "coords_2d": {
+      "theta": 74.2862,
+      "phi": -82.8686
+    },
+    "coords_2d_projected": {
+      "x": 0.10247,
+      "y": -0.819017
+    },
+    "coords_3d": {
+      "x": 0.119506,
+      "y": -0.95518,
+      "z": 0.270832
+    },
+    "region": ""
+  },
+  "POO4": {
+    "system": "10-05",
+    "aliases": [
+      "POO4"
+    ],
+    "coords_2d": {
+      "theta": 76.717,
+      "phi": -76.2138
+    },
+    "coords_2d_projected": {
+      "x": 0.203129,
+      "y": -0.827854
+    },
+    "coords_3d": {
+      "x": 0.231924,
+      "y": -0.94521,
+      "z": 0.229761
+    },
+    "region": ""
+  },
+  "POO6": {
+    "system": "10-05",
+    "aliases": [
+      "POO6"
+    ],
+    "coords_2d": {
+      "theta": 81.0122,
+      "phi": -70.7305
+    },
+    "coords_2d_projected": {
+      "x": 0.297055,
+      "y": -0.849707
+    },
+    "coords_3d": {
+      "x": 0.32596,
+      "y": -0.932386,
+      "z": 0.156225
+    },
+    "region": ""
+  },
+  "POO8": {
+    "system": "10-05",
+    "aliases": [
+      "POO8"
+    ],
+    "coords_2d": {
+      "theta": 87.1544,
+      "phi": -67.7229
+    },
+    "coords_2d_projected": {
+      "x": 0.3671,
+      "y": -0.896104
+    },
+    "coords_3d": {
+      "x": 0.378618,
+      "y": -0.92422,
+      "z": 0.049645
+    },
+    "region": ""
+  },
+  "POO10": {
+    "system": "10-05",
+    "aliases": [
+      "POO10"
+    ],
+    "coords_2d": {
+      "theta": 105.6608,
+      "phi": -68.1072
+    },
+    "coords_2d_projected": {
+      "x": 0.437755,
+      "y": -1.089343
+    },
+    "coords_3d": {
+      "x": 0.359029,
+      "y": -0.893437,
+      "z": -0.269942
+    },
+    "region": ""
+  },
+  "OI1": {
+    "system": "10-05",
+    "aliases": [
+      "OI1",
+      "Oi1",
+      "oi1"
+    ],
+    "coords_2d": {
+      "theta": 94.8445,
+      "phi": -104.3953
+    },
+    "coords_2d_projected": {
+      "x": -0.261993,
+      "y": -1.020742
+    },
+    "coords_3d": {
+      "x": -0.247722,
+      "y": -0.965143,
+      "z": -0.084452
+    },
+    "region": "occipital"
+  },
+  "OIZ": {
+    "system": "10-05",
+    "aliases": [
+      "OIZ"
+    ],
+    "coords_2d": {
+      "theta": 91.889,
+      "phi": -89.9748
+    },
+    "coords_2d_projected": {
+      "x": 0.000449,
+      "y": -1.020988
+    },
+    "coords_3d": {
+      "x": 0.00044,
+      "y": -0.999456,
+      "z": -0.032963
+    },
+    "region": ""
+  },
+  "OI2": {
+    "system": "10-05",
+    "aliases": [
+      "OI2",
+      "Oi2",
+      "oi2"
+    ],
+    "coords_2d": {
+      "theta": 94.8927,
+      "phi": -75.4224
+    },
+    "coords_2d_projected": {
+      "x": 0.265374,
+      "y": -1.020421
+    },
+    "coords_3d": {
+      "x": 0.250774,
+      "y": -0.964281,
+      "z": -0.08529
+    },
+    "region": "occipital"
+  },
+  "T3": {
+    "system": "10-05",
+    "aliases": [
+      "T3"
+    ],
+    "coords_2d": {
+      "theta": 96.2258,
+      "phi": -169.2236
+    },
+    "coords_2d_projected": {
+      "x": -1.05032,
+      "y": -0.199911
+    },
+    "coords_3d": {
+      "x": -0.976571,
+      "y": -0.185874,
+      "z": -0.108447
+    },
+    "region": ""
+  },
+  "T5": {
+    "system": "10-05",
+    "aliases": [
+      "T5"
+    ],
+    "coords_2d": {
+      "theta": 91.381,
+      "phi": -134.6
+    },
+    "coords_2d_projected": {
+      "x": -0.712928,
+      "y": -0.722951
+    },
+    "coords_3d": {
+      "x": -0.70195,
+      "y": -0.711819,
+      "z": -0.024101
+    },
+    "region": ""
+  },
+  "T4": {
+    "system": "10-05",
+    "aliases": [
+      "T4"
+    ],
+    "coords_2d": {
+      "theta": 96.2684,
+      "phi": -10.012
+    },
+    "coords_2d_projected": {
+      "x": 1.05336,
+      "y": -0.185964
+    },
+    "coords_3d": {
+      "x": 0.978884,
+      "y": -0.172815,
+      "z": -0.109187
+    },
+    "region": ""
+  },
+  "T6": {
+    "system": "10-05",
+    "aliases": [
+      "T6"
+    ],
+    "coords_2d": {
+      "theta": 91.4082,
+      "phi": -45.0049
+    },
+    "coords_2d_projected": {
+      "x": 0.718109,
+      "y": -0.718233
+    },
+    "coords_3d": {
+      "x": 0.706832,
+      "y": -0.706954,
+      "z": -0.024575
+    },
+    "region": ""
+  },
+  "M1": {
+    "system": "10-05",
+    "aliases": [
+      "M1",
+      "m1"
+    ],
+    "coords_2d": {
+      "theta": 124.9916,
+      "phi": -152.4051
+    },
+    "coords_2d_projected": {
+      "x": -1.230813,
+      "y": -0.643313
+    },
+    "coords_3d": {
+      "x": -0.726044,
+      "y": -0.379484,
+      "z": -0.573456
+    },
+    "region": "reference"
+  },
+  "M2": {
+    "system": "10-05",
+    "aliases": [
+      "M2",
+      "m2"
+    ],
+    "coords_2d": {
+      "theta": 125.0763,
+      "phi": -27.6825
+    },
+    "coords_2d_projected": {
+      "x": 1.230661,
+      "y": -0.645631
+    },
+    "coords_3d": {
+      "x": 0.724712,
+      "y": -0.380199,
+      "z": -0.574666
+    },
+    "region": "reference"
+  },
+  "A1": {
+    "system": "10-05",
+    "aliases": [
+      "A1"
+    ],
+    "coords_2d": {
+      "theta": 127.1809,
+      "phi": -163.8109
+    },
+    "coords_2d_projected": {
+      "x": -1.357086,
+      "y": -0.393991
+    },
+    "coords_3d": {
+      "x": -0.765138,
+      "y": -0.222136,
+      "z": -0.604334
+    },
+    "region": ""
+  },
+  "A2": {
+    "system": "10-05",
+    "aliases": [
+      "A2"
+    ],
+    "coords_2d": {
+      "theta": 127.2811,
+      "phi": -16.2516
+    },
+    "coords_2d_projected": {
+      "x": 1.357724,
+      "y": -0.395782
+    },
+    "coords_3d": {
+      "x": 0.76388,
+      "y": -0.222674,
+      "z": -0.605725
+    },
+    "region": ""
+  }
+}

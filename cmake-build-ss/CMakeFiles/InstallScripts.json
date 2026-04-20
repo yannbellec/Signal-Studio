@@ -1,0 +1,13 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/modules/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/extras/Build/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/extras/Build/juceaide/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/third_party/melatonin_blur/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/third_party/HighFive/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -14,6 +14,11 @@ struct Recording {
         float positionX = std::numeric_limits<float>::quiet_NaN();
         float positionY = std::numeric_limits<float>::quiet_NaN();
         bool hasPosition = false;
+        // Compat MainComponent: coordonnées 3D optionnelles.
+        float position3dX = std::numeric_limits<float>::quiet_NaN();
+        float position3dY = std::numeric_limits<float>::quiet_NaN();
+        float position3dZ = std::numeric_limits<float>::quiet_NaN();
+        bool hasPosition3d = false;
         /** Si true, le canal est exclu du calcul de la moyenne CAR, mais reçoit quand même la soustraction. */
         bool excluded = false;
         /** Signal courant (après outils) en µV. Longueur = totalSamples, index t en [0, totalSamples-1]. */
@@ -48,6 +53,8 @@ struct Recording {
     double originalTotalDuration = 0.0; // New: stores total duration before decimation
     int totalSamples = 0;
     double sampleRate = 250.0;
+    // Compat MainComponent/sidebar.
+    int sidebarFolderIndex = -1;
     
     struct ToolInstance {
         juce::String name;

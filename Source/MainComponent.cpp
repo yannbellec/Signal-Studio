@@ -4,12 +4,15 @@
 #include "Tools/HDF5Serializer.h"
 #include "Tools/PresetManager.h"
 #include "Tools/SignalProcessor.h"
+#include "ElectrodeRegistry.h"
 #include <highfive/H5File.hpp>
 #include <highfive/H5DataSet.hpp>
 #include <highfive/H5DataSpace.hpp>
 #include <zlib.h>
 #include <functional>
 #include <cmath>
+#include <limits>
+#include <optional>
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_core/juce_core.h> // Required for juce::File and juce::FileOutputStream
 
@@ -78,6 +81,687 @@ void updateBandB2ZScorePsd(Recording* rec, BandB1Window::ContentComponent* conte
     content->setPsdInZ(rec->fftFreqs, zIn);
     content->setPsdOutZ(rec->fftFreqs, zOut);
 }
+
+static int tabLabelTextWidthPx(const juce::Font& font, const juce::String& text)
+{
+    juce::GlyphArrangement glyphs;
+    glyphs.addLineOfText(font, text, 0.f, 0.f);
+    const int n = glyphs.getNumGlyphs();
+    if (n <= 0)
+        return 0;
+    return juce::roundToInt(glyphs.getBoundingBox(0, n, true).getWidth());
+}
+
+/** Auto-load xdf.xdf: répertoire du projet / cwd d’abord, puis ~/Desktop/xdf.xdf par défaut, puis ~/Downloads/xdf.xdf. */
+[[nodiscard]] static juce::File findAutoLoadXdfFile()
+{
+    auto xdfAt = [](const juce::File& root) -> juce::File
+    {
+        const juce::File inData = root.getChildFile("data").getChildFile("xdf.xdf");
+        if (inData.existsAsFile())
+            return inData;
+        const juce::File inRoot = root.getChildFile("xdf.xdf");
+        if (inRoot.existsAsFile())
+            return inRoot;
+        return {};
+    };
+
+    juce::File dir = juce::File::getSpecialLocation(juce::File::currentApplicationFile).getParentDirectory();
+    for (int i = 0; i < 16; ++i)
+    {
+        juce::File f = xdfAt(dir);
+        if (f.existsAsFile())
+            return f;
+        juce::File parent = dir.getParentDirectory();
+        if (parent == dir)
+            break;
+        dir = parent;
+    }
+
+    juce::File cwd = juce::File::getCurrentWorkingDirectory();
+    juce::File f = xdfAt(cwd);
+    if (f.existsAsFile())
+        return f;
+
+    juce::File desktop = juce::File::getSpecialLocation(juce::File::userDesktopDirectory)
+                             .getChildFile("xdf.xdf");
+    if (desktop.existsAsFile())
+        return desktop;
+
+    juce::File downloads = juce::File::getSpecialLocation(juce::File::userHomeDirectory)
+                              .getChildFile("Downloads")
+                              .getChildFile("xdf.xdf");
+    if (downloads.existsAsFile())
+        return downloads;
+
+    return {};
+}
+} // namespace
+
+namespace {
+
+static bool isSupportedSignalDataExtension(const juce::String& extLower)
+{
+    return extLower == ".csv"
+        || extLower == ".xdf"
+        || extLower == ".edf"
+        || extLower == ".bdf"
+        || extLower == ".vhdr"
+        || extLower == ".eeg"
+        || extLower == ".dat"
+        || extLower == ".vmrk"
+        || extLower == ".set"
+        || extLower == ".h5"
+        || extLower == ".hdf5";
+}
+
+/** Formats à importer depuis un scan de dossier (sans satellites BrainVision .eeg/.dat/.vmrk — traités plus haut). */
+static bool isAcceptedSignalFileForFolderScan(const juce::String& extLower)
+{
+    return extLower == ".vhdr"
+        || extLower == ".csv"
+        || extLower == ".xdf"
+        || extLower == ".edf"
+        || extLower == ".bdf"
+        || extLower == ".set"
+        || extLower == ".h5"
+        || extLower == ".hdf5";
+}
+
+/** Finder / exports BIDS : « fichier.vhdr.txt » donne getFileExtension() == .txt — on ramène au type logique BrainVision. */
+static juce::String normalizeBrainVisionExtensionFromFileName (const juce::File& f, const juce::String& extLower)
+{
+    const juce::String nom = f.getFileName().toLowerCase();
+    if (nom.endsWithIgnoreCase (".vhdr.txt"))
+        return ".vhdr";
+    if (nom.endsWithIgnoreCase (".vmrk.txt"))
+        return ".vmrk";
+    return extLower;
+}
+
+/** MarkerFile= cite « … .vmrk » alors que sur disque le fichier est « … .vmrk.txt » (macOS / export BIDS). */
+static juce::File bvTryVmrkWithDotTxtOnDisk (juce::File vmrk)
+{
+    if (vmrk.getFullPathName().isEmpty())
+        return vmrk;
+    if (vmrk.existsAsFile())
+        return vmrk;
+    const juce::File withTxt (vmrk.getFullPathName() + ".txt");
+    if (withTxt.existsAsFile())
+        return withTxt;
+    return vmrk;
+}
+
+/** Défini plus bas dans ce fichier (résolution .vhdr depuis .eeg / .dat / .vmrk). */
+juce::File resolveBrainVisionHeaderFile(const juce::File& selected);
+
+/** Détail des chemins pour les journaux glisser-déposer. */
+static juce::String summarizeFileDropPaths (const juce::StringArray& files)
+{
+    juce::String s;
+    for (int i = 0; i < files.size(); ++i)
+    {
+        const juce::File f (files[i]);
+        s << "\n    [" << i << "] « " << files[i] << " » ";
+        if (f.isDirectory())
+            s << "(dossier)";
+        else if (f.existsAsFile())
+            s << "(fichier ext=\"" << f.getFileExtension() << "\")";
+        else
+            s << "(chemin non résolu ou inexistant)";
+    }
+    return s;
+}
+
+//==============================================================================
+// BIDS EEG : même dossier que *_eeg.edf → *_channels.tsv (noms réels pour Map2D / registre).
+//==============================================================================
+
+static void bvStripUtf8BomFromLines (juce::StringArray& lines); // définition plus bas (BrainVision)
+
+/** Même normalisation « lettres/chiffres » que `ElectrodeRegistry::normalizeNameForLookup` (alias BIDS ↔ clef JSON). */
+static juce::String bidsNameAlnumKey (const juce::String& raw)
+{
+    juce::String s = raw.trim();
+    if (s.isEmpty())
+        return {};
+
+    juce::String out;
+    out.preallocateBytes (s.getNumBytesAsUTF8());
+    for (auto c : s)
+    {
+        if (juce::CharacterFunctions::isLetterOrDigit (c))
+            out << juce::String::charToString (juce::CharacterFunctions::toUpperCase (c));
+    }
+
+    if (out == "T3") return juce::String ("T7");
+    if (out == "T4") return juce::String ("T8");
+    if (out == "T5") return juce::String ("P7");
+    if (out == "T6") return juce::String ("P8");
+    if (out == "A1") return juce::String ("M1");
+    if (out == "A2") return juce::String ("M2");
+
+    return out;
+}
+
+/** Longueur du préfixe commun (caractères), casse ignorée — pour choisir un *_electrodes.tsv parmi plusieurs. */
+static int bidsCommonPrefixLengthIgnoreCase (const juce::String& a, const juce::String& b)
+{
+    const int n = juce::jmin (a.length(), b.length());
+    int i = 0;
+    while (i < n
+           && juce::CharacterFunctions::toUpperCase (a[i]) == juce::CharacterFunctions::toUpperCase (b[i]))
+        ++i;
+    return i;
+}
+
+/** Choisit un fichier `*_electrodes.tsv` dans le dossier du run EEG (plusieurs sidecars possibles : space-CapTrak, etc.). */
+static juce::File bidsPickElectrodesTsvFile (const juce::File& edfOrBdfFile)
+{
+    const auto dir = edfOrBdfFile.getParentDirectory();
+    juce::Array<juce::File> matches;
+    dir.findChildFiles (matches, juce::File::findFiles, false, "*_electrodes.tsv");
+
+    if (matches.isEmpty())
+        return {};
+
+    if (matches.size() == 1)
+        return matches.getReference (0);
+
+    juce::String stem = edfOrBdfFile.getFileNameWithoutExtension();
+    if (! stem.endsWithIgnoreCase ("_eeg"))
+        stem.clear();
+
+    const juce::String runStemNoEeg = stem.isNotEmpty() ? stem.dropLastCharacters (4) : juce::String();
+
+    int bestLen = -1;
+    juce::File best = matches.getReference (0);
+
+    for (int i = 0; i < matches.size(); ++i)
+    {
+        const juce::File f = matches.getReference (i);
+        const juce::String fnStem = f.getFileNameWithoutExtension();
+
+        int score = 0;
+        if (runStemNoEeg.isNotEmpty())
+            score = bidsCommonPrefixLengthIgnoreCase (runStemNoEeg, fnStem);
+
+        if (score > bestLen)
+        {
+            bestLen = score;
+            best = f;
+        }
+        else if (score == bestLen && score >= 0)
+        {
+            if (f.getFileName().compareIgnoreCase (best.getFileName()) < 0)
+                best = f;
+        }
+    }
+
+    return best;
+}
+
+struct BidsVec3f
+{
+    float x = 0.f, y = 0.f, z = 0.f;
+};
+
+/** Parse BIDS *_electrodes.tsv : colonnes name, x, y, z (unités comme dans le jeu ; on normalise en direction pour la topo). */
+static bool parseBidsElectrodesTsv (const juce::File& tsv, juce::HashMap<juce::String, BidsVec3f>& outByKey, juce::String& errOut)
+{
+    outByKey.clear();
+    errOut.clear();
+
+    if (! tsv.existsAsFile())
+    {
+        errOut = "fichier introuvable";
+        return false;
+    }
+
+    juce::String txt = tsv.loadFileAsString();
+    if (txt.isEmpty())
+    {
+        errOut = "fichier vide";
+        return false;
+    }
+
+    juce::StringArray lines;
+    lines.addLines (txt);
+    bvStripUtf8BomFromLines (lines);
+
+    int nameCol = -1, xCol = -1, yCol = -1, zCol = -1;
+
+    for (int li = 0; li < lines.size(); ++li)
+    {
+        juce::String line = lines[li].trimEnd();
+        if (line.trim().isEmpty() || line.trimStart().startsWithChar ('#'))
+            continue;
+
+        const juce::StringArray cols = juce::StringArray::fromTokens (line, "\t", "");
+
+        if (nameCol < 0)
+        {
+            for (int c = 0; c < cols.size(); ++c)
+            {
+                const juce::String h = cols[c].trim();
+                if (h.equalsIgnoreCase ("name"))
+                    nameCol = c;
+                else if (h.equalsIgnoreCase ("x"))
+                    xCol = c;
+                else if (h.equalsIgnoreCase ("y"))
+                    yCol = c;
+                else if (h.equalsIgnoreCase ("z"))
+                    zCol = c;
+            }
+
+            if (nameCol < 0 || xCol < 0 || yCol < 0 || zCol < 0)
+            {
+                errOut = "colonnes name,x,y,z requises dans l'en-tête";
+                return false;
+            }
+            continue;
+        }
+
+        if (cols.size() <= juce::jmax (nameCol, juce::jmax (xCol, juce::jmax (yCol, zCol))))
+            continue;
+
+        juce::String nm = cols[nameCol].trim();
+        if (nm.startsWithChar ('\"') && nm.endsWithChar ('\"') && nm.length() >= 2)
+            nm = nm.substring (1, nm.length() - 1).trim();
+
+        if (nm.isEmpty() || nm.equalsIgnoreCase ("n/a"))
+            continue;
+
+        auto parseCoord = [&] (int col) -> float
+        {
+            juce::String s = cols[col].trim();
+            if (s.equalsIgnoreCase ("n/a"))
+                return std::numeric_limits<float>::quiet_NaN();
+            return (float) s.getDoubleValue();
+        };
+
+        const float xv = parseCoord (xCol);
+        const float yv = parseCoord (yCol);
+        const float zv = parseCoord (zCol);
+
+        if (!std::isfinite (xv) || !std::isfinite (yv) || !std::isfinite (zv))
+            continue;
+
+        const juce::String key = bidsNameAlnumKey (nm);
+        if (key.isEmpty())
+            continue;
+
+        outByKey.set (key, BidsVec3f { xv, yv, zv });
+    }
+
+    if (outByKey.size() == 0)
+    {
+        errOut = "aucune ligne valide avec coordonnées";
+        return false;
+    }
+
+    return true;
+}
+
+/** Position 2D topo : projection orthographique équatoriale sur les deux premiers axes MNE_head (x droite, y nez). */
+static void bidsMneDirectionToTopo2d (float x, float y, float z, float& outX, float& outY)
+{
+    float nx = x, ny = y, nz = z;
+    const float len = std::sqrt (nx * nx + ny * ny + nz * nz);
+    if (len > 1.0e-15f && std::isfinite (len))
+    {
+        nx /= len;
+        ny /= len;
+        nz /= len;
+    }
+    outX = nx;
+    outY = ny;
+}
+
+/** Applique les coordonnées BIDS aux canaux du Recording (clef = bidsNameAlnumKey(channel.name)). */
+static int tryApplyBidsElectrodesTsvFromEegSibling (Recording& rec, const juce::File& edfOrBdfFile)
+{
+    const juce::String stem = edfOrBdfFile.getFileNameWithoutExtension();
+    if (! stem.endsWithIgnoreCase ("_eeg"))
+    {
+        DBG_TO_FILE("[BIDS electrodes] « " << edfOrBdfFile.getFileName()
+                    << " » : pas de motif *_eeg — pas de lookup *_electrodes.tsv");
+        return 0;
+    }
+
+    const juce::File tsv = bidsPickElectrodesTsvFile (edfOrBdfFile);
+    DBG_TO_FILE("[BIDS electrodes] dossier=\"" << edfOrBdfFile.getParentDirectory().getFullPathName() << "\" choisi=\""
+                << tsv.getFullPathName() << "\"");
+
+    if (! tsv.existsAsFile())
+    {
+        DBG_TO_FILE("[BIDS electrodes] aucun fichier *_electrodes.tsv dans ce dossier");
+        return 0;
+    }
+
+    juce::HashMap<juce::String, BidsVec3f> byKey;
+    juce::String err;
+    if (! parseBidsElectrodesTsv (tsv, byKey, err))
+    {
+        DBG_TO_FILE("[BIDS electrodes] « " << tsv.getFileName() << " » ignoré : " << err);
+        return 0;
+    }
+
+    DBG_TO_FILE("[BIDS electrodes] « " << tsv.getFileName() << " » : " << (int) byKey.size() << " entrée(s) name→(x,y,z)");
+
+    int applied = 0;
+    for (auto& ch : rec.channels)
+    {
+        const juce::String key = bidsNameAlnumKey (ch.name);
+        if (key.isEmpty())
+            continue;
+
+        if (! byKey.contains (key))
+            continue;
+
+        const BidsVec3f v = byKey[key];
+        float px = 0.f, py = 0.f;
+        bidsMneDirectionToTopo2d (v.x, v.y, v.z, px, py);
+
+        float nx = v.x, ny = v.y, nz = v.z;
+        const float len = std::sqrt (nx * nx + ny * ny + nz * nz);
+        if (len > 1.0e-15f && std::isfinite (len))
+        {
+            nx /= len;
+            ny /= len;
+            nz /= len;
+        }
+
+        ch.position3dX = nx;
+        ch.position3dY = ny;
+        ch.position3dZ = nz;
+        ch.hasPosition3d = true;
+
+        ch.positionX = px;
+        ch.positionY = py;
+        ch.hasPosition = true;
+
+        ++applied;
+
+        if (applied <= 24)
+            DBG_TO_FILE("[BIDS electrodes]   « " << ch.name << "\" → 3d=(" << nx << "," << ny << "," << nz << ") topo2d=(" << px
+                                                    << "," << py << ")");
+    }
+
+    DBG_TO_FILE("[BIDS electrodes] positions appliquées sur " << applied << " canal(aux) — Map2D utilisera ces XY avant le registre");
+
+    return applied;
+}
+
+/** Chemin attendu du sidecar : préfixe du fichier sans le suffixe `_eeg` + `_channels.tsv`. */
+static juce::File bidsChannelsTsvBesideEegDatafile (const juce::File& dataFile)
+{
+    const juce::String stem = dataFile.getFileNameWithoutExtension();
+    if (! stem.endsWithIgnoreCase ("_eeg"))
+        return {};
+    // Stem se termine par `_eeg` (4 caractères) ; le préfixe BIDS est tout ce qui précède.
+    const juce::String prefix = stem.dropLastCharacters (4);
+    return dataFile.getParentDirectory().getChildFile (prefix + "_channels.tsv");
+}
+
+/** Lit la colonne `name` (insensible à la casse) des lignes tabulées après l’en-tête. */
+static bool parseBidsEegChannelsTsv (const juce::File& tsv, juce::StringArray& outNames, juce::String& errOut)
+{
+    outNames.clear();
+    errOut.clear();
+
+    if (! tsv.existsAsFile())
+    {
+        errOut = "fichier introuvable";
+        return false;
+    }
+
+    juce::String txt = tsv.loadFileAsString();
+    if (txt.isEmpty())
+    {
+        errOut = "fichier vide";
+        return false;
+    }
+
+    juce::StringArray lines;
+    lines.addLines (txt);
+    bvStripUtf8BomFromLines (lines);
+
+    int nameCol = -1;
+
+    for (int li = 0; li < lines.size(); ++li)
+    {
+        juce::String line = lines[li].trimEnd();
+        if (line.trim().isEmpty() || line.trimStart().startsWithChar ('#'))
+            continue;
+
+        const juce::StringArray cols = juce::StringArray::fromTokens (line, "\t", "");
+
+        if (nameCol < 0)
+        {
+            for (int c = 0; c < cols.size(); ++c)
+            {
+                if (cols[c].trim().equalsIgnoreCase ("name"))
+                {
+                    nameCol = c;
+                    break;
+                }
+            }
+            if (nameCol < 0)
+            {
+                errOut = "aucune colonne « name » dans l'en-tête";
+                return false;
+            }
+            continue;
+        }
+
+        if (cols.size() <= nameCol)
+            continue;
+
+        juce::String nm = cols[nameCol].trim();
+        if (nm.startsWithChar ('\"') && nm.endsWithChar ('\"') && nm.length() >= 2)
+            nm = nm.substring (1, nm.length() - 1).trim();
+
+        outNames.add (nm);
+    }
+
+    if (outNames.isEmpty())
+    {
+        errOut = "aucune ligne de données après l'en-tête";
+        return false;
+    }
+
+    return true;
+}
+
+/** Renomme les canaux du Recording selon le sidecar BIDS si présent (ordre des lignes = ordre EDF). Retourne le nombre de canaux renommés. */
+static int tryApplyBidsChannelsTsvFromEdfSibling (Recording& rec, const juce::File& edfOrBdfFile, int ns)
+{
+    const juce::String stem = edfOrBdfFile.getFileNameWithoutExtension();
+    if (! stem.endsWithIgnoreCase ("_eeg"))
+    {
+        DBG_TO_FILE("[BIDS EEG] « " << edfOrBdfFile.getFileName()
+                    << " » : pas de motif *_eeg — pas de lookup *_channels.tsv");
+        return 0;
+    }
+
+    const juce::File tsv = bidsChannelsTsvBesideEegDatafile (edfOrBdfFile);
+
+    DBG_TO_FILE("[BIDS EEG] données=\"" << edfOrBdfFile.getFileName() << "\" dossier=\""
+                << edfOrBdfFile.getParentDirectory().getFullPathName() << "\" sidecar attendu=\""
+                << tsv.getFileName() << "\"");
+
+    if (! tsv.existsAsFile())
+    {
+        DBG_TO_FILE("[BIDS EEG] sidecar absent : « " << tsv.getFullPathName() << " »");
+        return 0;
+    }
+
+    juce::StringArray bidsNames;
+    juce::String parseErr;
+    if (! parseBidsEegChannelsTsv (tsv, bidsNames, parseErr))
+    {
+        DBG_TO_FILE("[BIDS EEG] « " << tsv.getFileName() << " » ignoré : " << parseErr);
+        return 0;
+    }
+
+    const int nApply = juce::jmin (ns, bidsNames.size());
+    DBG_TO_FILE("[BIDS EEG] « " << tsv.getFileName() << " » : " << bidsNames.size()
+                << " ligne(s) colonne name → application " << nApply << " / " << ns << " canaux");
+
+    int renamed = 0;
+    for (int i = 0; i < nApply; ++i)
+    {
+        const juce::String nm = bidsNames[i].trim();
+        if (nm.isEmpty() || nm.equalsIgnoreCase ("n/a"))
+            continue;
+
+        rec.channels[(size_t) i].name = nm;
+        rec.channels[(size_t) i].originalName = nm;
+        ++renamed;
+
+        if (renamed <= 24)
+            DBG_TO_FILE("[BIDS EEG]   ch[" << i << "] ← \"" << nm << "\"");
+    }
+
+    if (renamed > 24)
+        DBG_TO_FILE("[BIDS EEG]   ... (" << renamed << " canaux renommés, journal tronqué après 24)");
+
+    DBG_TO_FILE("[BIDS EEG] renommés=" << renamed << " (lignes TSV utilisées=" << nApply << ")");
+
+    if (bidsNames.size() != ns)
+        DBG_TO_FILE("[BIDS EEG] attention : " << bidsNames.size() << " lignes dans le TSV vs " << ns
+                    << " canaux dans le fichier");
+
+    return renamed;
+}
+
+/** BrainVision autorise « DataFile=… », « DataFile = … », etc. */
+static bool bvParseKeyValueLine (const juce::String& lineTrimmed, const juce::String& keyExpected, juce::String& outValue)
+{
+    const int eq = lineTrimmed.indexOfChar ('=');
+    if (eq <= 0)
+        return false;
+    const juce::String key = lineTrimmed.substring (0, eq).trim();
+    if (! key.equalsIgnoreCase (keyExpected))
+        return false;
+    outValue = lineTrimmed.substring (eq + 1).trim();
+    if (outValue.length() >= 2 && outValue.startsWithChar ('"') && outValue.endsWithChar ('"'))
+        outValue = outValue.substring (1, outValue.length() - 1);
+    return true;
+}
+
+static void bvStripUtf8BomFromLines (juce::StringArray& lines)
+{
+    if (lines.isEmpty())
+        return;
+    juce::String& first = lines.getReference (0);
+    if (first.startsWith ("\xef\xbb\xbf"))
+        first = first.substring (3);
+}
+
+static juce::File bvResolvePathRelativeToHeader (const juce::File& headerDir, const juce::String& valRaw)
+{
+    const juce::String v = valRaw.trim();
+    if (v.isEmpty())
+    {
+        DBG_TO_FILE("[BV resolve] valRaw vide (rien à résoudre depuis headerDir=\"" << headerDir.getFullPathName() << "\")");
+        return {};
+    }
+    if (juce::File::isAbsolutePath (v))
+    {
+        const juce::File out = juce::File (v).getLinkedTarget();
+        DBG_TO_FILE("[BV resolve] CHEMIN ABSOLU dans en-tête : valRaw=\"" << v << "\" -> \"" << out.getFullPathName()
+                    << "\" existsAsFile=" << (out.existsAsFile() ? "oui" : "non"));
+        return out;
+    }
+    const juce::File out = headerDir.getChildFile (v).getLinkedTarget();
+    DBG_TO_FILE("[BV resolve] CHEMIN RELATIF au .vhdr : headerDir=\"" << headerDir.getFullPathName() << "\" valRaw=\"" << v
+                << "\" -> \"" << out.getFullPathName() << "\" existsAsFile=" << (out.existsAsFile() ? "oui" : "non")
+                << " (pas le CWD : le CWD est \"" << juce::File::getCurrentWorkingDirectory().getFullPathName() << "\")");
+    return out;
+}
+
+static void bvLogSiblingEegLikeFiles (const juce::File& dir, const char* context)
+{
+    if (! dir.isDirectory())
+    {
+        DBG_TO_FILE("[BV siblings] " << context << " — « " << dir.getFullPathName() << " » n'est pas un dossier.");
+        return;
+    }
+    juce::Array<juce::File> kids;
+    dir.findChildFiles (kids, juce::File::findFiles, false);
+    DBG_TO_FILE("[BV siblings] " << context << " — dossier « " << dir.getFullPathName() << " » : " << kids.size() << " fichier(s) (non récursif)");
+    for (int i = 0; i < kids.size(); ++i)
+    {
+        const juce::File f = kids.getReference (i);
+        const juce::String n = f.getFileName();
+        if (n.endsWithIgnoreCase (".eeg") || n.endsWithIgnoreCase (".dat") || n.endsWithIgnoreCase (".vhdr")
+            || n.endsWithIgnoreCase (".vmrk"))
+            DBG_TO_FILE("[BV siblings]   .  " << f.getFullPathName());
+    }
+}
+
+/** DataFile= pointe-t-il vers ce fichier (chemins, noms, même radical .eeg/.dat) ? */
+static bool bvDataFileValueMatches (const juce::File& headerDir, const juce::File& selectedData, const juce::String& valRaw)
+{
+    const juce::String v = valRaw.trim();
+    if (v.isEmpty())
+    {
+        DBG_TO_FILE("[BV DataFile match] valRaw vide -> false");
+        return false;
+    }
+    const juce::File resolved = bvResolvePathRelativeToHeader (headerDir, v);
+    const bool eqPath = resolved.getFullPathName().equalsIgnoreCase (selectedData.getFullPathName());
+    const juce::String wantName = selectedData.getFileName();
+    const juce::String valLeaf = juce::File (v).getFileName();
+    const bool eqLeaf = valLeaf.equalsIgnoreCase (wantName);
+    const juce::String wantStem = selectedData.getFileNameWithoutExtension();
+    const juce::String valStem = juce::File (valLeaf).getFileNameWithoutExtension();
+    const bool eqStem = wantStem.equalsIgnoreCase (valStem);
+    const bool result = eqPath || eqLeaf || eqStem;
+    DBG_TO_FILE("[BV DataFile match] selectedData=\"" << selectedData.getFullPathName() << "\" valRaw=\"" << v
+                << "\" | eqPathIgnoreCase=" << (eqPath ? "oui" : "non") << " eqLeafIgnoreCase=" << (eqLeaf ? "oui" : "non")
+                << " eqStemIgnoreCase=" << (eqStem ? "oui" : "non") << " -> " << (result ? "MATCH" : "no match"));
+    return result;
+}
+
+/** Si un seul .vhdr est présent dans le dossier (jeux BIDS / exports incomplets). */
+static juce::File bvFindSoleVhdrInDirectory (const juce::File& dir)
+{
+    juce::Array<juce::File> candidates;
+    dir.findChildFiles (candidates, juce::File::findFiles, false);
+    juce::File sole;
+    int n = 0;
+    for (int i = 0; i < candidates.size(); ++i)
+    {
+        const juce::File f = candidates.getReference (i);
+        if (f.getFileName().endsWithIgnoreCase (".vhdr"))
+        {
+            ++n;
+            sole = f;
+        }
+    }
+    return n == 1 ? sole : juce::File();
+}
+
+/** Répartition circulaire des fichiers pour la vue RELATION (points, pas de cartes). */
+static juce::Point<float> relationFilePointPosition(int index, int total, juce::Rectangle<float> area)
+{
+    if (total <= 0)
+        return area.getCentre();
+    const float cx = area.getCentreX();
+    const float cy = area.getCentreY();
+    const float minDim = juce::jmin(area.getWidth(), area.getHeight());
+    // Rayon des ancres : était ×8 sur 0,24 ; ÷4 → facteur 2 sur la base 0,24.
+    const float r = minDim * 0.24f * 2.0f;
+    if (total == 1)
+        return { cx, cy };
+    const float a = -juce::MathConstants<float>::halfPi
+                    + (float)index * juce::MathConstants<float>::twoPi / (float)total;
+    return { cx + r * std::cos(a), cy + r * std::sin(a) };
+}
+
 } // namespace
 
 //==============================================================================
@@ -91,8 +775,27 @@ void MainComponent::ToolItem::paint(juce::Graphics& g)
     const float iconSize = 4.0f;
     const float textLeft = iconX + iconSize + 8.0f;
 
-    // Petite icône (point) à gauche
-    g.setColour(juce::Colours::white.withAlpha(0.5f));
+    juce::Colour accent = juce::Colours::white.withAlpha(0.5f);
+    switch (category)
+    {
+    case ToolCategory::Filters:
+        accent = juce::Colour(0xff4a7ab8);
+        break;
+    case ToolCategory::Visualizers:
+        accent = juce::Colour(0xffe6a23c);
+        break;
+    case ToolCategory::Analyzers:
+        accent = juce::Colour(0xff9b59b6);
+        break;
+    case ToolCategory::Cleaning:
+        accent = juce::Colour(0xff00b8d4);
+        break;
+    default:
+        break;
+    }
+
+    // Petite icône (point) à gauche — couleur = famille d’outil
+    g.setColour(accent);
     g.fillEllipse(iconX, (area.getHeight() - iconSize) * 0.5f, iconSize, iconSize);
 
     // Texte intégré, pas de boîte
@@ -207,6 +910,7 @@ MainComponent::Toolbox::Toolbox()
     addAndMakeVisible(filtersSection);
     addAndMakeVisible(visualizersSection);
     addAndMakeVisible(analyzersSection);
+    addAndMakeVisible(cleaningSection);
     
     // Ajouter les tools à leurs catégories respectives
     filtersSection.addTool(&filterProTool);
@@ -214,6 +918,8 @@ MainComponent::Toolbox::Toolbox()
     filtersSection.addTool(&bandB1Tool);
     filtersSection.addTool(&bandB2Tool);
     filtersSection.addTool(&reRefTool);
+    cleaningSection.addTool(&r1RejectTool);
+    visualizersSection.addTool(&map2DTool);
     visualizersSection.addTool(&signalProcessorTool);
     visualizersSection.addTool(&templateTool);
     visualizersSection.addTool(&testTool);
@@ -244,10 +950,15 @@ void MainComponent::Toolbox::resized()
 
     int h3 = analyzersSection.getPreferredHeight();
     analyzersSection.setBounds(area.getX(), area.getY(), area.getWidth(), h3);
+    area.removeFromTop(h3 + sectionGap);
+
+    int h4 = cleaningSection.getPreferredHeight();
+    cleaningSection.setBounds(area.getX(), area.getY(), area.getWidth(), h4);
 
     filtersSection.resized();
     visualizersSection.resized();
     analyzersSection.resized();
+    cleaningSection.resized();
 }
 
 //==============================================================================
@@ -292,9 +1003,10 @@ MainComponent::ProcessingStrip::AppliedTool::AppliedTool(const juce::String& nam
 void MainComponent::ProcessingStrip::AppliedTool::paint(juce::Graphics& g)
 {
     auto area = getLocalBounds().reduced(2).toFloat();
-    g.setColour(juce::Colours::white.withAlpha(0.1f));
+    const bool cleaningTool = (toolName == "R1 REJECT");
+    g.setColour(cleaningTool ? juce::Colour(0xff00b8d4).withAlpha(0.14f) : juce::Colours::white.withAlpha(0.1f));
     g.fillRoundedRectangle(area, 4.0f);
-    g.setColour(juce::Colours::white.withAlpha(0.4f));
+    g.setColour(cleaningTool ? juce::Colour(0xff00b8d4).withAlpha(0.55f) : juce::Colours::white.withAlpha(0.4f));
     g.drawRoundedRectangle(area, 4.0f, 1.0f);
     
     g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
@@ -605,6 +1317,28 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                     parent.signalProcessorWindows.add(newWindow);
                 };
             }
+            else if (toolInfo.name == "2D MAP")
+            {
+                settingsCallback = [this, name = toolInfo.name]() {
+                    Recording* rec = parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr;
+                    auto* newWindow = new Map2DWindow(name, rec);
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() { parent.map2DWindows.removeObject(newWindow); });
+                    };
+                    parent.map2DWindows.add(newWindow);
+                };
+            }
+            else if (toolInfo.name == "R1 REJECT")
+            {
+                settingsCallback = [this, name = toolInfo.name]() {
+                    Recording* rec = parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr;
+                    auto* newWindow = new R1RejectWindow(name, rec);
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() { parent.r1RejectWindows.removeObject(newWindow); });
+                    };
+                    parent.r1RejectWindows.add(newWindow);
+                };
+            }
             else if (toolInfo.name == "SENSOR HEALTH CHECK")
             {
                 settingsCallback = [this, name = toolInfo.name, i]() {
@@ -696,6 +1430,7 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                         if (i >= 0 && i < (int)rec.appliedTools.size()) {
                             parent.pushCanvasStateForUndo();
                             int recIdx = parent.selectedRecordingIdx;
+                            const auto removedToolName = rec.appliedTools[(size_t)i].name;
                             int oldSize = (int)rec.appliedTools.size();
                             rec.appliedTools.erase(rec.appliedTools.begin() + i);
                             auto& m = parent.toolPositionsOnCanvas;
@@ -721,6 +1456,18 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                                     newV.push_back(v);
                                 }
                                 parent.toolInputSourceByRecording_[recIdx] = std::move(newV);
+                            }
+
+                            // Universal tool behavior: closing windows when tool is removed.
+                            if (removedToolName == "2D MAP")
+                            {
+                                for (auto* w : parent.map2DWindows)
+                                    if (w != nullptr) w->closeButtonPressed();
+                            }
+                            if (removedToolName == "R1 REJECT")
+                            {
+                                for (auto* w : parent.r1RejectWindows)
+                                    if (w != nullptr) w->closeButtonPressed();
                             }
                             juce::MessageManager::callAsync([this]() {
                                 refreshFromCurrentRecording();
@@ -763,6 +1510,8 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "BAND B1" || toolName == "BAND B2") initialVal = 1.0;
         else if (toolName == "FILTER PRO") initialVal = 50.0;
         else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
+        else if (toolName == "2D MAP") initialVal = 1.0;
+        else if (toolName == "R1 REJECT") initialVal = 1.0;
         else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
         else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
         else if (toolName == "STATSS") initialVal = 1.0; // Initial value for STATSS
@@ -918,6 +1667,22 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
             };
             parent.reRefWindows.add(newWindow);
         }
+        else if (toolName == "2D MAP")
+        {
+            auto* newWindow = new Map2DWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() { parent.map2DWindows.removeObject(newWindow); });
+            };
+            parent.map2DWindows.add(newWindow);
+        }
+        else if (toolName == "R1 REJECT")
+        {
+            auto* newWindow = new R1RejectWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() { parent.r1RejectWindows.removeObject(newWindow); });
+            };
+            parent.r1RejectWindows.add(newWindow);
+        }
         else if (toolName == "LOW PASS" || toolName == "HIGH PASS" || toolName == "FILTER PRO")
         {
             auto* newWindow = new FilterParametersWindow(toolName);
@@ -1049,7 +1814,7 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
 }
 
 //==============================================================================
-// HomeCanvas : environnement 2D zoomable/pannable pour l'onglet HOME
+// HomeCanvas : environnement 2D zoomable/pannable (onglets HOME et RELATION)
 //==============================================================================
 MainComponent::HomeCanvas::HomeCanvas(MainComponent& p)
     : parent(p), canvasContent(*this)
@@ -1057,11 +1822,23 @@ MainComponent::HomeCanvas::HomeCanvas(MainComponent& p)
     addAndMakeVisible(canvasContent);
 }
 
+void MainComponent::HomeCanvas::mouseEnter (const juce::MouseEvent&)
+{
+    parent.lastInteracted2DCanvas_ = this;
+    parent.noteMainAreaContentFocused (this);
+}
+
+void MainComponent::HomeCanvas::startUiTimer()
+{
+    const int ms = (this == &parent.relationCanvas) ? 4 : 8;
+    startTimer(ms);
+}
+
 void MainComponent::HomeCanvas::resized()
 {
     updateMinZoom();
     if (getWidth() > 0 && getHeight() > 0 && !isTimerRunning())
-        startTimer(8);
+        startUiTimer();
     int contentW = juce::jmax(canvasWidth_, (int)std::ceil(getWidth() / minZoom_));
     int contentH = juce::jmax(canvasHeight_, (int)std::ceil(getHeight() / minZoom_));
     canvasContent.setBounds(0, 0, contentW, contentH);
@@ -1102,6 +1879,8 @@ void MainComponent::HomeCanvas::clampViewPan()
 
 void MainComponent::HomeCanvas::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w)
 {
+    parent.lastInteracted2DCanvas_ = this;
+    parent.noteMainAreaContentFocused (this);
     if (e.mods.isShiftDown()) {
         // Maj + molette : déclenche (ne fait pas le déplacement ; c'est le glissement souris qui dirige)
         // Rien ici : le pan se fait uniquement par Maj + glisser
@@ -1144,7 +1923,7 @@ void MainComponent::HomeCanvas::animateZoomTo(float targetZoom)
     zoomTarget_ = juce::jlimit(minZoom_, maxZoom_, targetZoom);
     if (std::abs(viewZoom_ - zoomTarget_) < 0.0001f)
         return;
-    startTimer(8);  // ~120 fps pour animation fluide du point
+    startUiTimer();
 }
 
 void MainComponent::HomeCanvas::fitViewToDefault()
@@ -1167,7 +1946,7 @@ void MainComponent::HomeCanvas::animateFitViewToDefault()
     fitTargetPanX_ = juce::jmin(fitTargetPanX_, maxPanX);
     fitTargetPanY_ = juce::jmin(fitTargetPanY_, maxPanY);
     fitAnimationActive_ = true;
-    startTimer(8);
+    startUiTimer();
 }
 
 void MainComponent::HomeCanvas::cancelPanAndFitAnimation()
@@ -1184,7 +1963,7 @@ void MainComponent::HomeCanvas::startPanInertia(float vx, float vy)
     panInertiaVelY_ = vy;
     panInertiaActive_ = (std::abs(vx) >= 0.3f || std::abs(vy) >= 0.3f);
     if (panInertiaActive_)
-        startTimer(8);
+        startUiTimer();
 }
 
 void MainComponent::HomeCanvas::timerCallback()
@@ -1256,11 +2035,16 @@ void MainComponent::HomeCanvas::timerCallback()
 
     clampViewPan();
     updateContentTransform();
-    parent.repaint();
-    if (!needTimer) {
-        canvasContent.repaint();
+
+    // RELATION : timer uniquement sur le volet relation (pas lié au volet HOME, même en split).
+    if (this == &parent.relationCanvas
+        && parent.isMainAreaShowingComponent (this)
+        && (int) parent.recordings.size() > 0)
         needTimer = true;
-    }
+
+    parent.repaint();
+    canvasContent.repaint();
+
     if (!needTimer)
         stopTimer();
 }
@@ -1275,6 +2059,46 @@ void MainComponent::HomeCanvas::updateContentTransform()
 
 //------------------------------------------------------------------------------
 MainComponent::HomeCanvas::CanvasContent::CanvasContent(HomeCanvas& c) : canvas(c) {}
+
+void MainComponent::HomeCanvas::CanvasContent::ensureRelationNodesSized()
+{
+    auto& mc = canvas.parent;
+    const int n = (int)mc.recordings.size();
+    if ((int)relationGraphEngine_.nodes.size() != n)
+    {
+        relationGraphEngine_.nodes.clear();
+        relationGraphEngine_.nodes.reserve((size_t)n);
+        auto area = getLocalBounds().toFloat().reduced(48.0f);
+        constexpr float dotR = 7.0f;
+        for (int i = 0; i < n; ++i)
+        {
+            auto p = relationFilePointPosition(i, n, area);
+            Node node;
+            node.id = i;
+            node.radius = dotR;
+            node.x = node.anchorX = p.x;
+            node.y = node.anchorY = p.y;
+            node.vx = node.vy = 0.0f;
+            node.orbitAngle = static_cast<double>(i) * 2.318;
+            relationGraphEngine_.nodes.push_back(node);
+        }
+    }
+}
+
+void MainComponent::HomeCanvas::CanvasContent::stepRelationPhysicsMvp(float /*dtSeconds*/)
+{
+    auto& mc = canvas.parent;
+    if ((int)mc.recordings.size() <= 0)
+        return;
+    ensureRelationNodesSized();
+    const juce::int64 nowTick = juce::Time::getHighResolutionTicks();
+    const juce::int64 tps = juce::jmax((juce::int64)1, juce::Time::getHighResolutionTicksPerSecond());
+    float dt = 1.0f / 120.0f;
+    if (lastRelationPhysicsHiResTick_ > 0)
+        dt = (float)juce::jlimit(0.001, 0.05, (double)(nowTick - lastRelationPhysicsHiResTick_) / (double)tps);
+    lastRelationPhysicsHiResTick_ = nowTick;
+    relationGraphEngine_.updatePhysics(0.f, dt);
+}
 
 void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
 {
@@ -1308,6 +2132,49 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
         g.drawHorizontalLine(y, 0, getWidth());
 
     MainComponent& mc = canvas.parent;
+    if (&canvas == &mc.relationCanvas)
+    {
+        const int n = (int)mc.recordings.size();
+        if (n == 0)
+        {
+            g.setColour(juce::Colours::white.withAlpha(0.42f));
+            g.setFont(juce::FontOptions(14.0f));
+            g.drawText("Aucun fichier chargé", getLocalBounds(), juce::Justification::centred, true);
+            return;
+        }
+        if (!canvas.isTimerRunning())
+            canvas.startUiTimer();
+        stepRelationPhysicsMvp(0.f);
+        ensureRelationNodesSized();
+        g.setFont(juce::FontOptions(10.5f));
+        for (int i = 0; i < n; ++i)
+        {
+            const auto& node = relationGraphEngine_.nodes[(size_t)i];
+            const juce::Point<float> pt(node.x, node.y);
+            const float dotR = node.radius;
+            const bool sel = (i == mc.selectedRecordingIdx);
+            const auto& fileRec = *mc.recordings[(size_t)i];
+            juce::String label = fileRec.fileName.isEmpty() ? juce::String("Sans nom") : fileRec.fileName;
+            if (label.length() > 24)
+                label = label.substring(0, 21) + "...";
+            if (sel)
+            {
+                g.setColour(juce::Colour(0xff4a9eff).withAlpha(0.35f));
+                g.fillEllipse(pt.x - dotR - 4.0f, pt.y - dotR - 4.0f, (dotR + 4.0f) * 2.0f, (dotR + 4.0f) * 2.0f);
+            }
+            g.setColour(sel ? juce::Colour(0xff6ec5ff) : juce::Colour(0xff8a909a));
+            g.fillEllipse(pt.x - dotR, pt.y - dotR, dotR * 2.0f, dotR * 2.0f);
+            g.setColour(juce::Colours::white.withAlpha(sel ? 0.95f : 0.55f));
+            g.drawEllipse(pt.x - dotR, pt.y - dotR, dotR * 2.0f, dotR * 2.0f, 1.2f);
+            g.setColour(juce::Colours::white.withAlpha(0.75f));
+            g.drawText(label,
+                       juce::Rectangle<float>(pt.x - 100.0f, pt.y + dotR + 6.0f, 200.0f, 18.0f),
+                       juce::Justification::centred,
+                       true);
+        }
+        return;
+    }
+
     if (mc.selectedRecordingIdx >= 0 && mc.selectedRecordingIdx < (int)mc.recordings.size()) {
         auto& rec = *mc.recordings[mc.selectedRecordingIdx];
         const int cardW = 168;
@@ -1325,6 +2192,8 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (cat == "PROC")   return juce::Colour(0xffe6a23c);   // orange
             if (cat == "CHECK")  return juce::Colour(0xff9b59b6);   // violet
             if (cat == "TOOL")   return juce::Colour(0xff3498db);   // cyan
+            if (cat == "VIZ")    return juce::Colour(0xff48dbfb);   // 2D MAP / visualisation topo
+            if (cat == "CLEANING") return juce::Colour(0xff00b8d4);   // turquoise (cleaning)
             return juce::Colour(0xff6c7a89);  // gris par défaut
         };
 
@@ -1349,6 +2218,8 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (tool.name == "SIGNAL PROCESSOR") return "PROC";
             if (tool.name == "SENSOR HEALTH CHECK") return "CHECK";
             if (tool.name == "STATSS" || tool.name == "Exponent") return "TOOL";
+            if (tool.name == "R1 REJECT") return "CLEANING";
+            if (tool.name == "2D MAP") return "VIZ";
             return "FILTER";
         };
         // ---- Lignes de liaison : néon très brillant et bien plus fin ----
@@ -1540,6 +2411,8 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (tool.name == "SIGNAL PROCESSOR") cat = "PROC";
             else if (tool.name == "SENSOR HEALTH CHECK") cat = "CHECK";
             else if (tool.name == "STATSS" || tool.name == "Exponent") cat = "TOOL";
+            else if (tool.name == "R1 REJECT") cat = "CLEANING";
+            else if (tool.name == "2D MAP") cat = "VIZ";
             std::vector<std::pair<juce::String, juce::String>> params;
             if (tool.name == "LOW PASS" || tool.name == "HIGH PASS" || tool.name == "NOTCH" || tool.name.contains("FILTER"))
                 params = { {"Type", tool.name == "FILTER PRO" ? tool.filterType : tool.name}, {"Cutoff", juce::String((int)tool.value) + " Hz"} };
@@ -1621,11 +2494,82 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
     }
 }
 
-void MainComponent::HomeCanvas::CanvasContent::resized() {}
+void MainComponent::HomeCanvas::CanvasContent::resized()
+{
+    // Ne pas vider les nœuds ici : resized peut être appelé souvent → physique figée sur l’ancre.
+    const auto inner = getLocalBounds().reduced(48);
+    const int iw = juce::jmax(0, inner.getWidth());
+    const int ih = juce::jmax(0, inner.getHeight());
+    if (iw == relationLayoutInnerW_ && ih == relationLayoutInnerH_)
+        return;
+
+    relationLayoutInnerW_ = iw;
+    relationLayoutInnerH_ = ih;
+    lastRelationPhysicsHiResTick_ = 0;
+
+    MainComponent& mc = canvas.parent;
+    const int n = (int) mc.recordings.size();
+    auto& nodes = relationGraphEngine_.nodes;
+    if (n <= 0 || (int) nodes.size() != n)
+        return;
+
+    auto area = getLocalBounds().toFloat().reduced(48.0f);
+    for (int i = 0; i < n; ++i)
+    {
+        auto p = relationFilePointPosition(i, n, area);
+        nodes[(size_t) i].anchorX = p.x;
+        nodes[(size_t) i].anchorY = p.y;
+    }
+}
 
 void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent& e)
 {
     MainComponent& mc = canvas.parent;
+    mc.lastInteracted2DCanvas_ = &canvas;
+    mc.noteMainAreaContentFocused (&canvas);
+    const bool isRelationView = (&canvas == &mc.relationCanvas);
+    if (isRelationView)
+    {
+        const int n = (int)mc.recordings.size();
+        if (n > 0)
+        {
+            const juce::Point<float> p((float)e.getPosition().x, (float)e.getPosition().y);
+            ensureRelationNodesSized();
+            constexpr float hitR = 16.0f;
+            for (int i = 0; i < n; ++i)
+            {
+                const auto& node = relationGraphEngine_.nodes[(size_t)i];
+                const juce::Point<float> pt(node.x, node.y);
+                if (p.getDistanceFrom(pt) <= hitR)
+                {
+                    mc.selectRecording(i);
+                    repaint();
+                    return;
+                }
+            }
+        }
+        // Même navigation 2D que HOME : Maj+glisser ou outil « main » (pan).
+        if (e.mods.isShiftDown())
+        {
+            canvas.cancelPanAndFitAnimation();
+            isPanning = true;
+            isPanningWithToolButton_ = false;
+            lastPanPos = e.getPosition();
+            panVelX_ = 0.0f;
+            panVelY_ = 0.0f;
+        }
+        else if (mc.secondaryToolBar.selectedToolIndex == 1)
+        {
+            canvas.cancelPanAndFitAnimation();
+            isPanning = true;
+            isPanningWithToolButton_ = true;
+            lastPanPos = e.getPosition();
+            panVelX_ = 0.0f;
+            panVelY_ = 0.0f;
+        }
+        return;
+    }
+
     if (mc.selectedRecordingIdx < 0 || mc.selectedRecordingIdx >= (int)mc.recordings.size())
         return;
     auto& rec = *mc.recordings[mc.selectedRecordingIdx];
@@ -1638,7 +2582,8 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
     const int defaultSignalY = canvas.canvasHeight_ / 2 - cardH / 2;
 
     // Double-clic sur une carte : Signal -> onglet Visualizer ; outil -> fenêtre de paramètres
-    if (e.getNumberOfClicks() >= 2 && !e.mods.isRightButtonDown()) {
+    // (désactivé sur le canevas RELATION : vue passive).
+    if (!isRelationView && e.getNumberOfClicks() >= 2 && !e.mods.isRightButtonDown()) {
         juce::Point<int> signalPos;
         { auto itSig = mc.toolPositionsOnCanvas.find({recIdx, -1}); signalPos = (itSig != mc.toolPositionsOnCanvas.end()) ? itSig->second : juce::Point<int>(defaultSignalX, defaultSignalY); }
         std::vector<juce::Point<int>> toolPositions;
@@ -1648,7 +2593,7 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
         }
         juce::Point<int> p = e.getPosition();
         if (juce::Rectangle<int>(signalPos.x, signalPos.y, cardW, cardH).contains(p)) {
-            mc.browserTabs.setSelectedIndex(1);
+            mc.browserTabs.setSelectedIndex(2);
             repaint();
             return;
         }
@@ -1661,8 +2606,8 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
         }
     }
 
-    // Clic droit sur une carte : menu contextuel avec Delete (outils uniquement)
-    if (e.mods.isRightButtonDown()) {
+    // Clic droit sur une carte : menu contextuel avec Delete (outils uniquement, pas sur le canevas RELATION).
+    if (!isRelationView && e.mods.isRightButtonDown()) {
         juce::Point<int> signalPos;
         { auto itSig = mc.toolPositionsOnCanvas.find({recIdx, -1}); signalPos = (itSig != mc.toolPositionsOnCanvas.end()) ? itSig->second : juce::Point<int>(defaultSignalX, defaultSignalY); }
         std::vector<juce::Point<int>> toolPositions;
@@ -1728,8 +2673,9 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
         return;
     }
 
+    // Modes lien / couper lien / routing : désactivés sur le canevas RELATION (lecture seule).
     // Mode "couper un lien" (4e bouton) : clic sur une ligne la déconnecte
-    if (mc.secondaryToolBar.selectedToolIndex == 3) {
+    if (!isRelationView && mc.secondaryToolBar.selectedToolIndex == 3) {
         juce::Point<int> signalPos;
         { auto itSig = mc.toolPositionsOnCanvas.find({recIdx, -1}); signalPos = (itSig != mc.toolPositionsOnCanvas.end()) ? itSig->second : juce::Point<int>(defaultSignalX, defaultSignalY); }
         std::vector<juce::Point<int>> toolPositions;
@@ -1769,7 +2715,7 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
     }
 
     // Mode "tracer un lien" (5e bouton) : clic sortie puis entrée pour rétablir un lien (sortie→entrée uniquement, paires adjacentes)
-    if (mc.secondaryToolBar.selectedToolIndex == 4) {
+    if (!isRelationView && mc.secondaryToolBar.selectedToolIndex == 4) {
         juce::Point<int> signalPos;
         { auto itSig = mc.toolPositionsOnCanvas.find({recIdx, -1}); signalPos = (itSig != mc.toolPositionsOnCanvas.end()) ? itSig->second : juce::Point<int>(defaultSignalX, defaultSignalY); }
         std::vector<juce::Point<int>> toolPositions;
@@ -1832,8 +2778,9 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
         return;
     }
 
-    // Mode "déplacer" = premier bouton (index 0) ; sinon les cases sont figées
-    const bool canMoveCards = (mc.secondaryToolBar.selectedToolIndex == 0);
+    // Mode "déplacer" = premier bouton (index 0) ; sinon les cases sont figées.
+    // Sur le canevas RELATION, les cartes ne s’appliquent pas (graphe de points).
+    const bool canMoveCards = (!isRelationView && mc.secondaryToolBar.selectedToolIndex == 0);
 
     if (canMoveCards) {
         juce::Point<int> pos;
@@ -1890,7 +2837,8 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
 void MainComponent::HomeCanvas::CanvasContent::mouseDrag(const juce::MouseEvent& e)
 {
     MainComponent& mc = canvas.parent;
-    const bool canMoveCards = (mc.secondaryToolBar.selectedToolIndex == 0);
+    const bool isRelationView = (&canvas == &mc.relationCanvas);
+    const bool canMoveCards = (!isRelationView && mc.secondaryToolBar.selectedToolIndex == 0);
 
     if ((draggedToolIndex >= 0 || draggedToolIndex == -1) && canMoveCards) {
         int recIdx = mc.selectedRecordingIdx;
@@ -1947,6 +2895,14 @@ void MainComponent::HomeCanvas::CanvasContent::mouseUp(const juce::MouseEvent&)
 void MainComponent::HomeCanvas::CanvasContent::mouseMove(const juce::MouseEvent& e)
 {
     MainComponent& mc = canvas.parent;
+    if (&canvas == &mc.relationCanvas)
+    {
+        if (mc.secondaryToolBar.selectedToolIndex == 1)
+            setMouseCursor (juce::MouseCursor::DraggingHandCursor);
+        else
+            setMouseCursor (juce::MouseCursor::NormalCursor);
+        return;
+    }
     if (mc.selectedRecordingIdx < 0 || mc.selectedRecordingIdx >= (int)mc.recordings.size()) {
         setMouseCursor(juce::MouseCursor::NormalCursor);
         return;
@@ -2000,8 +2956,31 @@ void MainComponent::HomeCanvas::CanvasContent::mouseWheelMove(const juce::MouseE
         canvas.mouseWheelMove(e.getEventRelativeTo(&canvas), w);
 }
 
+bool MainComponent::HomeCanvas::CanvasContent::isInterestedInFileDrag (const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] CanvasContent::isInterestedInFileDrag nb=" << files.size());
+    for (int i = 0; i < files.size(); ++i)
+    {
+        const juce::File f (files[i]);
+        if (f.isDirectory())
+            return true;
+        if (isSupportedSignalDataExtension (f.getFileExtension().toLowerCase()))
+            return true;
+    }
+    return false;
+}
+
+void MainComponent::HomeCanvas::CanvasContent::filesDropped (const juce::StringArray& files, int, int)
+{
+    DBG_TO_FILE ("[FileDrop] CanvasContent::filesDropped (HOME/RELATION) nb=" << files.size());
+    canvas.parent.importDroppedPaths (files);
+}
+
 bool MainComponent::HomeCanvas::CanvasContent::isInterestedInDragSource(const juce::DragAndDropTarget::SourceDetails&)
 {
+    // Pas de drag depuis la toolbox sur le canevas RELATION (vue passive).
+    if (&canvas == &canvas.parent.relationCanvas)
+        return false;
     return canvas.parent.selectedRecordingIdx >= 0;
 }
 
@@ -2018,6 +2997,8 @@ void MainComponent::HomeCanvas::CanvasContent::itemDragExit(const juce::DragAndD
 void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDropTarget::SourceDetails& dragSourceDetails)
 {
     MainComponent& mc = canvas.parent;
+    if (&canvas == &mc.relationCanvas)
+        return; // canevas RELATION : pas d’ajout d’outil
     if (mc.selectedRecordingIdx < 0 || mc.selectedRecordingIdx >= (int)mc.recordings.size())
         return;
     mc.pushCanvasStateForUndo();
@@ -2031,6 +3012,8 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
     else if (toolName == "BAND B1" || toolName == "BAND B2") initialVal = 1.0;
     else if (toolName == "FILTER PRO") initialVal = 50.0;
     else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
+    else if (toolName == "2D MAP") initialVal = 1.0;
+    else if (toolName == "R1 REJECT") initialVal = 1.0;
     else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
     else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
     else if (toolName == "STATSS") initialVal = 1.0;
@@ -2209,6 +3192,18 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.reRefWindows.removeObject(newWindow); });
             };
             mc.reRefWindows.add(newWindow);
+        } else if (name == "2D MAP") {
+            auto* newWindow = new Map2DWindow(name, mc.recordings[recIdx].get());
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.map2DWindows.removeObject(newWindow); });
+            };
+            mc.map2DWindows.add(newWindow);
+        } else if (name == "R1 REJECT") {
+            auto* newWindow = new R1RejectWindow(name, mc.recordings[recIdx].get());
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.r1RejectWindows.removeObject(newWindow); });
+            };
+            mc.r1RejectWindows.add(newWindow);
         } else if (name == "SIGNAL PROCESSOR") {
             auto* newWindow = new SignalProcessorWindow(name, mc.recordings[recIdx].get());
             newWindow->onParameterChanged = [this]() {
@@ -2254,13 +3249,19 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
 }
 
 //==============================================================================
-MainComponent::SideBar::SideBar(MainComponent& p) : parent(p), recordingList(p)
+MainComponent::SideBar::SideBar(MainComponent& p)
+    : parent(p)
+    , filesPanel(p)
 {
     addAndMakeVisible(sidebarTabs);
-    sidebarTabs.addTab("FILES", juce::Colours::transparentBlack, &recordingList, false);
+    filesViewport.setViewedComponent(&filesPanel, false);
+    filesViewport.setScrollBarsShown(true, false);
+    sidebarTabs.addTab("FILES", juce::Colours::transparentBlack, &filesViewport, false);
     sidebarTabs.addTab("TOOLS", juce::Colours::transparentBlack, &toolbox, false);
     sidebarTabs.setTabBarDepth(60);  // Barre FILES/TOOLS x2
     sidebarTabs.setLookAndFeel(&parent.modernLookAndFeel);
+    // Par défaut : onglet TOOLS (la palette inclut 2D MAP, etc.). FILES = index 0.
+    sidebarTabs.setCurrentTabIndex(1, false);
 }
 
 void MainComponent::SideBar::paint(juce::Graphics& g)
@@ -2276,52 +3277,437 @@ void MainComponent::SideBar::resized()
 {
     sidebarTabs.setBounds(getLocalBounds());
     parent.sideBarWidth = getWidth();
+    filesPanel.syncSizeToContent();
     parent.resized();
 }
 
 void MainComponent::SideBar::mouseDown(const juce::MouseEvent&) {}
 void MainComponent::SideBar::mouseDrag(const juce::MouseEvent&) {}
 
-void MainComponent::SideBar::RecordingList::paint(juce::Graphics& g)
+void MainComponent::SideBar::refreshFileList()
 {
-    auto bounds = getLocalBounds().toFloat();
-    int y = 10;
-    for (int i = 0; i < (int)parent.recordings.size(); ++i) {
-        auto& rec = parent.recordings[i];
-        bool isSelected = (i == parent.selectedRecordingIdx);
-        
-        juce::Rectangle<int> itemArea(5, y, (int)bounds.getWidth() - 10, 40);
-        if (isSelected) {
-            g.setColour(juce::Colours::white.withAlpha(0.1f));
-            g.fillRoundedRectangle(itemArea.toFloat(), 4.0f);
-        }
+    filesPanel.syncSizeToContent();
+    repaint();
+}
 
-        g.setColour(isSelected ? juce::Colours::white : juce::Colours::white.withAlpha(0.4f));
-        g.setFont(juce::FontOptions(12.0f, isSelected ? juce::Font::bold : juce::Font::plain));
-        g.drawText(rec->fileName, itemArea.reduced(8, 0), juce::Justification::centredLeft, true);
-        
-        y += 45;
+//==============================================================================
+MainComponent::SideBar::RecordingListPanel::RecordingListPanel(MainComponent& mc)
+    : parent(mc)
+{
+    setWantsKeyboardFocus(false);
+}
+
+void MainComponent::SideBar::RecordingListPanel::syncSizeToContent()
+{
+    rebuildRows();
+    const int vw = getParentComponent() != nullptr ? getParentComponent()->getWidth()
+                                                   : juce::jmax(160, parent.sideBarWidth - 8);
+    setSize(juce::jmax(120, vw), contentHeight_);
+}
+
+void MainComponent::SideBar::RecordingListPanel::resized()
+{
+    syncSizeToContent();
+}
+
+std::vector<int> MainComponent::SideBar::RecordingListPanel::buildFlatRecordingOrder() const
+{
+    std::vector<int> order;
+    const int n = (int) parent.recordings.size();
+    for (int fi = 0; fi < (int) parent.sidebarFolderNames_.size(); ++fi)
+    {
+        if (fi >= (int) parent.sidebarFolderExpanded_.size() || ! parent.sidebarFolderExpanded_[(size_t) fi])
+            continue;
+        for (int ri = 0; ri < n; ++ri)
+        {
+            if (parent.recordings[(size_t) ri]->sidebarFolderIndex == fi)
+                order.push_back(ri);
+        }
+    }
+    for (int ri = 0; ri < n; ++ri)
+    {
+        if (parent.recordings[(size_t) ri]->sidebarFolderIndex < 0)
+            order.push_back(ri);
+    }
+    return order;
+}
+
+int MainComponent::SideBar::RecordingListPanel::flatInsertIndexFromY(int y) const
+{
+    auto order = buildFlatRecordingOrder();
+    if (order.empty())
+        return 0;
+    int flat = 0;
+    int insertPos = (int) order.size();
+    for (const auto& rw : rows_)
+    {
+        if (rw.kind != Row::FileEntry)
+            continue;
+        const int midY = rw.bounds.getCentreY();
+        if (y < midY)
+        {
+            insertPos = flat;
+            break;
+        }
+        ++flat;
+        insertPos = flat;
+    }
+    return juce::jlimit(0, (int) order.size(), insertPos);
+}
+
+void MainComponent::SideBar::RecordingListPanel::rebuildRows()
+{
+    rows_.clear();
+    const int w = getWidth() > 0 ? getWidth() : juce::jmax(160, parent.sideBarWidth - 8);
+    int y = 6;
+    rows_.push_back({ Row::ToolbarNewFolder, -1, -1, juce::Rectangle<int>(6, y, w - 12, kToolbarH) });
+    y += kToolbarH + 6;
+
+    for (int fi = 0; fi < (int) parent.sidebarFolderNames_.size(); ++fi)
+    {
+        rows_.push_back({ Row::FolderHeader, fi, -1, juce::Rectangle<int>(4, y, w - 8, kFolderHeaderH) });
+        y += kFolderHeaderH;
+        const bool expanded = fi < (int) parent.sidebarFolderExpanded_.size() ? parent.sidebarFolderExpanded_[(size_t) fi] : true;
+        if (expanded)
+        {
+            const int n = (int) parent.recordings.size();
+            for (int ri = 0; ri < n; ++ri)
+            {
+                if (parent.recordings[(size_t) ri]->sidebarFolderIndex == fi)
+                {
+                    rows_.push_back({ Row::FileEntry, fi, ri, juce::Rectangle<int>(10, y, w - 14, kFileRowH) });
+                    y += kFileRowH;
+                }
+            }
+        }
+    }
+
+    const int n = (int) parent.recordings.size();
+    for (int ri = 0; ri < n; ++ri)
+    {
+        if (parent.recordings[(size_t) ri]->sidebarFolderIndex < 0)
+        {
+            rows_.push_back({ Row::FileEntry, -1, ri, juce::Rectangle<int>(6, y, w - 12, kFileRowH) });
+            y += kFileRowH;
+        }
+    }
+
+    contentHeight_ = y + 10;
+}
+
+void MainComponent::SideBar::RecordingListPanel::paint(juce::Graphics& g)
+{
+    rebuildRows();
+    g.fillAll(juce::Colours::transparentBlack);
+
+    if (externalDragHover_)
+    {
+        g.setColour(juce::Colours::cyan.withAlpha(0.15f));
+        g.fillRoundedRectangle(getLocalBounds().toFloat().reduced(3.0f), 6.0f);
+        g.setColour(juce::Colours::cyan.withAlpha(0.45f));
+        g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(3.0f), 6.0f, 1.2f);
+    }
+
+    for (const auto& rw : rows_)
+    {
+        if (rw.kind == Row::ToolbarNewFolder)
+        {
+            g.setColour(juce::Colours::white.withAlpha(0.08f));
+            g.fillRoundedRectangle(rw.bounds.toFloat(), 4.0f);
+            g.setColour(juce::Colours::white.withAlpha(0.65f));
+            g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+            g.drawText("+ Nouveau dossier", rw.bounds.reduced(8, 0), juce::Justification::centredLeft);
+        }
+        else if (rw.kind == Row::FolderHeader)
+        {
+            const bool expanded = rw.folderId >= 0 && rw.folderId < (int) parent.sidebarFolderExpanded_.size()
+                                      ? parent.sidebarFolderExpanded_[(size_t) rw.folderId]
+                                      : true;
+            g.setColour(juce::Colours::white.withAlpha(0.06f));
+            g.fillRect(rw.bounds);
+            g.setColour(juce::Colours::white.withAlpha(0.55f));
+            g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+            const juce::String label = juce::String(expanded ? "\xe2\x96\xbc " : "\xe2\x96\xb6 ")
+                                       + (rw.folderId >= 0 && rw.folderId < (int) parent.sidebarFolderNames_.size()
+                                              ? parent.sidebarFolderNames_[(size_t) rw.folderId]
+                                              : juce::String());
+            g.drawText(label, rw.bounds.reduced(8, 0), juce::Justification::centredLeft);
+        }
+        else if (rw.kind == Row::FileEntry && rw.recordingIndex >= 0
+                 && rw.recordingIndex < (int) parent.recordings.size())
+        {
+            auto& rec = parent.recordings[(size_t) rw.recordingIndex];
+            const bool isSelected = rw.recordingIndex == parent.selectedRecordingIdx;
+            if (isSelected)
+            {
+                g.setColour(juce::Colours::white.withAlpha(0.12f));
+                g.fillRoundedRectangle(rw.bounds.toFloat(), 4.0f);
+            }
+            g.setColour(isSelected ? juce::Colours::white : juce::Colours::white.withAlpha(0.42f));
+            g.setFont(juce::FontOptions(12.0f, isSelected ? juce::Font::bold : juce::Font::plain));
+            g.drawText(rec->fileName, rw.bounds.reduced(8, 0), juce::Justification::centredLeft, true);
+        }
+    }
+
+    if (hoverInsertFlatIndex_ >= 0 && dragRecordingIndex_ >= 0)
+    {
+        int lineY = -1;
+        int flat = 0;
+        for (const auto& rw : rows_)
+        {
+            if (rw.kind != Row::FileEntry)
+                continue;
+            if (hoverInsertFlatIndex_ == flat)
+            {
+                lineY = rw.bounds.getY() - 2;
+                break;
+            }
+            ++flat;
+        }
+        if (lineY < 0 && flat == hoverInsertFlatIndex_)
+            lineY = contentHeight_ - 12;
+        if (lineY >= 0)
+        {
+            g.setColour(juce::Colours::cyan.withAlpha(0.85f));
+            g.drawLine(6.0f, (float) lineY, (float) getWidth() - 6.0f, (float) lineY, 2.0f);
+        }
     }
 }
 
-void MainComponent::SideBar::RecordingList::mouseDown(const juce::MouseEvent& e)
+void MainComponent::SideBar::RecordingListPanel::mouseDown(const juce::MouseEvent& e)
 {
-    int y = 10;
-    for (int i = 0; i < (int)parent.recordings.size(); ++i) {
-        juce::Rectangle<int> itemArea(5, y, getWidth() - 10, 40);
-        if (itemArea.contains(e.getPosition())) {
-            if (e.mods.isRightButtonDown()) {
-                juce::PopupMenu m;
-                m.addItem(1, "Unload Recording");
-                m.showMenuAsync(juce::PopupMenu::Options(), [this, i](int result) {
-                    if (result == 1) parent.deleteRecording(i);
-                });
-            } else {
-                parent.selectRecording(i);
+    if (e.mods.isPopupMenu())
+    {
+        juce::PopupMenu m;
+        m.addItem(10, "Nouveau dossier...");
+        m.showMenuAsync(juce::PopupMenu::Options(), [this](int r) {
+            if (r == 10)
+            {
+                auto* aw = new juce::AlertWindow("Nouveau dossier", "Nom du dossier :", juce::AlertWindow::QuestionIcon);
+                aw->addTextEditor("name", "Session A", "Nom");
+                aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+                aw->addButton("Annuler", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+                aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw](int result) {
+                    if (result == 1)
+                        parent.createSidebarFolder(aw->getTextEditorContents("name"));
+                    delete aw;
+                }), true);
             }
-            break;
+        });
+        return;
+    }
+
+    for (const auto& rw : rows_)
+    {
+        if (! rw.bounds.contains(e.getPosition()))
+            continue;
+        if (rw.kind == Row::ToolbarNewFolder)
+        {
+            auto* aw = new juce::AlertWindow("Nouveau dossier", "Nom du dossier :", juce::AlertWindow::QuestionIcon);
+            aw->addTextEditor("name", "Session A", "Nom");
+            aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+            aw->addButton("Annuler", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+            aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw](int result) {
+                if (result == 1)
+                    parent.createSidebarFolder(aw->getTextEditorContents("name"));
+                delete aw;
+            }), true);
+            return;
         }
-        y += 45;
+        if (rw.kind == Row::FolderHeader && rw.folderId >= 0)
+        {
+            if (rw.folderId < (int) parent.sidebarFolderExpanded_.size())
+                parent.sidebarFolderExpanded_[(size_t) rw.folderId] = ! parent.sidebarFolderExpanded_[(size_t) rw.folderId];
+            syncSizeToContent();
+            repaint();
+            return;
+        }
+        if (rw.kind == Row::FileEntry && rw.recordingIndex >= 0)
+        {
+            if (e.mods.isRightButtonDown())
+            {
+                const int ri = rw.recordingIndex;
+                juce::PopupMenu m;
+                m.addItem(1, "Décharger");
+                if (! parent.sidebarFolderNames_.empty())
+                {
+                    juce::PopupMenu sub;
+                    for (int fi = 0; fi < (int) parent.sidebarFolderNames_.size(); ++fi)
+                        sub.addItem(100 + fi, parent.sidebarFolderNames_[(size_t) fi]);
+                    sub.addSeparator();
+                    sub.addItem(199, "Retirer du dossier");
+                    m.addSubMenu("Placer dans dossier", sub);
+                }
+                m.showMenuAsync(juce::PopupMenu::Options(), [this, ri](int result) {
+                    if (result == 1)
+                        parent.deleteRecording(ri);
+                    else if (result == 199)
+                    {
+                        if (ri >= 0 && ri < (int) parent.recordings.size())
+                            parent.recordings[(size_t) ri]->sidebarFolderIndex = -1;
+                        parent.refreshFilesSidebar();
+                    }
+                    else if (result >= 100)
+                    {
+                        const int fi = result - 100;
+                        if (ri >= 0 && ri < (int) parent.recordings.size())
+                            parent.recordings[(size_t) ri]->sidebarFolderIndex = fi;
+                        parent.refreshFilesSidebar();
+                    }
+                });
+                return;
+            }
+            pendingDragRecordingIdx_ = rw.recordingIndex;
+            reorderDragStarted_ = false;
+            return;
+        }
+    }
+}
+
+void MainComponent::SideBar::RecordingListPanel::mouseDrag(const juce::MouseEvent& e)
+{
+    if (pendingDragRecordingIdx_ < 0 || reorderDragStarted_)
+        return;
+    auto* container = juce::DragAndDropContainer::findParentDragContainerFor(this);
+    if (e.getDistanceFromDragStart() > 6 && container != nullptr)
+    {
+        dragRecordingIndex_ = pendingDragRecordingIdx_;
+        reorderDragStarted_ = true;
+        container->startDragging(juce::var(juce::String("sigstudio-rec:") + juce::String(pendingDragRecordingIdx_)),
+                                 this,
+                                 juce::ScaledImage(juce::Image()),
+                                 true,
+                                 nullptr,
+                                 nullptr);
+    }
+}
+
+void MainComponent::SideBar::RecordingListPanel::mouseUp(const juce::MouseEvent&)
+{
+    if (! reorderDragStarted_ && pendingDragRecordingIdx_ >= 0)
+        parent.selectRecording(pendingDragRecordingIdx_);
+    pendingDragRecordingIdx_ = -1;
+    reorderDragStarted_ = false;
+}
+
+bool MainComponent::SideBar::RecordingListPanel::isInterestedInFileDrag(const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] RecordingListPanel::isInterestedInFileDrag nb=" << files.size() << summarizeFileDropPaths (files));
+    for (int i = 0; i < files.size(); ++i)
+    {
+        juce::File f(files[i]);
+        if (f.isDirectory())
+        {
+            DBG_TO_FILE ("[FileDrop] RecordingListPanel -> oui (dossier)");
+            return true;
+        }
+        const juce::String ext = f.getFileExtension().toLowerCase();
+        if (isSupportedSignalDataExtension(ext))
+        {
+            DBG_TO_FILE ("[FileDrop] RecordingListPanel -> oui (extension « " << ext << " »)");
+            return true;
+        }
+        DBG_TO_FILE ("[FileDrop] RecordingListPanel — candidat « " << f.getFileName() << " » ext « " << ext << " » non pris en charge");
+    }
+    DBG_TO_FILE ("[FileDrop] RecordingListPanel -> non (aucun fichier/dossier compatible)");
+    return false;
+}
+
+void MainComponent::SideBar::RecordingListPanel::filesDropped(const juce::StringArray& files, int /*x*/, int /*y*/)
+{
+    DBG_TO_FILE ("[FileDrop] RecordingListPanel::filesDropped nb=" << files.size() << summarizeFileDropPaths (files));
+    externalDragHover_ = false;
+    repaint();
+    parent.importDroppedPaths (files);
+}
+
+void MainComponent::SideBar::RecordingListPanel::fileDragEnter(const juce::StringArray& files, int x, int y)
+{
+    DBG_TO_FILE ("[FileDrop] RecordingListPanel::fileDragEnter local=(" << x << "," << y << ")" << summarizeFileDropPaths (files));
+    externalDragHover_ = true;
+    repaint();
+}
+
+void MainComponent::SideBar::RecordingListPanel::fileDragExit(const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] RecordingListPanel::fileDragExit" << summarizeFileDropPaths (files));
+    externalDragHover_ = false;
+    repaint();
+}
+
+bool MainComponent::SideBar::RecordingListPanel::isInterestedInDragSource(const juce::DragAndDropTarget::SourceDetails& det)
+{
+    return det.description.toString().startsWith("sigstudio-rec:");
+}
+
+void MainComponent::SideBar::RecordingListPanel::itemDragEnter(const juce::DragAndDropTarget::SourceDetails& det)
+{
+    if (det.description.toString().startsWith("sigstudio-rec:"))
+        hoverInsertFlatIndex_ = flatInsertIndexFromY(det.localPosition.y);
+    repaint();
+}
+
+void MainComponent::SideBar::RecordingListPanel::itemDragMove(const juce::DragAndDropTarget::SourceDetails& det)
+{
+    if (det.description.toString().startsWith("sigstudio-rec:"))
+    {
+        hoverInsertFlatIndex_ = flatInsertIndexFromY(det.localPosition.y);
+        repaint();
+    }
+}
+
+void MainComponent::SideBar::RecordingListPanel::itemDragExit(const juce::DragAndDropTarget::SourceDetails&)
+{
+    hoverInsertFlatIndex_ = -1;
+    repaint();
+}
+
+void MainComponent::SideBar::RecordingListPanel::itemDropped(const juce::DragAndDropTarget::SourceDetails& det)
+{
+    hoverInsertFlatIndex_ = -1;
+    dragRecordingIndex_ = -1;
+    rebuildRows();
+
+    const juce::String desc = det.description.toString();
+    if (desc.startsWith("sigstudio-rec:"))
+    {
+        const int fromIdx = desc.fromFirstOccurrenceOf(":", false, false).trim().getIntValue();
+        if (fromIdx < 0 || fromIdx >= (int) parent.recordings.size())
+            return;
+
+        const juce::Point<int> local = det.localPosition;
+
+        for (const auto& rw : rows_)
+        {
+            if (rw.kind == Row::FolderHeader && rw.folderId >= 0 && rw.bounds.contains(local))
+            {
+                parent.recordings[(size_t) fromIdx]->sidebarFolderIndex = rw.folderId;
+                parent.refreshFilesSidebar();
+                return;
+            }
+        }
+
+        auto order = buildFlatRecordingOrder();
+        int insertFlat = flatInsertIndexFromY(local.y);
+        int fromPos = -1;
+        for (size_t i = 0; i < order.size(); ++i)
+        {
+            if (order[i] == fromIdx)
+            {
+                fromPos = (int) i;
+                break;
+            }
+        }
+        if (fromPos < 0)
+            return;
+
+        order.erase(order.begin() + fromPos);
+        if (insertFlat > fromPos)
+            --insertFlat;
+        insertFlat = juce::jlimit(0, (int) order.size(), insertFlat);
+        order.insert(order.begin() + insertFlat, fromIdx);
+        parent.applyRecordingPermutation(order);
+        return;
     }
 }
 
@@ -2706,7 +4092,15 @@ void MainComponent::EEGVisualizer::scrollBarMoved (juce::ScrollBar* bar, double 
     }
     repaint(); 
 }
+void MainComponent::EEGVisualizer::mouseEnter (const juce::MouseEvent&)
+{
+    if (auto* mc = findParentComponentOfClass<MainComponent>())
+        mc->noteMainAreaContentFocused (this);
+}
+
 void MainComponent::EEGVisualizer::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& d) {
+    if (auto* mc = findParentComponentOfClass<MainComponent>())
+        mc->noteMainAreaContentFocused (this);
     if (e.mods.isCommandDown() || e.mods.isCtrlDown()) {
         timeScale = juce::jlimit(50.0f, 5000.0f, timeScale * (1.0f + d.deltaY * 0.1f));
         if (onParamUpdate) onParamUpdate("TIME ZOOM: " + juce::String((int)timeScale) + " PX/S");
@@ -2720,8 +4114,93 @@ void MainComponent::EEGVisualizer::mouseWheelMove (const juce::MouseEvent& e, co
     repaint();
 }
 
+namespace {
+
+[[nodiscard]] juce::File resolveLocalWebUiIndexFile()
+{
+    static constexpr const char* rel = "Assets/web/index.html";
+
+    auto tryRelativeTo = [&] (const juce::File& base) -> juce::File
+    {
+        return base.getChildFile(rel);
+    };
+
+    juce::File dir = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
+    for (int i = 0; i < 28; ++i)
+    {
+        const juce::File a = tryRelativeTo(dir);
+        if (a.existsAsFile())
+            return a;
+
+        const juce::File resources = dir.getSiblingFile("Resources");
+        const juce::File inResources = resources.getChildFile("web").getChildFile("index.html");
+        if (inResources.existsAsFile())
+            return inResources;
+
+        const juce::File parent = dir.getParentDirectory();
+        if (parent == dir)
+            break;
+        dir = parent;
+    }
+
+    const juce::File cwdTry = tryRelativeTo(juce::File::getCurrentWorkingDirectory());
+    if (cwdTry.existsAsFile())
+        return cwdTry;
+
+    return {};
+}
+
+[[nodiscard]] juce::WebBrowserComponent::Options makeMainWebBrowserOptions()
+{
+    return juce::WebBrowserComponent::Options{}
+        .withAppleWkWebViewOptions (
+            juce::WebBrowserComponent::Options::AppleWkWebView{}.withAllowAccessToEnclosingDirectory (true))
+        .withNativeIntegrationEnabled (true)
+        .withEventListener (
+            juce::Identifier ("knobValueChanged"),
+            [] (const juce::var& payload)
+            {
+                float v = 0.f;
+                bool ok = false;
+
+                if (payload.isDouble() || payload.isInt() || payload.isBool())
+                {
+                    v = static_cast<float> (static_cast<double> (payload));
+                    ok = true;
+                }
+                else if (const auto* obj = payload.getDynamicObject())
+                {
+                    if (obj->hasProperty ("value"))
+                    {
+                        const juce::var& p = obj->getProperty ("value");
+                        if (p.isDouble() || p.isInt())
+                        {
+                            v = static_cast<float> (static_cast<double> (p));
+                            ok = true;
+                        }
+                    }
+                }
+
+                if (ok)
+                    DBG ("knobValueChanged: " << v);
+            });
+}
+
+} // namespace
+
+//==============================================================================
+void MainComponent::setupWebComponent()
+{
+    addChildComponent(webComponent);
+
+    const juce::File indexHtml = resolveLocalWebUiIndexFile();
+    if (indexHtml.existsAsFile())
+        webComponent.goToURL(juce::URL(indexHtml).toString(true));
+}
+
 //==============================================================================
 MainComponent::MainComponent()
+    : webComponent (makeMainWebBrowserOptions())
 {
     // Initialize debug log file
     juce::File logFile = juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("signal_studio_debug.log");
@@ -2758,9 +4237,41 @@ MainComponent::MainComponent()
     
     addAndMakeVisible (browserTabs);
     browserTabs.addTab ("HOME", &homeCanvas);
+    browserTabs.addTab ("RELATION", &relationCanvas);
     browserTabs.addTab ("VISUALIZER", &visualizer);
-    browserTabs.addTab ("ANALYSIS", &tab2);
-    browserTabs.onTabChanged = [this] (int) { resized(); };
+    browserTabs.addTab ("CODE", &tab2);
+    browserTabs.onTabChanged = [this] (int /*newIndex*/)
+    {
+        const int n = browserTabs.getNumTabs();
+        if (browserTabs.getLayoutMode() == MainComponent::BrowserStyleTabBar::LayoutMode::alone)
+        {
+            const int si = browserTabs.getSelectedIndex();
+            if (si >= 0 && si < n)
+                noteMainAreaContentFocused (browserTabs.getTabContent (si));
+        }
+        auto showsRelation = [&] (int idx) -> bool
+        {
+            return idx >= 0 && idx < n && browserTabs.getTabContent (idx) == &relationCanvas;
+        };
+        bool needRelationTimer = false;
+        const auto lay = browserTabs.getLayoutMode();
+        if (lay == MainComponent::BrowserStyleTabBar::LayoutMode::alone)
+            needRelationTimer = showsRelation (browserTabs.getSelectedIndex());
+        else if (lay == MainComponent::BrowserStyleTabBar::LayoutMode::splitTwo)
+            needRelationTimer = showsRelation (browserTabs.getSplitLeftTabIndex())
+                             || showsRelation (browserTabs.getSplitRightTabIndex());
+        else
+            for (int q = 0; q < 4; ++q)
+                if (showsRelation (browserTabs.getQuadPaneTabIndex (q)))
+                {
+                    needRelationTimer = true;
+                    break;
+                }
+        if (needRelationTimer)
+            relationCanvas.startUiTimer();
+        resized();
+        secondaryToolBar.repaint();
+    };
 
     addAndMakeVisible (statusBar);
     statusBar.setText ("Ready - Load dataset to begin", juce::dontSendNotification);
@@ -2777,11 +4288,13 @@ MainComponent::MainComponent()
     statsToggle.setColour (juce::ToggleButton::textColourId, juce::Colours::white.withAlpha (0.5f));
     statsToggle.onClick = [this] { visualizer.showStats = statsToggle.getToggleState(); visualizer.repaint(); };
     
-    // Load default CSV file if it exists
-    juce::File defaultFile("C:\\Users\\thesu\\Desktop\\default.csv");
-    if (defaultFile.existsAsFile()) {
-        juce::MessageManager::callAsync([this, defaultFile]() {
-            loadCsvFileDirect(defaultFile);
+    // Auto-load xdf.xdf (voir findAutoLoadXdfFile : projet, puis ~/Desktop/xdf.xdf, puis Downloads).
+    juce::File defaultXdf = findAutoLoadXdfFile();
+    if (defaultXdf.existsAsFile())
+    {
+        juce::MessageManager::callAsync([this, defaultXdf]()
+        {
+            loadXdfFileFromPath(defaultXdf);
         });
     }
 
@@ -2829,11 +4342,110 @@ MainComponent::MainComponent()
     
     addAndMakeVisible(processingStrip);
 
+    setupWebComponent();
+
     setSize (1400, 900);
+}
+
+//==============================================================================
+struct MainComponent::BrainVisionCompanionWindow : public juce::DocumentWindow
+{
+    MainComponent& owner;
+    int folderId = -1;
+
+    struct DropPanel : public juce::Component, public juce::FileDragAndDropTarget
+    {
+        BrainVisionCompanionWindow& host;
+        bool dragOver = false;
+
+        DropPanel(BrainVisionCompanionWindow& h) : host(h) {}
+
+        void paint(juce::Graphics& g) override
+        {
+            auto r = getLocalBounds().toFloat().reduced(4.0f);
+            g.setColour(dragOver ? juce::Colours::cyan.withAlpha(0.18f) : juce::Colours::white.withAlpha(0.05f));
+            g.fillRoundedRectangle(r, 8.0f);
+            g.setColour(dragOver ? juce::Colours::cyan.withAlpha(0.55f) : juce::Colours::white.withAlpha(0.2f));
+            g.drawRoundedRectangle(r, 8.0f, 1.2f);
+            g.setColour(juce::Colours::white.withAlpha(0.88f));
+            g.setFont(juce::FontOptions(13.0f, juce::Font::plain));
+            g.drawFittedText("Déposez ici d'autres jeux de données (même session BrainVision)\n"
+                             "ou des fichiers adjacents : CSV, EDF, XDF, SET, HDF5…\n"
+                             "Ils seront ajoutés dans le même dossier de la barre de gauche.",
+                             getLocalBounds().reduced(16, 20),
+                             juce::Justification::centred,
+                             5);
+        }
+
+        bool isInterestedInFileDrag(const juce::StringArray& files) override
+        {
+            DBG_TO_FILE ("[FileDrop] BrainVisionCompanion DropPanel::isInterestedInFileDrag nb=" << files.size() << summarizeFileDropPaths (files));
+            for (int i = 0; i < files.size(); ++i)
+            {
+                juce::File f(files[i]);
+                if (f.isDirectory() || isSupportedSignalDataExtension(f.getFileExtension().toLowerCase()))
+                {
+                    DBG_TO_FILE ("[FileDrop] BrainVisionCompanion DropPanel -> oui");
+                    return true;
+                }
+            }
+            DBG_TO_FILE ("[FileDrop] BrainVisionCompanion DropPanel -> non");
+            return false;
+        }
+
+        void fileDragEnter(const juce::StringArray& files, int x, int y) override
+        {
+            DBG_TO_FILE ("[FileDrop] BrainVisionCompanion DropPanel::fileDragEnter (" << x << "," << y << ")" << summarizeFileDropPaths (files));
+            dragOver = true;
+            repaint();
+        }
+
+        void fileDragExit(const juce::StringArray& files) override
+        {
+            DBG_TO_FILE ("[FileDrop] BrainVisionCompanion DropPanel::fileDragExit" << summarizeFileDropPaths (files));
+            dragOver = false;
+            repaint();
+        }
+
+        void filesDropped(const juce::StringArray& filePaths, int, int) override
+        {
+            DBG_TO_FILE ("[FileDrop] BrainVisionCompanion DropPanel::filesDropped folderId=" << host.folderId << summarizeFileDropPaths (filePaths));
+            dragOver = false;
+            repaint();
+            for (int i = 0; i < filePaths.size(); ++i)
+                host.owner.importPathIntoSidebarFolder(juce::File(filePaths[i]), host.folderId);
+        }
+    };
+
+    BrainVisionCompanionWindow(MainComponent& m, int fid, const juce::String& title)
+        : juce::DocumentWindow(title, juce::Colour(0xff202028), juce::DocumentWindow::closeButton, true)
+        , owner(m)
+        , folderId(fid)
+    {
+        setUsingNativeTitleBar(true);
+        setResizable(false, false);
+        setContentOwned(new DropPanel(*this), true);
+        setSize(480, 220);
+    }
+
+    void closeButtonPressed() override { owner.closeBrainVisionCompanionWindow(); }
+};
+
+void MainComponent::openBrainVisionCompanionImportWindow(int folderId, juce::File /*hintDirectory*/, const juce::String& sessionLabel)
+{
+    closeBrainVisionCompanionWindow();
+    juce::String title = "Fichiers adjacents — " + (sessionLabel.isNotEmpty() ? sessionLabel : juce::String("session"));
+    brainVisionCompanionWindow_ = std::make_unique<BrainVisionCompanionWindow>(*this, folderId, title);
+    brainVisionCompanionWindow_->addToDesktop();
+    juce::Rectangle<int> scr = getScreenBounds();
+    auto* w = brainVisionCompanionWindow_.get();
+    w->setTopLeftPosition(scr.getCentreX() - w->getWidth() / 2, scr.getCentreY() - w->getHeight() / 2);
+    w->setVisible(true);
 }
 
 MainComponent::~MainComponent()
 {
+    closeBrainVisionCompanionWindow();
     setLookAndFeel (nullptr);
     threadPool.removeAllJobs(true, 2000);
 
@@ -2845,6 +4457,29 @@ MainComponent::~MainComponent()
         debugLogStream = nullptr;
     }
 }
+
+bool MainComponent::isInterestedInFileDrag (const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] MainComponent::isInterestedInFileDrag nb=" << files.size() << summarizeFileDropPaths (files));
+    return files.size() > 0;
+}
+
+void MainComponent::fileDragEnter (const juce::StringArray& files, int x, int y)
+{
+    DBG_TO_FILE ("[FileDrop] MainComponent::fileDragEnter local=(" << x << "," << y << ")" << summarizeFileDropPaths (files));
+}
+
+void MainComponent::fileDragExit (const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] MainComponent::fileDragExit" << summarizeFileDropPaths (files));
+}
+
+void MainComponent::filesDropped (const juce::StringArray& files, int x, int y)
+{
+    DBG_TO_FILE ("[FileDrop] MainComponent::filesDropped local=(" << x << "," << y << ")" << summarizeFileDropPaths (files));
+    importDroppedPaths (files);
+}
+
 void MainComponent::paint (juce::Graphics& g) 
 { 
     juce::ColourGradient grad(juce::Colour(0xff0a0a0f), 0, 0,
@@ -2852,6 +4487,102 @@ void MainComponent::paint (juce::Graphics& g)
     g.setGradientFill(grad);
     g.fillAll(); 
 }
+void MainComponent::TabContent::ensureCodeToolbarWidgets()
+{
+    if (codeToolbarInitialized_)
+        return;
+    codeToolbarInitialized_ = true;
+
+    codeLanguageLabel_.setText("Langage", juce::dontSendNotification);
+    codeLanguageLabel_.setJustificationType(juce::Justification::centredLeft);
+    codeLanguageLabel_.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.78f));
+    codeLanguageLabel_.setFont(juce::Font(juce::FontOptions(12.5f)));
+    addAndMakeVisible(codeLanguageLabel_);
+
+    codeLanguageCombo_.addItem("Python", 1);
+    codeLanguageCombo_.addItem("JSON", 2);
+    codeLanguageCombo_.setSelectedId(codeLanguage_ == CodeLanguage::json ? 2 : 1, juce::dontSendNotification);
+    codeLanguageCombo_.setColour(juce::ComboBox::textColourId, juce::Colours::white.withAlpha(0.9f));
+    codeLanguageCombo_.setColour(juce::ComboBox::outlineColourId, juce::Colours::white.withAlpha(0.22f));
+    codeLanguageCombo_.setColour(juce::ComboBox::arrowColourId, juce::Colours::white.withAlpha(0.55f));
+    codeLanguageCombo_.setColour(juce::ComboBox::backgroundColourId, juce::Colours::black.withAlpha(0.38f));
+    codeLanguageCombo_.onChange = [this] { onCodeLanguageChanged(); };
+    addAndMakeVisible(codeLanguageCombo_);
+}
+
+void MainComponent::TabContent::onCodeLanguageChanged()
+{
+    const int id = codeLanguageCombo_.getSelectedId();
+    const CodeLanguage next = (id == 2) ? CodeLanguage::json : CodeLanguage::python;
+    if (next == codeLanguage_)
+        return;
+    codeLanguage_ = next;
+    rebuildCodeEditorForLanguage();
+}
+
+void MainComponent::TabContent::rebuildCodeEditorForLanguage()
+{
+    std::optional<juce::CodeEditorComponent::State> saved;
+    if (analysisCodeEditor_ != nullptr)
+        saved.emplace(*analysisCodeEditor_);
+    analysisCodeEditor_.reset();
+    ensureAnalysisEditorCreated();
+    // Depuis onChange du ComboBox, resized() du parent n’est pas forcément rappelé : sans setBounds l’éditeur
+    // reste 0×0 → aucun hit-test, pas de focus, curseur invisible.
+    if (analysisCodeEditor_ != nullptr)
+    {
+        analysisCodeEditor_->setBounds (getLocalBounds().reduced (60));
+        if (saved.has_value())
+            saved->restoreState (*analysisCodeEditor_);
+        analysisCodeEditor_->grabKeyboardFocus();
+        analysisCodeEditor_->repaint();
+        codeLanguageLabel_.toFront (false);
+        codeLanguageCombo_.toFront (false);
+    }
+}
+
+void MainComponent::TabContent::ensureAnalysisEditorCreated()
+{
+    if (analysisCodeEditor_ != nullptr)
+        return;
+
+    juce::CodeTokeniser* tok = (codeLanguage_ == CodeLanguage::json)
+                                   ? static_cast<juce::CodeTokeniser*>(&jsonCodeTokeniser_)
+                                   : static_cast<juce::CodeTokeniser*>(&pythonCodeTokeniser_);
+
+    analysisCodeEditor_ = std::make_unique<juce::CodeEditorComponent>(analysisCodeDocument_, tok);
+    analysisCodeEditor_->setLineNumbersShown(true);
+    analysisCodeEditor_->setWantsKeyboardFocus(true);
+    analysisCodeEditor_->setColourScheme(makeVsCodeDarkPlusColourScheme());
+    if (codeLanguage_ == CodeLanguage::json)
+        analysisCodeEditor_->setTabSize(2, true);
+    else
+        analysisCodeEditor_->setTabSize(4, true);
+
+    analysisCodeEditor_->setOpaque(false);
+    analysisCodeEditor_->setColour(juce::CodeEditorComponent::backgroundColourId, juce::Colours::transparentBlack);
+    analysisCodeEditor_->setColour(juce::CodeEditorComponent::lineNumberBackgroundId, juce::Colours::transparentBlack);
+    analysisCodeEditor_->setColour(juce::CodeEditorComponent::lineNumberTextId, juce::Colours::white.withAlpha(0.48f));
+    analysisCodeEditor_->setColour(juce::CodeEditorComponent::defaultTextColourId, juce::Colour(0xffD4D4D4));
+    analysisCodeEditor_->setColour(juce::CodeEditorComponent::highlightColourId, juce::Colours::white.withAlpha(0.20f));
+    analysisCodeEditor_->setFont(juce::Font(juce::FontOptions{ 13.5f }.withName(juce::Font::getDefaultMonospacedFontName())));
+    addAndMakeVisible(*analysisCodeEditor_);
+}
+
+void MainComponent::TabContent::resized()
+{
+    ensureCodeToolbarWidgets();
+    codeLanguageLabel_.setBounds(14, 5, 76, kCodeToolbarHeight - 10);
+    codeLanguageCombo_.setBounds(92, 4, 160, kCodeToolbarHeight - 8);
+
+    ensureAnalysisEditorCreated();
+    if (analysisCodeEditor_ != nullptr)
+        analysisCodeEditor_->setBounds(getLocalBounds().reduced(60));
+
+    codeLanguageLabel_.toFront(false);
+    codeLanguageCombo_.toFront(false);
+}
+
 void MainComponent::TabContent::paint (juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
@@ -2899,16 +4630,46 @@ void MainComponent::TabContent::paint (juce::Graphics& g)
             g.strokePath (p, juce::PathStrokeType (1.2f));
         }
     }
+
+    const float th = (float) kCodeToolbarHeight;
+    g.setColour(juce::Colours::black.withAlpha(0.45f));
+    g.fillRect(0.0f, 0.0f, bounds.getWidth(), th);
+    g.setColour(juce::Colours::white.withAlpha(0.16f));
+    g.drawHorizontalLine((int) th - 1, 0.0f, bounds.getWidth());
 }
 
 void MainComponent::TabContent::mouseDown(const juce::MouseEvent& e)
 {
+    if (auto* mc = findParentComponentOfClass<MainComponent>())
+        mc->noteMainAreaContentFocused (this);
     if (visualizerPtr) visualizerPtr->mouseDown(e);
 }
 
 void MainComponent::TabContent::mouseDoubleClick(const juce::MouseEvent& e)
 {
     if (visualizerPtr) visualizerPtr->mouseDoubleClick(e);
+}
+
+bool MainComponent::TabContent::isInterestedInFileDrag (const juce::StringArray& files)
+{
+    for (int i = 0; i < files.size(); ++i)
+    {
+        const juce::File f (files[i]);
+        if (f.isDirectory())
+            return true;
+        if (isSupportedSignalDataExtension (f.getFileExtension().toLowerCase()))
+            return true;
+    }
+    return false;
+}
+
+void MainComponent::TabContent::filesDropped (const juce::StringArray& files, int, int)
+{
+    if (auto* mc = findParentComponentOfClass<MainComponent>())
+    {
+        DBG_TO_FILE ("[FileDrop] TabContent::filesDropped (onglet CODE) nb=" << files.size());
+        mc->importDroppedPaths (files);
+    }
 }
 
 int MainComponent::EEGVisualizer::getChannelIndexAtPosition(int x, int y)
@@ -3020,7 +4781,7 @@ void MainComponent::EEGVisualizer::startRenamingChannel(int channelIndex)
     channelNameEditor->setMultiLine(false);
     channelNameEditor->setReturnKeyStartsNewLine(false);
     channelNameEditor->setSelectAllWhenFocused(true);
-    channelNameEditor->setFont(juce::Font("Consolas", 11.0f, juce::Font::plain));
+    channelNameEditor->setFont(juce::Font(juce::FontOptions("Consolas", 11.0f, juce::Font::plain)));
     channelNameEditor->setColour(juce::TextEditor::textColourId, juce::Colours::white);
     channelNameEditor->setColour(juce::TextEditor::backgroundColourId, juce::Colour(0xff2a2a2e));
     channelNameEditor->setColour(juce::TextEditor::outlineColourId, juce::Colours::cyan);
@@ -3084,6 +4845,8 @@ void MainComponent::EEGVisualizer::startRenamingChannel(int channelIndex)
 
 void MainComponent::EEGVisualizer::mouseDown(const juce::MouseEvent& e)
 {
+    if (auto* mc = findParentComponentOfClass<MainComponent>())
+        mc->noteMainAreaContentFocused (this);
     // Si on clique ailleurs que sur l'éditeur, fermer l'édition en cours
     if (editingChannelIndex >= 0 && channelNameEditor != nullptr)
     {
@@ -3129,30 +4892,75 @@ void MainComponent::EEGVisualizer::mouseDoubleClick(const juce::MouseEvent& e)
     }
 }
 
+bool MainComponent::EEGVisualizer::isInterestedInFileDrag (const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] EEGVisualizer::isInterestedInFileDrag nb=" << files.size() << summarizeFileDropPaths (files));
+    for (int i = 0; i < files.size(); ++i)
+    {
+        juce::File f (files[i]);
+        if (f.isDirectory())
+        {
+            DBG_TO_FILE ("[FileDrop] EEGVisualizer -> oui (dossier)");
+            return true;
+        }
+        const juce::String ext = f.getFileExtension().toLowerCase();
+        if (isSupportedSignalDataExtension (ext))
+        {
+            DBG_TO_FILE ("[FileDrop] EEGVisualizer -> oui (extension « " << ext << " »)");
+            return true;
+        }
+        DBG_TO_FILE ("[FileDrop] EEGVisualizer — « " << f.getFileName() << " » ext « " << ext << " » refusé ici (remontée possible vers MainComponent)");
+    }
+    DBG_TO_FILE ("[FileDrop] EEGVisualizer -> non (types non reconnus sous le curseur)");
+    return false;
+}
+
+void MainComponent::EEGVisualizer::fileDragEnter (const juce::StringArray& files, int x, int y)
+{
+    DBG_TO_FILE ("[FileDrop] EEGVisualizer::fileDragEnter local=(" << x << "," << y << ")" << summarizeFileDropPaths (files));
+}
+
+void MainComponent::EEGVisualizer::fileDragExit (const juce::StringArray& files)
+{
+    DBG_TO_FILE ("[FileDrop] EEGVisualizer::fileDragExit" << summarizeFileDropPaths (files));
+}
+
+void MainComponent::EEGVisualizer::filesDropped (const juce::StringArray& files, int, int)
+{
+    auto* mc = findParentComponentOfClass<MainComponent>();
+    if (mc == nullptr)
+    {
+        DBG_TO_FILE ("[FileDrop] EEGVisualizer::filesDropped ERREUR : MainComponent introuvable");
+        return;
+    }
+
+    DBG_TO_FILE ("[FileDrop] EEGVisualizer::filesDropped nb=" << files.size() << summarizeFileDropPaths (files));
+    mc->importDroppedPaths (files);
+}
+
 //==============================================================================
-int MainComponent::DraggableMenuBar::getItemIndexAt (int x, int y) const
+int MainComponent::DraggableMenuBar::getItemIndexAt (int x, int y)
 {
     juce::MenuBarModel* model = getModel();
     if (model == nullptr) return -1;
+    if (y < 0 || y >= getHeight()) return -1;
+
     juce::StringArray names = model->getMenuBarNames();
-    juce::Font font (12.0f);
-    if (auto* modern = dynamic_cast<ModernLookAndFeel*> (&getLookAndFeel()))
-        font = modern->getMenuBarFont();
-    const int padding = 14;
-    int ix = padding;
+    int xPos = 0;
     for (int i = 0; i < names.size(); ++i)
     {
-        int w = padding + font.getStringWidth (names[i]) + padding;
-        if (x >= ix && x < ix + w && y >= 0 && y < getHeight())
+        const int w = getLookAndFeel().getMenuBarItemWidth (*this, i, names[i]);
+        if (x >= xPos && x < xPos + w)
             return i;
-        ix += w;
+        xPos += w;
     }
     return -1;
 }
 
 void MainComponent::DraggableMenuBar::mouseDown (const juce::MouseEvent& e)
 {
-    int idx = getItemIndexAt (e.x, e.y);
+    const auto p = e.getEventRelativeTo (this).getPosition();
+    int idx = getItemIndexAt (p.x, p.y);
     if (idx >= 0)
     {
         dragWindowMode = false;
@@ -3165,20 +4973,24 @@ void MainComponent::DraggableMenuBar::mouseDown (const juce::MouseEvent& e)
 
 void MainComponent::DraggableMenuBar::mouseDrag (const juce::MouseEvent& e)
 {
-    if (! dragWindowMode) return;
-    auto* rw = findParentComponentOfClass<juce::ResizableWindow>();
-    if (rw == nullptr || ! rw->isOnDesktop()) return;
-    if (! dragStarted)
+    if (dragWindowMode)
     {
-        dragStarted = true;
-        // e contient la position du mouseDown d'origine
-        windowDragger.startDraggingComponent (rw, e);
+        auto* rw = findParentComponentOfClass<juce::ResizableWindow>();
+        if (rw == nullptr || ! rw->isOnDesktop()) return;
+        if (! dragStarted)
+        {
+            dragStarted = true;
+            windowDragger.startDraggingComponent (rw, e);
+        }
+        windowDragger.dragComponent (rw, e, nullptr);
+        return;
     }
-    windowDragger.dragComponent (rw, e, nullptr);
+    juce::MenuBarComponent::mouseDrag (e);
 }
 
-void MainComponent::DraggableMenuBar::mouseUp (const juce::MouseEvent&)
+void MainComponent::DraggableMenuBar::mouseUp (const juce::MouseEvent& e)
 {
+    juce::MenuBarComponent::mouseUp (e);
     dragWindowMode = false;
     dragStarted = false;
 }
@@ -3190,7 +5002,7 @@ void MainComponent::LogoTitleBlock::paint (juce::Graphics& g)
     if (auto* w = findParentComponentOfClass<juce::DocumentWindow>())
         title = w->getName();
 
-    juce::Font font (12.0f);
+    juce::Font font (juce::FontOptions(12.0f));
     if (auto* modern = dynamic_cast<ModernLookAndFeel*> (&getLookAndFeel()))
         font = modern->getMenuBarFont();
 
@@ -3499,7 +5311,7 @@ void MainComponent::SecondaryToolBar::paint (juce::Graphics& g)
     const int zLabelX = zoomAreaLeft + zoomButtonWidth + zoomGap;
     const int zInX = zLabelX + zoomLabelWidth + zoomGap;
     auto* main = dynamic_cast<MainComponent*>(getParentComponent());
-    float zoomPct = main ? main->homeCanvas.getViewZoom() * 100.0f : 100.0f;
+    float zoomPct = main ? main->getActiveHomeCanvasForToolBar().getViewZoom() * 100.0f : 100.0f;
 
     auto drawZoomButton = [&](int bx, bool isPlus, bool isHover) {
         auto r = juce::Rectangle<float>((float)bx, (float)top, (float)zoomButtonWidth, (float)toolButtonSize);
@@ -3616,7 +5428,7 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
     {
         if (auto* main = dynamic_cast<MainComponent*>(getParentComponent())) {
             if (fitUndoRedoIdx == 0)
-                main->homeCanvas.fitViewToDefault();
+                main->getActiveHomeCanvasForToolBar().fitViewToDefault();
             else if (fitUndoRedoIdx == 1 && main->canUndoCanvas())
                 main->undoCanvas();
             else if (fitUndoRedoIdx == 2 && main->canRedoCanvas())
@@ -3629,10 +5441,11 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
     if (zoomIdx >= 0)
     {
         if (auto* main = dynamic_cast<MainComponent*>(getParentComponent())) {
-            float z = main->homeCanvas.getViewZoom();
+            auto& hc = main->getActiveHomeCanvasForToolBar();
+            float z = hc.getViewZoom();
             float factor = main->getZoomButtonFactor();
-            if (zoomIdx == 0) main->homeCanvas.animateZoomTo (z / factor);
-            else main->homeCanvas.animateZoomTo (z * factor);
+            if (zoomIdx == 0) hc.animateZoomTo (z / factor);
+            else hc.animateZoomTo (z * factor);
         }
         repaint();
         return;
@@ -3642,9 +5455,11 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
     {
         selectedToolIndex = idx;
         repaint();
-        if (auto* main = dynamic_cast<MainComponent*>(getParentComponent())) {
+        if (auto* main = dynamic_cast<MainComponent*>(getParentComponent()))
+        {
             main->homeCanvas.canvasContent.pendingLinkOutputNode_ = -2;
-            main->homeCanvas.repaint();
+            main->relationCanvas.canvasContent.pendingLinkOutputNode_ = -2;
+            main->repaintBothHomeCanvases();
         }
     }
 }
@@ -3652,6 +5467,13 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
 //==============================================================================
 // BrowserStyleTabBar : onglets type navigateur (fermeture, glisser-déposer)
 //==============================================================================
+juce::Component* MainComponent::BrowserStyleTabBar::getTabContent (int index) const noexcept
+{
+    if (index < 0 || index >= (int) tabs_.size())
+        return nullptr;
+    return tabs_[(size_t) index].content;
+}
+
 void MainComponent::BrowserStyleTabBar::addTab (const juce::String& name, juce::Component* content)
 {
     if (content == nullptr) return;
@@ -3669,9 +5491,43 @@ void MainComponent::BrowserStyleTabBar::removeTab (int index)
     tabs_.erase (tabs_.begin() + index);
     if (selectedIndex_ >= getNumTabs()) selectedIndex_ = getNumTabs() - 1;
     if (selectedIndex_ < 0) selectedIndex_ = 0;
+    if (index == splitPaneLeftIndex_)
+        splitPaneLeftIndex_ = juce::jmin (index, getNumTabs() - 1);
+    else if (index < splitPaneLeftIndex_)
+        --splitPaneLeftIndex_;
+    if (index == splitPaneRightIndex_)
+        splitPaneRightIndex_ = juce::jmin (index, getNumTabs() - 1);
+    else if (index < splitPaneRightIndex_)
+        --splitPaneRightIndex_;
+    for (int q = 0; q < 4; ++q)
+    {
+        if (index == quadPaneTabIdx_[q])
+            quadPaneTabIdx_[q] = juce::jmin (index, getNumTabs() - 1);
+        else if (index < quadPaneTabIdx_[q])
+            --quadPaneTabIdx_[q];
+    }
+    const int nAfter = getNumTabs();
+    if (nAfter < 2)
+        layoutMode_ = LayoutMode::alone;
+    else if (nAfter < 4 && layoutMode_ == LayoutMode::quadFour)
+    {
+        layoutMode_ = LayoutMode::splitTwo;
+        splitPaneLeftIndex_ = juce::jlimit (0, nAfter - 1, quadPaneTabIdx_[0]);
+        splitPaneRightIndex_ = juce::jlimit (0, nAfter - 1, quadPaneTabIdx_[1]);
+        ensureSplitPaneIndicesDistinct();
+    }
     tabRects_.clear();
     closeRects_.clear();
-    updateContentVisibility();
+    splitRow0TabRects_.clear();
+    splitRow0CloseRects_.clear();
+    splitRow1TabRects_.clear();
+    splitRow1CloseRects_.clear();
+    for (int q = 0; q < 4; ++q)
+    {
+        quadRowTabRects_[(size_t) q].clear();
+        quadRowCloseRects_[(size_t) q].clear();
+    }
+    resized();
     if (onTabChanged) onTabChanged (selectedIndex_);
     repaint();
 }
@@ -3685,79 +5541,457 @@ void MainComponent::BrowserStyleTabBar::setSelectedIndex (int i)
     repaint();
 }
 
+void MainComponent::BrowserStyleTabBar::ensureSplitPaneIndicesDistinct()
+{
+    const int n = getNumTabs();
+    if (n <= 0)
+        return;
+    splitPaneLeftIndex_ = juce::jlimit (0, n - 1, splitPaneLeftIndex_);
+    splitPaneRightIndex_ = juce::jlimit (0, n - 1, splitPaneRightIndex_);
+    if (splitPaneLeftIndex_ == splitPaneRightIndex_ && n > 1)
+        splitPaneRightIndex_ = (splitPaneLeftIndex_ + 1) % n;
+}
+
+void MainComponent::BrowserStyleTabBar::ensureQuadPaneIndicesDistinct()
+{
+    const int n = getNumTabs();
+    if (n <= 0)
+        return;
+    for (int q = 0; q < 4; ++q)
+        quadPaneTabIdx_[q] = juce::jlimit (0, n - 1, quadPaneTabIdx_[q]);
+    if (n < 4)
+        return;
+    bool used[64] = {};
+    const int cap = juce::jmin (n, 64);
+    for (int q = 0; q < 4; ++q)
+    {
+        int idx = quadPaneTabIdx_[q];
+        if (idx < cap && ! used[idx])
+        {
+            used[idx] = true;
+            continue;
+        }
+        for (int t = 0; t < n; ++t)
+        {
+            if (! used[t])
+            {
+                quadPaneTabIdx_[q] = t;
+                used[t] = true;
+                break;
+            }
+        }
+    }
+}
+
+int MainComponent::BrowserStyleTabBar::getQuadPaneTabIndex (int quadrant) const noexcept
+{
+    const int q = juce::jlimit (0, 3, quadrant);
+    return quadPaneTabIdx_[q];
+}
+
+void MainComponent::BrowserStyleTabBar::finishPaneTabMenuAsync (int paneSlot, int menuResultId)
+{
+    if (menuResultId <= 0) return;
+    const int pick = menuResultId - 1;
+    if (pick < 0 || pick >= getNumTabs()) return;
+    if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        if (paneSlot == 0)
+            splitPaneLeftIndex_ = pick;
+        else if (paneSlot == 1)
+            splitPaneRightIndex_ = pick;
+        ensureSplitPaneIndicesDistinct();
+    }
+    else if (layoutMode_ == LayoutMode::quadFour)
+    {
+        const int q = juce::jlimit (0, 3, paneSlot);
+        quadPaneTabIdx_[q] = pick;
+        ensureQuadPaneIndicesDistinct();
+    }
+    if (auto* main = findParentComponentOfClass<MainComponent>())
+        if (pick >= 0 && pick < getNumTabs())
+            main->noteMainAreaContentFocused (getTabContent (pick));
+    updateContentVisibility();
+    resized();
+    repaint();
+    if (onTabChanged != nullptr)
+        onTabChanged (selectedIndex_);
+}
+
+void MainComponent::BrowserStyleTabBar::showPaneTabMenu (int paneSlot)
+{
+    const int n = getNumTabs();
+    if (n <= 0) return;
+
+    int currentIdx = -1;
+    juce::Rectangle<int> target (0, 0, 1, tabBarHeight_);
+
+    if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        const bool left = (paneSlot == 0);
+        currentIdx = left ? splitPaneLeftIndex_ : splitPaneRightIndex_;
+        if (currentIdx >= 0 && currentIdx < n)
+        {
+            const auto& r = left ? splitRow0TabRects_[(size_t) currentIdx] : splitRow1TabRects_[(size_t) currentIdx];
+            if (! r.isEmpty())
+                target = r;
+        }
+        if (target.getWidth() <= 1)
+        {
+            const int mid = getWidth() / 2;
+            target = left ? juce::Rectangle<int> (2, 0, juce::jmax (1, mid - 4), tabBarHeight_)
+                          : juce::Rectangle<int> (mid + 2, 0, juce::jmax (1, getWidth() - mid - 4), tabBarHeight_);
+        }
+    }
+    else if (layoutMode_ == LayoutMode::quadFour)
+    {
+        const int q = juce::jlimit (0, 3, paneSlot);
+        currentIdx = quadPaneTabIdx_[q];
+        if (currentIdx >= 0 && currentIdx < n)
+        {
+            const auto& r = quadRowTabRects_[(size_t) q][(size_t) currentIdx];
+            if (! r.isEmpty())
+                target = r;
+        }
+        if (target.getWidth() <= 1)
+        {
+            const int w = getWidth();
+            const int H = getHeight();
+            const int tH = tabBarHeight_;
+            const int innerH = H - 2 * tH;
+            const int hTopCont = juce::jmax (1, innerH / 2);
+            const int yBotTabs = tH + hTopCont;
+            const int mid = w / 2;
+            const int topY = (q < 2 ? 0 : yBotTabs);
+            const int left = (q % 2 == 0 ? 0 : mid);
+            const int bw = (q % 2 == 0 ? mid : w - mid);
+            target = { left, topY, bw, tH };
+        }
+    }
+    else
+        return;
+
+    juce::PopupMenu m;
+    for (int i = 0; i < n; ++i)
+        m.addItem (i + 1, tabs_[(size_t) i].name, true, i == currentIdx);
+
+    juce::Component::SafePointer<BrowserStyleTabBar> safe (this);
+    const int slotCopy = paneSlot;
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
+                         .withTargetScreenArea (localAreaToGlobal (target)),
+                     [safe, slotCopy] (int result)
+                     {
+                         if (safe != nullptr)
+                             safe->finishPaneTabMenuAsync (slotCopy, result);
+                     });
+}
+
+void MainComponent::BrowserStyleTabBar::setLayoutMode (LayoutMode m)
+{
+    if (layoutMode_ == m)
+        return;
+    const int n = getNumTabs();
+    if (m == LayoutMode::splitTwo && n < 2)
+        return;
+    if (m == LayoutMode::quadFour && n < 4)
+        return;
+
+    const LayoutMode prev = layoutMode_;
+
+    if (m == LayoutMode::splitTwo)
+    {
+        splitPaneLeftIndex_ = juce::jlimit (0, n - 1, selectedIndex_);
+        splitPaneRightIndex_ = (splitPaneLeftIndex_ + 1) % n;
+        ensureSplitPaneIndicesDistinct();
+    }
+    else if (m == LayoutMode::quadFour)
+    {
+        int s = juce::jlimit (0, n - 1, selectedIndex_);
+        for (int q = 0; q < 4; ++q)
+            quadPaneTabIdx_[q] = (s + q) % n;
+        ensureQuadPaneIndicesDistinct();
+    }
+    else
+    {
+        if (n > 0)
+        {
+            if (prev == LayoutMode::quadFour)
+                selectedIndex_ = juce::jlimit (0, n - 1, quadPaneTabIdx_[0]);
+            else if (prev == LayoutMode::splitTwo)
+                selectedIndex_ = juce::jlimit (0, n - 1, splitPaneLeftIndex_);
+        }
+    }
+
+    layoutMode_ = m;
+    dragSourceIndex_ = -1;
+    tabRects_.clear();
+    closeRects_.clear();
+    splitRow0TabRects_.clear();
+    splitRow0CloseRects_.clear();
+    splitRow1TabRects_.clear();
+    splitRow1CloseRects_.clear();
+    for (int q = 0; q < 4; ++q)
+    {
+        quadRowTabRects_[(size_t) q].clear();
+        quadRowCloseRects_[(size_t) q].clear();
+    }
+    resized();
+    if (onTabChanged != nullptr)
+        onTabChanged (selectedIndex_);
+}
+
+void MainComponent::BrowserStyleTabBar::setSplitLayout (bool split)
+{
+    setLayoutMode (split ? LayoutMode::splitTwo : LayoutMode::alone);
+}
+
 void MainComponent::BrowserStyleTabBar::updateContentVisibility()
 {
-    auto contentArea = getLocalBounds().withTrimmedTop (tabBarHeight_);
-    for (int i = 0; i < getNumTabs(); ++i)
+    if (layoutMode_ == LayoutMode::quadFour)
     {
-        if (tabs_[i].content != nullptr)
+        ensureQuadPaneIndicesDistinct();
+        const int W = getWidth();
+        const int H = getHeight();
+        const int tH = tabBarHeight_;
+        const int innerH = H - 2 * tH;
+        const int hTopCont = juce::jmax (1, innerH / 2);
+        const int yBotTabs = tH + hTopCont;
+        const int yBotCont = yBotTabs + tH;
+        const int hw = juce::jmax (1, W / 2);
+        const int wR = W - hw;
+        juce::Rectangle<int> quadAreas[4] = {
+            { 0, tH, hw, hTopCont },
+            { hw, tH, wR, hTopCont },
+            { 0, yBotCont, hw, H - yBotCont },
+            { hw, yBotCont, wR, H - yBotCont } };
+
+        for (int i = 0; i < getNumTabs(); ++i)
         {
-            tabs_[i].content->setVisible (i == selectedIndex_);
-            if (i == selectedIndex_)
-                tabs_[i].content->setBounds (contentArea);
+            auto* c = tabs_[i].content;
+            if (c == nullptr)
+                continue;
+            int slot = -1;
+            for (int q = 0; q < 4; ++q)
+                if (quadPaneTabIdx_[q] == i)
+                {
+                    slot = q;
+                    break;
+                }
+            if (slot >= 0)
+            {
+                c->setBounds (quadAreas[slot]);
+                c->setVisible (true);
+            }
+            else
+            {
+                c->setVisible (false);
+                c->setBounds (0, 0, 0, 0);
+            }
         }
+        return;
+    }
+
+    const int barH = getTotalTabBarHeight();
+    auto contentArea = getLocalBounds().withTrimmedTop (barH);
+
+    if (layoutMode_ == LayoutMode::alone)
+    {
+        for (int i = 0; i < getNumTabs(); ++i)
+        {
+            if (tabs_[i].content != nullptr)
+            {
+                tabs_[i].content->setBounds (contentArea);
+                tabs_[i].content->setVisible (i == selectedIndex_);
+            }
+        }
+        return;
+    }
+
+    if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        ensureSplitPaneIndicesDistinct();
+        const int halfW = juce::jmax (1, contentArea.getWidth() / 2);
+        auto leftArea = contentArea.withWidth (halfW);
+        auto rightArea = contentArea.withTrimmedLeft (halfW);
+
+        for (int i = 0; i < getNumTabs(); ++i)
+        {
+            auto* c = tabs_[i].content;
+            if (c == nullptr)
+                continue;
+            if (i == splitPaneLeftIndex_)
+            {
+                c->setBounds (leftArea);
+                c->setVisible (true);
+            }
+            else if (i == splitPaneRightIndex_)
+            {
+                c->setBounds (rightArea);
+                c->setVisible (true);
+            }
+            else
+            {
+                c->setVisible (false);
+                c->setBounds (0, 0, 0, 0);
+            }
+        }
+        return;
     }
 }
 
 void MainComponent::BrowserStyleTabBar::paint (juce::Graphics& g)
 {
-    auto bar = getLocalBounds().removeFromTop (tabBarHeight_);
     const juce::Colour bgBar (0xff0f0f11);
     const juce::Colour tabBg (0xff1a1a1e);
     const juce::Colour tabSelected (0xff2a2a30);
     const juce::Colour textColour (juce::Colours::white.withAlpha (0.9f));
     const juce::Colour textDim (juce::Colours::white.withAlpha (0.55f));
+    juce::Font font (juce::FontOptions (10.5f));
 
-    g.fillAll (bgBar);
-    g.setColour (juce::Colours::white.withAlpha (0.06f));
-    g.fillRect (0, tabBarHeight_ - 1, getWidth(), 1);
+    if (layoutMode_ != LayoutMode::alone)
+        g.fillAll (tabBg);
+    else
+        g.fillAll (bgBar);
 
     const int pad = 2;
-    int x = pad;
     const int tabTop = 1;
     const int tabH = tabBarHeight_ - 2;
-    juce::Font font (10.5f);
 
-    tabRects_.clear();
-    closeRects_.clear();
-    tabRects_.reserve (getNumTabs());
-    closeRects_.reserve (getNumTabs());
-
-    for (int i = 0; i < getNumTabs(); ++i)
+    auto paintBand = [&] (int bandLeft, int bandRight, int selectedIdx)
     {
-        int labelW = font.getStringWidth (tabs_[i].name) + 12;
-        int tabW = juce::jmax (minTabWidth_, labelW + closeButtonSize_ + 8);
-        if (x + tabW > getWidth() - pad) break;
+        int x = bandLeft + pad;
+        for (int i = 0; i < getNumTabs(); ++i)
+        {
+            int labelW = tabLabelTextWidthPx (font, tabs_[i].name) + 12;
+            int tabW = juce::jmax (minTabWidth_, labelW + closeButtonSize_ + 8);
+            if (x + tabW > bandRight - pad)
+                break;
 
-        auto tabR = juce::Rectangle<int> (x, tabTop, tabW, tabH);
-        tabRects_.push_back (tabR);
+            auto tabR = juce::Rectangle<int> (x, tabTop, tabW, tabH);
+            auto closeR = tabR.withLeft (tabR.getRight() - closeButtonSize_).reduced (2);
+            auto labelR = tabR.withRight (tabR.getRight() - closeButtonSize_).reduced (6, 0);
+
+            bool selected = (i == selectedIdx);
+            g.setColour (selected ? tabSelected : tabBg);
+            g.fillRoundedRectangle (tabR.toFloat(), 3.0f);
+            if (! selected)
+            {
+                g.setColour (juce::Colours::white.withAlpha (0.06f));
+                g.drawRoundedRectangle (tabR.toFloat(), 3.0f, 1.0f);
+            }
+
+            g.setFont (font);
+            g.setColour (selected ? textColour : textDim);
+            g.drawText (tabs_[i].name, labelR.toFloat(), juce::Justification::centredLeft, true);
+
+            auto cr = closeR.toFloat();
+            float cx = cr.getCentreX();
+            float cy = cr.getCentreY();
+            float rad = juce::jmin (cr.getWidth(), cr.getHeight()) * 0.35f;
+            g.setColour (juce::Colours::white.withAlpha (0.7f));
+            g.drawLine (cx - rad, cy - rad, cx + rad, cy + rad, 1.2f);
+            g.drawLine (cx + rad, cy - rad, cx - rad, cy + rad, 1.2f);
+
+            x += tabW + 1;
+        }
+    };
+
+    auto paintSinglePaneTab = [&] (int bandLeft, int bandRight, int tabIdx, int bandTopY)
+    {
+        if (tabIdx < 0 || tabIdx >= getNumTabs()) return;
+        int x = bandLeft + pad;
+        int labelW = tabLabelTextWidthPx (font, tabs_[tabIdx].name) + 12;
+        // Largeur = libellé + fermer uniquement (pas minTabWidth_, pour n’afficher que l’en-tête du volet)
+        int tabW = juce::jmax (labelW + closeButtonSize_ + 8, closeButtonSize_ + 10);
+        const int maxW = bandRight - pad - x;
+        if (maxW < 40) return;
+        tabW = juce::jmin (tabW, maxW);
+
+        const int pillTop = bandTopY + 1;
+        auto tabR = juce::Rectangle<int> (x, pillTop, tabW, tabH);
         auto closeR = tabR.withLeft (tabR.getRight() - closeButtonSize_).reduced (2);
-        closeRects_.push_back (closeR);
         auto labelR = tabR.withRight (tabR.getRight() - closeButtonSize_).reduced (6, 0);
 
-        bool selected = (i == selectedIndex_);
-        g.setColour (selected ? tabSelected : tabBg);
+        g.setColour (tabSelected);
         g.fillRoundedRectangle (tabR.toFloat(), 3.0f);
-        if (!selected)
-        {
-            g.setColour (juce::Colours::white.withAlpha (0.06f));
-            g.drawRoundedRectangle (tabR.toFloat(), 3.0f, 1.0f);
-        }
 
         g.setFont (font);
-        g.setColour (selected ? textColour : textDim);
-        g.drawText (tabs_[i].name, labelR.toFloat(), juce::Justification::centredLeft, true);
+        g.setColour (textColour);
+        g.drawText (tabs_[tabIdx].name, labelR.toFloat(), juce::Justification::centredLeft, true);
 
-        // Croix de fermeture style Explorateur Windows (deux traits en X)
         auto cr = closeR.toFloat();
         float cx = cr.getCentreX();
         float cy = cr.getCentreY();
-        float r = juce::jmin (cr.getWidth(), cr.getHeight()) * 0.35f;
+        float rad = juce::jmin (cr.getWidth(), cr.getHeight()) * 0.35f;
         g.setColour (juce::Colours::white.withAlpha (0.7f));
-        g.drawLine (cx - r, cy - r, cx + r, cy + r, 1.2f);
-        g.drawLine (cx + r, cy - r, cx - r, cy + r, 1.2f);
+        g.drawLine (cx - rad, cy - rad, cx + rad, cy + rad, 1.2f);
+        g.drawLine (cx + rad, cy - rad, cx - rad, cy + rad, 1.2f);
+    };
 
-        x += tabW + 1;
+    g.setColour (juce::Colours::white.withAlpha (0.06f));
+    g.fillRect (0, tabBarHeight_ - 1, getWidth(), 1);
+    if (layoutMode_ == LayoutMode::quadFour)
+    {
+        const int H = getHeight();
+        const int innerH = H - 2 * tabBarHeight_;
+        const int hTopCont = juce::jmax (1, innerH / 2);
+        const int yBotTabs = tabBarHeight_ + hTopCont;
+        g.fillRect (0, yBotTabs + tabBarHeight_ - 1, getWidth(), 1);
+    }
+
+    if (layoutMode_ == LayoutMode::alone)
+        paintBand (0, getWidth(), selectedIndex_);
+    else if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        const int mid = getWidth() / 2;
+        paintSinglePaneTab (0, mid, splitPaneLeftIndex_, 0);
+        paintSinglePaneTab (mid, getWidth(), splitPaneRightIndex_, 0);
+        g.setColour (juce::Colours::white.withAlpha (0.10f));
+        g.drawLine ((float) mid, 0.0f, (float) mid, (float) tabBarHeight_, 1.0f);
+    }
+    else
+    {
+        // Deux rangées d’en-têtes : TL|TR au-dessus du haut, BL|BR au-dessus du bas.
+        const int W = getWidth();
+        const int H = getHeight();
+        const int innerH = H - 2 * tabBarHeight_;
+        const int hTopCont = juce::jmax (1, innerH / 2);
+        const int yBotTabs = tabBarHeight_ + hTopCont;
+        const int mid = W / 2;
+        paintSinglePaneTab (0, mid, quadPaneTabIdx_[0], 0);
+        paintSinglePaneTab (mid, W, quadPaneTabIdx_[1], 0);
+        paintSinglePaneTab (0, mid, quadPaneTabIdx_[2], yBotTabs);
+        paintSinglePaneTab (mid, W, quadPaneTabIdx_[3], yBotTabs);
+        g.setColour (juce::Colours::white.withAlpha (0.10f));
+        g.drawLine ((float) mid, 0.0f, (float) mid, (float) tabBarHeight_, 1.0f);
+        g.drawLine ((float) mid, (float) yBotTabs, (float) mid, (float) (yBotTabs + tabBarHeight_), 1.0f);
+    }
+}
+
+void MainComponent::BrowserStyleTabBar::paintOverChildren (juce::Graphics& g)
+{
+    if (layoutMode_ == LayoutMode::alone)
+        return;
+    const int barH = getTotalTabBarHeight();
+    const float H = (float) getHeight();
+    const float W = (float) getWidth();
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        const float cx = W * 0.5f;
+        g.drawLine (cx, (float) barH, cx, H, 1.0f);
+    }
+    else
+    {
+        const int tH = tabBarHeight_;
+        const int innerH = (int) H - 2 * tH;
+        const int hTopCont = juce::jmax (1, innerH / 2);
+        const float yBotTabs = (float) (tH + hTopCont);
+        const float yBotCont = yBotTabs + (float) tH;
+        const float cx = W * 0.5f;
+        g.drawLine (cx, (float) tH, cx, H, 1.0f);
+        g.drawLine (0.0f, yBotTabs, W, yBotTabs, 1.0f);
+        g.drawLine (0.0f, yBotCont, W, yBotCont, 1.0f);
     }
 }
 
@@ -3765,22 +5999,103 @@ void MainComponent::BrowserStyleTabBar::resized()
 {
     tabRects_.clear();
     closeRects_.clear();
-    if (getNumTabs() == 0) return;
+    splitRow0TabRects_.clear();
+    splitRow0CloseRects_.clear();
+    splitRow1TabRects_.clear();
+    splitRow1CloseRects_.clear();
+    for (int q = 0; q < 4; ++q)
+    {
+        quadRowTabRects_[(size_t) q].clear();
+        quadRowCloseRects_[(size_t) q].clear();
+    }
+    if (getNumTabs() == 0)
+    {
+        updateContentVisibility();
+        return;
+    }
 
     const int pad = 2;
-    int x = pad;
     const int tabTop = 1;
     const int tabH = tabBarHeight_ - 2;
-    juce::Font font (10.5f);
+    juce::Font font (juce::FontOptions (10.5f));
 
-    for (int i = 0; i < getNumTabs(); ++i)
+    if (layoutMode_ == LayoutMode::alone)
     {
-        int labelW = font.getStringWidth (tabs_[i].name) + 12;
-        int tabW = juce::jmax (minTabWidth_, labelW + closeButtonSize_ + 8);
-        auto tabR = juce::Rectangle<int> (x, tabTop, tabW, tabH);
-        tabRects_.push_back (tabR);
-        closeRects_.push_back (tabR.removeFromRight (closeButtonSize_).reduced (2));
-        x += tabW + 1;
+        int x = pad;
+        for (int i = 0; i < getNumTabs(); ++i)
+        {
+            int labelW = tabLabelTextWidthPx (font, tabs_[i].name) + 12;
+            int tabW = juce::jmax (minTabWidth_, labelW + closeButtonSize_ + 8);
+            if (x + tabW > getWidth() - pad)
+                break;
+            auto tabR = juce::Rectangle<int> (x, tabTop, tabW, tabH);
+            tabRects_.push_back (tabR);
+            auto cr = tabR;
+            closeRects_.push_back (cr.removeFromRight (closeButtonSize_).reduced (2));
+            x += tabW + 1;
+        }
+    }
+    else if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        const int mid = getWidth() / 2;
+        const int n = getNumTabs();
+
+        auto layoutOnePaneTab = [&] (int bandLeft, int bandRight, int tabIdx,
+                                     std::vector<juce::Rectangle<int>>& tabOut,
+                                     std::vector<juce::Rectangle<int>>& closeOut)
+        {
+            tabOut.assign ((size_t) n, {});
+            closeOut.assign ((size_t) n, {});
+            if (tabIdx < 0 || tabIdx >= n) return;
+            int x = bandLeft + pad;
+            int labelW = tabLabelTextWidthPx (font, tabs_[tabIdx].name) + 12;
+            int tabW = juce::jmax (labelW + closeButtonSize_ + 8, closeButtonSize_ + 10);
+            const int maxW = bandRight - pad - x;
+            if (maxW < 40) return;
+            tabW = juce::jmin (tabW, maxW);
+            auto tabR = juce::Rectangle<int> (x, tabTop, tabW, tabH);
+            tabOut[(size_t) tabIdx] = tabR;
+            auto cr = tabR;
+            closeOut[(size_t) tabIdx] = cr.removeFromRight (closeButtonSize_).reduced (2);
+        };
+
+        layoutOnePaneTab (0, mid, splitPaneLeftIndex_, splitRow0TabRects_, splitRow0CloseRects_);
+        layoutOnePaneTab (mid, getWidth(), splitPaneRightIndex_, splitRow1TabRects_, splitRow1CloseRects_);
+    }
+    else
+    {
+        const int n = getNumTabs();
+        const int w = getWidth();
+        const int H = getHeight();
+        const int tH = tabBarHeight_;
+        const int innerH = H - 2 * tH;
+        const int hTopCont = juce::jmax (1, innerH / 2);
+        const int yBotTabs = tH + hTopCont;
+        const int mid = w / 2;
+
+        auto layoutQuadPaneTab = [&] (int bandLeft, int bandRight, int tabIdx, int q, int bandTopY)
+        {
+            auto& tabOut = quadRowTabRects_[(size_t) q];
+            auto& closeOut = quadRowCloseRects_[(size_t) q];
+            tabOut.assign ((size_t) n, {});
+            closeOut.assign ((size_t) n, {});
+            if (tabIdx < 0 || tabIdx >= n) return;
+            int x = bandLeft + pad;
+            int labelW = tabLabelTextWidthPx (font, tabs_[tabIdx].name) + 12;
+            int tabW = juce::jmax (labelW + closeButtonSize_ + 8, closeButtonSize_ + 10);
+            const int maxW = bandRight - pad - x;
+            if (maxW < 40) return;
+            tabW = juce::jmin (tabW, maxW);
+            auto tabR = juce::Rectangle<int> (x, bandTopY + 1, tabW, tabH);
+            tabOut[(size_t) tabIdx] = tabR;
+            auto cr = tabR;
+            closeOut[(size_t) tabIdx] = cr.removeFromRight (closeButtonSize_).reduced (2);
+        };
+
+        layoutQuadPaneTab (0, mid, quadPaneTabIdx_[0], 0, 0);
+        layoutQuadPaneTab (mid, w, quadPaneTabIdx_[1], 1, 0);
+        layoutQuadPaneTab (0, mid, quadPaneTabIdx_[2], 2, yBotTabs);
+        layoutQuadPaneTab (mid, w, quadPaneTabIdx_[3], 3, yBotTabs);
     }
 
     updateContentVisibility();
@@ -3788,14 +6103,97 @@ void MainComponent::BrowserStyleTabBar::resized()
 
 void MainComponent::BrowserStyleTabBar::mouseDown (const juce::MouseEvent& e)
 {
-    if (e.y >= tabBarHeight_) return;
     juce::Point<int> p (e.getPosition());
+
+    if (layoutMode_ == LayoutMode::quadFour)
+    {
+        const int tH = tabBarHeight_;
+        const int H = getHeight();
+        const int W = getWidth();
+        const int innerH = H - 2 * tH;
+        const int hTopCont = juce::jmax (1, innerH / 2);
+        const int yBotTabs = tH + hTopCont;
+        int row = -1;
+        if (e.y >= 0 && e.y < tH)
+            row = 0;
+        else if (e.y >= yBotTabs && e.y < yBotTabs + tH)
+            row = 1;
+        else
+            return;
+
+        const int mid = W / 2;
+        const int slot = (row == 0 ? (p.x < mid ? 0 : 1) : (p.x < mid ? 2 : 3));
+        const int n = getNumTabs();
+        const int tIdx = quadPaneTabIdx_[slot];
+        if (tIdx >= 0 && tIdx < n)
+        {
+            if (! quadRowCloseRects_[(size_t) slot][(size_t) tIdx].isEmpty()
+                && quadRowCloseRects_[(size_t) slot][(size_t) tIdx].contains (p))
+            {
+                removeTab (tIdx);
+                return;
+            }
+            if (! quadRowTabRects_[(size_t) slot][(size_t) tIdx].isEmpty()
+                && quadRowTabRects_[(size_t) slot][(size_t) tIdx].contains (p))
+            {
+                showPaneTabMenu (slot);
+                dragSourceIndex_ = tIdx;
+                return;
+            }
+        }
+        return;
+    }
+
+    if (e.y >= tabBarHeight_)
+        return;
+
+    if (layoutMode_ == LayoutMode::splitTwo)
+    {
+        const int mid = getWidth() / 2;
+        const int n = getNumTabs();
+
+        if (p.x < mid)
+        {
+            const int L = splitPaneLeftIndex_;
+            if (L >= 0 && L < n && ! splitRow0CloseRects_[(size_t) L].isEmpty()
+                && splitRow0CloseRects_[(size_t) L].contains (p))
+            {
+                removeTab (L);
+                return;
+            }
+            if (L >= 0 && L < n && ! splitRow0TabRects_[(size_t) L].isEmpty()
+                && splitRow0TabRects_[(size_t) L].contains (p))
+            {
+                showPaneTabMenu (0);
+                dragSourceIndex_ = L;
+                return;
+            }
+        }
+        else
+        {
+            const int R = splitPaneRightIndex_;
+            if (R >= 0 && R < n && ! splitRow1CloseRects_[(size_t) R].isEmpty()
+                && splitRow1CloseRects_[(size_t) R].contains (p))
+            {
+                removeTab (R);
+                return;
+            }
+            if (R >= 0 && R < n && ! splitRow1TabRects_[(size_t) R].isEmpty()
+                && splitRow1TabRects_[(size_t) R].contains (p))
+            {
+                showPaneTabMenu (1);
+                dragSourceIndex_ = R;
+                return;
+            }
+        }
+        return;
+    }
 
     for (size_t i = 0; i < closeRects_.size(); ++i)
     {
         if (closeRects_[i].contains (p))
         {
-            removeTab (static_cast<int>(i));
+            removeTab (static_cast<int> (i));
             return;
         }
     }
@@ -3803,8 +6201,8 @@ void MainComponent::BrowserStyleTabBar::mouseDown (const juce::MouseEvent& e)
     {
         if (tabRects_[i].contains (p))
         {
-            setSelectedIndex (static_cast<int>(i));
-            dragSourceIndex_ = static_cast<int>(i);
+            setSelectedIndex (static_cast<int> (i));
+            dragSourceIndex_ = static_cast<int> (i);
             return;
         }
     }
@@ -3812,7 +6210,10 @@ void MainComponent::BrowserStyleTabBar::mouseDown (const juce::MouseEvent& e)
 
 void MainComponent::BrowserStyleTabBar::mouseDrag (const juce::MouseEvent& e)
 {
-    if (dragSourceIndex_ < 0 || e.y < 0 || e.y >= tabBarHeight_) return;
+    if (layoutMode_ != LayoutMode::alone)
+        return;
+    if (dragSourceIndex_ < 0 || e.y < 0 || e.y >= tabBarHeight_)
+        return;
     juce::Point<int> p (e.getPosition());
 
     int newIndex = -1;
@@ -3852,6 +6253,79 @@ void MainComponent::BrowserStyleTabBar::mouseUp (const juce::MouseEvent&)
 }
 
 //==============================================================================
+bool MainComponent::isMainAreaShowingComponent (const juce::Component* c) const noexcept
+{
+    if (c == nullptr)
+        return false;
+    const int n = browserTabs.getNumTabs();
+    const auto lay = browserTabs.getLayoutMode();
+    if (lay == BrowserStyleTabBar::LayoutMode::alone)
+    {
+        const int i = browserTabs.getSelectedIndex();
+        if (i < 0 || i >= n)
+            return false;
+        return browserTabs.getTabContent (i) == c;
+    }
+    if (lay == BrowserStyleTabBar::LayoutMode::splitTwo)
+    {
+        const int L = browserTabs.getSplitLeftTabIndex();
+        const int R = browserTabs.getSplitRightTabIndex();
+        if (L >= 0 && L < n && browserTabs.getTabContent (L) == c)
+            return true;
+        if (R >= 0 && R < n && browserTabs.getTabContent (R) == c)
+            return true;
+        return false;
+    }
+    for (int q = 0; q < 4; ++q)
+    {
+        const int idx = browserTabs.getQuadPaneTabIndex (q);
+        if (idx >= 0 && idx < n && browserTabs.getTabContent (idx) == c)
+            return true;
+    }
+    return false;
+}
+
+bool MainComponent::shouldShowVisualizerBottomChrome() const noexcept
+{
+    if (visualizer.channels.empty())
+        return false;
+    const auto lay = browserTabs.getLayoutMode();
+    if (lay == BrowserStyleTabBar::LayoutMode::alone)
+    {
+        const int i = browserTabs.getSelectedIndex();
+        const int n = browserTabs.getNumTabs();
+        if (i < 0 || i >= n)
+            return false;
+        return browserTabs.getTabContent (i) == &visualizer;
+    }
+    return lastInteractedMainAreaContent_ == &visualizer;
+}
+
+bool MainComponent::isRelationTabActive() const noexcept
+{
+    return isMainAreaShowingComponent (&relationCanvas);
+}
+
+MainComponent::HomeCanvas& MainComponent::getActiveHomeCanvasForToolBar() noexcept
+{
+    if (browserTabs.isSplitLayout())
+    {
+        if (lastInteracted2DCanvas_ == &homeCanvas || lastInteracted2DCanvas_ == &relationCanvas)
+            return *lastInteracted2DCanvas_;
+        return homeCanvas;
+    }
+    if (isRelationTabActive())
+        return relationCanvas;
+    return homeCanvas;
+}
+
+void MainComponent::repaintBothHomeCanvases()
+{
+    homeCanvas.repaint();
+    relationCanvas.repaint();
+}
+
+//==============================================================================
 void MainComponent::resized() 
 { 
     auto area = getLocalBounds();
@@ -3888,28 +6362,60 @@ void MainComponent::resized()
         processingStrip.setVisible(false);
     }
 
-    bool isVisualizerTab = (browserTabs.getSelectedIndex() == 1);
-    bool hasData = !visualizer.channels.empty();
-    antiAliasToggle.setVisible (isVisualizerTab && hasData);
-    signalColorCombo.setVisible (isVisualizerTab && hasData);
-    unloadButton.setVisible (isVisualizerTab && hasData);
-    statsToggle.setVisible (isVisualizerTab && hasData);
-    
-    if (isVisualizerTab && hasData) {
-        statusBar.setBounds (bottomArea.removeFromLeft (bottomArea.getWidth() - 450));
-        unloadButton.setBounds (bottomArea.removeFromLeft (80).reduced(2));
-        statsToggle.setBounds (bottomArea.removeFromLeft (70).reduced(2));
-        signalColorCombo.setBounds (bottomArea.removeFromLeft (150).reduced(2));
-        antiAliasToggle.setBounds (bottomArea);
-    } else {
-        statusBar.setBounds (bottomArea);
+    const bool showVizChrome = shouldShowVisualizerBottomChrome();
+    antiAliasToggle.setVisible (showVizChrome);
+    signalColorCombo.setVisible (showVizChrome);
+    unloadButton.setVisible (showVizChrome);
+    statsToggle.setVisible (showVizChrome);
+
+    statusBar.setBounds (bottomArea);
+
+    if (showVizChrome)
+    {
+        const juce::Point<int> tl = getLocalPoint (&visualizer, juce::Point<int>());
+        const juce::Point<int> br = getLocalPoint (&visualizer,
+                                                    juce::Point<int> (visualizer.getWidth(), visualizer.getHeight()));
+        juce::Rectangle<int> vizInMain (tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        int x1 = juce::jmax (bottomArea.getX(), vizInMain.getX());
+        int x2 = juce::jmin (bottomArea.getRight(), vizInMain.getRight());
+        juce::Rectangle<int> controlsArea = bottomArea;
+        if (x2 > x1)
+            controlsArea = { x1, bottomArea.getY(), x2 - x1, bottomArea.getHeight() };
+
+        constexpr int groupW = 450;
+        const int gw = juce::jmin (groupW, controlsArea.getWidth());
+        juce::Rectangle<int> group (controlsArea.getRight() - gw, controlsArea.getY(), gw, controlsArea.getHeight());
+        unloadButton.setBounds (group.removeFromLeft (80).reduced (2));
+        statsToggle.setBounds (group.removeFromLeft (70).reduced (2));
+        signalColorCombo.setBounds (group.removeFromLeft (150).reduced (2));
+        antiAliasToggle.setBounds (group);
+        unloadButton.toFront (false);
+        statsToggle.toFront (false);
+        signalColorCombo.toFront (false);
+        antiAliasToggle.toFront (false);
     }
     
     mainArea.removeFromBottom (1);
+
+    if (webUiDevPanelEnabled_)
+    {
+        webComponent.setVisible(true);
+        webComponent.toFront(false);
+        const int webW = juce::jmin(420, juce::jmax(200, mainArea.getWidth() / 3));
+        webComponent.setBounds(mainArea.removeFromRight(webW));
+    }
+    else
+    {
+        webComponent.setVisible(false);
+        webComponent.setBounds({});
+    }
+
     browserTabs.setBounds (mainArea);
+    if (isMainAreaShowingComponent (&relationCanvas))
+        relationCanvas.startUiTimer();
 }
 
-juce::StringArray MainComponent::getMenuBarNames() { return { "File", "View", "Visualizer" }; }
+juce::StringArray MainComponent::getMenuBarNames() { return { "File", "View", "Visualizer", "Window" }; }
 
 juce::PopupMenu MainComponent::getMenuForIndex (int i, const juce::String&) 
 { 
@@ -3918,7 +6424,7 @@ juce::PopupMenu MainComponent::getMenuForIndex (int i, const juce::String&)
         m.addItem (1, "Load CSV Dataset..."); 
         m.addItem (9, "Load XDF Dataset (.xdf)...");
         m.addItem (2, "Load EEGLAB Dataset (.set)..."); 
-        m.addItem (3, "Load BrainVision Dataset (.vhdr)...");
+        m.addItem (3, "Load BrainVision Dataset (.vhdr / .eeg)...");
         m.addItem (4, "Load EDF/BDF Dataset (.edf/.bdf)...");
         m.addItem (8, "Load HDF5 Dataset (.h5)...");
         m.addSeparator();
@@ -3969,6 +6475,14 @@ juce::PopupMenu MainComponent::getMenuForIndex (int i, const juce::String&)
         }
         if (recordings.empty()) m.addItem (0, "No Recordings Loaded", false);
     }
+    else if (i == 3) {
+        juce::PopupMenu layoutMenu;
+        const auto lay = browserTabs.getLayoutMode();
+        layoutMenu.addItem (4001, "Alone", true, lay == MainComponent::BrowserStyleTabBar::LayoutMode::alone);
+        layoutMenu.addItem (4002, "Split", browserTabs.getNumTabs() >= 2, lay == MainComponent::BrowserStyleTabBar::LayoutMode::splitTwo);
+        layoutMenu.addItem (4003, "Quadri", browserTabs.getNumTabs() >= 4, lay == MainComponent::BrowserStyleTabBar::LayoutMode::quadFour);
+        m.addSubMenu ("Layout", layoutMenu);
+    }
     return m; 
 }
 
@@ -4003,6 +6517,18 @@ void MainComponent::menuItemSelected (int i, int)
     }
     else if (i >= 200 && i < 200 + (int)recordings.size()) {
         selectRecording(i - 200);
+    }
+    else if (i == 4001) {
+        browserTabs.setLayoutMode (MainComponent::BrowserStyleTabBar::LayoutMode::alone);
+        resized();
+    }
+    else if (i == 4002) {
+        browserTabs.setLayoutMode (MainComponent::BrowserStyleTabBar::LayoutMode::splitTwo);
+        resized();
+    }
+    else if (i == 4003) {
+        browserTabs.setLayoutMode (MainComponent::BrowserStyleTabBar::LayoutMode::quadFour);
+        resized();
     }
     else if (i == 101) {
         auto* w = new PreferencesWindow(
@@ -4129,7 +6655,7 @@ void MainComponent::undoCanvas()
     }
     undoCanvasStack_.pop_back();
     processingStrip.refreshFromCurrentRecording();
-    homeCanvas.repaint();
+    repaintBothHomeCanvases();
     secondaryToolBar.repaint();
     updateVisualizerProcessing();
 }
@@ -4158,7 +6684,7 @@ void MainComponent::redoCanvas()
     }
     redoCanvasStack_.pop_back();
     processingStrip.refreshFromCurrentRecording();
-    homeCanvas.repaint();
+    repaintBothHomeCanvases();
     secondaryToolBar.repaint();
     updateVisualizerProcessing();
 }
@@ -4426,6 +6952,18 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { reRefWindows.removeObject(newWindow); });
         };
         reRefWindows.add(newWindow);
+    } else if (name == "2D MAP") {
+        auto* newWindow = new Map2DWindow(name, recordings[recIdx].get());
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { map2DWindows.removeObject(newWindow); });
+        };
+        map2DWindows.add(newWindow);
+    } else if (name == "R1 REJECT") {
+        auto* newWindow = new R1RejectWindow(name, recordings[recIdx].get());
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { r1RejectWindows.removeObject(newWindow); });
+        };
+        r1RejectWindows.add(newWindow);
     } else if (name == "SIGNAL PROCESSOR") {
         auto* newWindow = new SignalProcessorWindow(name, recordings[recIdx].get());
         newWindow->onParameterChanged = [this]() { if (selectedRecordingIdx >= 0) updateVisualizerProcessing(); };
@@ -4600,7 +7138,7 @@ void MainComponent::selectRecording(int index)
         visualizer.currentRecording = recordings[index].get(); // Stocker le pointeur pour le renommage
         updateStatus("ACTIVE: " + recordings[index]->fileName);
         sideBar.repaint();
-        homeCanvas.repaint();
+        repaintBothHomeCanvases();
         processingStrip.updateFileSelector();
         processingStrip.refreshFromCurrentRecording();
     }
@@ -4608,7 +7146,7 @@ void MainComponent::selectRecording(int index)
 
 void MainComponent::updateVisualizerProcessing()
 {
-    homeCanvas.repaint();
+    repaintBothHomeCanvases();
     if (selectedRecordingIdx >= 0 && selectedRecordingIdx < (int)recordings.size())
     {
         runBackgroundProcessing();
@@ -4897,7 +7435,7 @@ void MainComponent::runBackgroundProcessing()
                         updateBandB2ZScorePsd(recPtr, content);
                     }
                 }
-                homeCanvas.repaint();
+                repaintBothHomeCanvases();
             }
 
             processingInProgress = false;
@@ -4933,10 +7471,322 @@ void MainComponent::deleteRecording(int index)
         
         processingStrip.updateFileSelector();
         processingStrip.refreshFromCurrentRecording();
-        sideBar.repaint();
-        homeCanvas.repaint();
+        refreshFilesSidebar();
+        repaintBothHomeCanvases();
         resized();
     }
+}
+
+void MainComponent::applyRecordingPermutation(const std::vector<int>& perm)
+{
+    const int n = (int) recordings.size();
+    if ((int) perm.size() != n || n == 0)
+        return;
+    std::vector<bool> seen((size_t) n, false);
+    for (int p : perm)
+    {
+        if (p < 0 || p >= n || seen[(size_t) p])
+            return;
+        seen[(size_t) p] = true;
+    }
+
+    std::vector<int> oldToNew(n);
+    for (int ni = 0; ni < n; ++ni)
+        oldToNew[(size_t) perm[(size_t) ni]] = ni;
+
+    std::vector<std::unique_ptr<Recording>> newRecs((size_t) n);
+    for (int ni = 0; ni < n; ++ni)
+        newRecs[(size_t) ni] = std::move(recordings[(size_t) perm[(size_t) ni]]);
+    recordings = std::move(newRecs);
+
+    {
+        std::map<std::pair<int, int>, juce::Point<int>> m;
+        for (auto& kv : toolPositionsOnCanvas)
+            m[{ oldToNew[(size_t) kv.first.first], kv.first.second }] = kv.second;
+        toolPositionsOnCanvas = std::move(m);
+    }
+    {
+        std::map<int, std::vector<int>> m;
+        for (auto& kv : toolInputSourceByRecording_)
+            m[oldToNew[(size_t) kv.first]] = std::move(kv.second);
+        toolInputSourceByRecording_ = std::move(m);
+    }
+    {
+        std::map<std::pair<int, int>, double> m;
+        for (auto& kv : connectionTimeByRecAndTool_)
+            m[{ oldToNew[(size_t) kv.first.first], kv.first.second }] = kv.second;
+        connectionTimeByRecAndTool_ = std::move(m);
+    }
+    {
+        std::map<int, std::vector<std::vector<Recording::Channel>>> m;
+        for (auto& kv : pipelineStagesByRec_)
+            m[oldToNew[(size_t) kv.first]] = std::move(kv.second);
+        pipelineStagesByRec_ = std::move(m);
+    }
+    {
+        std::map<std::pair<int, int>, bool> m;
+        for (auto& kv : toolVisualBypassByRecAndTool_)
+            m[{ oldToNew[(size_t) kv.first.first], kv.first.second }] = kv.second;
+        toolVisualBypassByRecAndTool_ = std::move(m);
+    }
+
+    if (selectedRecordingIdx >= 0 && selectedRecordingIdx < n)
+        selectedRecordingIdx = oldToNew[(size_t) selectedRecordingIdx];
+
+    processingStrip.updateFileSelector();
+    processingStrip.refreshFromCurrentRecording();
+    refreshFilesSidebar();
+    repaintBothHomeCanvases();
+}
+
+void MainComponent::refreshFilesSidebar()
+{
+    sideBar.refreshFileList();
+}
+
+int MainComponent::createSidebarFolderAndGetIndex(const juce::String& name)
+{
+    juce::String n = name.trim();
+    if (n.isEmpty())
+        return -1;
+    sidebarFolderNames_.push_back(n);
+    sidebarFolderExpanded_.push_back(true);
+    return (int) sidebarFolderNames_.size() - 1;
+}
+
+void MainComponent::createSidebarFolder(const juce::String& name)
+{
+    if (createSidebarFolderAndGetIndex(name) >= 0)
+        refreshFilesSidebar();
+}
+
+void MainComponent::importPathIntoSidebarFolder(const juce::File& path, int folderId)
+{
+    DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder folderId=" << folderId << " chemin=\"" << path.getFullPathName()
+                << "\" dossier=" << (path.isDirectory() ? "oui" : "non"));
+    if (folderId < 0)
+    {
+        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder arrêt : folderId invalide");
+        return;
+    }
+    if (path.isDirectory())
+    {
+        juce::Array<juce::File> found;
+        path.findChildFiles (found, juce::File::findFiles, true);
+        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder : " << found.size() << " entrée(s) fichiers brutes dans l’arborescence");
+        std::vector<juce::File> files;
+        for (int i = 0; i < found.size(); ++i)
+        {
+            const juce::File f(found[i]);
+            if (f.existsAsFile() && isSupportedSignalDataExtension(f.getFileExtension().toLowerCase()))
+                files.push_back(f);
+        }
+        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder : " << (int) files.size() << " fichier(s) aux extensions reconnues");
+        std::sort(files.begin(), files.end(), [](const juce::File& a, const juce::File& b) {
+            return a.getFullPathName().compareIgnoreCase(b.getFullPathName()) < 0;
+        });
+        for (const auto& f : files)
+        {
+            const int n0 = (int) recordings.size();
+            importOneDataFileByExtension(f);
+            for (int i = n0; i < (int) recordings.size(); ++i)
+                recordings[(size_t) i]->sidebarFolderIndex = folderId;
+        }
+        refreshFilesSidebar();
+        return;
+    }
+    if (! path.existsAsFile())
+    {
+        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder arrêt : fichier inexistant.");
+        return;
+    }
+    const int n0 = (int) recordings.size();
+    importOneDataFileByExtension(path);
+    for (int i = n0; i < (int) recordings.size(); ++i)
+        recordings[(size_t) i]->sidebarFolderIndex = folderId;
+    refreshFilesSidebar();
+}
+
+void MainComponent::closeBrainVisionCompanionWindow()
+{
+    brainVisionCompanionWindow_.reset();
+}
+
+void MainComponent::importOneDataFileByExtension(const juce::File& file)
+{
+    // juce::File n’expose pas startEntirePackageDiscovery() (hors API JUCE) ; droits sandbox : sélecteur natif / drag-drop.
+    const juce::File logHint = juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("signal_studio_debug.log");
+
+    DBG_TO_FILE("[FileLoad route] ========== importOneDataFileByExtension ==========");
+    DBG_TO_FILE("[FileLoad route] path=\"" << file.getFullPathName() << "\"");
+    DBG_TO_FILE("[FileLoad route] CWD=\"" << juce::File::getCurrentWorkingDirectory().getFullPathName() << "\"");
+    DBG_TO_FILE("[FileDrop] importOneDataFileByExtension entrée : « " << file.getFullPathName() << " »");
+
+    if (! file.exists())
+    {
+        DBG_TO_FILE("[FileLoad route] arrêt : l'élément n'existe pas du tout sur le disque.");
+        DBG_TO_FILE("[FileDrop] arrêt : l'élément n'existe pas du tout sur le disque.");
+        return;
+    }
+
+    if (file.isDirectory())
+    {
+        DBG_TO_FILE("[FileLoad route] ATTENTION : élément dossier (ou package) — délégation au flux import dossier.");
+        juce::StringArray paths;
+        paths.add(file.getFullPathName());
+        importDroppedPaths(paths);
+        return;
+    }
+
+    juce::String ext = file.getFileExtension().toLowerCase();
+    ext = normalizeBrainVisionExtensionFromFileName (file, ext);
+    DBG_TO_FILE("[FileLoad route] extension normalisée (lower) : « " << ext << " » nom sur disque : « " << file.getFileName() << " »");
+    DBG_TO_FILE("[FileDrop] extension détectée : « " << ext << " »");
+
+    if (! isSupportedSignalDataExtension(ext))
+    {
+        DBG_TO_FILE("[FileDrop] arrêt : extension « " << ext << " » non prise en charge (liste : csv, xdf, edf, bdf, vhdr, eeg, dat, vmrk, set, h5, hdf5).");
+        return;
+    }
+
+    DBG_TO_FILE("[FileLoad route] taille octets=" << file.getSize() << " parent=\"" << file.getParentDirectory().getFullPathName() << "\"");
+
+    if (ext == ".csv")
+        loadCsvFileDirect(file);
+    else if (ext == ".xdf")
+        loadXdfFileFromPath(file);
+    else if (ext == ".edf" || ext == ".bdf")
+        loadEdfBdfFromPath(file);
+    else if (ext == ".vhdr")
+    {
+        DBG_TO_FILE("[FileDrop] chargement direct .vhdr -> loadBrainVisionFromPath");
+        DBG_TO_FILE("[FileLoad route] BrainVision : .vhdr direct — loadBrainVisionFromPath(\"" << file.getFullPathName() << "\")");
+        if (! loadBrainVisionFromPath (file))
+            DBG_TO_FILE("[FileLoad route] loadBrainVisionFromPath a retourné false pour .vhdr direct.");
+    }
+    else if (ext == ".eeg" || ext == ".dat" || ext == ".vmrk")
+    {
+        DBG_TO_FILE("[FileDrop] BrainVision satellite : résolution du .vhdr puis chargement...");
+        DBG_TO_FILE("[FileLoad route] BrainVision satellite : résolution .vhdr depuis \"" << file.getFullPathName() << "\"");
+        juce::File vhdr = resolveBrainVisionHeaderFile(file);
+        DBG_TO_FILE("[FileLoad route] Fichier VHDR résolu : \"" << vhdr.getFullPathName() << "\" existsAsFile=" << (vhdr.existsAsFile() ? "oui" : "non"));
+        if (! vhdr.existsAsFile())
+        {
+            DBG_TO_FILE("[FileLoad route] ERREUR : le .vhdr n'existe pas à cet emplacement après résolution.");
+            DBG_TO_FILE("[FileDrop] ECHEC : aucun .vhdr pour « " << file.getFullPathName()
+                        << " » — voir aussi lignes résolution BrainVision ; journal : " << logHint.getFullPathName());
+            updateStatus("BrainVision : .vhdr introuvable pour ce fichier — voir " + logHint.getFullPathName());
+            return;
+        }
+        DBG_TO_FILE("[FileDrop] .vhdr résolu : « " << vhdr.getFullPathName() << " » -> loadBrainVisionFromPath");
+        if (! loadBrainVisionFromPath (vhdr))
+            DBG_TO_FILE("[FileLoad route] loadBrainVisionFromPath a retourné false après résolution satellite.");
+    }
+    else if (ext == ".set")
+    {
+        DBG_TO_FILE("[FileLoad route] EEGLAB .set -> loadEeglabFromPath");
+        loadEeglabFromPath (file);
+    }
+    else if (ext == ".h5" || ext == ".hdf5")
+    {
+        DBG_TO_FILE("[FileLoad route] HDF5 -> loadHdf5FromPath");
+        loadHdf5FromPath (file);
+    }
+}
+
+void MainComponent::importDroppedPaths (const juce::StringArray& paths)
+{
+    DBG_TO_FILE ("[FileDrop] importDroppedPaths nb=" << paths.size() << summarizeFileDropPaths (paths));
+    if (paths.isEmpty())
+        return;
+
+    const int countBefore = (int) recordings.size();
+
+    for (int i = 0; i < paths.size(); ++i)
+    {
+        const juce::File f (paths[i]);
+        if (f.isDirectory())
+        {
+            DBG_TO_FILE("[FileDrop] entrée dossier — scan récursif...");
+            loadDataFilesFromDirectory (f, true);
+        }
+        else
+            importOneDataFileByExtension (f);
+    }
+
+    refreshFilesSidebar();
+
+    const int countAfter = (int) recordings.size();
+    const int added = countAfter - countBefore;
+
+    if (added > 0)
+    {
+        selectRecording (countAfter - 1);
+        updateStatus ("IMPORT : " + juce::String (added) + " jeu(x) chargé(s) — "
+                      + recordings[(size_t) (countAfter - 1)]->fileName);
+        if (auto* tl = findParentComponentOfClass<juce::TopLevelWindow>())
+            tl->toFront (true);
+        repaint();
+    }
+}
+
+void MainComponent::tryLoadExternalDataFile(const juce::File& file)
+{
+    juce::StringArray one;
+    one.add (file.getFullPathName());
+    importDroppedPaths (one);
+}
+
+void MainComponent::loadDataFilesFromDirectory(const juce::File& directory, bool recursive)
+{
+    DBG_TO_FILE ("[FileDrop] loadDataFilesFromDirectory dossier=\"" << directory.getFullPathName() << "\" récursif=" << (recursive ? "oui" : "non"));
+    if (! directory.isDirectory())
+    {
+        DBG_TO_FILE ("[FileDrop] loadDataFilesFromDirectory arrêt : ce n'est pas un dossier.");
+        return;
+    }
+
+    juce::Array<juce::File> found;
+    directory.findChildFiles(found, juce::File::findFiles, recursive);
+    DBG_TO_FILE ("[FileDrop] fichiers trouvés (tous types) : " << found.size());
+    std::vector<juce::File> files;
+    files.reserve((size_t) found.size());
+    for (int i = 0; i < found.size(); ++i)
+    {
+        const juce::File f (found[i]);
+        juce::String ext = f.getFileExtension().toLowerCase();
+        ext = normalizeBrainVisionExtensionFromFileName (f, ext);
+
+        // Scan dossier : ne jamais mettre en file d’attente les satellites BrainVision — seul le .vhdr pilote le chargement
+        // (.eeg/.dat/.vmrk sont ouverts par loadBrainVisionFromPath via DataFile=/MarkerFile=). Évite de ne garder qu’un .eeg
+        // et de « perdre » le .vhdr si d’autres fichiers du dossier étaient les seuls formats reconnus avant le .vhdr.
+        if (ext == ".eeg" || ext == ".vmrk" || ext == ".dat")
+        {
+            DBG_TO_FILE ("[FileDrop] scan dossier : ignoré satellite BrainVision « " << f.getFullPathName() << " »");
+            continue;
+        }
+
+        // Liste blanche explicite (le .vhdr doit être accepté ici — seul maître BrainVision pour ce dossier).
+        const bool byExt = isAcceptedSignalFileForFolderScan (ext);
+        const bool byName = f.getFileName().endsWithIgnoreCase (".vhdr")
+                            || f.getFileName().endsWithIgnoreCase (".vhdr.txt");
+        if (! byExt && ! byName)
+        {
+            DBG_TO_FILE ("[FileDrop] scan dossier : extension ignorée pour import dossier « " << f.getFullPathName()
+                         << " » ext=\"" << ext << "\"");
+            continue;
+        }
+
+        files.push_back (f);
+    }
+    DBG_TO_FILE ("[FileDrop] après filtre extensions / satellites BrainVision : " << (int) files.size() << " fichier(s)");
+
+    std::sort(files.begin(), files.end(), [](const juce::File& a, const juce::File& b) {
+        return a.getFullPathName().compareIgnoreCase(b.getFullPathName()) < 0;
+    });
+    for (const auto& f : files)
+        importOneDataFileByExtension(f);
+    refreshFilesSidebar();
 }
 
 float calculateHealthScore(const std::vector<float>& samples)
@@ -5015,7 +7865,9 @@ void MainComponent::normalizeRecordingUnitsPerChannel(Recording& rec, const std:
 }
 
 void MainComponent::loadCsvFileDirect(const juce::File& file) {
+    DBG_TO_FILE("[FileLoad CSV] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
     if (!file.existsAsFile()) {
+        DBG_TO_FILE("[FileLoad CSV] abandon : fichier inexistant.");
         return;
     }
     
@@ -5152,6 +8004,7 @@ void MainComponent::loadCsvFileDirect(const juce::File& file) {
                               .getParentDirectory() // ...\\SignalStudio_artefacts
                               .getParentDirectory() // ...\\build
                               .getParentDirectory() // ...\\Signal Studio (project root)
+                              .getChildFile("scripts")
                               .getChildFile("csv_loader.py");
     
     DBG_TO_FILE("DEBUG (C++): Loading CSV with Python script: " << pythonScript.getFullPathName());
@@ -5248,12 +8101,12 @@ void MainComponent::loadCsvFile() {
         } 
     }); 
 }
-void MainComponent::loadEeglabFile() {
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EEGLAB .SET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.set");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        auto setFile = fc.getResult();
-        if (setFile.existsAsFile()) {
-            updateStatus ("LOADING EEGLAB...");
+void MainComponent::loadEeglabFromPath(const juce::File& setFile)
+{
+    if (! setFile.existsAsFile())
+        return;
+
+    updateStatus ("LOADING EEGLAB...");
             DBG_TO_FILE("[EEGLAB] Loading: " << setFile.getFullPathName() << " (size=" << setFile.getSize() << ")");
 
             juce::File fdtFile = setFile.withFileExtension(".fdt");
@@ -5586,6 +8439,7 @@ void MainComponent::loadEeglabFile() {
                                                     .getParentDirectory()
                                                     .getParentDirectory()
                                                     .getParentDirectory()
+                                                    .getChildFile("scripts")
                                                     .getChildFile("eeglab_loader.py");
                 if (eeglabPythonScript.existsAsFile())
                 {
@@ -5727,23 +8581,34 @@ void MainComponent::loadEeglabFile() {
                 if (!fdtFile.existsAsFile()) DBG_TO_FILE("[EEGLAB] PARSE ERROR: .fdt file not found: " << fdtFile.getFullPathName());
                 updateStatus ("EEGLAB PARSE ERROR");
             }
-        }
+}
+
+void MainComponent::loadEeglabFile() {
+    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EEGLAB .SET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.set");
+    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
+        loadEeglabFromPath(fc.getResult());
     });
 }
 
-void MainComponent::loadBrainVisionFile() {
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT BRAINVISION .VHDR", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.vhdr");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        auto vhdrFile = fc.getResult();
-        if (vhdrFile.existsAsFile()) {
-            updateStatus ("LOADING BRAINVISION...");
-            
-            juce::File eegFile = vhdrFile.withFileExtension(".eeg");
-            if (!eegFile.existsAsFile()) eegFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".eeg");
-            if (!eegFile.existsAsFile()) eegFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".dat");
+bool MainComponent::loadBrainVisionFromPath(const juce::File& vhdrFile, int targetSidebarFolderId)
+{
+    DBG_TO_FILE("[BrainVision Import] ---------- loadBrainVisionFromPath ----------");
+    DBG_TO_FILE("[BrainVision Import] vhdr=\"" << vhdrFile.getFullPathName() << "\" targetSidebarFolderId=" << targetSidebarFolderId);
+    DBG_TO_FILE("[BrainVision Import] getCurrentWorkingDirectory()=\"" << juce::File::getCurrentWorkingDirectory().getFullPathName()
+                << "\" (les chemins DataFile=/MarkerFile= relatifs se résoluent depuis le dossier du .vhdr, pas depuis le CWD)");
 
-            juce::File vmrkFile = vhdrFile.withFileExtension(".vmrk");
-            if (!vmrkFile.existsAsFile()) vmrkFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".vmrk");
+    if (! vhdrFile.existsAsFile())
+    {
+        DBG_TO_FILE("[BrainVision Import] ECHEC immédiat : .vhdr absent ou pas un fichier.");
+        return false;
+    }
+
+    updateStatus ("LOADING BRAINVISION...");
+
+            juce::File eegFile;
+            juce::File vmrkFile;
+            juce::String dataFileNameFromHeader;
+            juce::String markerFileNameFromHeader;
 
             int nbchan = 0;
             double srate = 0;
@@ -5754,33 +8619,101 @@ void MainComponent::loadBrainVisionFile() {
             std::vector<BvChan> bvChannels;
             std::vector<juce::String> channelUnits;
 
-            // 1. Parse .vhdr
+            // 1. Parse .vhdr (DataFile / MarkerFile : espaces autour du « = » possibles — cf. BIDS / BrainVision)
             juce::StringArray lines;
             vhdrFile.readLines(lines);
-            for (auto& line : lines) {
+            bvStripUtf8BomFromLines (lines);
+            DBG_TO_FILE("[BrainVision Import] lignes lues dans .vhdr : " << lines.size());
+            for (auto& line : lines)
+            {
                 juce::String l = line.trim();
-                if (l.startsWithIgnoreCase("NumberOfChannels=")) nbchan = l.fromFirstOccurrenceOf("=", false, false).getIntValue();
-                else if (l.startsWithIgnoreCase("SamplingInterval=")) {
-                    double interval = l.fromFirstOccurrenceOf("=", false, false).getDoubleValue();
-                    if (interval > 0) srate = 1000000.0 / interval;
+                if (l.isEmpty())
+                    continue;
+                juce::String val;
+                if (bvParseKeyValueLine (l, "DataFile", val))
+                    dataFileNameFromHeader = val;
+                else if (bvParseKeyValueLine (l, "MarkerFile", val))
+                    markerFileNameFromHeader = val;
+            }
+
+            DBG_TO_FILE("[BrainVision Import] entêtes DataFile=\"" << dataFileNameFromHeader << "\" MarkerFile=\"" << markerFileNameFromHeader << "\"");
+
+            const juce::File vhdrDir = vhdrFile.getParentDirectory();
+            DBG_TO_FILE("[BrainVision Import] vhdrDir (référence pour chemins relatifs dans le .vhdr)=\"" << vhdrDir.getFullPathName() << "\"");
+            if (dataFileNameFromHeader.isNotEmpty())
+                eegFile = bvResolvePathRelativeToHeader (vhdrDir, dataFileNameFromHeader);
+            if (markerFileNameFromHeader.isNotEmpty())
+            {
+                juce::String m = markerFileNameFromHeader.trim();
+                if (! m.equalsIgnoreCase ("null") && ! m.equalsIgnoreCase ("none"))
+                    vmrkFile = bvResolvePathRelativeToHeader (vhdrDir, m);
+            }
+            if (! eegFile.existsAsFile()) {
+                eegFile = vhdrFile.withFileExtension(".eeg");
+                if (!eegFile.existsAsFile()) eegFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".eeg");
+                if (!eegFile.existsAsFile()) eegFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".dat");
+            }
+            if (vmrkFile.getFullPathName().isEmpty() || !vmrkFile.existsAsFile()) {
+                vmrkFile = vhdrFile.withFileExtension(".vmrk");
+                if (!vmrkFile.existsAsFile()) vmrkFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".vmrk");
+            }
+
+            vmrkFile = bvTryVmrkWithDotTxtOnDisk (vmrkFile);
+
+            if (! eegFile.existsAsFile())
+            {
+                DBG_TO_FILE("[BrainVision Import] le binaire EEG est toujours absent après DataFile=/fallbacks même base — diagnostic casse (macOS/Linux) et voisins :");
+                bvLogSiblingEegLikeFiles (vhdrDir, "dossier du .vhdr");
+            }
+
+            DBG_TO_FILE("[BrainVision Import] fichier données résolu : \"" << eegFile.getFullPathName() << "\" existe=" << (eegFile.existsAsFile() ? "oui" : "non"));
+            DBG_TO_FILE("[BrainVision Import] fichier marqueurs résolu : \"" << vmrkFile.getFullPathName() << "\" existe=" << (vmrkFile.existsAsFile() ? "oui" : "non"));
+
+            for (auto& line : lines)
+            {
+                juce::String l = line.trim();
+                if (l.isEmpty())
+                    continue;
+                juce::String val;
+                if (bvParseKeyValueLine (l, "NumberOfChannels", val))
+                    nbchan = val.getIntValue();
+                else if (bvParseKeyValueLine (l, "SamplingInterval", val))
+                {
+                    const double interval = val.getDoubleValue();
+                    if (interval > 0)
+                        srate = 1000000.0 / interval;
                 }
-                else if (l.startsWithIgnoreCase("BinaryFormat=")) binaryFormat = l.fromFirstOccurrenceOf("=", false, false).trim().toUpperCase();
-                else if (l.startsWithIgnoreCase("DataOrientation=")) orientation = l.fromFirstOccurrenceOf("=", false, false).trim().toUpperCase();
-                else if (l.startsWithIgnoreCase("Ch")) {
-                    // Channel infos: Ch1=Name,Ref,Res,Unit (4th token is physical unit if present)
-                    DBG_TO_FILE("[Channel Infos] raw line: " << l);
-                    juce::String info = l.fromFirstOccurrenceOf("=", false, false);
-                    juce::StringArray tokens = juce::StringArray::fromTokens(info, ",", "");
-                    if (tokens.size() >= 3) {
-                        DBG_TO_FILE("[Channel Infos] tokens[0] (name): " << tokens[0].trim());
-                        bvChannels.push_back({ tokens[0].trim(), tokens[2].getDoubleValue() });
-                        if (tokens.size() >= 4) {
-                            juce::String chUnit = tokens[3].trim().unquoted().trim();
-                            if (chUnit.isNotEmpty()) channelUnits.push_back(chUnit);
+                else if (bvParseKeyValueLine (l, "BinaryFormat", val))
+                    binaryFormat = val.trim().toUpperCase();
+                else if (bvParseKeyValueLine (l, "DataOrientation", val))
+                    orientation = val.trim().toUpperCase();
+                else if (l.containsChar ('='))
+                {
+                    const juce::String keyPart = l.substring (0, l.indexOfChar ('=')).trim();
+                    if (keyPart.length() >= 2 && keyPart.substring (0, 2).equalsIgnoreCase ("Ch"))
+                    {
+                        DBG_TO_FILE("[Channel Infos] raw line: " << l);
+                        juce::String info = l.fromFirstOccurrenceOf ("=", false, false);
+                        juce::StringArray tokens = juce::StringArray::fromTokens (info, ",", "");
+                        if (tokens.size() >= 3)
+                        {
+                            DBG_TO_FILE("[Channel Infos] tokens[0] (name): " << tokens[0].trim());
+                            bvChannels.push_back ({ tokens[0].trim(), tokens[2].getDoubleValue() });
+                            if (tokens.size() >= 4)
+                            {
+                                juce::String chUnit = tokens[3].trim().unquoted().trim();
+                                if (chUnit.isNotEmpty())
+                                    channelUnits.push_back (chUnit);
+                            }
                         }
                     }
                 }
             }
+
+            DBG_TO_FILE("[BrainVision Import] après parse : nbchan=" << nbchan << " srateHz=" << srate
+                        << " BinaryFormat=" << binaryFormat << " DataOrientation=" << orientation
+                        << " lignes Ch* parsées=" << (int) bvChannels.size());
+
             // Use most common unit across channels; fallback to "uV" if none
             if (!channelUnits.empty()) {
                 std::map<juce::String, int> unitCounts;
@@ -5791,7 +8724,20 @@ void MainComponent::loadBrainVisionFile() {
                 }
             }
 
-            if (nbchan > 0 && srate > 0 && eegFile.existsAsFile()) {
+            DBG_TO_FILE("[BrainVision Import] unité dominante canaux : \"" << bvUnit << "\"");
+
+            if (! (nbchan > 0 && srate > 0 && eegFile.existsAsFile()))
+            {
+                DBG_TO_FILE("[BrainVision Import] ECHEC préconditions chargement : nbchan>0 -> " << (nbchan > 0 ? "oui" : "non")
+                            << " | srate>0 -> " << (srate > 0 ? "oui" : "non")
+                            << " | fichier données existe -> " << (eegFile.existsAsFile() ? "oui" : "non"));
+                if (! eegFile.existsAsFile())
+                    bvLogSiblingEegLikeFiles (vhdrDir, "préconditions échouées — revoir DataFile= vs noms réels sur disque");
+                updateStatus ("BRAINVISION PARSE ERROR");
+                return false;
+            }
+
+            {
                 auto newRec = std::make_unique<Recording>();
                 newRec->fileName = vhdrFile.getFileName();
                 newRec->sampleRate = srate;
@@ -5802,11 +8748,17 @@ void MainComponent::loadBrainVisionFile() {
                 newRec->totalSamples = totalSamples;
                 newRec->totalDuration = (double)totalSamples / srate;
 
+                DBG_TO_FILE("[BrainVision Import] allocation enregistrement : octets données=" << totalBytes
+                            << " bytes/échantillon/canal=" << bytesPerSample << " totalSamples dérivés=" << totalSamples
+                            << " durée_s=" << newRec->totalDuration);
+
                 for (int c = 0; c < nbchan; ++c) {
                     juce::String name = (c < (int)bvChannels.size()) ? bvChannels[c].name : "CH" + juce::String(c+1);
                     newRec->channels.push_back({ name, {} });
                     newRec->channels[c].samples.resize(totalSamples);
                 }
+                for (auto& ch : newRec->channels)
+                    ch.originalName = ch.name;
 
                 // 2. Load .eeg data
                 juce::FileInputStream eegStream(eegFile);
@@ -5877,30 +8829,225 @@ void MainComponent::loadBrainVisionFile() {
                             }
                         }
                     }
+                    DBG_TO_FILE("[BrainVision Import] lecture binaire EEG terminée ; marqueurs (.vmrk) parsés=" << newRec->markers.size());
                     normalizeRecordingUnits(*newRec, bvUnit);
                     newRec->originalChannels = newRec->channels; // Sauvegarder l'original
+                    if (targetSidebarFolderId >= 0)
+                        newRec->sidebarFolderIndex = targetSidebarFolderId;
                     recordings.push_back(std::move(newRec));
                     processingStrip.updateFileSelector();
                     selectRecording((int)recordings.size() - 1);
+                    DBG_TO_FILE("[BrainVision Import] SUCCÈS : enregistrement ajouté index=" << ((int)recordings.size() - 1));
                     updateStatus ("BRAINVISION LOADED: " + juce::String(nbchan) + " CH");
                     resized();
-                } else {
-                    updateStatus ("EEG READ ERROR");
+                    return true;
                 }
-            } else {
-                updateStatus ("BRAINVISION PARSE ERROR");
+
+                DBG_TO_FILE("[BrainVision Import] ECHEC ouverture flux lecture fichier données : \"" << eegFile.getFullPathName() << "\"");
+                updateStatus ("EEG READ ERROR");
             }
-        }
-    });
+    return false;
 }
 
-void MainComponent::loadEdfBdfFile() {
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EDF/BDF FILE", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.edf;*.bdf");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (file.existsAsFile()) {
-            bool isBdf = file.getFileExtension().equalsIgnoreCase(".bdf");
-            updateStatus (isBdf ? "LOADING BDF..." : "LOADING EDF...");
+namespace {
+
+static void brainVisionImportLog(const juce::String& msg)
+{
+    DBG_TO_FILE("[BrainVision Import] " << msg);
+}
+
+/** Repère quel .vhdr déclare DataFile= avec ce nom de fichier (cas où le .eeg n’a pas le même basename que le .vhdr). */
+static juce::File findVhdrReferencingDataFile(const juce::File& dataFile)
+{
+    const juce::File dir = dataFile.getParentDirectory();
+    juce::Array<juce::File> candidates;
+    dir.findChildFiles(candidates, juce::File::findFiles, true);
+    brainVisionImportLog("Scan DataFile= (récursif) : dossier=\"" + dir.getFullPathName() + "\" fichiers=" + juce::String(candidates.size()));
+
+    for (int i = 0; i < candidates.size(); ++i)
+    {
+        const juce::File vhdrCand = candidates.getReference(i);
+        if (! vhdrCand.getFileName().endsWithIgnoreCase(".vhdr"))
+            continue;
+        juce::StringArray lines;
+        vhdrCand.readLines(lines);
+        if (lines.isEmpty() && vhdrCand.getSize() > 0)
+        {
+            brainVisionImportLog("Impossible de lire les lignes : " + vhdrCand.getFullPathName());
+            continue;
+        }
+        for (const auto& line : lines)
+        {
+            juce::String l = line.trim();
+            juce::String val;
+            if (! bvParseKeyValueLine (l, "DataFile", val))
+                continue;
+            brainVisionImportLog ("  candidat vhdr=\"" + vhdrCand.getFileName() + "\" DataFile=\"" + val + "\"");
+            if (bvDataFileValueMatches (dir, dataFile, val))
+                return vhdrCand;
+        }
+    }
+    return {};
+}
+
+/** Repère quel .vhdr déclare MarkerFile= avec ce nom de fichier. */
+static juce::File findVhdrReferencingMarkerFile(const juce::File& vmrkFile)
+{
+    const juce::File dir = vmrkFile.getParentDirectory();
+    const juce::String wantedFileName = vmrkFile.getFileName();
+    juce::Array<juce::File> candidates;
+    dir.findChildFiles(candidates, juce::File::findFiles, true);
+
+    for (int i = 0; i < candidates.size(); ++i)
+    {
+        const juce::File vhdrCand = candidates.getReference(i);
+        if (! vhdrCand.getFileName().endsWithIgnoreCase(".vhdr"))
+            continue;
+        juce::StringArray lines;
+        vhdrCand.readLines(lines);
+        if (lines.isEmpty() && vhdrCand.getSize() > 0)
+            continue;
+        for (const auto& line : lines)
+        {
+            juce::String l = line.trim();
+            juce::String val;
+            if (! bvParseKeyValueLine (l, "MarkerFile", val))
+                continue;
+            if (val.equalsIgnoreCase ("null") || val.equalsIgnoreCase ("none"))
+                continue;
+            const juce::File resolved = bvResolvePathRelativeToHeader (dir, val);
+            brainVisionImportLog ("  MarkerFile ligne : vhdr=\"" + vhdrCand.getFileName() + "\" val=\"" + val + "\" resolved=\""
+                                  + resolved.getFullPathName() + "\" existsAsFile=" + juce::String (resolved.existsAsFile() ? "oui" : "non"));
+            if (resolved.getFullPathName().equalsIgnoreCase (vmrkFile.getFullPathName()))
+                return vhdrCand;
+            const juce::String valName = juce::File (val).getFileName();
+            if (valName.equalsIgnoreCase (wantedFileName))
+                return vhdrCand;
+            const juce::String wantStem = vmrkFile.getFileNameWithoutExtension();
+            const juce::String valStem = juce::File (valName).getFileNameWithoutExtension();
+            if (wantStem.equalsIgnoreCase (valStem))
+                return vhdrCand;
+        }
+    }
+    return {};
+}
+
+juce::File resolveBrainVisionHeaderFile(const juce::File& selected)
+{
+    brainVisionImportLog("--- résolution .vhdr ---");
+    brainVisionImportLog("fichier choisi : " + selected.getFullPathName());
+
+    if (! selected.existsAsFile())
+    {
+        brainVisionImportLog("ECHEC : le fichier n'existe pas ou n'est pas un fichier.");
+        return {};
+    }
+
+    juce::String ext = selected.getFileExtension().toLowerCase();
+    brainVisionImportLog("extension : " + ext);
+
+    if (ext == ".vhdr")
+    {
+        brainVisionImportLog("OK : sélection directe d'un .vhdr");
+        return selected;
+    }
+
+    const juce::File dir = selected.getParentDirectory();
+    const juce::String base = selected.getFileNameWithoutExtension();
+    juce::File vhdrSameBase = dir.getChildFile(base + ".vhdr");
+    brainVisionImportLog("essai même nom de base : " + vhdrSameBase.getFullPathName() + " existe=" + (vhdrSameBase.existsAsFile() ? "oui" : "non"));
+
+    if (vhdrSameBase.existsAsFile())
+    {
+        brainVisionImportLog("OK : .vhdr trouvé avec le même nom de base.");
+        return vhdrSameBase;
+    }
+
+    if (ext == ".eeg" || ext == ".dat")
+    {
+        brainVisionImportLog("recherche par ligne DataFile= dans les .vhdr du dossier...");
+        juce::File byData = findVhdrReferencingDataFile(selected);
+        if (byData.existsAsFile())
+        {
+            brainVisionImportLog("OK : .vhdr trouvé via DataFile= -> " + byData.getFullPathName());
+            return byData;
+        }
+        brainVisionImportLog("ECHEC : aucun .vhdr du dossier ne correspond au fichier données (DataFile= / chemins / noms).");
+        juce::File soleVhdr = bvFindSoleVhdrInDirectory (dir);
+        if (soleVhdr.existsAsFile())
+        {
+            brainVisionImportLog ("HEURISTIQUE : un seul .vhdr dans le dossier — utilisation : " + soleVhdr.getFullPathName());
+            return soleVhdr;
+        }
+    }
+
+    if (ext == ".vmrk")
+    {
+        brainVisionImportLog("recherche par ligne MarkerFile= dans les .vhdr du dossier...");
+        juce::File byMrk = findVhdrReferencingMarkerFile(selected);
+        if (byMrk.existsAsFile())
+        {
+            brainVisionImportLog("OK : .vhdr trouvé via MarkerFile= -> " + byMrk.getFullPathName());
+            return byMrk;
+        }
+        brainVisionImportLog("ECHEC : aucun .vhdr ne référence MarkerFile=\"" + selected.getFileName() + "\".");
+    }
+
+    brainVisionImportLog("ECHEC final : impossible de déterminer le .vhdr pour ce fichier.");
+    bvLogSiblingEegLikeFiles (selected.getParentDirectory(), "après ECHEC résolution .vhdr — voisins BrainVision dans le dossier du fichier choisi");
+    return {};
+}
+} // namespace
+
+void MainComponent::loadBrainVisionFile()
+{
+    const juce::File logPathHint = juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("signal_studio_debug.log");
+
+    DBG_TO_FILE ("[BrainVision Import] loadBrainVisionFile() : sélection d’un dossier (NSOpenPanel) — même flux que glisser-déposer dossier");
+
+    // Pas de masque fichier : choix exclusif du dossier (droits sandbox macOS pour tout le jeu BrainVision dans ce dossier).
+    fileChooser = std::make_unique<juce::FileChooser>(
+        "BRAINVISION — sélectionnez le dossier des fichiers (.vhdr, .eeg…)",
+        juce::File::getSpecialLocation(juce::File::userHomeDirectory),
+        juce::String(),
+        true,
+        false,
+        this);
+    fileChooser->launchAsync(
+        juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+        [this, logPathHint] (const juce::FileChooser& fc) {
+            brainVisionImportLog("========== Menu Fichier > BrainVision : callback chooser (dossier) ==========");
+            const juce::File selected = fc.getResult();
+            brainVisionImportLog("fc.getResult() : " + selected.getFullPathName());
+
+            if (! selected.exists() || ! selected.isDirectory())
+            {
+                brainVisionImportLog("Arrêt : aucun dossier valide (annulation ou chemin inexistant).");
+                updateStatus("BrainVision : import annulé.");
+                return;
+            }
+
+            juce::StringArray paths;
+            paths.add (selected.getFullPathName());
+            DBG_TO_FILE("[BrainVision Import] importDroppedPaths pour dossier — même logique que drag & drop dossier ; log : "
+                        << logPathHint.getFullPathName());
+            importDroppedPaths (paths);
+        });
+}
+
+void MainComponent::loadEdfBdfFromPath(const juce::File& file)
+{
+    DBG_TO_FILE("[FileLoad EDF/BDF] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
+    if (! file.existsAsFile())
+    {
+        DBG_TO_FILE("[FileLoad EDF/BDF] abandon : fichier inexistant.");
+        updateStatus ("EDF/BDF FILE NOT FOUND");
+        return;
+    }
+    DBG_TO_FILE("[FileLoad EDF/BDF] extension disque=\"" << file.getFileExtension() << "\" taille=" << file.getSize());
+
+    bool isBdf = file.getFileExtension().equalsIgnoreCase(".bdf");
+    updateStatus (isBdf ? "LOADING BDF..." : "LOADING EDF...");
             
             juce::FileInputStream stream(file);
             if (!stream.openedOk()) return;
@@ -6000,17 +9147,78 @@ void MainComponent::loadEdfBdfFile() {
             for (int i = 0; i < ns; ++i) physDims.push_back(sigs[i].physDim);
             normalizeRecordingUnitsPerChannel(*newRec, physDims);
 
-            newRec->originalChannels = newRec->channels; // Sauvegarder l'original
+            const int bidsRenamed = tryApplyBidsChannelsTsvFromEdfSibling (*newRec, file, ns);
+            const int bidsElectrodePos = tryApplyBidsElectrodesTsvFromEegSibling (*newRec, file);
+
+            newRec->originalChannels = newRec->channels; // Sauvegarder l'original (avec noms BIDS si présents)
+
+            Recording* pushedPtr = nullptr;
             recordings.push_back(std::move(newRec));
+            pushedPtr = recordings.back().get();
+
             processingStrip.updateFileSelector();
             selectRecording((int)recordings.size() - 1);
-            updateStatus (juce::String(isBdf ? "BDF" : "EDF") + " LOADED: " + juce::String(ns) + " CH");
-            resized();
 
-        } else {
-            updateStatus ("EDF/BDF FILE NOT FOUND");
-        }
+            if (map2DWindows.size() > 0 && pushedPtr != nullptr)
+            {
+                for (auto* w : map2DWindows)
+                    if (w != nullptr && w->isVisible())
+                        w->setRecording (pushedPtr);
+            }
+            if (r1RejectWindows.size() > 0 && pushedPtr != nullptr)
+            {
+                for (auto* w : r1RejectWindows)
+                    if (w != nullptr && w->isVisible())
+                        w->setRecording(pushedPtr);
+            }
+
+            {
+                juce::String st = juce::String (isBdf ? "BDF" : "EDF") + " LOADED: " + juce::String (ns) + " CH";
+                if (bidsRenamed > 0)
+                    st << " — BIDS channels.tsv (" << bidsRenamed << " noms)";
+                if (bidsElectrodePos > 0)
+                    st << " — BIDS electrodes.tsv (" << bidsElectrodePos << " positions)";
+                updateStatus (st);
+            }
+            resized();
+}
+
+void MainComponent::loadEdfBdfFile() {
+    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EDF/BDF FILE", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.edf;*.bdf");
+    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
+        loadEdfBdfFromPath(fc.getResult());
     });
+}
+
+void MainComponent::loadHdf5FromPath(const juce::File& file)
+{
+    DBG_TO_FILE("[FileLoad HDF5] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
+    if (! file.existsAsFile())
+    {
+        DBG_TO_FILE("[FileLoad HDF5] abandon : fichier inexistant.");
+        return;
+    }
+    DBG_TO_FILE("[FileLoad HDF5] taille=" << file.getSize());
+
+    updateStatus("LOADING HDF5...");
+    auto newRec = std::make_unique<Recording>();
+    newRec->fileName = file.getFileName();
+
+    if (HDF5Serializer::importRecording(*newRec, file.getFullPathName().toStdString()))
+    {
+        DBG_TO_FILE("[FileLoad HDF5] importRecording OK : " << file.getFileName());
+        newRec->calculateHealthScores();
+        recordings.push_back(std::move(newRec));
+        processingStrip.updateFileSelector();
+        selectRecording((int)recordings.size() - 1);
+        updateStatus("HDF5 LOADED: " + file.getFileName());
+        resized();
+    }
+    else
+    {
+        DBG_TO_FILE("[FileLoad HDF5] importRecording a échoué : " << file.getFullPathName());
+        updateStatus("HDF5 LOAD FAILED");
+    }
 }
 
 void MainComponent::loadHdf5File()
@@ -6019,26 +9227,7 @@ void MainComponent::loadHdf5File()
         juce::File::getSpecialLocation(juce::File::userHomeDirectory),
         "*.h5;*.hdf5");
     fileChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this](const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (!file.existsAsFile()) return;
-
-        updateStatus("LOADING HDF5...");
-        auto newRec = std::make_unique<Recording>();
-        newRec->fileName = file.getFileName();
-
-        if (HDF5Serializer::importRecording(*newRec, file.getFullPathName().toStdString()))
-        {
-            newRec->calculateHealthScores();
-            recordings.push_back(std::move(newRec));
-            processingStrip.updateFileSelector();
-            selectRecording((int)recordings.size() - 1);
-            updateStatus("HDF5 LOADED: " + file.getFileName());
-            resized();
-        }
-        else
-        {
-            updateStatus("HDF5 LOAD FAILED");
-        }
+        loadHdf5FromPath(fc.getResult());
     });
 }
 
@@ -6046,9 +9235,21 @@ void MainComponent::loadXdfFile()
 {
     fileChooser = std::make_unique<juce::FileChooser> ("SELECT XDF DATASET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.xdf");
     fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (file.existsAsFile()) {
-            updateStatus ("LOADING XDF...");
+        loadXdfFileFromPath(fc.getResult());
+    });
+}
+
+void MainComponent::loadXdfFileFromPath(const juce::File& file)
+{
+    DBG_TO_FILE("[FileLoad XDF] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
+    if (! file.existsAsFile())
+    {
+        DBG_TO_FILE("[FileLoad XDF] abandon : fichier inexistant.");
+        return;
+    }
+    DBG_TO_FILE("[FileLoad XDF] taille=" << file.getSize() << " parent=\"" << file.getParentDirectory().getFullPathName() << "\"");
+
+    updateStatus ("LOADING XDF...");
 
             juce::uint32 startOverallTime = juce::Time::getMillisecondCounter();
 
@@ -6057,6 +9258,7 @@ void MainComponent::loadXdfFile()
                                       .getParentDirectory() // ...\\SignalStudio_artefacts
                                       .getParentDirectory() // ...\\build
                                       .getParentDirectory() // ...\\Signal Studio (project root)
+                                      .getChildFile("scripts")
                                       .getChildFile("xdf_loader.py");
             DBG_TO_FILE("DEBUG (C++): Current working directory: " << juce::File::getCurrentWorkingDirectory().getFullPathName());
             DBG_TO_FILE("DEBUG (C++): Expected xdf_loader.py path: " << pythonScript.getFullPathName());
@@ -6290,19 +9492,53 @@ void MainComponent::loadXdfFile()
                                 {
                                     ch.originalName = ch.name;
 
-                                    if (channelPositionsObj == nullptr)
-                                        continue;
+                                    // Prefer central registry (single source of truth).
+                                    ElectrodeRegistry::ElectrodeCoords ec{};
+                                    const bool ok = ElectrodeRegistry::getInstance().resolve(ch.originalName, ec);
 
-                                    juce::var xyVar = channelPositionsObj->getProperty(ch.name);
-                                    juce::Array<juce::var>* xyArr = xyVar.getArray();
-                                    if (xyArr == nullptr || xyArr->size() < 2)
+                                    if (ok)
+                                    {
+                                        ch.positionX = ec.x2d;
+                                        ch.positionY = ec.y2d;
+                                        ch.hasPosition = true;
+                                        ch.position3dX = ec.x3d;
+                                        ch.position3dY = ec.y3d;
+                                        ch.position3dZ = ec.z3d;
+                                        ch.hasPosition3d = true;
                                         continue;
+                                    }
 
-                                    double x = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
-                                    double y = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
-                                    ch.positionX = (float)x;
-                                    ch.positionY = (float)y;
-                                    ch.hasPosition = true;
+                                    // Fallback to file-provided channel_positions if present.
+                                    if (channelPositionsObj != nullptr)
+                                    {
+                                        juce::var xyVar = channelPositionsObj->getProperty(ch.name);
+                                        juce::Array<juce::var>* xyArr = xyVar.getArray();
+                                        if (xyArr != nullptr && xyArr->size() >= 2)
+                                        {
+                                            double fx = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
+                                            double fy = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
+                                            ch.positionX = (float)fx;
+                                            ch.positionY = (float)fy;
+                                            ch.hasPosition = true;
+                                        }
+                                    }
+                                }
+
+                                if (map2DWindows.size() > 0)
+                                {
+                                    for (auto* w : map2DWindows)
+                                    {
+                                        if (w != nullptr && w->isVisible())
+                                            w->setRecording(newRec.get());
+                                    }
+                                }
+                                if (r1RejectWindows.size() > 0)
+                                {
+                                    for (auto* w : r1RejectWindows)
+                                    {
+                                        if (w != nullptr && w->isVisible())
+                                            w->setRecording(newRec.get());
+                                    }
                                 }
 
                                 juce::String unit = parsedJson.getProperty("unit", juce::var("uV")).toString();
@@ -6435,11 +9671,9 @@ void MainComponent::loadXdfFile()
             }
             juce::uint32 endOverallTime = juce::Time::getMillisecondCounter();
             auto overallDurationMs = static_cast<int> (endOverallTime - startOverallTime);
-            DBG_TO_FILE(juce::String("DEBUG (C++): Overall loadXdfFile execution took ")
+            DBG_TO_FILE(juce::String("DEBUG (C++): Overall loadXdfFileFromPath execution took ")
                         + juce::String(overallDurationMs)
                         + " ms.");
-        }
-    });
 }
 
 void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName)
@@ -6520,20 +9754,55 @@ void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce:
             {
                 ch.originalName = ch.name;
 
-                if (channelPositionsObj == nullptr)
-                    continue;
+                // Prefer central registry (single source of truth).
+                ElectrodeRegistry::ElectrodeCoords ec{};
+                const bool ok = ElectrodeRegistry::getInstance().resolve(ch.originalName, ec);
 
-                juce::var xyVar = channelPositionsObj->getProperty(ch.name);
-                juce::Array<juce::var>* xyArr = xyVar.getArray();
-                if (xyArr == nullptr || xyArr->size() < 2)
+                if (ok)
+                {
+                    ch.positionX = ec.x2d;
+                    ch.positionY = ec.y2d;
+                    ch.hasPosition = true;
+                    ch.position3dX = ec.x3d;
+                    ch.position3dY = ec.y3d;
+                    ch.position3dZ = ec.z3d;
+                    ch.hasPosition3d = true;
                     continue;
+                }
 
-                double x = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
-                double y = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
-                ch.positionX = (float)x;
-                ch.positionY = (float)y;
-                ch.hasPosition = true;
+                // Fallback to file-provided channel_positions if present.
+                if (channelPositionsObj != nullptr)
+                {
+                    juce::var xyVar = channelPositionsObj->getProperty(ch.name);
+                    juce::Array<juce::var>* xyArr = xyVar.getArray();
+                    if (xyArr != nullptr && xyArr->size() >= 2)
+                    {
+                        double fx = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
+                        double fy = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
+                        ch.positionX = (float)fx;
+                        ch.positionY = (float)fy;
+                        ch.hasPosition = true;
+                    }
+                }
             }
+
+            if (map2DWindows.size() > 0)
+            {
+                for (auto* w : map2DWindows)
+                {
+                    if (w != nullptr && w->isVisible())
+                        w->setRecording(newRec.get());
+                }
+            }
+            if (r1RejectWindows.size() > 0)
+            {
+                for (auto* w : r1RejectWindows)
+                {
+                    if (w != nullptr && w->isVisible())
+                        w->setRecording(newRec.get());
+                }
+            }
+
             juce::String unit = parsedJson.getProperty("unit", juce::var("uV")).toString();
             normalizeRecordingUnits(*newRec, unit);
             newRec->originalChannels = newRec->channels;
@@ -6714,7 +9983,6 @@ void MainComponent::loadPresetFile()
             }
             processingStrip.refreshFromCurrentRecording();
             updateVisualizerProcessing();
-            homeCanvas.repaint();
             updateStatus("PRESET LOADED: " + file.getFileName());
         }
         else

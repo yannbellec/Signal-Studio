@@ -1,0 +1,4 @@
+# Hashes of file build rules.
+01d0f7e26ceb0adc3a2841f4734c1c76 SignalStudio_artefacts/JuceLibraryCode/JuceHeader.h
+ba29ab9012a432534f4497070bf5cd50 SignalStudio_artefacts/JuceLibraryCode/SignalStudio/PkgInfo
+95e233b0908a9d812c6c56b1472ca084 juce_binarydata_Assets/JuceLibraryCode/BinaryData1.cpp

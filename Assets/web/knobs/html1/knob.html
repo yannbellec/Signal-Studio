@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!-- Catalogue knobs HTML — html1 (skeuomorphisme). Variante plate : ../html2/knob.html -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* Colonne : puits + lecture (hauteur alignée zone JUCE ~62px utile) */
+    .knob-colonne {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 2px;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* --- Puits : renfoncement (ombres intérieures empilées) --- */
+    .knob-puit {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      background:
+        radial-gradient(circle at 38% 32%, rgba(255,255,255,0.06) 0%, transparent 45%),
+        #08080c;
+      box-shadow:
+        inset 0 8px 22px rgba(0,0,0,0.94),
+        inset 0 3px 8px rgba(0,0,0,0.72),
+        inset 0 -2px 10px rgba(255,255,255,0.045),
+        inset 0 0 0 1px rgba(0,0,0,0.35),
+        0 1px 0 rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    /* --- Anneau stationnaire : noir mat (conic très subtil, anisotropie légère) --- */
+    .knob-base-fixe {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(
+        from 22deg at 50% 50%,
+        #121216 0deg,
+        #18181e 32deg,
+        #0e0e12 64deg,
+        #16161c 96deg,
+        #101014 128deg,
+        #1a1a20 160deg,
+        #121216 192deg,
+        #17171d 224deg,
+        #0f0f13 256deg,
+        #15151a 288deg,
+        #121216 360deg
+      );
+      box-shadow:
+        inset 0 3px 10px rgba(0,0,0,0.88),
+        inset 0 -1px 4px rgba(255,255,255,0.03),
+        0 0 0 1px rgba(255,255,255,0.05);
+    }
+    /* Repère 12 h fixe (sur l’anneau, ne tourne pas) */
+    .knob-base-fixe::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 3px;
+      width: 2px;
+      height: 5px;
+      margin-left: -1px;
+      border-radius: 1px;
+      background: rgba(255,255,255,0.28);
+      box-shadow: 0 0 3px rgba(255,255,255,0.15);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /*
+      Corps : 1) radial = dôme / volume hémisphérique (highlight centre)
+      2) conic = usinage brossé + biseau satiné (saturation sur le pourtour)
+      Pas de couleur unie : tout vient des dégradés + blend.
+      Ombre externe : projetée vers le bas dans le puits.
+    */
+    .knob-corps {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 30px;
+      height: 30px;
+      margin-left: -15px;
+      margin-top: -15px;
+      border-radius: 50%;
+      transform-origin: 50% 50%;
+      isolation: isolate;
+      background-image:
+        conic-gradient(
+          from -35deg at 50% 50%,
+          hsl(328, 72%, 58%) 0deg,
+          hsl(318, 42%, 34%) 26deg,
+          hsl(338, 78%, 62%) 52deg,
+          hsl(312, 48%, 32%) 78deg,
+          hsl(332, 70%, 56%) 104deg,
+          hsl(322, 46%, 36%) 130deg,
+          hsl(335, 76%, 60%) 156deg,
+          hsl(318, 44%, 33%) 182deg,
+          hsl(330, 74%, 58%) 208deg,
+          hsl(325, 50%, 38%) 234deg,
+          hsl(328, 72%, 58%) 360deg
+        ),
+        radial-gradient(
+          circle at 38% 28%,
+          hsl(345, 100%, 97%) 0%,
+          hsl(330, 95%, 82%) 14%,
+          hsl(325, 78%, 58%) 38%,
+          hsl(315, 65%, 38%) 62%,
+          hsl(305, 55%, 22%) 88%,
+          hsl(295, 48%, 12%) 100%
+        );
+      background-blend-mode: soft-light, normal;
+      box-shadow:
+        inset 0 -10px 16px rgba(0,0,0,0.48),
+        inset 0 6px 14px rgba(255,235,248,0.42),
+        inset 0 1px 1px rgba(255,255,255,0.55),
+        0 6px 12px rgba(0,0,0,0.58),
+        0 3px 6px rgba(0,0,0,0.45),
+        0 8px 14px rgba(0,0,0,0.35);
+      z-index: 0;
+    }
+
+    /* --- Indicateur : ligne fine + point, néon rose clair, axe vertical --- */
+    .knob-indicateur {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .knob-indicateur-ligne {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 1.5px;
+      height: 11px;
+      margin-left: -0.75px;
+      border-radius: 1px;
+      transform-origin: 50% 100%;
+      background: linear-gradient(
+        180deg,
+        #fff0fb 0%,
+        #ffb8e8 35%,
+        #ff69b4 100%
+      );
+      box-shadow:
+        0 0 8px rgba(255, 105, 180, 0.95),
+        0 0 4px rgba(255, 182, 232, 1),
+        0 0 2px rgba(255, 255, 255, 0.9);
+    }
+    .knob-indicateur-point {
+      position: absolute;
+      left: 50%;
+      top: 13px;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ffc8ec 45%, #ff69b4 100%);
+      box-shadow:
+        0 0 10px rgba(255, 80, 160, 1),
+        0 0 5px rgba(255, 182, 232, 1),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+
+    /* --- Champ numérique --- */
+    .knob-valeur-texte {
+      margin-top: 3px;
+      font-size: 10px;
+      line-height: 15px;
+      height: 15px;
+      min-width: 52px;
+      text-align: center;
+      color: rgba(235,235,240,0.92);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="knob-colonne">
+    <div class="knob-puit" id="knobPuit" aria-label="Variance suspect">
+      <div class="knob-base-fixe">
+        <div class="knob-corps" id="knobCorps">
+          <div class="knob-indicateur">
+            <span class="knob-indicateur-ligne"></span>
+            <span class="knob-indicateur-point"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="knob-valeur-texte" id="knobValeurTexte">3.00</div>
+  </div>
+
+  <script>
+(function () {
+  var MIN = 1.0;
+  var MAX = 10.0;
+  var STEP = 0.05;
+  var value = 3.0;
+
+  var knobPuit = document.getElementById('knobPuit');
+  var knobCorps = document.getElementById('knobCorps');
+  var valeurTexte = document.getElementById('knobValeurTexte');
+
+  function clamp(v) {
+    if (v < MIN) return MIN;
+    if (v > MAX) return MAX;
+    return Math.round(v / STEP) * STEP;
+  }
+
+  function norm(v) {
+    return (v - MIN) / (MAX - MIN);
+  }
+
+  /** Balayage 270° (même extrêmes que le Slider JUCE rotatif). */
+  var ANGLE_MIN = -135;
+  var ANGLE_MAX = 135;
+  var ANGLE_SPAN = ANGLE_MAX - ANGLE_MIN;
+
+  function valueToRotationDeg(v) {
+    var n = norm(clamp(v));
+    return ANGLE_MIN + n * ANGLE_SPAN;
+  }
+
+  /**
+   * Sensibilité (° / px) : currentAngle = startAngle + dy * sensitivity.
+   * dy = currentY - startY : vers le haut dy < 0 → on veut en général augmenter la valeur,
+   * donc sensibilité négative (même sensation que l’ancien drag « vertical JUCE »).
+   */
+  var sensitivity = -(ANGLE_SPAN / 160);
+
+  function clampAngle(deg) {
+    if (deg < ANGLE_MIN) return ANGLE_MIN;
+    if (deg > ANGLE_MAX) return ANGLE_MAX;
+    return deg;
+  }
+
+  function angleToValue(deg) {
+    var d = clampAngle(deg);
+    var n = (d - ANGLE_MIN) / ANGLE_SPAN;
+    var raw = MIN + n * (MAX - MIN);
+    return clamp(raw);
+  }
+
+  function redraw() {
+    knobCorps.style.transform = 'rotate(' + valueToRotationDeg(value) + 'deg)';
+    valeurTexte.textContent = value.toFixed(2);
+  }
+
+  var suppressEmit = false;
+
+  function emitToHost(v) {
+    if (suppressEmit) return;
+    if (!window.__JUCE__ || !window.__JUCE__.backend || !window.__JUCE__.backend.emitEvent) return;
+    window.__JUCE__.backend.emitEvent('r1VarianceSuspectKnob', clamp(v));
+  }
+
+  window.__r1Knob = {
+    setValue: function (x) {
+      suppressEmit = true;
+      value = clamp(Number(x));
+      redraw();
+      suppressEmit = false;
+    }
+  };
+
+  function initFromJuce() {
+    var arr = window.__JUCE__ && window.__JUCE__.initialisationData &&
+      window.__JUCE__.initialisationData.varianceSuspectDefault;
+    if (arr && arr.length) {
+      var z = Number(arr[0]);
+      if (isFinite(z)) value = clamp(z);
+    }
+    redraw();
+  }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', initFromJuce);
+  else
+    initFromJuce();
+
+  var dragging = false;
+  var startY = 0;
+  var startAngle = 0;
+
+  knobPuit.addEventListener('mousedown', function (e) {
+    dragging = true;
+    startY = e.clientY;
+    startAngle = valueToRotationDeg(value);
+    e.preventDefault();
+  });
+
+  /* mousemove sur le document pour ne pas perdre le drag hors du knob */
+  document.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    var dy = e.clientY - startY;
+    var currentAngle = startAngle + dy * sensitivity;
+    currentAngle = clampAngle(currentAngle);
+
+    /* Corps du knob (équivalent du « body » rotatif — ne pas confondre avec document.body) */
+    knobCorps.style.transform = 'rotate(' + currentAngle + 'deg)';
+
+    value = angleToValue(currentAngle);
+    valeurTexte.textContent = value.toFixed(2);
+    emitToHost(value);
+
+    e.preventDefault();
+  });
+
+  document.addEventListener('mouseup', function () {
+    dragging = false;
+  });
+
+  knobPuit.addEventListener('wheel', function (e) {
+    var d = e.deltaY > 0 ? -STEP : STEP;
+    value = clamp(value + d);
+    redraw();
+    emitToHost(value);
+    e.preventDefault();
+  }, { passive: false });
+
+  redraw();
+})();
+  </script>
+</body>
+</html>

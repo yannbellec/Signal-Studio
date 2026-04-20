@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<!--
+  Knob html3 — socle compact, corps/cœur dimensionnés en variables ;
+  groupe rotatif course ±135° depuis 12 h ; drag comme html2 pour JUCE.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knob html3</title>
+  <style>
+    :root {
+      color-scheme: normal;
+      /* Halo 5 px hors socle ; knob réduit (socle 40). */
+      --knob-halo-size: 50px;
+      --knob-socle-size: 40px;
+      --knob-corps-size: 36px;
+      /* Anneau gris rose fin : pastille plus large dans le corps fixe. */
+      --knob-coeur-size: 32px;
+      --knob-curseur-longueur: 17px;
+      /* Libellé valeur : un ton au-dessus du fond (pas blanc). */
+      --knob-etiquette: #5a5a5a;
+      /* Pastille identité — Rose (autres sections : surcharger ces variables). */
+      --knob-coeur-haut: #e862b0;
+      --knob-coeur-base: #d84599;
+      --knob-coeur-bas: #bf3d82;
+      --knob-curseur: var(--knob-coeur-haut);
+    }
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      box-sizing: border-box;
+      min-height: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+      font-family: system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    svg {
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+    }
+
+    /*
+      Conteneur carré par bouton : colonne centrée,
+      bouton rotatif en haut, étiquette en bas.
+    */
+    .knob-cadre {
+      width: var(--knob-halo-size);
+      max-width: 100%;
+      min-height: 78px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 2px;
+      padding: 4px 0 6px;
+      margin: 0 auto;
+      background-color: transparent !important;
+    }
+
+    .knob-rotatif {
+      flex: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent !important;
+    }
+
+    /* Cercle fin à 5 px du bord du socle ; tout transparent hors dessin. */
+    .knob-halo-wrap {
+      position: relative;
+      width: var(--knob-halo-size);
+      height: var(--knob-halo-size);
+      flex-shrink: 0;
+      background-color: transparent !important;
+    }
+
+    .knob-halo-ring {
+      position: absolute;
+      inset: 0;
+      width: var(--knob-halo-size);
+      height: var(--knob-halo-size);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .knob-socle-enveloppe {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--knob-socle-size);
+      height: var(--knob-socle-size);
+      margin-left: calc(-0.5 * var(--knob-socle-size));
+      margin-top: calc(-0.5 * var(--knob-socle-size));
+      flex-shrink: 0;
+      z-index: 1;
+      background-color: transparent !important;
+    }
+
+    /* Couche réservée au creux visuel : aucune ombre (sinon voilage sur le fond du tool). */
+    .knob-socle {
+      width: var(--knob-socle-size);
+      height: var(--knob-socle-size);
+      border-radius: 50%;
+      box-sizing: border-box;
+      background-color: transparent !important;
+      box-shadow: none;
+    }
+
+    /*
+      Groupe unique : corps + cœur + curseur — une seule rotation (spec §7).
+      0° = repère vers 12 h ; limites JS ±135°.
+    */
+    .knob-groupe-rotatif {
+      --knob-angle: 0deg;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--knob-corps-size);
+      height: var(--knob-corps-size);
+      margin-left: calc(-0.5 * var(--knob-corps-size));
+      margin-top: calc(-0.5 * var(--knob-corps-size));
+      transform-origin: center center;
+      transform: rotate(var(--knob-angle));
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Zone tactile plein socle — interaction identique au knob html2 dans JUCE. */
+    .knob-hit {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: 50%;
+      background: transparent;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .knob-corps {
+      position: absolute;
+      inset: 0;
+      width: var(--knob-corps-size);
+      height: var(--knob-corps-size);
+      border-radius: 50%;
+      box-sizing: border-box;
+      background:
+        radial-gradient(ellipse 100% 95% at 50% 58%, rgba(0, 0, 0, 0.38) 0%, transparent 58%),
+        radial-gradient(ellipse 130% 120% at 50% 115%, rgba(0, 0, 0, 0.18) 0%, transparent 45%),
+        linear-gradient(
+          to bottom,
+          #494949 0%,
+          #3e3e3e 34%,
+          #363636 68%,
+          #323232 100%
+        );
+      box-shadow:
+        0 5px 16px rgba(0, 0, 0, 0.38),
+        0 12px 32px rgba(0, 0, 0, 0.18),
+        0 2px 6px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 0 22px rgba(0, 0, 0, 0.14);
+      z-index: 1;
+    }
+
+    .knob-coeur {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--knob-coeur-size);
+      height: var(--knob-coeur-size);
+      margin-left: calc(-0.5 * var(--knob-coeur-size));
+      margin-top: calc(-0.5 * var(--knob-coeur-size));
+      border-radius: 50%;
+      box-sizing: border-box;
+      background: linear-gradient(
+        to bottom,
+        var(--knob-coeur-haut) 0%,
+        var(--knob-coeur-base) 48%,
+        var(--knob-coeur-bas) 100%
+      );
+      border: 1px solid rgba(12, 10, 14, 0.95);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.38),
+        0 3px 12px rgba(0, 0, 0, 0.28),
+        0 8px 22px rgba(0, 0, 0, 0.15);
+      z-index: 2;
+    }
+
+    /*
+      Repère fixe dans le groupe (vers 12 h) : la rotation vient du parent.
+    */
+    .knob-curseur {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 2px;
+      height: var(--knob-curseur-longueur);
+      margin-left: -1px;
+      transform-origin: bottom center;
+      border-radius: 1px;
+      box-sizing: border-box;
+      background: var(--knob-curseur);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .knob-etiquette {
+      flex: 0 0 auto;
+      width: 100%;
+      margin-top: 12px;
+      padding-bottom: 2px;
+      font-family: "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      text-align: center;
+      text-transform: lowercase;
+      color: var(--knob-etiquette);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="knob-cadre" role="group" aria-label="Contrôle">
+    <div class="knob-rotatif" id="knobRotatif">
+      <div class="knob-halo-wrap">
+        <svg class="knob-halo-ring" viewBox="-2 -2 54 54" width="50" height="50" aria-hidden="true">
+          <!--
+            Cercle r=24.65 (centre 25,25). Angles depuis 12h, sens horaire : 0°, 150°, 210°.
+            Trou symétrique ~±13° à chaque repère ; trait = trois petits arcs entre les trous.
+          -->
+          <path
+            fill="none"
+            stroke="rgba(175, 178, 188, 0.52)"
+            stroke-width="0.65"
+            stroke-linecap="round"
+            d="M 30.55 0.98 A 24.65 24.65 0 0 1 41.82 43.03"
+          />
+          <path
+            fill="none"
+            stroke="rgba(175, 178, 188, 0.52)"
+            stroke-width="0.65"
+            stroke-linecap="round"
+            d="M 32.20 48.56 A 24.65 24.65 0 0 1 17.80 48.56"
+          />
+          <path
+            fill="none"
+            stroke="rgba(175, 178, 188, 0.52)"
+            stroke-width="0.65"
+            stroke-linecap="round"
+            d="M 8.18 43.03 A 24.65 24.65 0 0 1 19.45 0.98"
+          />
+          <!-- Points (r=2.15), même rayon radial que le repère du haut (~24.28 depuis le centre) -->
+          <circle cx="25" cy="0.72" r="2.15" fill="rgba(130, 132, 140, 0.96)"/>
+          <circle cx="37.14" cy="46.03" r="2.15" fill="rgba(130, 132, 140, 0.96)"/>
+          <circle cx="12.86" cy="46.03" r="2.15" fill="rgba(130, 132, 140, 0.96)"/>
+        </svg>
+        <div class="knob-socle-enveloppe">
+          <div class="knob-socle" aria-hidden="true"></div>
+          <div class="knob-groupe-rotatif" id="knobGroupeRotatif" aria-hidden="true">
+            <div class="knob-corps" id="knobCorps"></div>
+            <div class="knob-coeur" id="knobCoeur"></div>
+            <div class="knob-curseur" id="knobCurseur"></div>
+          </div>
+          <div
+            class="knob-hit"
+            id="knobHit"
+            role="slider"
+            tabindex="0"
+            aria-label="Variance suspect"
+            aria-valuemin="1"
+            aria-valuemax="10"
+            aria-valuenow="5.5"
+          ></div>
+        </div>
+      </div>
+    </div>
+    <div class="knob-etiquette" id="knobEtiquette">5.50</div>
+  </div>
+  <script>
+    /**
+     * Contrat JUCE (native integration) :
+     * — window.__r1Knob.setValue(x) : sync depuis le Slider ;
+     * — emitEvent(r1KnobEvent, value) : nom d’événement dans initialisationData ;
+     * — Plages : r1KnobMin, r1KnobMax, r1KnobStep, r1KnobDefault (legacy : varianceSuspectDefault).
+     * Rotation −135° … +135° depuis 12 h ; pas de défilement de page (overflow + anti-wheel hors hit).
+     */
+    (function () {
+      function idd() {
+        return window.__JUCE__ && window.__JUCE__.initialisationData;
+      }
+
+      function firstNum(key, fallback) {
+        var d = idd();
+        var a = d && d[key];
+        if (a && a.length) {
+          var n = Number(a[0]);
+          if (isFinite(n)) return n;
+        }
+        return fallback;
+      }
+
+      function firstStr(key, fallback) {
+        var d = idd();
+        var a = d && d[key];
+        if (a && a.length && a[0] !== undefined && a[0] !== null)
+          return String(a[0]);
+        return fallback;
+      }
+
+      function decimalsFromStep(step) {
+        if (!(step > 0) || step >= 1) return 0;
+        var t = step.toFixed(10).replace(/\.?0+$/, '');
+        var i = t.indexOf('.');
+        if (i < 0) return 0;
+        return Math.min(8, Math.max(0, t.length - i - 1));
+      }
+
+      var VALUE_MIN = firstNum('r1KnobMin', 1.0);
+      var VALUE_MAX = firstNum('r1KnobMax', 10.0);
+      var STEP = firstNum('r1KnobStep', 0.05);
+      if (!(STEP > 0)) STEP = 0.01;
+      if (VALUE_MAX <= VALUE_MIN) VALUE_MAX = VALUE_MIN + STEP;
+      var ANGLE_MIN = -135;
+      var ANGLE_MAX = 135;
+      var ANGLE_SPAN = ANGLE_MAX - ANGLE_MIN;
+      var sensitivity = -(ANGLE_SPAN / 160);
+      var EVENT_NAME = firstStr('r1KnobEvent', 'r1VarianceSuspectKnob');
+      var DECIMALS = decimalsFromStep(STEP);
+
+      var groupe = document.getElementById('knobGroupeRotatif');
+      var hit = document.getElementById('knobHit');
+      var etiquette = document.getElementById('knobEtiquette');
+      if (!groupe || !hit || !etiquette) return;
+
+      var value = (VALUE_MIN + VALUE_MAX) * 0.5;
+      var dragging = false;
+      var startY = 0;
+      var startAngle = 0;
+      var suppressEmit = false;
+
+      function clampValue(v) {
+        var lo = VALUE_MIN;
+        var hi = VALUE_MAX;
+        var x = v < lo ? lo : v > hi ? hi : v;
+        return Math.round(x / STEP) * STEP;
+      }
+
+      function norm(v) {
+        return (clampValue(v) - VALUE_MIN) / (VALUE_MAX - VALUE_MIN);
+      }
+
+      function valueToRotationDeg(v) {
+        var n = norm(v);
+        return ANGLE_MIN + n * ANGLE_SPAN;
+      }
+
+      function clampAngle(deg) {
+        if (deg < ANGLE_MIN) return ANGLE_MIN;
+        if (deg > ANGLE_MAX) return ANGLE_MAX;
+        return deg;
+      }
+
+      function angleToValue(deg) {
+        var d = clampAngle(deg);
+        var n = (d - ANGLE_MIN) / ANGLE_SPAN;
+        var raw = VALUE_MIN + n * (VALUE_MAX - VALUE_MIN);
+        return clampValue(raw);
+      }
+
+      function fmt(v) {
+        return clampValue(v).toFixed(DECIMALS);
+      }
+
+      function redraw() {
+        groupe.style.setProperty('--knob-angle', valueToRotationDeg(value) + 'deg');
+        etiquette.textContent = fmt(value);
+        hit.setAttribute('aria-valuenow', String(value));
+        hit.setAttribute('aria-valuemin', String(VALUE_MIN));
+        hit.setAttribute('aria-valuemax', String(VALUE_MAX));
+      }
+
+      function emitToHost(v) {
+        if (suppressEmit) return;
+        if (!window.__JUCE__ || !window.__JUCE__.backend || !window.__JUCE__.backend.emitEvent) return;
+        window.__JUCE__.backend.emitEvent(EVENT_NAME, clampValue(v));
+      }
+
+      window.__r1Knob = {
+        setValue: function (x) {
+          suppressEmit = true;
+          value = clampValue(Number(x));
+          redraw();
+          suppressEmit = false;
+        }
+      };
+
+      function initFromJuce() {
+        var z = firstNum('r1KnobDefault', NaN);
+        if (!isFinite(z)) {
+          var legacy = window.__JUCE__ && window.__JUCE__.initialisationData &&
+            window.__JUCE__.initialisationData.varianceSuspectDefault;
+          if (legacy && legacy.length)
+            z = Number(legacy[0]);
+        }
+        if (isFinite(z)) value = clampValue(z);
+        redraw();
+      }
+
+      if (document.readyState === 'loading')
+        document.addEventListener('DOMContentLoaded', initFromJuce);
+      else
+        initFromJuce();
+
+      document.documentElement.addEventListener('wheel', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('.knob-hit')) return;
+        e.preventDefault();
+      }, { passive: false, capture: true });
+
+      hit.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        dragging = true;
+        startY = e.clientY;
+        startAngle = valueToRotationDeg(value);
+        try {
+          hit.setPointerCapture(e.pointerId);
+        } catch (err) { /* ignore */ }
+      });
+
+      hit.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var dy = e.clientY - startY;
+        var currentAngle = startAngle + dy * sensitivity;
+        currentAngle = clampAngle(currentAngle);
+        value = angleToValue(currentAngle);
+        redraw();
+        emitToHost(value);
+        e.preventDefault();
+      });
+
+      function endDrag() {
+        dragging = false;
+      }
+
+      hit.addEventListener('pointerup', function (e) {
+        endDrag();
+        try {
+          hit.releasePointerCapture(e.pointerId);
+        } catch (err) { /* ignore */ }
+      });
+
+      hit.addEventListener('pointercancel', endDrag);
+      hit.addEventListener('lostpointercapture', endDrag);
+      window.addEventListener('blur', endDrag);
+
+      hit.addEventListener('wheel', function (e) {
+        var d = e.deltaY > 0 ? -STEP : STEP;
+        value = clampValue(value + d);
+        redraw();
+        emitToHost(value);
+        e.preventDefault();
+      }, { passive: false });
+    })();
+  </script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 #pragma once
+#include <array>
 #include <map>
 #include <JuceHeader.h>
+#include <juce_gui_extra/juce_gui_extra.h>
 #include "Tools/Recording.h"
 #include "Tools/SignalProcessor.h"
 #include "Tools/ModernLookAndFeel.h"
@@ -14,6 +16,10 @@
 #include "Tools/TestWindow.h"
 #include "Tools/PreferencesWindow.h"
 #include "Tools/ReRefWindow.h"
+#include "Tools/Map2DWindow.h"
+#include "Tools/R1RejectWindow.h"
+#include "GraphEngine.h"
+#include "CodeTokenisers.h"
 
 //==============================================================================
 /*
@@ -22,7 +28,8 @@
 */
 class MainComponent  : public juce::Component,
                        public juce::MenuBarModel,
-                       public juce::DragAndDropContainer
+                       public juce::DragAndDropContainer,
+                       public juce::FileDragAndDropTarget
 {
 public:
     //==============================================================================
@@ -31,11 +38,23 @@ public:
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
+
+    /** Dernier contenu de la zone d’onglets ayant reçu une interaction (split / quad) : barre basse visualiseur. */
+    void noteMainAreaContentFocused (juce::Component* c) noexcept { lastInteractedMainAreaContent_ = c; }
     
     // MenuBarModel implementation
     juce::StringArray getMenuBarNames() override;
     juce::PopupMenu getMenuForIndex (int menuIndex, const juce::String& menuName) override;
     void menuItemSelected (int menuItemID, int topLevelMenuIndex) override;
+
+    /** Cible « racine » pour glisser-déposer OS : JUCE remonte aux parents depuis le composant sous le curseur. */
+    bool isInterestedInFileDrag (const juce::StringArray& files) override;
+    void fileDragEnter (const juce::StringArray& files, int x, int y) override;
+    void fileDragExit (const juce::StringArray& files) override;
+    void filesDropped (const juce::StringArray& files, int x, int y) override;
+
+    /** Glisser-déposer système / fenêtre principale : un point d’entrée pour tous les imports. */
+    void importDroppedPaths (const juce::StringArray& paths);
 
 private:
     // Enum pour les catégories de tools
@@ -43,7 +62,8 @@ private:
     {
         Filters,
         Visualizers,
-        Analyzers
+        Analyzers,
+        Cleaning
     };
     
     // Composant pour un outil dans la boîte à outils
@@ -88,12 +108,15 @@ private:
         ToolCategorySection filtersSection { "FILTERS", ToolCategory::Filters };
         ToolCategorySection visualizersSection { "VISUALIZERS", ToolCategory::Visualizers };
         ToolCategorySection analyzersSection { "ANALYZERS", ToolCategory::Analyzers };
+        ToolCategorySection cleaningSection { "CLEANING", ToolCategory::Cleaning };
         
         ToolItem filterProTool { "FILTER PRO", ToolCategory::Filters };
         ToolItem notchTool { "NOTCH", ToolCategory::Filters };
         ToolItem bandB1Tool { "BAND B1", ToolCategory::Filters };
         ToolItem bandB2Tool { "BAND B2", ToolCategory::Filters };
         ToolItem reRefTool { "RE-REF", ToolCategory::Filters };
+        ToolItem map2DTool { "2D MAP", ToolCategory::Visualizers };
+        ToolItem r1RejectTool { "R1 REJECT", ToolCategory::Cleaning };
         ToolItem signalProcessorTool { "SIGNAL PROCESSOR", ToolCategory::Visualizers };
         ToolItem sensorHealthCheckTool { "SENSOR HEALTH CHECK", ToolCategory::Analyzers };
         ToolItem statssTool { "STATSS", ToolCategory::Analyzers };
@@ -144,15 +167,23 @@ private:
     };
 
     // Composants pour les onglets
-    struct EEGVisualizer : public juce::Component, public juce::ScrollBar::Listener
+    struct EEGVisualizer : public juce::Component,
+                           public juce::ScrollBar::Listener,
+                           public juce::FileDragAndDropTarget
     {
         EEGVisualizer();
         void paint (juce::Graphics& g) override;
         void resized() override;
         void scrollBarMoved (juce::ScrollBar* scrollBarThatHasMoved, double newRangeStart) override;
         void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+        void mouseEnter (const juce::MouseEvent&) override;
         void mouseDown(const juce::MouseEvent& e) override;
         void mouseDoubleClick(const juce::MouseEvent& e) override;
+
+        bool isInterestedInFileDrag (const juce::StringArray& files) override;
+        void fileDragEnter (const juce::StringArray& files, int x, int y) override;
+        void fileDragExit (const juce::StringArray& files) override;
+        void filesDropped (const juce::StringArray& files, int x, int y) override;
         
         void clearData();
         void loadFromRecording(const Recording& rec);
@@ -197,19 +228,47 @@ private:
         std::unique_ptr<juce::TextEditor> channelNameEditor;
     };
 
-    struct TabContent : public juce::Component
+    struct TabContent : public juce::Component,
+                        public juce::FileDragAndDropTarget
     {
+        static constexpr int kCodeToolbarHeight = 28;
+
         void paint (juce::Graphics& g) override;
+        void resized() override;
         void mouseDown(const juce::MouseEvent& e) override;
         void mouseDoubleClick(const juce::MouseEvent& e) override;
+
+        bool isInterestedInFileDrag(const juce::StringArray& files) override;
+        void filesDropped(const juce::StringArray& files, int x, int y) override;
         EEGVisualizer* visualizerPtr = nullptr;
+
+        juce::Label codeLanguageLabel_;
+        juce::ComboBox codeLanguageCombo_;
+        bool codeToolbarInitialized_ = false;
+
+        enum class CodeLanguage { python, json };
+        CodeLanguage codeLanguage_ = CodeLanguage::python;
+
+        /** Éditeur plein cadre (onglet CODE) : coloration + tabulations selon le langage. */
+        juce::CodeDocument analysisCodeDocument_;
+        PythonCodeTokeniser pythonCodeTokeniser_;
+        JsonCodeTokeniser jsonCodeTokeniser_;
+        std::unique_ptr<juce::CodeEditorComponent> analysisCodeEditor_;
+
+        void ensureCodeToolbarWidgets();
+        void ensureAnalysisEditorCreated();
+        void rebuildCodeEditorForLanguage();
+        void onCodeLanguageChanged();
     };
 
     // Canevas 2D zoomable/pannable pour l'onglet HOME : glisser les tools librement
     struct HomeCanvas : public juce::Component, public juce::Timer
     {
         HomeCanvas(MainComponent& p);
+        /** ~250 Hz sur le canvas RELATION (physique + libellés fluides), ~120 Hz sur HOME. */
+        void startUiTimer();
         void resized() override;
+        void mouseEnter (const juce::MouseEvent&) override;
         void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override;
         void timerCallback() override;
 
@@ -224,7 +283,9 @@ private:
 
         MainComponent& parent;
 
-        struct CanvasContent : public juce::Component, public juce::DragAndDropTarget
+        struct CanvasContent : public juce::Component,
+                               public juce::DragAndDropTarget,
+                               public juce::FileDragAndDropTarget
         {
             CanvasContent(HomeCanvas& canvas);
             void paint(juce::Graphics& g) override;
@@ -234,6 +295,9 @@ private:
             void mouseUp(const juce::MouseEvent& e) override;
             void mouseMove(const juce::MouseEvent& e) override;
             void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override;
+
+            bool isInterestedInFileDrag(const juce::StringArray& files) override;
+            void filesDropped(const juce::StringArray& files, int x, int y) override;
 
             bool isInterestedInDragSource(const juce::DragAndDropTarget::SourceDetails&) override;
             void itemDropped(const juce::DragAndDropTarget::SourceDetails&) override;
@@ -252,6 +316,16 @@ private:
             int pendingLinkOutputNode_ = -2;
             /** Vitesse du pan (lissée) pour inertie au relâchement. */
             float panVelX_ = 0.0f, panVelY_ = 0.0f;
+
+            /** Moteur données / physique pour l’onglet RELATION (flottement idle autour des ancres). */
+            GraphEngine relationGraphEngine_;
+            /** Dernier tick haute résolution pour calculer dt (fiable sur toutes plateformes). */
+            juce::int64 lastRelationPhysicsHiResTick_ = 0;
+            /** Dernière taille utile RELATION : évite de vider le graphe à chaque resized. */
+            int relationLayoutInnerW_ = -1;
+            int relationLayoutInnerH_ = -1;
+            void ensureRelationNodesSized();
+            void stepRelationPhysicsMvp(float dtSeconds);
         };
 
         static constexpr int canvasWidth_ = 4000;
@@ -281,31 +355,72 @@ private:
 
     // Composant pour la barre latérale
     struct SideBar : public juce::Component {
+        struct RecordingListPanel : public juce::Component,
+                                   public juce::FileDragAndDropTarget,
+                                   public juce::DragAndDropTarget
+        {
+            RecordingListPanel(MainComponent& mc);
+            void paint(juce::Graphics& g) override;
+            void resized() override;
+            void mouseDown(const juce::MouseEvent& e) override;
+            void mouseDrag(const juce::MouseEvent& e) override;
+            void mouseUp(const juce::MouseEvent& e) override;
+            bool isInterestedInFileDrag(const juce::StringArray& files) override;
+            void fileDragEnter(const juce::StringArray& files, int x, int y) override;
+            void fileDragExit(const juce::StringArray& files) override;
+            void filesDropped(const juce::StringArray& files, int x, int y) override;
+            bool isInterestedInDragSource(const juce::DragAndDropTarget::SourceDetails& det) override;
+            void itemDropped(const juce::DragAndDropTarget::SourceDetails& det) override;
+            void itemDragEnter(const juce::DragAndDropTarget::SourceDetails& det) override;
+            void itemDragMove(const juce::DragAndDropTarget::SourceDetails& det) override;
+            void itemDragExit(const juce::DragAndDropTarget::SourceDetails& det) override;
+            void syncSizeToContent();
+
+        private:
+            struct Row {
+                enum Kind { ToolbarNewFolder, FolderHeader, FileEntry } kind;
+                int folderId = -1;
+                int recordingIndex = -1;
+                juce::Rectangle<int> bounds;
+            };
+            void rebuildRows();
+            std::vector<int> buildFlatRecordingOrder() const;
+            int flatInsertIndexFromY(int y) const;
+            MainComponent& parent;
+            std::vector<Row> rows_;
+            int contentHeight_ = 120;
+            static constexpr int kToolbarH = 26;
+            static constexpr int kFolderHeaderH = 28;
+            static constexpr int kFileRowH = 36;
+            int dragRecordingIndex_ = -1;
+            int hoverInsertFlatIndex_ = -1;
+            bool externalDragHover_ = false;
+            int pendingDragRecordingIdx_ = -1;
+            bool reorderDragStarted_ = false;
+        };
+
         SideBar(MainComponent& p);
         void paint(juce::Graphics& g) override;
         void mouseDown(const juce::MouseEvent& e) override;
         void mouseDrag(const juce::MouseEvent& e) override;
         void resized() override;
-        
+        void refreshFileList();
+
         MainComponent& parent;
         juce::TabbedComponent sidebarTabs { juce::TabbedButtonBar::TabsAtTop };
-        
-        struct RecordingList : public juce::Component {
-            RecordingList(MainComponent& p) : parent(p) {}
-            void paint(juce::Graphics& g) override;
-            void mouseDown(const juce::MouseEvent& e) override;
-            MainComponent& parent;
-        };
-        
-        RecordingList recordingList;
+        juce::Viewport filesViewport;
+        RecordingListPanel filesPanel;
         Toolbox toolbox;
     };
 
     // Onglets type navigateur : fermeture, déplacement par glisser-déposer, style app
     struct BrowserStyleTabBar : public juce::Component
     {
+        enum class LayoutMode { alone, splitTwo, quadFour };
+
         BrowserStyleTabBar() = default;
         void paint (juce::Graphics& g) override;
+        void paintOverChildren (juce::Graphics& g) override;
         void resized() override;
         void mouseDown (const juce::MouseEvent& e) override;
         void mouseDrag (const juce::MouseEvent& e) override;
@@ -316,30 +431,75 @@ private:
         int getSelectedIndex() const { return selectedIndex_; }
         void setSelectedIndex (int i);
         int getNumTabs() const { return static_cast<int>(tabs_.size()); }
+        /** Contenu de l’onglet à l’index donné (après réordonnancement, RELATION n’est plus forcément 1). */
+        juce::Component* getTabContent (int index) const noexcept;
+
+        LayoutMode getLayoutMode() const noexcept { return layoutMode_; }
+        /** Vrai si au moins deux volets (split ou quad). */
+        bool isSplitLayout() const noexcept { return layoutMode_ != LayoutMode::alone; }
+        bool isQuadLayout() const noexcept { return layoutMode_ == LayoutMode::quadFour; }
+        void setLayoutMode (LayoutMode mode);
+        /** Raccourci menu : seul volet vs deux volets horizontaux. */
+        void setSplitLayout (bool split);
+        int getSplitLeftTabIndex() const noexcept { return splitPaneLeftIndex_; }
+        int getSplitRightTabIndex() const noexcept { return splitPaneRightIndex_; }
+        /** Quad : 0=HG, 1=HD, 2=BG, 3=BD. */
+        int getQuadPaneTabIndex (int quadrant) const noexcept;
+
+        int getTotalTabBarHeight() const noexcept { return tabBarHeight_; }
 
         std::function<void(int selectedIndex)> onTabChanged;
+        /** Async menu (doit rester callable depuis le lambda JUCE). */
+        void finishPaneTabMenuAsync (int paneSlot, int menuResultId);
 
     private:
         struct Tab { juce::String name; juce::Component* content = nullptr; };
         std::vector<Tab> tabs_;
         int selectedIndex_ = 0;
+        LayoutMode layoutMode_ = LayoutMode::alone;
+        int splitPaneLeftIndex_ = 0;
+        int splitPaneRightIndex_ = 1;
+        int quadPaneTabIdx_[4] = { 0, 1, 2, 3 };
         static constexpr int tabBarHeight_ = 24;   // Plus fin (style Explorateur Windows)
         static constexpr int closeButtonSize_ = 16;
         static constexpr int minTabWidth_ = 120;   // Plus large
         std::vector<juce::Rectangle<int>> tabRects_;
         std::vector<juce::Rectangle<int>> closeRects_;
+        /** Hit zones en mode split : moitié gauche / droite de la barre (index = indice d’onglet, rectangle vide si non affiché). */
+        std::vector<juce::Rectangle<int>> splitRow0TabRects_, splitRow0CloseRects_;
+        std::vector<juce::Rectangle<int>> splitRow1TabRects_, splitRow1CloseRects_;
+        /** Hit zones quad : 4 bandeaux dans la barre (même structure : par onglet). */
+        std::array<std::vector<juce::Rectangle<int>>, 4> quadRowTabRects_, quadRowCloseRects_;
         int dragSourceIndex_ = -1;
         int insertIndex_ = -1;
         void updateContentVisibility();
+        void ensureSplitPaneIndicesDistinct();
+        void ensureQuadPaneIndicesDistinct();
+        void showPaneTabMenu (int paneSlot);
     };
 
     //==============================================================================
     void loadCsvFile();
     void loadCsvFileDirect(const juce::File& file); // Direct load without file chooser
     void loadXdfFile();
+    /** Charge un .xdf via xdf_loader.py (même chemin que le menu). */
+    void loadXdfFileFromPath(const juce::File& file);
     void loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName); // Shared JSON parsing for CSV and XDF
     void loadEeglabFile();
+    void loadEeglabFromPath(const juce::File& file);
     void loadBrainVisionFile();
+    /** @param targetSidebarFolderId si >= 0, l'enregistrement créé est rangé dans ce dossier FILES. */
+    bool loadBrainVisionFromPath(const juce::File& vhdrFile, int targetSidebarFolderId = -1);
+    void loadEdfBdfFromPath(const juce::File& file);
+    void loadHdf5FromPath(const juce::File& file);
+    void tryLoadExternalDataFile(const juce::File& file);
+    void loadDataFilesFromDirectory(const juce::File& directory, bool recursive);
+    void importOneDataFileByExtension(const juce::File& file);
+    int createSidebarFolderAndGetIndex(const juce::String& name);
+    void createSidebarFolder(const juce::String& name);
+    void importPathIntoSidebarFolder(const juce::File& path, int folderId);
+    void openBrainVisionCompanionImportWindow(int folderId, juce::File hintDirectory, const juce::String& sessionLabel);
+    void closeBrainVisionCompanionWindow();
     void loadEdfBdfFile();
     void loadHdf5File();
     /** Returns scale factor to multiply samples by to get µV: V->1e6, mV->1000, uV/µV->1.0 */
@@ -420,7 +580,7 @@ private:
         void mouseDown (const juce::MouseEvent& e) override;
         void mouseDrag (const juce::MouseEvent& e) override;
         void mouseUp (const juce::MouseEvent&) override;
-        int getItemIndexAt (int x, int y) const;
+        int getItemIndexAt (int x, int y);
         juce::ComponentDragger windowDragger;
         bool dragWindowMode = false;
         bool dragStarted = false;
@@ -495,6 +655,13 @@ private:
     SecondaryToolBar secondaryToolBar;
 
     BrowserStyleTabBar browserTabs;
+
+    /** Pont Phase 1–2 : UI locale + événements natifs (`knobValueChanged`, etc.). Options construites dans MainComponent.cpp. */
+    juce::WebBrowserComponent webComponent;
+
+    /** Si true, une bande à droite affiche la webview (débogage Phase 1). Les futurs knobs HTML iront dans les fenêtres Tools. */
+    bool webUiDevPanelEnabled_ = false;
+
     juce::Label statusBar;
     juce::ToggleButton antiAliasToggle { "Light" };
     juce::ComboBox signalColorCombo;
@@ -504,7 +671,26 @@ private:
     EEGVisualizer visualizer;
     ProcessingStrip processingStrip { *this };
     HomeCanvas homeCanvas { *this };
+    /** Vue graphe de fichiers (RELATION) : données enregistrements partagées, plan 2D / physique propres à ce volet. */
+    HomeCanvas relationCanvas { *this };
     TabContent tab2;
+
+    /** Canevas 2D ciblé par zoom, fit et outils de la barre secondaire (en split : dernier survolé/cliqué). */
+    HomeCanvas& getActiveHomeCanvasForToolBar() noexcept;
+    void repaintBothHomeCanvases();
+
+    void setupWebComponent();
+    /** Vrai si l’onglet actif affiche relationCanvas (indépendant de l’index après drag des onglets). */
+    bool isRelationTabActive() const noexcept;
+    /** Vrai si le contenu est visible dans la zone d’onglets (seul ou l’un des deux volets en split). */
+    bool isMainAreaShowingComponent (const juce::Component* c) const noexcept;
+
+    /** Barre basse (couleur, unload, …) : seulement si l’onglet Visualisation est celui affiché / actif. */
+    bool shouldShowVisualizerBottomChrome() const noexcept;
+
+    /** Split : quel volet HOME/RELATION reçoit zoom ±, fit, réglage d’outil barre (nullptr → HOME par défaut). */
+    HomeCanvas* lastInteracted2DCanvas_ = nullptr;
+    juce::Component* lastInteractedMainAreaContent_ = nullptr;
 
     // Positions des tools sur le canevas HOME : (recordingIndex, toolIndex) -> position
     // toolIndex == -1 : case "Signal" (représente le fichier importé), toujours affichée en premier
@@ -559,6 +745,8 @@ private:
     Recording::BandB2ThresholdMode bandB2ThresholdMode_ = Recording::BandB2ThresholdMode::FlagOnly;
 
     std::unique_ptr<juce::FileChooser> fileChooser;
+    struct BrainVisionCompanionWindow;
+    std::unique_ptr<BrainVisionCompanionWindow> brainVisionCompanionWindow_;
     
     SideBarToggleButton sideBarToggleButton;
 
@@ -571,10 +759,23 @@ private:
     juce::OwnedArray<TemplateWindow> templateWindows;
     juce::OwnedArray<TestWindow> testWindows;
     juce::OwnedArray<ReRefWindow> reRefWindows;
+    juce::OwnedArray<Map2DWindow> map2DWindows;
+    juce::OwnedArray<R1RejectWindow> r1RejectWindows;
     juce::OwnedArray<PreferencesWindow> preferenceWindows;
 
     /** Bypass visuel (sans modifier Recording) pour certains tools (ex: RE-REF). (recIdx, toolIdx) -> true = bypass visuel */
     std::map<std::pair<int, int>, bool> toolVisualBypassByRecAndTool_;
+
+    /** Liste FILES : dossiers virtuels (indices alignés avec sidebarFolderExpanded_). */
+    std::vector<juce::String> sidebarFolderNames_;
+    std::vector<bool> sidebarFolderExpanded_;
+
+    /** Réordonne recordings et met à jour les maps (HOME, pipeline, undo liés aux indices). perm[i] = ancien index à la position i. */
+    void applyRecordingPermutation(const std::vector<int>& newOrderOfOldIndices);
+    void refreshFilesSidebar();
+
+    friend struct SideBar::RecordingListPanel;
+    friend struct BrainVisionCompanionWindow;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };

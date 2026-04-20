@@ -9,6 +9,7 @@
 #include <JuceHeader.h>
 #include "MainComponent.h"
 #include "Tools/ModernLookAndFeel.h"
+#include "DebugLog.h"
 
 //==============================================================================
 class SignalStudioApplication  : public juce::JUCEApplication
@@ -83,7 +84,8 @@ public:
     //==============================================================================
     // Pas de barre de titre : tout est dans la 1re ligne du contenu (logo, menus, boutons).
     //==============================================================================
-    class MainWindow    : public juce::DocumentWindow
+    class MainWindow    : public juce::DocumentWindow,
+                          public juce::FileDragAndDropTarget
     {
     public:
         MainWindow (juce::String name)
@@ -130,6 +132,18 @@ public:
             // ask the app to quit when this happens, but you can change this to do
             // whatever you need.
             JUCEApplication::getInstance()->systemRequestedQuit();
+        }
+
+        bool isInterestedInFileDrag (const juce::StringArray& files) override
+        {
+            return files.size() > 0;
+        }
+
+        void filesDropped (const juce::StringArray& files, int, int) override
+        {
+            DBG_TO_FILE ("[FileDrop] MainWindow::filesDropped (secours fenêtre) nb=" << files.size());
+            if (auto* mc = dynamic_cast<MainComponent*> (getContentComponent()))
+                mc->importDroppedPaths (files);
         }
 
         /* Note: Be careful if you override any DocumentWindow methods - the base

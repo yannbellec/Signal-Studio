@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!-- Catalogue knobs HTML — html2 : défaut = milieu d’échelle (vers le haut), aiguille blanche -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .knob-colonne {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 2px;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /*
+      Face : cercle pastel + bordure mi-fine type « anneau surélevé »,
+      ombres internes sur le centre pour creuser la surface sous le bourrelet.
+    */
+    .knob-puit {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      box-sizing: border-box;
+      background:
+        radial-gradient(circle at 44% 38%, hsl(268, 42%, 93%) 0%, hsl(265, 38%, 86%) 52%, hsl(268, 34%, 79%) 100%);
+      border: 1.5px solid rgba(255,255,255,0.68);
+      box-shadow:
+        inset 0 8px 20px rgba(65, 52, 88, 0.16),
+        inset 0 4px 10px rgba(55, 44, 72, 0.14),
+        inset 0 1px 3px rgba(45, 38, 58, 0.1),
+        inset 0 -2px 6px rgba(255, 255, 255, 0.55),
+        0 1px 3px rgba(0, 0, 0, 0.08),
+        0 0 0 0.5px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    /*
+      Anneau très fin ; angles depuis le sommet (12 h), sens horaire : 0°, 150°, 210°.
+      Le point du haut recouvre légèrement le trait pour effet « cercle coupé ».
+    */
+    .knob-ceinture {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /*
+      Rotor : même taille que la face pour pivot au centre géométrique ;
+      valeur médiane → rotate(0°) → aiguille vers le haut (direction ciel).
+    */
+    .knob-corps {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      transform-origin: 50% 50%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /*
+      Ligne depuis le centre vers l’extérieur : blanche, légèrement épaisse,
+      extrémités arrondies (capsule).
+    */
+    .knob-aiguille {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      width: 2.75px;
+      height: 18px;
+      margin-left: -1.375px;
+      transform-origin: 50% 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 2px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(60, 50, 80, 0.2);
+    }
+
+    .knob-valeur-texte {
+      margin-top: 3px;
+      font-size: 10px;
+      line-height: 15px;
+      height: 15px;
+      min-width: 52px;
+      text-align: center;
+      color: rgba(215, 210, 228, 0.92);
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="knob-colonne">
+    <div class="knob-puit" id="knobPuit" aria-label="Variance suspect">
+      <svg class="knob-ceinture" viewBox="0 0 100 100" aria-hidden="true">
+        <!-- Cercle fin gris -->
+        <circle cx="50" cy="50" r="43.5" fill="none" stroke="rgba(118,116,130,0.62)" stroke-width="0.7"/>
+        <!-- Points sur le cercle : 0° (sommet), 150°, 210° — angles horaires depuis le haut -->
+        <circle cx="50" cy="6.5" r="2.25" fill="rgba(105,103,118,0.96)"/>
+        <circle cx="71.75" cy="87.69" r="2.25" fill="rgba(105,103,118,0.96)"/>
+        <circle cx="28.25" cy="87.69" r="2.25" fill="rgba(105,103,118,0.96)"/>
+      </svg>
+      <div class="knob-corps" id="knobCorps">
+        <div class="knob-aiguille"></div>
+      </div>
+    </div>
+    <div class="knob-valeur-texte" id="knobValeurTexte">5.50</div>
+  </div>
+
+  <script>
+(function () {
+  var MIN = 1.0;
+  var MAX = 10.0;
+  var STEP = 0.05;
+  /** Milieu d’échelle : affichage par défaut vers le haut (rotate 0°). */
+  var value = (MIN + MAX) * 0.5;
+
+  var knobPuit = document.getElementById('knobPuit');
+  var knobCorps = document.getElementById('knobCorps');
+  var valeurTexte = document.getElementById('knobValeurTexte');
+
+  function clamp(v) {
+    if (v < MIN) return MIN;
+    if (v > MAX) return MAX;
+    return Math.round(v / STEP) * STEP;
+  }
+
+  function norm(v) {
+    return (v - MIN) / (MAX - MIN);
+  }
+
+  var ANGLE_MIN = -135;
+  var ANGLE_MAX = 135;
+  var ANGLE_SPAN = ANGLE_MAX - ANGLE_MIN;
+
+  function valueToRotationDeg(v) {
+    var n = norm(clamp(v));
+    return ANGLE_MIN + n * ANGLE_SPAN;
+  }
+
+  var sensitivity = -(ANGLE_SPAN / 160);
+
+  function clampAngle(deg) {
+    if (deg < ANGLE_MIN) return ANGLE_MIN;
+    if (deg > ANGLE_MAX) return ANGLE_MAX;
+    return deg;
+  }
+
+  function angleToValue(deg) {
+    var d = clampAngle(deg);
+    var n = (d - ANGLE_MIN) / ANGLE_SPAN;
+    var raw = MIN + n * (MAX - MIN);
+    return clamp(raw);
+  }
+
+  function redraw() {
+    knobCorps.style.transform = 'rotate(' + valueToRotationDeg(value) + 'deg)';
+    valeurTexte.textContent = value.toFixed(2);
+  }
+
+  var suppressEmit = false;
+
+  function emitToHost(v) {
+    if (suppressEmit) return;
+    if (!window.__JUCE__ || !window.__JUCE__.backend || !window.__JUCE__.backend.emitEvent) return;
+    window.__JUCE__.backend.emitEvent('r1VarianceSuspectKnob', clamp(v));
+  }
+
+  window.__r1Knob = {
+    setValue: function (x) {
+      suppressEmit = true;
+      value = clamp(Number(x));
+      redraw();
+      suppressEmit = false;
+    }
+  };
+
+  function initFromJuce() {
+    var arr = window.__JUCE__ && window.__JUCE__.initialisationData &&
+      window.__JUCE__.initialisationData.varianceSuspectDefault;
+    if (arr && arr.length) {
+      var z = Number(arr[0]);
+      if (isFinite(z)) value = clamp(z);
+    }
+    redraw();
+  }
+
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', initFromJuce);
+  else
+    initFromJuce();
+
+  var dragging = false;
+  var startY = 0;
+  var startAngle = 0;
+
+  knobPuit.addEventListener('mousedown', function (e) {
+    dragging = true;
+    startY = e.clientY;
+    startAngle = valueToRotationDeg(value);
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    var dy = e.clientY - startY;
+    var currentAngle = startAngle + dy * sensitivity;
+    currentAngle = clampAngle(currentAngle);
+
+    knobCorps.style.transform = 'rotate(' + currentAngle + 'deg)';
+
+    value = angleToValue(currentAngle);
+    valeurTexte.textContent = value.toFixed(2);
+    emitToHost(value);
+
+    e.preventDefault();
+  });
+
+  document.addEventListener('mouseup', function () {
+    dragging = false;
+  });
+
+  knobPuit.addEventListener('wheel', function (e) {
+    var d = e.deltaY > 0 ? -STEP : STEP;
+    value = clamp(value + d);
+    redraw();
+    emitToHost(value);
+    e.preventDefault();
+  }, { passive: false });
+
+  redraw();
+})();
+  </script>
+</body>
+</html>

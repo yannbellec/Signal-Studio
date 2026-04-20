@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/tools/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/tools/modules/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/tools/extras/Build/cmake_install.cmake",
+		"/Users/constellation/Documents/Signal Studio/cmake-build-ss/juce_sdk/tools/extras/Build/juceaide/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
