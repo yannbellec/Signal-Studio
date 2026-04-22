@@ -21,6 +21,9 @@
 #include "GraphEngine.h"
 #include "CodeTokenisers.h"
 
+// forward declare ICAWindow to avoid include cycles in headers
+class ICAWindow;
+
 //==============================================================================
 /*
     This component lives inside our window, and this is where you should put all
@@ -117,6 +120,7 @@ private:
         ToolItem reRefTool { "RE-REF", ToolCategory::Filters };
         ToolItem map2DTool { "2D MAP", ToolCategory::Visualizers };
         ToolItem r1RejectTool { "R1 REJECT", ToolCategory::Cleaning };
+        ToolItem icaTool { "NEURICA", ToolCategory::Cleaning };
         ToolItem signalProcessorTool { "SIGNAL PROCESSOR", ToolCategory::Visualizers };
         ToolItem sensorHealthCheckTool { "SENSOR HEALTH CHECK", ToolCategory::Analyzers };
         ToolItem statssTool { "STATSS", ToolCategory::Analyzers };
@@ -761,6 +765,7 @@ private:
     juce::OwnedArray<ReRefWindow> reRefWindows;
     juce::OwnedArray<Map2DWindow> map2DWindows;
     juce::OwnedArray<R1RejectWindow> r1RejectWindows;
+    juce::OwnedArray<ICAWindow> icaWindows;
     juce::OwnedArray<PreferencesWindow> preferenceWindows;
 
     /** Bypass visuel (sans modifier Recording) pour certains tools (ex: RE-REF). (recIdx, toolIdx) -> true = bypass visuel */

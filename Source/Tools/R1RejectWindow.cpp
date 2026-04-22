@@ -357,6 +357,41 @@ static juce::Colour r1UiAccentColour(bool whiteBg, bool creamBg) noexcept
     return juce::Colour(0xff5dade2);
 }
 
+static juce::String r1CssHexRgb (juce::Colour c)
+{
+    auto h2 = [] (uint8 v) { return juce::String::toHexString ((int) v).paddedLeft ('0', 2); };
+    return "#" + h2 (c.getRed()) + h2 (c.getGreen()) + h2 (c.getBlue());
+}
+
+static int r1DetectorSectionIndexForKnob (int knobSlotIndex) noexcept
+{
+    if (knobSlotIndex < 0)
+        return 0;
+    if (knobSlotIndex >= 10)
+        return 5; // 3 knobs RANSAC: frac + corr suspect + corr reject
+    return knobSlotIndex / 2;
+}
+
+static juce::Colour r1DetectorSectionKnobColour (int sectionIndex, bool whiteBg, bool creamBg) noexcept
+{
+    switch (sectionIndex)
+    {
+        case 0: // VARIANCE
+            return whiteBg ? juce::Colour (0xffc44784) : creamBg ? juce::Colour (0xffb24e7a) : juce::Colour (0xffe862b0);
+        case 1: // FLAT SIGNAL
+            return whiteBg ? juce::Colour (0xffbf6a1d) : creamBg ? juce::Colour (0xffb06f33) : juce::Colour (0xfff19b3d);
+        case 2: // CORRELATION
+            return whiteBg ? juce::Colour (0xff1f8a9a) : creamBg ? juce::Colour (0xff357f8d) : juce::Colour (0xff35b5ca);
+        case 3: // LINE NOISE
+            return whiteBg ? juce::Colour (0xff9d8a18) : creamBg ? juce::Colour (0xff9d8740) : juce::Colour (0xffcfb84b);
+        case 4: // KURTOSIS
+            return whiteBg ? juce::Colour (0xff7357b8) : creamBg ? juce::Colour (0xff7660a8) : juce::Colour (0xff9f7be7);
+        case 5: // RANSAC
+        default:
+            return whiteBg ? juce::Colour (0xff2f8f53) : creamBg ? juce::Colour (0xff4a8a5f) : juce::Colour (0xff4fcf7a);
+    }
+}
+
 /** Rayures liste : fond clair → léger voile noir alterné ; fond sombre → voile blanc. */
 static void r1ListZebraBandColours(const juce::Colour& plotBg,
                                    bool whiteBg,
@@ -1409,51 +1444,49 @@ static void r1IdwInterpolateChannelInPlace(Recording& rec,
 
 namespace
 {
-static void setupR1DetectorToggles(std::array<juce::ToggleButton, 6>& toggles)
-{
-    static const char* const names[6] = {
-        "VARIANCE",
-        "FLAT SIGNAL",
-        "CORRELATION",
-        "LINE NOISE",
-        "KURTOSIS",
-        "RANSAC",
-    };
-    static const char* const tips[6] = {
-        "Cherche les canaux trop agités.",
-        "Cherche les canaux débranchés.",
-        "Cherche les canaux qui ne ressemblent pas à leurs voisins.",
-        "Cherche les interférences électriques.",
-        "Cherche les bruits de haute fréquence/soudains.",
-        "Prédiction spatiale avancée.",
-    };
+static constexpr std::array<const char*, 6> kDetectorToggleLabels {
+    "VARIANCE",
+    "FLAT SIGNAL",
+    "CORRELATION",
+    "LINE NOISE",
+    "KURTOSIS",
+    "RANSAC",
+};
 
-    for (int i = 0; i < 6; ++i)
-    {
-        auto& tb = toggles[(size_t)i];
-        tb.setButtonText(names[i]);
-        tb.setTooltip(tips[i]);
-        tb.setClickingTogglesState(true);
-        tb.setToggleState(false, juce::dontSendNotification);
-    }
-}
+static constexpr std::array<const char*, 6> kDetectorToggleTips {
+    "Detects overly noisy channels.",
+    "Detects flat or disconnected channels.",
+    "Detects channels poorly matching neighbors.",
+    "Detects line-power interference.",
+    "Detects sharp/high-frequency artifacts.",
+    "Advanced spatial prediction detector.",
+};
+
+static constexpr std::array<const char*, 6> kDetectorToggleEventIds {
+    "r1DetectorToggle0",
+    "r1DetectorToggle1",
+    "r1DetectorToggle2",
+    "r1DetectorToggle3",
+    "r1DetectorToggle4",
+    "r1DetectorToggle5",
+};
 
 } // namespace
 
 namespace
 {
-constexpr int kSecTitleArea = 16;
+constexpr int kSecTitleArea = 14;
 constexpr int kMiniLabH = 12;
 constexpr int kKnobTextBoxH = 15;
 constexpr int kKnobRotary = 44;
 constexpr int kKnobTotalH = kKnobRotary + kKnobTextBoxH + 3;
-constexpr int kSectionPad = 6;
-constexpr int kSectionGap = 8;
+constexpr int kSectionPad = 3;
+constexpr int kSectionGap = 3;
 /** Décalage vertical « Suspect » / « Reject » et espace avant le knob variance (Web + slider). */
 constexpr int kVarianceSusLabelLift = 3;
-constexpr int kVarianceGapLabelToKnob = 6;
+constexpr int kVarianceGapLabelToKnob = 3;
 /** Hauteur zone Web html3 (halo + valeur) ; tous les rotatifs détecteurs utilisent cette hauteur. */
-constexpr int kDetectorWebKnobH = 88;
+constexpr int kDetectorWebKnobH = 76;
 
 static int preferredHeightForVarianceBlock()
 {
@@ -1493,14 +1526,14 @@ static int preferredHeightForLineNoiseDual(bool visible)
 {
     if (!visible)
         return 0;
-    return kSectionPad + kSecTitleArea + (kMiniLabH + kDetectorWebKnobH) + 4 + (kMiniLabH + kDetectorWebKnobH) + kSectionPad + kSectionGap;
+    return kSectionPad + kSecTitleArea + kMiniLabH + kDetectorWebKnobH + kSectionPad + kSectionGap;
 }
 
 static int preferredHeightForRansacBlock(bool visible)
 {
     if (!visible)
         return 0;
-    return kSectionPad + kSecTitleArea + (kMiniLabH + kDetectorWebKnobH) + 6 + (kMiniLabH + kDetectorWebKnobH) + kSectionPad + kSectionGap;
+    return kSectionPad + kSecTitleArea + kMiniLabH + kDetectorWebKnobH + kSectionPad + kSectionGap;
 }
 
 [[nodiscard]] static juce::File resolveSignalStudioWebAsset (const char* relativePath)
@@ -1561,6 +1594,9 @@ constexpr std::array<const char*, 13> kDetectorKnobEventIds {
     "r1RansacCorrSuspectKnob",
     "r1RansacCorrRejectKnob",
 };
+constexpr const char* kLineFreqEventId = "r1LineFreqStepper";
+constexpr const char* kLineFreqEventId2 = "r1LineFreqStepper2";
+constexpr const char* kSuspectPolicyEventId = "r1SuspectPolicyChange";
 } // namespace
 
 //==============================================================================
@@ -1584,6 +1620,78 @@ public:
 private:
     DetectorParamsPanel& panel_;
     int knobSlotIndex_;
+};
+
+class R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::DetectorToggleWebBrowser final
+    : public juce::WebBrowserComponent
+{
+public:
+    DetectorToggleWebBrowser (juce::WebBrowserComponent::Options opts, ScrollContent& owner)
+        : juce::WebBrowserComponent (std::move (opts)),
+          owner_ (owner)
+    {
+    }
+
+    void pageFinishedLoading (const juce::String& url) override
+    {
+        juce::WebBrowserComponent::pageFinishedLoading (url);
+        owner_.notifyDetectorTogglesWebPageLoaded();
+    }
+
+private:
+    ScrollContent& owner_;
+};
+
+class R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::SuspectPolicyPillWebBrowser final
+    : public juce::WebBrowserComponent
+{
+public:
+    SuspectPolicyPillWebBrowser (juce::WebBrowserComponent::Options opts, ScrollContent& owner)
+        : juce::WebBrowserComponent (std::move (opts)),
+          owner_ (owner)
+    {
+    }
+
+    void pageFinishedLoading (const juce::String& url) override
+    {
+        juce::WebBrowserComponent::pageFinishedLoading (url);
+        owner_.notifySuspectPolicyWebPageLoaded();
+    }
+
+private:
+    ScrollContent& owner_;
+};
+
+class R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::LineFreqWebBrowser final
+    : public juce::WebBrowserComponent
+{
+public:
+    LineFreqWebBrowser (juce::WebBrowserComponent::Options opts, DetectorParamsPanel& panel)
+        : juce::WebBrowserComponent (std::move (opts)), panel_ (panel) {}
+
+    void pageFinishedLoading (const juce::String& url) override
+    {
+        juce::WebBrowserComponent::pageFinishedLoading (url);
+        panel_.notifyLineFreqWebPageLoaded();
+    }
+private:
+    DetectorParamsPanel& panel_;
+};
+
+class R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::LineFreqWebBrowser2 final
+    : public juce::WebBrowserComponent
+{
+public:
+    LineFreqWebBrowser2 (juce::WebBrowserComponent::Options opts, DetectorParamsPanel& panel)
+        : juce::WebBrowserComponent (std::move (opts)), panel_ (panel) {}
+
+    void pageFinishedLoading (const juce::String& url) override
+    {
+        juce::WebBrowserComponent::pageFinishedLoading (url);
+        panel_.notifyLineFreqWebPageLoaded2();
+    }
+private:
+    DetectorParamsPanel& panel_;
 };
 
 juce::Slider* R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::sliderForKnobIndex (int knobSlotIndex) noexcept
@@ -1704,6 +1812,102 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::cre
     return std::make_unique<DetectorWebKnobBrowser> (std::move (opts), *this, knobSlotIndex);
 }
 
+std::unique_ptr<juce::WebBrowserComponent>
+R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::createLineFreqWebBrowser()
+{
+    juce::WebBrowserComponent::Options opts;
+#if JUCE_WINDOWS && JUCE_USE_WIN_WEBVIEW2
+    opts = opts.withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
+               .withWinWebView2Options (
+                   juce::WebBrowserComponent::Options::WinWebView2{}.withBackgroundColour (juce::Colours::transparentWhite));
+#endif
+
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour base = r1DetectorSectionKnobColour (3, white, cream);
+    const juce::String cTop = r1CssHexRgb (base.brighter (0.18f));
+    const juce::String cMid = r1CssHexRgb (base);
+    const juce::String cBot = r1CssHexRgb (base.darker (0.24f));
+
+    const juce::Identifier eventId (kLineFreqEventId);
+    opts = opts
+               .withAppleWkWebViewOptions (
+                   juce::WebBrowserComponent::Options::AppleWkWebView{}.withAllowAccessToEnclosingDirectory (true))
+               .withUserScript (
+                   "(function(){var t='transparent',c='rgba(0,0,0,0)';"
+                   "document.documentElement.style.background=t;"
+                   "document.documentElement.style.backgroundColor=c;"
+                   "if(document.body){document.body.style.background=t;document.body.style.backgroundColor=c;}"
+                   "document.documentElement.style.overflow='hidden';"
+                   "if(document.body){document.body.style.overflow='hidden';}"
+                   "})();")
+               .withNativeIntegrationEnabled (true)
+               .withInitialisationData ("r1LineFreqDefault", lineFreqSlider_.getValue())
+               .withInitialisationData ("r1LineFreqEvent", juce::String (kLineFreqEventId))
+               .withInitialisationData ("r1LineFreqAccentTop", cTop)
+               .withInitialisationData ("r1LineFreqAccentMid", cMid)
+               .withInitialisationData ("r1LineFreqAccentBot", cBot)
+               .withEventListener (
+                   eventId,
+                   [this] (const juce::var& payload)
+                   {
+                       const float v = extractR1KnobFloatPayload (payload);
+                       if (!std::isfinite (v))
+                           return;
+                       lineFreqSlider_.setValue (v >= 0.5 ? 1.0 : 0.0, juce::sendNotificationSync);
+                   });
+    return std::make_unique<LineFreqWebBrowser> (std::move (opts), *this);
+}
+
+std::unique_ptr<juce::WebBrowserComponent>
+R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::createLineFreqWebBrowser2()
+{
+    juce::WebBrowserComponent::Options opts;
+#if JUCE_WINDOWS && JUCE_USE_WIN_WEBVIEW2
+    opts = opts.withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
+               .withWinWebView2Options (
+                   juce::WebBrowserComponent::Options::WinWebView2{}.withBackgroundColour (juce::Colours::transparentWhite));
+#endif
+
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour base = r1DetectorSectionKnobColour (3, white, cream);
+    const juce::String cTop = r1CssHexRgb (base.brighter (0.18f));
+    const juce::String cMid = r1CssHexRgb (base);
+    const juce::String cBot = r1CssHexRgb (base.darker (0.24f));
+
+    const juce::Identifier eventId (kLineFreqEventId2);
+    opts = opts
+               .withAppleWkWebViewOptions (
+                   juce::WebBrowserComponent::Options::AppleWkWebView{}.withAllowAccessToEnclosingDirectory (true))
+               .withUserScript (
+                   "(function(){var t='transparent',c='rgba(0,0,0,0)';"
+                   "document.documentElement.style.background=t;"
+                   "document.documentElement.style.backgroundColor=c;"
+                   "if(document.body){document.body.style.background=t;document.body.style.backgroundColor=c;}"
+                   "document.documentElement.style.overflow='hidden';"
+                   "if(document.body){document.body.style.overflow='hidden';}"
+                   "})();")
+               .withNativeIntegrationEnabled (true)
+               .withInitialisationData ("r1LineFreqDefault", lineFreqSlider2_.getValue())
+               .withInitialisationData ("r1LineFreqEvent", juce::String (kLineFreqEventId2))
+               .withInitialisationData ("r1LineFreqAccentTop", cTop)
+               .withInitialisationData ("r1LineFreqAccentMid", cMid)
+               .withInitialisationData ("r1LineFreqAccentBot", cBot)
+               .withEventListener (
+                   eventId,
+                   [this] (const juce::var& payload)
+                   {
+                       const float v = extractR1KnobFloatPayload (payload);
+                       if (!std::isfinite (v))
+                           return;
+                       lineFreqSlider2_.setValue (v >= 0.5 ? 1.0 : 0.0, juce::sendNotificationSync);
+                   });
+    return std::make_unique<LineFreqWebBrowser2> (std::move (opts), *this);
+}
+
 //==============================================================================
 void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::wireDualSliderPair(juce::Slider& sus,
                                                                                                       juce::Slider& rej,
@@ -1764,80 +1968,92 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::Det
     varianceSusLabel_.setJustificationType(juce::Justification::centred);
     varianceSusLabel_.setFont(varianceRowLab);
     styleDetectorParamKnob(varianceSusSlider_, 1.0, 10.0, 0.05, 5.5, 2);
-    varianceSusSlider_.setTooltip("Variance |Z| suspect : orange si |Z| dépasse ce seuil (encore sous le rejet).");
+    varianceSusSlider_.setTooltip("Variance |Z| suspect threshold.");
 
     varianceRejLabel_.setText("Reject", juce::dontSendNotification);
     varianceRejLabel_.setJustificationType(juce::Justification::centred);
     varianceRejLabel_.setFont(varianceRowLab);
     styleDetectorParamKnob(varianceRejSlider_, 1.0, 10.0, 0.05, 6.5, 2);
-    varianceRejSlider_.setTooltip("Variance |Z| reject : rouge si |Z| dépasse ce seuil (les deux côtés).");
+    varianceRejSlider_.setTooltip("Variance |Z| reject threshold.");
 
     flatSusLabel_.setText("Suspect", juce::dontSendNotification);
     flatSusLabel_.setJustificationType(juce::Justification::centred);
     flatSusLabel_.setFont(smallLab);
     styleDetectorParamKnob(flatSusSlider_, 1.0, 10.0, 1.0, 3.0, 0);
-    flatSusSlider_.setTooltip("Durée minimale plate (s), seuil suspect.");
+    flatSusSlider_.setTooltip("Minimum flat duration (s), suspect threshold.");
     flatRejLabel_.setText("Reject", juce::dontSendNotification);
     flatRejLabel_.setJustificationType(juce::Justification::centred);
     flatRejLabel_.setFont(smallLab);
     styleDetectorParamKnob(flatRejSlider_, 1.0, 10.0, 1.0, 5.0, 0);
-    flatRejSlider_.setTooltip("Durée minimale plate (s), seuil rejet.");
+    flatRejSlider_.setTooltip("Minimum flat duration (s), reject threshold.");
 
     corrSusLabel_.setText("Suspect", juce::dontSendNotification);
     corrSusLabel_.setJustificationType(juce::Justification::centred);
     corrSusLabel_.setFont(smallLab);
     styleDetectorParamKnob(corrSusSlider_, 0.10, 0.80, 0.01, 0.55, 2);
-    corrSusSlider_.setTooltip("Corrélation : r moyen minimal (suspect).");
+    corrSusSlider_.setTooltip("Correlation: minimum mean r (suspect).");
     corrRejLabel_.setText("Reject", juce::dontSendNotification);
     corrRejLabel_.setJustificationType(juce::Justification::centred);
     corrRejLabel_.setFont(smallLab);
     styleDetectorParamKnob(corrRejSlider_, 0.10, 0.80, 0.01, 0.40, 2);
-    corrRejSlider_.setTooltip("Corrélation : r moyen minimal (reject).");
+    corrRejSlider_.setTooltip("Correlation: minimum mean r (reject).");
 
     lineSusLabel_.setText("Suspect", juce::dontSendNotification);
     lineSusLabel_.setJustificationType(juce::Justification::centred);
     lineSusLabel_.setFont(smallLab);
     styleDetectorParamKnob(lineSusSlider_, 1.0, 20.0, 0.1, 6.0, 1);
-    lineSusSlider_.setTooltip("Ligne secteur — SNR max suspect.");
+    lineSusSlider_.setTooltip("Line noise: max SNR for suspect.");
     lineRejLabel_.setText("Reject", juce::dontSendNotification);
     lineRejLabel_.setJustificationType(juce::Justification::centred);
     lineRejLabel_.setFont(smallLab);
     styleDetectorParamKnob(lineRejSlider_, 1.0, 20.0, 0.1, 10.0, 1);
-    lineRejSlider_.setTooltip("Ligne secteur — SNR max reject.");
+    lineRejSlider_.setTooltip("Line noise: max SNR for reject.");
 
-    lineFreqCombo_.addItem("50 Hz", 1);
-    lineFreqCombo_.addItem("60 Hz", 2);
-    lineFreqCombo_.setSelectedId(1, juce::dontSendNotification);
-    lineFreqCombo_.setTooltip("Fréquence secteur pour le détecteur ligne.");
-    lineFreqCombo_.setScrollWheelEnabled(false);
+    lineFreqSlider_.setSliderStyle(juce::Slider::LinearVertical);
+    lineFreqSlider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+    lineFreqSlider_.setRange(0.0, 1.0, 1.0); // 0 = 50 Hz, 1 = 60 Hz
+    lineFreqSlider_.setValue(0.0, juce::dontSendNotification);
+    lineFreqSlider_.setScrollWheelEnabled(false);
+    lineFreqSlider_.setMouseDragSensitivity(160);
+    lineFreqSlider_.setTooltip("Line-noise frequency selector: 50 Hz / 60 Hz.");
+    lineFreqSlider_.setVisible(false);
+
+    lineFreqSlider2_.setSliderStyle(juce::Slider::LinearVertical);
+    lineFreqSlider2_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+    lineFreqSlider2_.setRange(0.0, 1.0, 1.0); // 0 = 50 Hz, 1 = 60 Hz
+    lineFreqSlider2_.setValue(0.0, juce::dontSendNotification);
+    lineFreqSlider2_.setScrollWheelEnabled(false);
+    lineFreqSlider2_.setMouseDragSensitivity(160);
+    lineFreqSlider2_.setTooltip("Line-noise frequency selector: 50 Hz / 60 Hz.");
+    lineFreqSlider2_.setVisible(false);
 
     kurtSusLabel_.setText("Suspect", juce::dontSendNotification);
     kurtSusLabel_.setJustificationType(juce::Justification::centred);
     kurtSusLabel_.setFont(smallLab);
     styleDetectorParamKnob(kurtSusSlider_, 1.0, 10.0, 0.1, 3.0, 1);
-    kurtSusSlider_.setTooltip("Kurtosis Z suspect.");
+    kurtSusSlider_.setTooltip("Kurtosis Z suspect threshold.");
     kurtRejLabel_.setText("Reject", juce::dontSendNotification);
     kurtRejLabel_.setJustificationType(juce::Justification::centred);
     kurtRejLabel_.setFont(smallLab);
     styleDetectorParamKnob(kurtRejSlider_, 1.0, 10.0, 0.1, 5.0, 1);
-    kurtRejSlider_.setTooltip("Kurtosis Z reject.");
+    kurtRejSlider_.setTooltip("Kurtosis Z reject threshold.");
 
     ransacFracLabel_.setText("Fraction", juce::dontSendNotification);
     ransacFracLabel_.setJustificationType(juce::Justification::centredLeft);
     ransacFracLabel_.setFont(smallLab);
     styleDetectorParamKnob(ransacFracSlider_, 0.05, 0.50, 0.01, 0.25, 2);
-    ransacFracSlider_.setTooltip("RANSAC : fraction d'échantillonnage.");
+    ransacFracSlider_.setTooltip("RANSAC sampling fraction.");
 
     ransacCorrSusLabel_.setText("Suspect", juce::dontSendNotification);
     ransacCorrSusLabel_.setJustificationType(juce::Justification::centred);
     ransacCorrSusLabel_.setFont(smallLab);
     styleDetectorParamKnob(ransacCorrSusSlider_, 0.50, 0.95, 0.01, 0.82, 2);
-    ransacCorrSusSlider_.setTooltip("RANSAC : corrélation minimale (suspect).");
+    ransacCorrSusSlider_.setTooltip("RANSAC minimum correlation (suspect).");
     ransacCorrRejLabel_.setText("Reject", juce::dontSendNotification);
     ransacCorrRejLabel_.setJustificationType(juce::Justification::centred);
     ransacCorrRejLabel_.setFont(smallLab);
     styleDetectorParamKnob(ransacCorrRejSlider_, 0.50, 0.95, 0.01, 0.75, 2);
-    ransacCorrRejSlider_.setTooltip("RANSAC : corrélation minimale (reject).");
+    ransacCorrRejSlider_.setTooltip("RANSAC minimum correlation (reject).");
 
     addAndMakeVisible(varianceSusLabel_);
     addAndMakeVisible(varianceSusSlider_);
@@ -1855,7 +2071,8 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::Det
     addAndMakeVisible(lineSusSlider_);
     addAndMakeVisible(lineRejLabel_);
     addAndMakeVisible(lineRejSlider_);
-    addAndMakeVisible(lineFreqCombo_);
+    addAndMakeVisible(lineFreqSlider_);
+    addAndMakeVisible(lineFreqSlider2_);
     addAndMakeVisible(kurtSusLabel_);
     addAndMakeVisible(kurtSusSlider_);
     addAndMakeVisible(kurtRejLabel_);
@@ -1874,8 +2091,28 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::Det
     wireDualSliderPair(kurtSusSlider_, kurtRejSlider_, true, 4);
     wireDualSliderPair(ransacCorrSusSlider_, ransacCorrRejSlider_, false, 5);
 
-    lineFreqCombo_.onChange = [this]()
+    lineFreqSlider_.onValueChange = [this]()
     {
+        syncLineFreqWebFromSlider();
+        // Persist
+        if (auto* w = findParentComponentOfClass<R1RejectWindow>())
+        {
+            Recording* rec = w->getRecording();
+            if (rec != nullptr) rec->r1State.lineFreq = lineFreqSlider_.getValue();
+        }
+        if (column_.getDetectorToggle(3))
+            column_.owner_.runR1DetectorPasses();
+    };
+
+    lineFreqSlider2_.onValueChange = [this]()
+    {
+        syncLineFreqWebFromSlider2();
+        // Persist
+        if (auto* w = findParentComponentOfClass<R1RejectWindow>())
+        {
+            Recording* rec = w->getRecording();
+            if (rec != nullptr) rec->r1State.lineFreq = lineFreqSlider2_.getValue();
+        }
         if (column_.getDetectorToggle(3))
             column_.owner_.runR1DetectorPasses();
     };
@@ -1904,11 +2141,28 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::Det
         s->addListener (this);
     }
 
+    lineFreqSlider_.setVisible(false);
+    lineFreqSlider2_.setVisible(false);
+
     for (int i = 0; i < detectorKnobSlotCount; ++i)
     {
         detectorKnobBrowsers_[(size_t) i] = createDetectorWebKnobBrowser (i);
         detectorKnobBrowsers_[(size_t) i]->setOpaque (false);
         addAndMakeVisible (detectorKnobBrowsers_[(size_t) i].get());
+    }
+
+    lineFreqWebBrowser_ = createLineFreqWebBrowser();
+    if (lineFreqWebBrowser_ != nullptr)
+    {
+        lineFreqWebBrowser_->setOpaque (false);
+        addAndMakeVisible (lineFreqWebBrowser_.get());
+    }
+
+    lineFreqWebBrowser2_ = createLineFreqWebBrowser2();
+    if (lineFreqWebBrowser2_ != nullptr)
+    {
+        lineFreqWebBrowser2_->setOpaque (false);
+        addAndMakeVisible (lineFreqWebBrowser2_.get());
     }
 
     const juce::File knobHtml = resolveSignalStudioWebAsset ("Assets/web/knobs/html3/knob.html");
@@ -1919,6 +2173,12 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::Det
             if (browser != nullptr)
                 browser->goToURL (url);
     }
+
+    const juce::File lineFreqHtml = resolveSignalStudioWebAsset ("Assets/web/linefreq/html1/slider.html");
+    if (lineFreqWebBrowser_ != nullptr && lineFreqHtml.existsAsFile())
+        lineFreqWebBrowser_->goToURL (juce::URL (lineFreqHtml).toString (true));
+    if (lineFreqWebBrowser2_ != nullptr && lineFreqHtml.existsAsFile())
+        lineFreqWebBrowser2_->goToURL (juce::URL (lineFreqHtml).toString (true));
 
     updateInteractivity();
 }
@@ -1942,11 +2202,71 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::~De
 
     for (auto& b : detectorKnobBrowsers_)
         b.reset();
+    lineFreqWebBrowser_.reset();
+    lineFreqWebBrowser2_.reset();
 }
 
 void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::notifyDetectorKnobWebPageLoaded (int knobSlotIndex)
 {
     syncKnobWebFromSliderIndex (knobSlotIndex);
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::notifyLineFreqWebPageLoaded()
+{
+    syncLineFreqWebFromSlider();
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::notifyLineFreqWebPageLoaded2()
+{
+    syncLineFreqWebFromSlider2();
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::syncLineFreqWebFromSlider()
+{
+    if (lineFreqWebBrowser_ == nullptr)
+        return;
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour base = r1DetectorSectionKnobColour (3, white, cream);
+    const juce::String cTop = r1CssHexRgb (base.brighter (0.18f));
+    const juce::String cMid = r1CssHexRgb (base);
+    const juce::String cBot = r1CssHexRgb (base.darker (0.24f));
+    const juce::String js =
+        "(function(){"
+        "var e=document.documentElement;"
+        "if(e&&e.style){"
+        "e.style.setProperty('--accent-top','" + cTop + "');"
+        "e.style.setProperty('--accent-mid','" + cMid + "');"
+        "e.style.setProperty('--accent-bot','" + cBot + "');"
+        "}"
+        "if(window.__r1LineFreq&&window.__r1LineFreq.setValue) window.__r1LineFreq.setValue(" + juce::String (lineFreqSlider_.getValue(), 6) + ");"
+        "})();";
+    lineFreqWebBrowser_->evaluateJavascript (js, nullptr);
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::syncLineFreqWebFromSlider2()
+{
+    if (lineFreqWebBrowser2_ == nullptr)
+        return;
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour base = r1DetectorSectionKnobColour (3, white, cream);
+    const juce::String cTop = r1CssHexRgb (base.brighter (0.18f));
+    const juce::String cMid = r1CssHexRgb (base);
+    const juce::String cBot = r1CssHexRgb (base.darker (0.24f));
+    const juce::String js =
+        "(function(){"
+        "var e=document.documentElement;"
+        "if(e&&e.style){"
+        "e.style.setProperty('--accent-top','" + cTop + "');"
+        "e.style.setProperty('--accent-mid','" + cMid + "');"
+        "e.style.setProperty('--accent-bot','" + cBot + "');"
+        "}"
+        "if(window.__r1LineFreq&&window.__r1LineFreq.setValue) window.__r1LineFreq.setValue(" + juce::String (lineFreqSlider2_.getValue(), 6) + ");"
+        "})();";
+    lineFreqWebBrowser2_->evaluateJavascript (js, nullptr);
 }
 
 void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::syncKnobWebFromSliderIndex (int knobSlotIndex)
@@ -1962,10 +2282,26 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
     if (slider == nullptr)
         return;
 
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour base = r1DetectorSectionKnobColour (r1DetectorSectionIndexForKnob (knobSlotIndex), white, cream);
+    const juce::String cTop = r1CssHexRgb (base.brighter (0.18f));
+    const juce::String cMid = r1CssHexRgb (base);
+    const juce::String cBot = r1CssHexRgb (base.darker (0.24f));
+
     const double v = slider->getValue();
     const juce::String js =
-        "(function(){ if(window.__r1Knob&&window.__r1Knob.setValue) window.__r1Knob.setValue("
-        + juce::String (v, 12) + "); })();";
+        "(function(){"
+        "var e=document.documentElement;"
+        "if(e&&e.style){"
+        "e.style.setProperty('--knob-coeur-haut','" + cTop + "');"
+        "e.style.setProperty('--knob-coeur-base','" + cMid + "');"
+        "e.style.setProperty('--knob-coeur-bas','" + cBot + "');"
+        "e.style.setProperty('--knob-curseur','" + cTop + "');"
+        "}"
+        "if(window.__r1Knob&&window.__r1Knob.setValue) window.__r1Knob.setValue(" + juce::String (v, 12) + ");"
+        "})();";
 
     browser->evaluateJavascript (js, nullptr);
 }
@@ -1975,35 +2311,56 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
     const int ix = knobIndexForSlider (slider);
     if (ix >= 0)
         syncKnobWebFromSliderIndex (ix);
+
+    // Persist slider values into Recording::r1State when available
+    if (auto* w = findParentComponentOfClass<R1RejectWindow>())
+    {
+        Recording* rec = w->getRecording();
+        if (rec != nullptr)
+        {
+            if (slider == &varianceSusSlider_) rec->r1State.varianceSus = slider->getValue();
+            else if (slider == &varianceRejSlider_) rec->r1State.varianceRej = slider->getValue();
+            else if (slider == &flatSusSlider_) rec->r1State.flatSus = slider->getValue();
+            else if (slider == &flatRejSlider_) rec->r1State.flatRej = slider->getValue();
+            else if (slider == &corrSusSlider_) rec->r1State.corrSus = slider->getValue();
+            else if (slider == &corrRejSlider_) rec->r1State.corrRej = slider->getValue();
+            else if (slider == &lineSusSlider_) rec->r1State.lineSus = slider->getValue();
+            else if (slider == &lineRejSlider_) rec->r1State.lineRej = slider->getValue();
+            else if (slider == &kurtSusSlider_) rec->r1State.kurtSus = slider->getValue();
+            else if (slider == &kurtRejSlider_) rec->r1State.kurtRej = slider->getValue();
+            else if (slider == &ransacFracSlider_) rec->r1State.ransacFrac = slider->getValue();
+            else if (slider == &ransacCorrSusSlider_) rec->r1State.ransacCorrSus = slider->getValue();
+            else if (slider == &ransacCorrRejSlider_) rec->r1State.ransacCorrRej = slider->getValue();
+
+            // If a detector currently active, re-run passes
+            column_.owner_.runR1DetectorPasses();
+        }
+    }
 }
 
 void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::paint(juce::Graphics& g)
 {
     static const char* const sectionTitles[6] = {
         "Variance |Z|",
-        "Signal plat",
+        "Flat Signal",
         "Correlation",
-        "Ligne secteur",
+        "Line Noise",
         "Kurtosis",
-        "RANSAC spatial",
+        "Spatial RANSAC",
     };
     const auto pv = column_.owner_.getVisualPreset();
     const bool cream = (pv == ContentComponent::VisualPreset::Cream);
     const bool white = (pv == ContentComponent::VisualPreset::White);
     const juce::Colour txt = white ? juce::Colour(0xff202020) : cream ? juce::Colour(0xff3d3833) : juce::Colour(0xffeaeaea);
-    const float fillA = white ? 0.045f : cream ? 0.08f : 0.11f;
-    const float lineA = white ? 0.12f : cream ? 0.16f : 0.22f;
+    const float fillA = white ? 0.035f : cream ? 0.06f : 0.08f;
 
     for (int i = 0; i < 6; ++i)
     {
         const auto br = sectionBounds_[(size_t)i];
         if (br.getHeight() < 4)
             continue;
-        auto box = br.toFloat();
         g.setColour(txt.withAlpha(fillA));
-        g.fillRoundedRectangle(box, 7.0f);
-        g.setColour(txt.withAlpha(lineA));
-        g.drawRoundedRectangle(box, 7.0f, 1.0f);
+        g.fillRect(br);
 
         auto titleArea = br.withHeight(kSecTitleArea).reduced(8, 3);
         g.setColour(txt.withAlpha(0.88f));
@@ -2023,80 +2380,114 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
     int y = r.getY();
     const int w = r.getWidth();
     constexpr int colGap = 6;
-    const int innerPad = 6;
-    const int colW = juce::jmax(24, (w - colGap - innerPad * 2) / 2);
+    const int innerPad = kSectionGap;
+    const int boxGap = kSectionGap;
+    const int dualNominalW = juce::jmax(44, (w - boxGap) / 2);
+    const int dualUsedW = dualNominalW * 2 + boxGap;
+    const int dualLeftInset = juce::jmax(0, (w - dualUsedW) / 2);
+    const int dualBoxW = dualNominalW;
 
-    auto layoutDualBlock = [&](int secIdx,
-                               juce::Label& l1,
-                               juce::Slider& s1,
-                               int webKnob1,
-                               juce::Label& l2,
-                               juce::Slider& s2,
-                               int webKnob2)
+    auto layoutDualBlockInBox = [&](int secIdx,
+                                    int boxX,
+                                    int boxW,
+                                    int topY,
+                                    juce::Label& l1,
+                                    juce::Slider& s1,
+                                    int webKnob1,
+                                    juce::Label& l2,
+                                    juce::Slider& s2,
+                                    int webKnob2)
     {
-        const int top = y;
-        y += kSectionPad + kSecTitleArea;
-        const int lx = x + innerPad;
-        l1.setBounds(lx, y, colW, kMiniLabH);
-        l2.setBounds(lx + colW + colGap, y, colW, kMiniLabH);
-        y += kMiniLabH;
+        int yy = topY + kSectionPad + kSecTitleArea;
+        const int lx = boxX + innerPad;
+        const int contentW = juce::jmax(28, boxW - innerPad * 2);
+        const int localColW = juce::jmax(24, (contentW - colGap) / 2);
+        l1.setBounds(lx, yy, localColW, kMiniLabH);
+        l2.setBounds(lx + localColW + colGap, yy, localColW, kMiniLabH);
+        yy += kMiniLabH;
         if (webKnob1 >= 0 && webKnob1 < detectorKnobSlotCount && detectorKnobBrowsers_[(size_t) webKnob1] != nullptr)
-            detectorKnobBrowsers_[(size_t) webKnob1]->setBounds(lx, y, colW, kDetectorWebKnobH);
+            detectorKnobBrowsers_[(size_t) webKnob1]->setBounds(lx, yy, localColW, kDetectorWebKnobH);
         if (webKnob2 >= 0 && webKnob2 < detectorKnobSlotCount && detectorKnobBrowsers_[(size_t) webKnob2] != nullptr)
-            detectorKnobBrowsers_[(size_t) webKnob2]->setBounds(lx + colW + colGap, y, colW, kDetectorWebKnobH);
-        s1.setBounds(lx, y, colW, kDetectorWebKnobH);
-        s2.setBounds(lx + colW + colGap, y, colW, kDetectorWebKnobH);
-        y += kDetectorWebKnobH + kSectionPad;
-        sectionBounds_[(size_t)secIdx] = { x, top, w, y - top };
-        y += kSectionGap;
+            detectorKnobBrowsers_[(size_t) webKnob2]->setBounds(lx + localColW + colGap, yy, localColW, kDetectorWebKnobH);
+        s1.setBounds(lx, yy, localColW, kDetectorWebKnobH);
+        s2.setBounds(lx + localColW + colGap, yy, localColW, kDetectorWebKnobH);
+        yy += kDetectorWebKnobH + kSectionPad;
+        sectionBounds_[(size_t) secIdx] = { boxX, topY, boxW, yy - topY };
+        return yy;
     };
 
     {
-        const int secIdx = 0;
-        const int top = y;
-        y += kSectionPad + kSecTitleArea;
-        const int lx = x + innerPad;
-        const int labY = y - kVarianceSusLabelLift;
-        varianceSusLabel_.setBounds (lx, labY, colW, kMiniLabH);
-        varianceRejLabel_.setBounds (lx + colW + colGap, labY, colW, kMiniLabH);
+        // Row 1: sections with only two knobs, side by side.
+        const int rowTop = y;
+        const int leftX = x + dualLeftInset;
+        const int rightX = leftX + dualBoxW + boxGap;
+
+        const int secIdx = 0; // variance (special vertical offset kept)
+        int yVar = rowTop + kSectionPad + kSecTitleArea;
+        const int lx = leftX + innerPad;
+        const int contentW = juce::jmax(28, dualBoxW - innerPad * 2);
+        const int localColW = juce::jmax(24, (contentW - colGap) / 2);
+        const int labY = yVar - kVarianceSusLabelLift;
+        varianceSusLabel_.setBounds (lx, labY, localColW, kMiniLabH);
+        varianceRejLabel_.setBounds (lx + localColW + colGap, labY, localColW, kMiniLabH);
         const int knobY = labY + kMiniLabH + kVarianceGapLabelToKnob;
         const int knobRowH = kDetectorWebKnobH;
         if (detectorKnobBrowsers_[0] != nullptr)
-            detectorKnobBrowsers_[0]->setBounds (lx, knobY, colW, kDetectorWebKnobH);
+            detectorKnobBrowsers_[0]->setBounds (lx, knobY, localColW, kDetectorWebKnobH);
         if (detectorKnobBrowsers_[1] != nullptr)
-            detectorKnobBrowsers_[1]->setBounds (lx + colW + colGap, knobY, colW, kDetectorWebKnobH);
-        varianceSusSlider_.setBounds (lx, knobY, colW, kDetectorWebKnobH);
-        varianceRejSlider_.setBounds (lx + colW + colGap, knobY, colW, kDetectorWebKnobH);
-        y = knobY + knobRowH + kSectionPad;
-        sectionBounds_[(size_t) secIdx] = { x, top, w, y - top };
-        y += kSectionGap;
+            detectorKnobBrowsers_[1]->setBounds (lx + localColW + colGap, knobY, localColW, kDetectorWebKnobH);
+        varianceSusSlider_.setBounds (lx, knobY, localColW, kDetectorWebKnobH);
+        varianceRejSlider_.setBounds (lx + localColW + colGap, knobY, localColW, kDetectorWebKnobH);
+        yVar = knobY + knobRowH + kSectionPad;
+        sectionBounds_[(size_t) secIdx] = { leftX, rowTop, dualBoxW, yVar - rowTop };
+
+        const int yFlat = layoutDualBlockInBox(1, rightX, dualBoxW, rowTop, flatSusLabel_, flatSusSlider_, 2, flatRejLabel_, flatRejSlider_, 3);
+        y = juce::jmax(yVar, yFlat) + kSectionGap;
     }
-    layoutDualBlock(1, flatSusLabel_, flatSusSlider_, 2, flatRejLabel_, flatRejSlider_, 3);
-    layoutDualBlock(2, corrSusLabel_, corrSusSlider_, 4, corrRejLabel_, corrRejSlider_, 5);
+
+    {
+        // Row 2: correlation + kurtosis side by side.
+        const int rowTop = y;
+        const int leftX = x + dualLeftInset;
+        const int rightX = leftX + dualBoxW + boxGap;
+        const int yCorr = layoutDualBlockInBox(2, leftX, dualBoxW, rowTop, corrSusLabel_, corrSusSlider_, 4, corrRejLabel_, corrRejSlider_, 5);
+        const int yKurt = layoutDualBlockInBox(4, rightX, dualBoxW, rowTop, kurtSusLabel_, kurtSusSlider_, 8, kurtRejLabel_, kurtRejSlider_, 9);
+        y = juce::jmax(yCorr, yKurt) + kSectionGap;
+    }
 
     {
         const int secIdx = 3;
         const int top = y;
         y += kSectionPad + kSecTitleArea;
         const int lx = x + innerPad;
-        lineSusLabel_.setBounds(lx, y, colW, kMiniLabH);
+        const int usableW = w - innerPad * 2;
+        const int freqW = 48;
+        const int freqH = juce::jmin(44, juce::jmax(32, kDetectorWebKnobH - 20));
+        const int freqY = y + (kDetectorWebKnobH - freqH) / 2;
+        const int totalFreqW = freqW * 2 + colGap; // Space for both sliders
+        const int knobBandW = juce::jmax(56, usableW - totalFreqW - colGap);
+        const int knobColW = juce::jmax(24, (knobBandW - colGap) / 2);
+        lineSusLabel_.setBounds(lx, y, knobColW, kMiniLabH);
+        lineRejLabel_.setBounds(lx + knobColW + colGap, y, knobColW, kMiniLabH);
         y += kMiniLabH;
         if (detectorKnobBrowsers_[6] != nullptr)
-            detectorKnobBrowsers_[6]->setBounds(lx, y, colW, kDetectorWebKnobH);
-        lineSusSlider_.setBounds(lx, y, colW, kDetectorWebKnobH);
-        lineFreqCombo_.setBounds(lx + colW + colGap, y + (kDetectorWebKnobH - 22) / 2, colW, 22);
-        y += kDetectorWebKnobH + 4;
-        lineRejLabel_.setBounds(lx, y, w - innerPad * 2, kMiniLabH);
-        y += kMiniLabH;
+            detectorKnobBrowsers_[6]->setBounds(lx, y, knobColW, kDetectorWebKnobH);
+        lineSusSlider_.setBounds(lx, y, knobColW, kDetectorWebKnobH);
         if (detectorKnobBrowsers_[7] != nullptr)
-            detectorKnobBrowsers_[7]->setBounds(lx, y, w - innerPad * 2, kDetectorWebKnobH);
-        lineRejSlider_.setBounds(lx, y, w - innerPad * 2, kDetectorWebKnobH);
+            detectorKnobBrowsers_[7]->setBounds(lx + knobColW + colGap, y, knobColW, kDetectorWebKnobH);
+        lineRejSlider_.setBounds(lx + knobColW + colGap, y, knobColW, kDetectorWebKnobH);
+        const auto freqBounds1 = juce::Rectangle<int> (lx + knobBandW + colGap, freqY, freqW, freqH);
+        const auto freqBounds2 = juce::Rectangle<int> (lx + knobBandW + colGap + freqW + colGap, freqY, freqW, freqH);
+        lineFreqSlider_.setBounds (freqBounds1);
+        lineFreqSlider2_.setBounds (freqBounds2);
+        if (lineFreqWebBrowser_ != nullptr)
+            lineFreqWebBrowser_->setBounds (freqBounds1);
+        if (lineFreqWebBrowser2_ != nullptr)
+            lineFreqWebBrowser2_->setBounds (freqBounds2);
         y += kDetectorWebKnobH + kSectionPad;
         sectionBounds_[(size_t)secIdx] = { x, top, w, y - top };
         y += kSectionGap;
     }
-
-    layoutDualBlock(4, kurtSusLabel_, kurtSusSlider_, 8, kurtRejLabel_, kurtRejSlider_, 9);
 
     {
         const int secIdx = 5;
@@ -2104,23 +2495,20 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
         y += kSectionPad + kSecTitleArea;
         const int lx = x + innerPad;
         const int usableW = w - innerPad * 2;
-        const int fracKnobW = juce::jmin(usableW, 118);
-        ransacFracLabel_.setBounds(lx, y, usableW, kMiniLabH);
+        const int col3W = juce::jmax(24, (usableW - colGap * 2) / 3);
+        ransacFracLabel_.setBounds(lx, y, col3W, kMiniLabH);
+        ransacCorrSusLabel_.setBounds(lx + col3W + colGap, y, col3W, kMiniLabH);
+        ransacCorrRejLabel_.setBounds(lx + (col3W + colGap) * 2, y, col3W, kMiniLabH);
         y += kMiniLabH;
-        const int fracX = lx + (usableW - fracKnobW) / 2;
         if (detectorKnobBrowsers_[10] != nullptr)
-            detectorKnobBrowsers_[10]->setBounds(fracX, y, fracKnobW, kDetectorWebKnobH);
-        ransacFracSlider_.setBounds(fracX, y, fracKnobW, kDetectorWebKnobH);
-        y += kDetectorWebKnobH + 6;
-        ransacCorrSusLabel_.setBounds(lx, y, colW, kMiniLabH);
-        ransacCorrRejLabel_.setBounds(lx + colW + colGap, y, colW, kMiniLabH);
-        y += kMiniLabH;
+            detectorKnobBrowsers_[10]->setBounds(lx, y, col3W, kDetectorWebKnobH);
         if (detectorKnobBrowsers_[11] != nullptr)
-            detectorKnobBrowsers_[11]->setBounds(lx, y, colW, kDetectorWebKnobH);
+            detectorKnobBrowsers_[11]->setBounds(lx + col3W + colGap, y, col3W, kDetectorWebKnobH);
         if (detectorKnobBrowsers_[12] != nullptr)
-            detectorKnobBrowsers_[12]->setBounds(lx + colW + colGap, y, colW, kDetectorWebKnobH);
-        ransacCorrSusSlider_.setBounds(lx, y, colW, kDetectorWebKnobH);
-        ransacCorrRejSlider_.setBounds(lx + colW + colGap, y, colW, kDetectorWebKnobH);
+            detectorKnobBrowsers_[12]->setBounds(lx + (col3W + colGap) * 2, y, col3W, kDetectorWebKnobH);
+        ransacFracSlider_.setBounds(lx, y, col3W, kDetectorWebKnobH);
+        ransacCorrSusSlider_.setBounds(lx + col3W + colGap, y, col3W, kDetectorWebKnobH);
+        ransacCorrRejSlider_.setBounds(lx + (col3W + colGap) * 2, y, col3W, kDetectorWebKnobH);
         y += kDetectorWebKnobH + kSectionPad;
         sectionBounds_[(size_t)secIdx] = { x, top, w, y - top };
     }
@@ -2128,15 +2516,38 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
     repaint();
 }
 
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::applyState(const Recording::R1State& s)
+{
+    varianceSusSlider_.setValue(s.varianceSus, juce::dontSendNotification);
+    varianceRejSlider_.setValue(s.varianceRej, juce::dontSendNotification);
+    flatSusSlider_.setValue(s.flatSus, juce::dontSendNotification);
+    flatRejSlider_.setValue(s.flatRej, juce::dontSendNotification);
+    corrSusSlider_.setValue(s.corrSus, juce::dontSendNotification);
+    corrRejSlider_.setValue(s.corrRej, juce::dontSendNotification);
+    lineSusSlider_.setValue(s.lineSus, juce::dontSendNotification);
+    lineRejSlider_.setValue(s.lineRej, juce::dontSendNotification);
+    kurtSusSlider_.setValue(s.kurtSus, juce::dontSendNotification);
+    kurtRejSlider_.setValue(s.kurtRej, juce::dontSendNotification);
+    ransacFracSlider_.setValue(s.ransacFrac, juce::dontSendNotification);
+    ransacCorrSusSlider_.setValue(s.ransacCorrSus, juce::dontSendNotification);
+    ransacCorrRejSlider_.setValue(s.ransacCorrRej, juce::dontSendNotification);
+    lineFreqSlider_.setValue(s.lineFreq, juce::dontSendNotification);
+    lineFreqSlider2_.setValue(s.lineFreq, juce::dontSendNotification);
+
+    // Sync web knobs/linefreq to reflect these slider values immediately if webviews are ready.
+    for (int i = 0; i < detectorKnobSlotCount; ++i)
+        notifyDetectorKnobWebPageLoaded(i);
+    notifyLineFreqWebPageLoaded();
+    notifyLineFreqWebPageLoaded2();
+}
+
 int R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::getPreferredHeight() const
 {
     constexpr int pad = 8;
     int h = pad;
-    h += preferredHeightForVarianceBlock();
-    h += preferredHeightForDualBlock(true);
-    h += preferredHeightForDualBlock(true);
+    h += juce::jmax(preferredHeightForVarianceBlock(), preferredHeightForDualBlock(true)); // variance + flat (same row)
+    h += preferredHeightForDualBlock(true); // correlation + kurtosis (same row)
     h += preferredHeightForLineNoiseDual(true);
-    h += preferredHeightForDualBlock(true);
     h += preferredHeightForRansacBlock(true);
     return h;
 }
@@ -2151,6 +2562,7 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
     const juce::Colour boxBg = white ? juce::Colours::white : cream ? juce::Colour(0xfffaf6f0) : juce::Colour(0xff1a1a1a);
     const juce::Colour boxOutline = txt.withAlpha(0.22f);
 
+    const juce::Colour knobCaption = txt.withAlpha(0.62f);
     for (auto* lab : {&varianceRejLabel_,
                       &flatSusLabel_,
                       &flatRejLabel_,
@@ -2163,15 +2575,10 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
                       &ransacFracLabel_,
                       &ransacCorrSusLabel_,
                       &ransacCorrRejLabel_})
-        lab->setColour(juce::Label::textColourId, txt);
+        lab->setColour(juce::Label::textColourId, knobCaption);
 
     {
-        const juce::Colour susCaption = white
-            ? juce::Colour(0xff6a6a6a)
-            : cream
-                ? juce::Colour(0xff7a7368)
-                : boxBg.overlaidWith(juce::Colours::white.withAlpha(0.20f));
-        varianceSusLabel_.setColour(juce::Label::textColourId, susCaption);
+        varianceSusLabel_.setColour(juce::Label::textColourId, knobCaption);
     }
 
     for (auto* sld : {&varianceSusSlider_,
@@ -2198,10 +2605,10 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
         sld->setColour(juce::Slider::rotarySliderOutlineColourId, txt.withAlpha(0.28f));
     }
 
-    lineFreqCombo_.setColour(juce::ComboBox::backgroundColourId, boxBg);
-    lineFreqCombo_.setColour(juce::ComboBox::outlineColourId, boxOutline);
-    lineFreqCombo_.setColour(juce::ComboBox::textColourId, txt);
-    lineFreqCombo_.setColour(juce::ComboBox::arrowColourId, txt);
+    syncLineFreqWebFromSlider();
+
+    for (int i = 0; i < detectorKnobSlotCount; ++i)
+        syncKnobWebFromSliderIndex (i);
 
     repaint();
     updateInteractivity();
@@ -2233,7 +2640,9 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel
     lineSusSlider_.setVisible (false);
     showFull(lineRejLabel_);
     lineRejSlider_.setVisible (false);
-    showFull(lineFreqCombo_);
+    lineFreqSlider_.setVisible(false);
+    if (lineFreqWebBrowser_ != nullptr)
+        showFull(*lineFreqWebBrowser_);
     showFull(kurtSusLabel_);
     kurtSusSlider_.setVisible (false);
     showFull(kurtRejLabel_);
@@ -2292,7 +2701,7 @@ double R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPan
 
 bool R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::getLineNoiseIs50Hz() const noexcept
 {
-    return lineFreqCombo_.getSelectedId() == 1;
+    return lineFreqSlider_.getValue() < 0.5;
 }
 
 double R1RejectWindow::ContentComponent::RightElectrodeColumn::DetectorParamsPanel::getKurtosisZSuspect() const noexcept
@@ -2357,7 +2766,7 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::ScrollCon
 {
     setOpaque(false);
 
-    suspectPolicyLabel_.setText("Suspects :", juce::dontSendNotification);
+    suspectPolicyLabel_.setText("Suspects:", juce::dontSendNotification);
     suspectPolicyLabel_.setJustificationType(juce::Justification::centredLeft);
     suspectPolicyLabel_.setFont(juce::Font(juce::FontOptions(8.0f, juce::Font::plain)));
 
@@ -2366,33 +2775,127 @@ R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::ScrollCon
     suspectPolicyCombo_.addItem("Visual Inspection", 3);
     suspectPolicyCombo_.setSelectedId(1, juce::dontSendNotification);
     suspectPolicyCombo_.setTooltip(
-        "Keep : laisse les canaux orange tels quels. "
-        "Interpolate : remplace le signal des suspects par interpolation spatiale (voisins 3D), puis Good. "
-        "Visual : garde les suspects pour que vous les passiez manuellement au clic (liste/topo).");
+        "Keep: leave suspect channels unchanged. "
+        "Interpolate: replace suspect channels with 3D spatial interpolation, then mark Good. "
+        "Visual: keep suspects for manual review from list/topomap.");
     suspectPolicyCombo_.setScrollWheelEnabled(false);
     suspectPolicyCombo_.onChange = [this]()
     {
+        syncSuspectPolicyWebState();
+        // Persist suspect policy into Recording
+        if (auto* w = findParentComponentOfClass<R1RejectWindow>())
+        {
+            Recording* rec = w->getRecording();
+            if (rec != nullptr)
+                rec->r1State.suspectPolicy = juce::jlimit (0, 2, suspectPolicyCombo_.getSelectedId() - 1);
+        }
         column_.owner_.runR1DetectorPasses();
     };
 
     addAndMakeVisible(suspectPolicyLabel_);
-    addAndMakeVisible(suspectPolicyCombo_);
 
-    setupR1DetectorToggles(detectorToggles_);
-    for (auto& tb : detectorToggles_)
-        addAndMakeVisible(tb);
+    {
+        juce::WebBrowserComponent::Options popts;
+#if JUCE_WINDOWS && JUCE_USE_WIN_WEBVIEW2
+        popts = popts.withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
+                   .withWinWebView2Options (
+                       juce::WebBrowserComponent::Options::WinWebView2{}.withBackgroundColour (juce::Colours::transparentWhite));
+#endif
+        popts = popts
+                   .withAppleWkWebViewOptions (
+                       juce::WebBrowserComponent::Options::AppleWkWebView{}.withAllowAccessToEnclosingDirectory (true))
+                   .withUserScript (
+                       "(function(){var t='transparent',c='rgba(0,0,0,0)';"
+                       "document.documentElement.style.background=t;"
+                       "document.documentElement.style.backgroundColor=c;"
+                       "if(document.body){document.body.style.background=t;document.body.style.backgroundColor=c;}"
+                       "document.documentElement.style.overflow='hidden';"
+                       "if(document.body){document.body.style.overflow='hidden';}"
+                       "})();")
+                   .withNativeIntegrationEnabled (true)
+                   .withInitialisationData ("r1SuspectPolicyDefault", (double) suspectPolicyCombo_.getSelectedId())
+                   .withInitialisationData ("r1SuspectPolicyEvent", juce::String (kSuspectPolicyEventId))
+                   .withInitialisationData ("r1SuspectPolicyLabel1", juce::String ("Keep Suspects"))
+                   .withInitialisationData ("r1SuspectPolicyLabel2", juce::String ("Interpolate Suspects"))
+                   .withInitialisationData ("r1SuspectPolicyLabel3", juce::String ("Visual Inspection"))
+                   .withEventListener (
+                       juce::Identifier (kSuspectPolicyEventId),
+                       [this] (const juce::var& payload)
+                       {
+                           const float v = extractR1KnobFloatPayload (payload);
+                           if (!std::isfinite (v))
+                               return;
+                           const int id = juce::roundToInt ((double) v);
+                           if (id < 1 || id > 3)
+                               return;
+                           suspectPolicyCombo_.setSelectedId (id, juce::sendNotificationSync);
+                       });
+
+        suspectPolicyBrowser_ = std::make_unique<SuspectPolicyPillWebBrowser> (std::move (popts), *this);
+        suspectPolicyBrowser_->setOpaque (false);
+        addAndMakeVisible (suspectPolicyBrowser_.get());
+    }
+
+    addChildComponent (suspectPolicyCombo_);
+    suspectPolicyCombo_.setVisible (false);
+
+    detectorToggleStates_.fill(false);
+    {
+        juce::WebBrowserComponent::Options opts;
+#if JUCE_WINDOWS && JUCE_USE_WIN_WEBVIEW2
+        opts = opts.withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
+                   .withWinWebView2Options (
+                       juce::WebBrowserComponent::Options::WinWebView2{}.withBackgroundColour (juce::Colours::transparentWhite));
+#endif
+        opts = opts
+                   .withAppleWkWebViewOptions (
+                       juce::WebBrowserComponent::Options::AppleWkWebView{}.withAllowAccessToEnclosingDirectory (true))
+                   .withUserScript (
+                       "(function(){var t='transparent',c='rgba(0,0,0,0)';"
+                       "document.documentElement.style.background=t;"
+                       "document.documentElement.style.backgroundColor=c;"
+                       "if(document.body){document.body.style.background=t;document.body.style.backgroundColor=c;}"
+                       "document.documentElement.style.overflow='hidden';"
+                       "if(document.body){document.body.style.overflow='hidden';}"
+                       "})();")
+                   .withNativeIntegrationEnabled (true);
+
+        for (int i = 0; i < 6; ++i)
+        {
+            const juce::Identifier eventId (kDetectorToggleEventIds[(size_t) i]);
+            opts = opts.withInitialisationData (juce::String (kDetectorToggleEventIds[(size_t) i]) + "Label", juce::String (kDetectorToggleLabels[(size_t) i]))
+                       .withInitialisationData (juce::String (kDetectorToggleEventIds[(size_t) i]) + "Tip", juce::String (kDetectorToggleTips[(size_t) i]))
+                       .withInitialisationData (juce::String (kDetectorToggleEventIds[(size_t) i]) + "Default", 0.0)
+                       .withEventListener (
+                           eventId,
+                           [this, i] (const juce::var& payload)
+                           {
+                               const float v = extractR1KnobFloatPayload (payload);
+                               if (!std::isfinite (v))
+                                   return;
+                               setDetectorToggleState (i, v >= 0.5f);
+                               column_.onAnyDetectorToggleClicked();
+                           });
+        }
+
+        detectorToggleBrowser_ = std::make_unique<DetectorToggleWebBrowser> (std::move (opts), *this);
+        detectorToggleBrowser_->setOpaque (false);
+        addAndMakeVisible (detectorToggleBrowser_.get());
+    }
 
     detectorParams_ = std::make_unique<DetectorParamsPanel>(column_);
     detectorParams_->setLookAndFeel(&column.detectorParamsLookAndFeel_);
     addAndMakeVisible(*detectorParams_);
 
-    for (int i = 0; i < 6; ++i)
-    {
-        detectorToggles_[(size_t)i].onClick = [this]()
-        {
-            column_.onAnyDetectorToggleClicked();
-        };
-    }
+    syncDetectorTogglesWebState();
+
+    const juce::File toggleHtml = resolveSignalStudioWebAsset ("Assets/web/detector_toggles/html1/buttons.html");
+    if (detectorToggleBrowser_ != nullptr && toggleHtml.existsAsFile())
+        detectorToggleBrowser_->goToURL (juce::URL (toggleHtml).toString (true));
+
+    const juce::File suspectPillHtml = resolveSignalStudioWebAsset ("Assets/web/suspect_policy/html1/pill.html");
+    if (suspectPolicyBrowser_ != nullptr && suspectPillHtml.existsAsFile())
+        suspectPolicyBrowser_->goToURL (juce::URL (suspectPillHtml).toString (true));
 }
 
 int R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::computeTotalHeight() const
@@ -2401,6 +2904,125 @@ int R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::compu
     if (detectorParams_ == nullptr)
         return kVMargin + kPolicyRowH + kToggleStripH;
     return kVMargin + kPolicyRowH + kToggleStripH + detectorParams_->getPreferredHeight();
+}
+
+bool R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::getDetectorToggleState(int index) const noexcept
+{
+    if (index < 0 || index >= 6)
+        return false;
+    return detectorToggleStates_[(size_t) index];
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::setDetectorToggleState(int index, bool on)
+{
+    if (index < 0 || index >= 6)
+        return;
+    detectorToggleStates_[(size_t) index] = on;
+    syncDetectorTogglesWebState();
+    // Persist toggle into recording R1 state
+    if (auto* w = findParentComponentOfClass<R1RejectWindow>())
+    {
+        Recording* rec = w->getRecording();
+        if (rec != nullptr && index >= 0 && index < (int)rec->r1State.detectorToggles.size())
+            rec->r1State.detectorToggles[(size_t) index] = on ? 1 : 0;
+    }
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::notifyDetectorTogglesWebPageLoaded()
+{
+    syncDetectorTogglesWebState();
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::syncDetectorTogglesWebState()
+{
+    if (detectorToggleBrowser_ == nullptr)
+        return;
+
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour bg = white ? juce::Colour (0xfff4f4f4) : cream ? juce::Colour (0xfff0ece7) : juce::Colour (0xff17171a);
+    const juce::Colour fg = white ? juce::Colour (0xff242424) : cream ? juce::Colour (0xff3b3630) : juce::Colour (0xffe9e9ec);
+    const juce::Colour accent = r1UiAccentColour (white, cream);
+
+    juce::String js =
+        "(function(){"
+        "var e=document.documentElement;"
+        "if(e&&e.style){"
+        "e.style.setProperty('--bg','" + r1CssHexRgb (bg) + "');"
+        "e.style.setProperty('--fg','" + r1CssHexRgb (fg) + "');"
+        "e.style.setProperty('--accent-top','" + r1CssHexRgb (accent.brighter (0.22f)) + "');"
+        "e.style.setProperty('--accent-mid','" + r1CssHexRgb (accent) + "');"
+        "e.style.setProperty('--accent-bot','" + r1CssHexRgb (accent.darker (0.18f)) + "');";
+    for (int i = 0; i < 6; ++i)
+    {
+        const juce::Colour sec = r1DetectorSectionKnobColour (i, white, cream);
+        js += "e.style.setProperty('--dt" + juce::String (i) + "-top','" + r1CssHexRgb (sec.brighter (0.22f)) + "');"
+              "e.style.setProperty('--dt" + juce::String (i) + "-mid','" + r1CssHexRgb (sec) + "');"
+              "e.style.setProperty('--dt" + juce::String (i) + "-bot','" + r1CssHexRgb (sec.darker (0.18f)) + "');";
+    }
+    js += "}"
+        "if(window.__r1DetectorToggles&&window.__r1DetectorToggles.setState){";
+    for (int i = 0; i < 6; ++i)
+        js += "window.__r1DetectorToggles.setState(" + juce::String (i) + "," + juce::String (detectorToggleStates_[(size_t) i] ? 1 : 0) + ");";
+    js += "}})();";
+
+    detectorToggleBrowser_->evaluateJavascript (js, nullptr);
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::notifySuspectPolicyWebPageLoaded()
+{
+    syncSuspectPolicyWebState();
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::syncSuspectPolicyWebState()
+{
+    if (suspectPolicyBrowser_ == nullptr)
+        return;
+
+    const auto pv = column_.owner_.getVisualPreset();
+    const bool cream = (pv == ContentComponent::VisualPreset::Cream);
+    const bool white = (pv == ContentComponent::VisualPreset::White);
+    const juce::Colour pillBodyTop = white ? juce::Colour (0xffececee) : cream ? juce::Colour (0xffe4ded6) : juce::Colour (0xff2c2c32);
+    const juce::Colour pillBodyBot = white ? juce::Colour (0xffd8d8dc) : cream ? juce::Colour (0xffcfc8bf) : juce::Colour (0xff1c1c22);
+    const juce::Colour fg = white ? juce::Colour (0xff2c2c2c) : cream ? juce::Colour (0xff3a3530) : juce::Colour (0xfff0f0f4);
+    const juce::Colour arrow = white ? juce::Colour (0xff5c5c60) : cream ? juce::Colour (0xff504a44) : juce::Colour (0xff6e7178);
+    const juce::Colour bezelLight = white ? juce::Colour (0xffffffff).withAlpha (0.5f) : cream ? juce::Colour (0xffffffff).withAlpha (0.35f) : juce::Colour (0xffffffff).withAlpha (0.12f);
+    const juce::Colour outerLine = white ? juce::Colour (0xff000000).withAlpha (0.16f) : cream ? juce::Colour (0xff000000).withAlpha (0.2f) : juce::Colour (0xff000000).withAlpha (0.62f);
+
+    const int id = suspectPolicyCombo_.getSelectedId();
+    const int idx = juce::jlimit (0, 2, id - 1);
+
+    const juce::String js =
+        "(function(){"
+        "var e=document.documentElement;"
+        "if(e&&e.style){"
+        "e.style.setProperty('--pill-top','" + r1CssHexRgb (pillBodyTop) + "');"
+        "e.style.setProperty('--pill-bot','" + r1CssHexRgb (pillBodyBot) + "');"
+        "e.style.setProperty('--fg','" + r1CssHexRgb (fg) + "');"
+        "e.style.setProperty('--arrow','" + r1CssHexRgb (arrow) + "');"
+        "e.style.setProperty('--bezel','" + r1CssHexRgb (bezelLight) + "');"
+        "e.style.setProperty('--outer','" + r1CssHexRgb (outerLine) + "');"
+        "}"
+        "if(window.__r1SuspectPolicy&&window.__r1SuspectPolicy.setIndex) window.__r1SuspectPolicy.setIndex(" + juce::String (idx) + ");"
+        "})();";
+
+    suspectPolicyBrowser_->evaluateJavascript (js, nullptr);
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::applyStateFromRecording(const Recording::R1State& s)
+{
+    const int sp = juce::jlimit (0, 2, s.suspectPolicy);
+    suspectPolicyCombo_.setSelectedId (sp + 1, juce::dontSendNotification);
+
+    for (int i = 0; i < 6; ++i)
+        detectorToggleStates_[(size_t) i] = (s.detectorToggles[(size_t) i] != 0);
+
+    if (detectorParams_ != nullptr)
+        detectorParams_->applyState(s);
+
+    syncDetectorTogglesWebState();
+    syncSuspectPolicyWebState();
 }
 
 void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::resized()
@@ -2424,23 +3046,15 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::layo
     constexpr int labW = 60;
     auto lab = area.removeFromLeft(labW);
     suspectPolicyLabel_.setBounds(lab.reduced(0, 1));
-    suspectPolicyCombo_.setBounds(area.reduced(1, 2));
+    suspectPolicyCombo_.setBounds (0, 0, 0, 0);
+    if (suspectPolicyBrowser_ != nullptr)
+        suspectPolicyBrowser_->setBounds (area.reduced (1, 2));
 }
 
 void R1RejectWindow::ContentComponent::RightElectrodeColumn::ScrollContent::layoutDetectorToggles(juce::Rectangle<int> area)
 {
-    const int colW = juce::jmax(1, area.getWidth() / 2);
-    const int rowH = juce::jmax(1, area.getHeight() / 3);
-
-    for (int row = 0; row < 3; ++row)
-    {
-        const auto leftCell =
-            juce::Rectangle<int>(area.getX(), area.getY() + row * rowH, colW, rowH).reduced(0, 0);
-        const auto rightCell =
-            juce::Rectangle<int>(area.getX() + colW, area.getY() + row * rowH, colW, rowH).reduced(0, 0);
-        detectorToggles_[(size_t)row].setBounds(leftCell);
-        detectorToggles_[(size_t)(row + 3)].setBounds(rightCell);
-    }
+    if (detectorToggleBrowser_ != nullptr)
+        detectorToggleBrowser_->setBounds(area);
 }
 
 R1RejectWindow::ContentComponent::RightElectrodeColumn::RightElectrodeColumn(ContentComponent& owner)
@@ -2479,7 +3093,7 @@ bool R1RejectWindow::ContentComponent::RightElectrodeColumn::getDetectorToggle(i
 {
     if (index < 0 || index >= 6)
         return false;
-    return scrollContent_ != nullptr ? scrollContent_->detectorToggles_[(size_t)index].getToggleState() : false;
+    return scrollContent_ != nullptr ? scrollContent_->getDetectorToggleState (index) : false;
 }
 
 R1SuspectPolicy R1RejectWindow::ContentComponent::RightElectrodeColumn::getSuspectPolicy() const noexcept
@@ -2598,28 +3212,36 @@ void R1RejectWindow::ContentComponent::RightElectrodeColumn::syncDetectorToggleC
     const auto pv = owner_.getVisualPreset();
     const bool cream = (pv == ContentComponent::VisualPreset::Cream);
     const bool white = (pv == ContentComponent::VisualPreset::White);
-    const juce::Colour txt = white ? juce::Colour(0xff202020) : cream ? juce::Colour(0xff3d3833) : juce::Colour(0xffeaeaea);
-    const juce::Colour tick = r1UiAccentColour(white, cream);
-    const juce::Colour boxBg = white ? juce::Colours::white : cream ? juce::Colour(0xfffaf6f0) : juce::Colour(0xff1a1a1a);
-    const juce::Colour boxOutline = txt.withAlpha(0.22f);
+    const juce::Colour txt = white ? juce::Colour (0xff202020) : cream ? juce::Colour (0xff3d3833) : juce::Colour (0xffeaeaea);
 
     if (scrollContent_ == nullptr)
         return;
 
-    for (auto& tb : scrollContent_->detectorToggles_)
-    {
-        tb.setColour(juce::ToggleButton::textColourId, txt);
-        tb.setColour(juce::ToggleButton::tickColourId, tick);
-    }
+    scrollContent_->suspectPolicyLabel_.setColour (juce::Label::textColourId, txt.withAlpha (0.78f));
 
-    scrollContent_->suspectPolicyLabel_.setColour(juce::Label::textColourId, txt);
-    scrollContent_->suspectPolicyCombo_.setColour(juce::ComboBox::backgroundColourId, boxBg);
-    scrollContent_->suspectPolicyCombo_.setColour(juce::ComboBox::outlineColourId, boxOutline);
-    scrollContent_->suspectPolicyCombo_.setColour(juce::ComboBox::textColourId, txt);
-    scrollContent_->suspectPolicyCombo_.setColour(juce::ComboBox::arrowColourId, txt);
-
+    scrollContent_->syncDetectorTogglesWebState();
+    scrollContent_->syncSuspectPolicyWebState();
     if (scrollContent_->detectorParams_ != nullptr)
         scrollContent_->detectorParams_->syncColours();
+
+    sizeScrollContentToViewport();
+    scheduleScrollContentCorrection();
+}
+
+void R1RejectWindow::ContentComponent::RightElectrodeColumn::restoreStateFromRecording()
+{
+    if (scrollContent_ == nullptr)
+        return;
+
+    auto* w = findParentComponentOfClass<R1RejectWindow>();
+    Recording* rec = w != nullptr ? w->getRecording() : nullptr;
+    if (rec == nullptr)
+        return;
+
+    scrollContent_->applyStateFromRecording(rec->r1State);
+
+    if (scrollContent_->detectorParams_ != nullptr)
+        scrollContent_->detectorParams_->updateInteractivity();
 
     sizeScrollContentToViewport();
     scheduleScrollContentCorrection();
@@ -2735,7 +3357,7 @@ struct R1RejectWindow::ContentComponent::CenterElectrodeColumn::ListBody : publi
             g.fillRect(getLocalBounds());
             g.setColour(txtMuted);
             g.setFont(statFont);
-            g.drawText("Aucun canal", getLocalBounds(), juce::Justification::centred, true);
+            g.drawText("No channels", getLocalBounds(), juce::Justification::centred, true);
         }
     }
 
@@ -2945,6 +3567,13 @@ void R1RejectWindow::ContentComponent::rebuildElectrodesFromRecording()
     if (rec == nullptr || rec->channels.empty())
     {
         electrodeQualityStates_.clear();
+        // remove any previously registered listener
+        if (recordingPtrForListeners_ != nullptr && recordingQualityListenerId_ != -1)
+        {
+            recordingPtrForListeners_->removeElectrodeQualityListener(recordingQualityListenerId_);
+            recordingPtrForListeners_ = nullptr;
+            recordingQualityListenerId_ = -1;
+        }
         if (centerElectrodeColumn_ != nullptr)
             centerElectrodeColumn_->rebuildFromRecording();
         repaint();
@@ -2956,6 +3585,12 @@ void R1RejectWindow::ContentComponent::rebuildElectrodesFromRecording()
         electrodeQualityStates_.assign(rec->channels.size(), R1ElectrodeQualityState::Good);
         for (size_t i = 0; i < juce::jmin(old.size(), electrodeQualityStates_.size()); ++i)
             electrodeQualityStates_[i] = old[i];
+        // If recording marks channel as excluded (bad), reflect that in the UI state array.
+        for (size_t i = 0; i < rec->channels.size() && i < electrodeQualityStates_.size(); ++i)
+        {
+            if (rec->channels[i].excluded)
+                electrodeQualityStates_[i] = R1ElectrodeQualityState::Bad;
+        }
     }
 
     std::vector<juce::String> names;
@@ -3012,10 +3647,30 @@ void R1RejectWindow::ContentComponent::rebuildElectrodesFromRecording()
     }
 
     normalizeElectrodePositionsToHeadDisk();
+    if (rightElectrodeColumn_ != nullptr)
+        rightElectrodeColumn_->restoreStateFromRecording();
     topoPanel_.repaint();
     if (centerElectrodeColumn_ != nullptr)
         centerElectrodeColumn_->rebuildFromRecording();
     runR1DetectorPasses();
+    // Register a callback on the Recording so external changes to electrode exclusion
+    // update our local electrodeQualityStates_ and UI. Use listener registration so multiple
+    // components can observe changes.
+    if (rec != nullptr)
+    {
+        // Remove previous listener if any
+        if (recordingPtrForListeners_ != nullptr && recordingQualityListenerId_ != -1)
+            recordingPtrForListeners_->removeElectrodeQualityListener(recordingQualityListenerId_);
+
+        recordingPtrForListeners_ = rec;
+        recordingQualityListenerId_ = rec->addElectrodeQualityListener([this] (int channelIndex, int qualityState)
+        {
+            if (channelIndex < 0 || channelIndex >= (int)electrodeQualityStates_.size())
+                return;
+            electrodeQualityStates_[(size_t)channelIndex] = (R1ElectrodeQualityState) qualityState;
+            notifyElectrodeQualityChanged();
+        });
+    }
     repaint();
 }
 
@@ -3156,6 +3811,14 @@ void R1RejectWindow::ContentComponent::setElectrodeQualityState(int channelIndex
     if (channelIndex < 0 || channelIndex >= (int)electrodeQualityStates_.size())
         return;
     electrodeQualityStates_[(size_t)channelIndex] = s;
+    // Mirror exclusion state into the Recording so other tools/analyses automatically ignore Bad channels.
+    auto* w = findParentComponentOfClass<R1RejectWindow>();
+    Recording* rec = w != nullptr ? w->getRecording() : nullptr;
+    if (rec != nullptr && channelIndex >= 0 && channelIndex < (int)rec->channels.size())
+    {
+        // Use Recording API to set quality state (will mirror into originalChannels too).
+        rec->setElectrodeQualityState(channelIndex, (int)s);
+    }
     notifyElectrodeQualityChanged();
 }
 
@@ -3243,15 +3906,23 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
         nT = 0;
     const size_t stride = statsTimeStride(nT > 0 ? nT : 1);
 
+    // Build excluded map from Recording so channels marked Bad are ignored in detectors.
+    std::vector<char> excluded(nc, 0);
+    for (size_t i = 0; i < nc; ++i)
+        excluded[i] = rec->channels[i].excluded ? 1 : 0;
+
     // --- VARIANCE : double seuil sur |Z| (robuste médiane / MAD) ---
     if (detVar && nT >= 2)
     {
         const double zSus = rightElectrodeColumn_->getVarianceZSuspectAbs();
         const double zRej = rightElectrodeColumn_->getVarianceZRejectAbs();
         std::vector<double> variances;
-        variances.reserve(nc);
-        for (const auto& ch : rec->channels)
-            variances.push_back(r1TemporalSampleVariance(ch.samples));
+        variances.resize(nc, std::numeric_limits<double>::quiet_NaN());
+        for (size_t i = 0; i < nc; ++i)
+        {
+            if (excluded[i]) continue;
+            variances[i] = r1TemporalSampleVariance(rec->channels[i].samples);
+        }
 
         const double med = r1Median(variances);
         const double mad = r1MedianAbsoluteDeviation(variances, med);
@@ -3260,6 +3931,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
 
         for (size_t i = 0; i < nc; ++i)
         {
+            if (excluded[i]) continue;
             const double z = (variances[i] - med) / madUse;
             const double az = std::fabs(z);
             if (az > zRej)
@@ -3277,6 +3949,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
         constexpr float kFlatDiffUv = 0.01f;
         for (size_t i = 0; i < nc; ++i)
         {
+            if (excluded[i]) continue;
             const double dur = r1MaxFlatSegmentDurationSec(rec->channels[i].samples, sampleRate, kFlatDiffUv);
             if (dur > flatRej)
                 bumpTier(i, DetTier::Bad);
@@ -3311,7 +3984,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
 
         for (size_t i = 0; i < nc; ++i)
         {
-            if (!posValid[i] || neighbors[i].empty())
+            if (excluded[i] || !posValid[i] || neighbors[i].empty())
                 continue;
 
             double sumR = 0.0;
@@ -3320,6 +3993,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
             {
                 if (j < 0 || (size_t)j >= nc)
                     continue;
+                if (excluded[(size_t)j]) continue;
                 const float r = pearsonCorrelationStrided(rec->channels[i].samples, rec->channels[(size_t)j].samples,
                                                             stride);
                 if (std::isfinite(r))
@@ -3351,6 +4025,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
         const double snrRej = rightElectrodeColumn_->getLineNoiseSnrReject();
         for (size_t i = 0; i < nc; ++i)
         {
+            if (excluded[i]) continue;
             const double ratio = r1LineNoiseSnrRatio(rec->channels[i].samples, sampleRate, lineHz);
             if (!std::isfinite(ratio))
                 continue;
@@ -3378,6 +4053,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
 
         for (size_t i = 0; i < nc; ++i)
         {
+            if (excluded[i]) continue;
             const double z = (kurts[i] - medK) / madUseK;
             if (z > zRejK)
                 bumpTier(i, DetTier::Bad);
@@ -3414,6 +4090,7 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
 
         for (size_t i = 0; i < nc; ++i)
         {
+            if (excluded[i]) continue;
             const float rMed =
                 r1MedianCorrelationIdwRansac(*rec, i, posValid, px, py, pz, frac, 50, stride, rng);
             if (!std::isfinite((double)rMed) || rMed < (float)corrRejMin)
@@ -3430,7 +4107,12 @@ void R1RejectWindow::ContentComponent::runR1DetectorPasses()
         const auto cur = electrodeQualityStates_[i];
         if (cur == R1ElectrodeQualityState::Forced || cur == R1ElectrodeQualityState::Corrupted)
             continue;
-
+        // Preserve manual/existing Bad exclusion from Recording.
+        if (excluded[i])
+        {
+            electrodeQualityStates_[i] = R1ElectrodeQualityState::Bad;
+            continue;
+        }
         if (tier[i] == DetTier::Bad)
             electrodeQualityStates_[i] = R1ElectrodeQualityState::Bad;
         else if (tier[i] == DetTier::Suspect)

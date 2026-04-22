@@ -12,6 +12,7 @@ Builds/VisualStudio2022/x64/
 
 # Ninja / CMake builds (macOS)
 build-ninja/
+cmake-build-ss/
 
 # Grosse sortie binaire / debug
 *.pdb

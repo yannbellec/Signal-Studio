@@ -23,6 +23,9 @@ SignalVisualizerTab::SignalVisualizerTab(Recording* initialRecording)
 SignalVisualizerTab::~SignalVisualizerTab()
 {
     stopTimer();
+    // Remove recording listener if present
+    if (currentRecording != nullptr && qualityListenerId_ >= 0)
+        currentRecording->removeElectrodeQualityListener(qualityListenerId_);
 }
 
 void SignalVisualizerTab::paint(juce::Graphics& g)
@@ -56,32 +59,38 @@ void SignalVisualizerTab::paint(juce::Graphics& g)
         // Ne pas dessiner le nom si on est en train de l'éditer
         if (editingChannelIndex != static_cast<int>(i))
         {
-        g.setColour (juce::Colours::white.withAlpha (0.2f));
+            if (channel.excluded)
+                g.setColour (juce::Colours::white.withAlpha (0.12f));
+            else
+                g.setColour (juce::Colours::white.withAlpha (0.2f));
             g.drawText (channel.name, nameArea, juce::Justification::centredLeft, true);
         }
 
         // Simple line representation
         if (!channel.samples.empty())
         {
-            juce::Path p;
-            float x = 0.0f;
-            float samplesPerPixel = (float)channel.samples.size() / getWidth();
-            
-            p.startNewSubPath(x, channelArea.getCentreY());
-            for (int s = 0; s < getWidth(); ++s)
+            if (!channel.excluded)
             {
-                int sampleIdx = static_cast<int>(s * samplesPerPixel);
-                if (sampleIdx < channel.samples.size())
+                juce::Path p;
+                float x = 0.0f;
+                float samplesPerPixel = (float)channel.samples.size() / getWidth();
+                
+                p.startNewSubPath(x, channelArea.getCentreY());
+                for (int s = 0; s < getWidth(); ++s)
                 {
-                    float sampleValue = channel.samples[sampleIdx];
-                    // Scale sampleValue to fit channelArea
-                    float scaledY = channelArea.getCentreY() - (sampleValue * 50.0f * amplitudeMultiplier);
-                    p.lineTo(x, scaledY);
+                    int sampleIdx = static_cast<int>(s * samplesPerPixel);
+                    if (sampleIdx < channel.samples.size())
+                    {
+                        float sampleValue = channel.samples[sampleIdx];
+                        // Scale sampleValue to fit channelArea
+                        float scaledY = channelArea.getCentreY() - (sampleValue * 50.0f * amplitudeMultiplier);
+                        p.lineTo(x, scaledY);
+                    }
+                    x++;
                 }
-                x++;
+                g.setColour (juce::Colours::cyan);
+                g.strokePath(p, juce::PathStrokeType(1.0f));
             }
-            g.setColour (juce::Colours::cyan);
-            g.strokePath(p, juce::PathStrokeType(1.0f));
         }
 
         yOffset += channelHeight;
@@ -119,6 +128,11 @@ void SignalVisualizerTab::timerCallback()
 
 void SignalVisualizerTab::setRecording(Recording* newRecording)
 {
+    Recording* prevRecording = currentRecording;
+    // Remove listener from previous recording if present
+    if (prevRecording != nullptr && qualityListenerId_ >= 0)
+        prevRecording->removeElectrodeQualityListener(qualityListenerId_);
+
     currentRecording = newRecording;
     
     // Fermer l'éditeur si ouvert
@@ -131,6 +145,15 @@ void SignalVisualizerTab::setRecording(Recording* newRecording)
     loadDataFromRecording(); // Load data whenever the recording changes
     if (currentRecording)
     {
+        // Register to receive electrode quality changes so we can refresh when channels are marked Bad.
+        qualityListenerId_ = currentRecording->addElectrodeQualityListener([this](int idx, int state){
+            // Reload the local copy and repaint on the message thread.
+            juce::MessageManager::callAsync([this]() {
+                loadDataFromRecording();
+                repaint();
+            });
+        });
+
         // Reset visualization parameters when a new recording is set
         visibleStartTime = 0.0;
         vScrollOffset = 0;

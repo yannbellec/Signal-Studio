@@ -1,6 +1,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include <vector>
+#include <functional>
 
 /**
     Structure pour stocker un enregistrement EEG et ses métadonnées.
@@ -34,6 +35,21 @@ struct Recording {
     
     std::vector<Channel> channels;
     std::vector<Channel> originalChannels; // Copie du signal brut
+    /**
+     * Décomposition ICA (séparée des canaux capteur).
+     * `channels` reste l’EEG en espace capteur ; les ICs sont ici.
+     * `icaTopography[ic][c]` ≈ colonne de mélange (pattern spatial sur chaque capteur c) pour l’IC \a ic.
+     */
+    bool icaDecompositionValid = false;
+    int icaFittedTimeSamples = 0;
+    std::vector<std::vector<float>> icaTimeCourses;       // [ic][t] — time courses des composantes
+    std::vector<std::vector<double>> icaTopography;        // [ic][c] — topographie (L2 ≈ 1 par IC)
+    std::vector<double> icaWOnWhitened;                    // C×C, S = W * Z (Z blanchi)
+    std::vector<double> icaPcaV;                          // C×C, colonnes = vecteurs propres covariance
+    std::vector<double> icaPcaEigenvalues;                 // C
+    std::vector<double> icaChannelMean;                    // moyennes utilisées pour centrer avant ICA
+    /** Libellé ICLabel (DNN) par composante, aligné sur icaTimeCourses.size() */
+    std::vector<juce::String> icaClassifierLabels;
     std::vector<Marker> markers;
     
     // Spectre FFT calculé
@@ -145,6 +161,33 @@ struct Recording {
     };
     FOOOFResults fooofResults;
 
+    /** Persistent UI / tool state for the R1 REJECT tool (kept in-memory for the session). */
+    struct R1State
+    {
+        std::array<char, 6> detectorToggles{}; // 0/1 flags
+        // Detector parameter thresholds
+        double varianceSus = 5.5;
+        double varianceRej = 6.5;
+        double flatSus = 3.0;
+        double flatRej = 5.0;
+        double corrSus = 0.55;
+        double corrRej = 0.40;
+        double lineSus = 6.0;
+        double lineRej = 10.0;
+        double kurtSus = 3.0;
+        double kurtRej = 5.0;
+        double ransacFrac = 0.25;
+        double ransacCorrSus = 0.82;
+        double ransacCorrRej = 0.75;
+        double lineFreq = 0.0;   // 0 = 50Hz, 1 = 60Hz
+
+        // Suspect policy (0..2) matching R1SuspectPolicy
+        int suspectPolicy = 0;
+
+        // Optional: detector knob values (13 slots), stored as doubles
+        std::array<double, 13> detectorKnobValues{};
+    } r1State;
+
 private:
     void calculateMeanPerElectrode();
     void calculateNoiseLevel();
@@ -155,6 +198,57 @@ private:
 
 public:
     void calculateHealthScores();
+    
+    /** Electrode quality change callback. Called with (channelIndex, qualityState) where qualityState: 0=Good,1=Suspect,2=Bad,3=Forced,4=Corrupted. */
+    std::function<void(int,int)> onElectrodeQualityChanged;
+
+    /** Helpers to set/get electrode quality. Setting quality==2 will mark channel as excluded (bad). */
+    void setElectrodeQualityState(int channelIndex, int qualityState)
+    {
+        if (channelIndex < 0 || channelIndex >= (int)channels.size())
+            return;
+        channels[(size_t)channelIndex].excluded = (qualityState == 2);
+        // Mirror exclusion into originalChannels if present to keep processing pipelines consistent.
+        if (channelIndex < (int)originalChannels.size())
+            originalChannels[(size_t)channelIndex].excluded = (qualityState == 2);
+        if (onElectrodeQualityChanged)
+            onElectrodeQualityChanged(channelIndex, qualityState);
+        for (auto &cb : qualityListeners_)
+        {
+            if (cb) cb(channelIndex, qualityState);
+        }
+    }
+
+    int getElectrodeQualityState(int channelIndex) const
+    {
+        if (channelIndex < 0 || channelIndex >= (int)channels.size())
+            return 0;
+        return channels[(size_t)channelIndex].excluded ? 2 : 0;
+    }
+
+    bool isElectrodeExcluded(int channelIndex) const
+    {
+        if (channelIndex < 0 || channelIndex >= (int)channels.size())
+            return false;
+        return channels[(size_t)channelIndex].excluded;
+    }
+
+    /** Listener management for electrode quality changes (returns listener id). */
+    int addElectrodeQualityListener(std::function<void(int,int)> cb)
+    {
+        qualityListeners_.push_back(std::move(cb));
+        return (int)qualityListeners_.size() - 1;
+    }
+
+    void removeElectrodeQualityListener(int id)
+    {
+        if (id < 0 || id >= (int)qualityListeners_.size())
+            return;
+        qualityListeners_[(size_t)id] = nullptr;
+    }
+    
+private:
+    std::vector<std::function<void(int,int)>> qualityListeners_;
 };
 
 

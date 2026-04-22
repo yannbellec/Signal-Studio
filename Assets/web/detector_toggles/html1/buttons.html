@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detector Toggles</title>
+  <style>
+    :root {
+      --bg: #17171a;
+      --fg: #e8e8ec;
+      --label-muted: rgba(232, 232, 236, 0.38);
+      --accent-top: #f070c0;
+      --accent-mid: #e862b0;
+      --accent-bot: #c84890;
+      --surface: #141414;
+      --surface-on: #111111;
+      --border-outer: #050505;
+    }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .grid {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 3px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      place-items: center;
+    }
+    .btn {
+      position: relative;
+      box-sizing: border-box;
+      width: 84%;
+      height: 84%;
+      max-width: 100%;
+      max-height: 100%;
+      border: 1px solid var(--border-outer);
+      outline: none;
+      border-radius: 2px;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background: var(--surface);
+      /* Ombre : très serrée haut-gauche, plus diffuse bas-droite (pas de halo coloré) */
+      box-shadow:
+        -1px -1px 1px rgba(0, 0, 0, 0.55),
+        -0.5px -0.5px 0 rgba(0, 0, 0, 0.35),
+        2px 3px 6px rgba(0, 0, 0, 0.38),
+        1px 2px 10px rgba(0, 0, 0, 0.22);
+      transform: translateY(-1px) scale(1);
+      transition:
+        transform 0.1s cubic-bezier(0.25, 0.1, 0.25, 1),
+        box-shadow 0.1s cubic-bezier(0.25, 0.1, 0.25, 1),
+        background 0.1s ease;
+    }
+    .btn .inner {
+      position: absolute;
+      inset: 0;
+      border-radius: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      pointer-events: none;
+    }
+    .stack {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1px 3px 2px;
+      max-width: 100%;
+    }
+    .label {
+      display: block;
+      font-size: 6.75px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--label-muted);
+      text-shadow: none;
+      transition: color 0.1s ease, text-shadow 0.1s ease;
+    }
+    .bar {
+      display: block;
+      width: 52%;
+      min-width: 14px;
+      max-width: 64px;
+      height: 1.5px;
+      margin-top: 3px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+      transition: background 0.1s ease;
+    }
+    /* Actif : léger enfoncement, surface toujours mate */
+    .btn.on {
+      --btn-top: var(--accent-top);
+      --btn-mid: var(--accent-mid);
+      --btn-bot: var(--accent-bot);
+      background: var(--surface-on);
+      transform: translateY(1px) scale(0.985);
+      box-shadow:
+        -0.5px -0.5px 0 rgba(0, 0, 0, 0.45),
+        1px 1px 3px rgba(0, 0, 0, 0.28),
+        1px 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .btn.on .inner {
+      background: transparent;
+    }
+    .btn.on[data-index="0"] { --btn-top: var(--dt0-top); --btn-mid: var(--dt0-mid); --btn-bot: var(--dt0-bot); }
+    .btn.on[data-index="1"] { --btn-top: var(--dt1-top); --btn-mid: var(--dt1-mid); --btn-bot: var(--dt1-bot); }
+    .btn.on[data-index="2"] { --btn-top: var(--dt2-top); --btn-mid: var(--dt2-mid); --btn-bot: var(--dt2-bot); }
+    .btn.on[data-index="3"] { --btn-top: var(--dt3-top); --btn-mid: var(--dt3-mid); --btn-bot: var(--dt3-bot); }
+    .btn.on[data-index="4"] { --btn-top: var(--dt4-top); --btn-mid: var(--dt4-mid); --btn-bot: var(--dt4-bot); }
+    .btn.on[data-index="5"] { --btn-top: var(--dt5-top); --btn-mid: var(--dt5-mid); --btn-bot: var(--dt5-bot); }
+    .btn.on .label {
+      color: var(--btn-mid);
+      text-shadow: 0 0 1px var(--btn-mid);
+    }
+    .btn.on .bar {
+      background: var(--btn-mid);
+      box-shadow: none;
+    }
+    /* Clic ponctuel */
+    .btn.off.pressed {
+      transform: translateY(0) scale(0.98);
+      box-shadow:
+        -0.5px -0.5px 0 rgba(0, 0, 0, 0.4),
+        1px 2px 4px rgba(0, 0, 0, 0.32);
+    }
+    .btn.on.pressed {
+      transform: translateY(1px) scale(0.975);
+    }
+    .btn:focus-visible {
+      outline: 1px solid rgba(255, 255, 255, 0.22);
+      outline-offset: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid" id="grid"></div>
+  <script>
+    (function () {
+      function first(key, fallback) {
+        const d = window.__JUCE__ && window.__JUCE__.initialisationData;
+        if (!d || !d[key] || !d[key].length) return fallback;
+        return d[key][0];
+      }
+      function str(key, fallback) {
+        const v = first(key, fallback);
+        return v == null ? fallback : String(v);
+      }
+      function num(key, fallback) {
+        const v = Number(first(key, fallback));
+        return Number.isFinite(v) ? v : fallback;
+      }
+      const defs = [
+        { i: 0, label: str("r1DetectorToggle0Label", "VARIANCE"), tip: str("r1DetectorToggle0Tip", "") },
+        { i: 1, label: str("r1DetectorToggle1Label", "FLAT SIGNAL"), tip: str("r1DetectorToggle1Tip", "") },
+        { i: 2, label: str("r1DetectorToggle2Label", "CORRELATION"), tip: str("r1DetectorToggle2Tip", "") },
+        { i: 3, label: str("r1DetectorToggle3Label", "LINE NOISE"), tip: str("r1DetectorToggle3Tip", "") },
+        { i: 4, label: str("r1DetectorToggle4Label", "KURTOSIS"), tip: str("r1DetectorToggle4Tip", "") },
+        { i: 5, label: str("r1DetectorToggle5Label", "RANSAC"), tip: str("r1DetectorToggle5Tip", "") }
+      ];
+      const grid = document.getElementById("grid");
+      if (!grid) return;
+
+      const states = defs.map(d => num("r1DetectorToggle" + d.i + "Default", 0) >= 0.5);
+      const buttons = [];
+
+      function emit(i, on) {
+        const name = "r1DetectorToggle" + i;
+        if (!window.__JUCE__ || !window.__JUCE__.backend || !window.__JUCE__.backend.emitEvent) return;
+        window.__JUCE__.backend.emitEvent(name, on ? 1 : 0);
+      }
+
+      function setState(i, on) {
+        states[i] = !!on;
+        const b = buttons[i];
+        if (!b) return;
+        b.classList.toggle("on", states[i]);
+        b.classList.toggle("off", !states[i]);
+        b.setAttribute("aria-pressed", states[i] ? "true" : "false");
+        b.dataset.state = states[i] ? "1" : "0";
+      }
+
+      defs.forEach(function (d) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn off";
+        btn.setAttribute("aria-pressed", "false");
+        btn.title = d.tip;
+        btn.dataset.index = String(d.i);
+        btn.innerHTML =
+          '<span class="inner">' +
+            '<span class="stack">' +
+              '<span class="label">' + d.label + '</span>' +
+              '<span class="bar"></span>' +
+            '</span>' +
+          '</span>';
+        btn.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          btn.classList.add("pressed");
+          e.preventDefault();
+        });
+        btn.addEventListener("pointerup", function () {
+          btn.classList.remove("pressed");
+        });
+        btn.addEventListener("pointercancel", function () {
+          btn.classList.remove("pressed");
+        });
+        btn.addEventListener("pointerleave", function () {
+          btn.classList.remove("pressed");
+        });
+        btn.addEventListener("click", function () {
+          const next = !states[d.i];
+          setState(d.i, next);
+          emit(d.i, next);
+        });
+        buttons.push(btn);
+        grid.appendChild(btn);
+        setState(d.i, states[d.i]);
+      });
+
+      window.__r1DetectorToggles = {
+        setState: function (i, on) {
+          if (i < 0 || i >= buttons.length) return;
+          setState(i, !!on);
+        }
+      };
+
+      window.addEventListener("blur", function () {
+        buttons.forEach(function (b) { b.classList.remove("pressed"); });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include "Recording.h"
 #include <memory>
 #include <array>
 #include <limits>
@@ -175,6 +176,7 @@ public:
             /** 0 = VARIANCE … 5 = RANSAC ; plusieurs peuvent être ON à la fois. */
             bool getDetectorToggle(int index) const noexcept;
             void syncDetectorToggleColours();
+            void restoreStateFromRecording();
 
             R1SuspectPolicy getSuspectPolicy() const noexcept;
 
@@ -215,6 +217,8 @@ public:
                 int getPreferredHeight() const;
                 void syncColours();
                 void updateInteractivity();
+                /** Apply persistent state from Recording::R1State into the detector params UI. */
+                void applyState(const struct Recording::R1State& s);
 
                 double getVarianceZSuspectAbs() const noexcept;
                 double getVarianceZRejectAbs() const noexcept;
@@ -240,6 +244,12 @@ public:
                 [[nodiscard]] int knobIndexForSlider (const juce::Slider* s) const noexcept;
                 [[nodiscard]] juce::Slider* sliderForKnobIndex (int knobSlotIndex) noexcept;
                 [[nodiscard]] std::unique_ptr<juce::WebBrowserComponent> createDetectorWebKnobBrowser (int knobSlotIndex);
+                void notifyLineFreqWebPageLoaded();
+                void syncLineFreqWebFromSlider();
+                [[nodiscard]] std::unique_ptr<juce::WebBrowserComponent> createLineFreqWebBrowser();
+                void notifyLineFreqWebPageLoaded2();
+                void syncLineFreqWebFromSlider2();
+                [[nodiscard]] std::unique_ptr<juce::WebBrowserComponent> createLineFreqWebBrowser2();
 
                 RightElectrodeColumn& column_;
 
@@ -264,7 +274,8 @@ public:
                 juce::Slider lineSusSlider_;
                 juce::Label lineRejLabel_;
                 juce::Slider lineRejSlider_;
-                juce::ComboBox lineFreqCombo_;
+                juce::Slider lineFreqSlider_;
+                juce::Slider lineFreqSlider2_;
                 juce::Label kurtSusLabel_;
                 juce::Slider kurtSusSlider_;
                 juce::Label kurtRejLabel_;
@@ -279,15 +290,19 @@ public:
                 /** Une WebView html3 par rotatif (Slider masqué = source de vérité). */
                 static constexpr int detectorKnobSlotCount = 13;
                 class DetectorWebKnobBrowser;
+                class LineFreqWebBrowser;
+                class LineFreqWebBrowser2;
 
                 std::array<std::unique_ptr<juce::WebBrowserComponent>, (size_t) detectorKnobSlotCount> detectorKnobBrowsers_{};
+                std::unique_ptr<juce::WebBrowserComponent> lineFreqWebBrowser_;
+                std::unique_ptr<juce::WebBrowserComponent> lineFreqWebBrowser2_;
 
                 std::array<juce::Rectangle<int>, 6> sectionBounds_{};
 
                 JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DetectorParamsPanel)
             };
 
-            /** Suspects + 6 bascules + sliders dans une colonne entièrement défilante. */
+            /** Suspects + 6 boutons web + sliders dans une colonne entièrement défilante. */
             class ScrollContent : public juce::Component
             {
             public:
@@ -296,17 +311,29 @@ public:
 
                 int computeTotalHeight() const;
 
+                bool getDetectorToggleState(int index) const noexcept;
+                void setDetectorToggleState(int index, bool on);
+                void notifyDetectorTogglesWebPageLoaded();
+                void syncDetectorTogglesWebState();
+                void notifySuspectPolicyWebPageLoaded();
+                void syncSuspectPolicyWebState();
+                void applyStateFromRecording(const Recording::R1State& s);
+
                 juce::Label suspectPolicyLabel_;
                 juce::ComboBox suspectPolicyCombo_;
-                std::array<juce::ToggleButton, 6> detectorToggles_;
+                std::array<bool, 6> detectorToggleStates_{};
                 std::unique_ptr<DetectorParamsPanel> detectorParams_;
 
             private:
+                class DetectorToggleWebBrowser;
+                class SuspectPolicyPillWebBrowser;
                 RightElectrodeColumn& column_;
+                std::unique_ptr<juce::WebBrowserComponent> detectorToggleBrowser_;
+                std::unique_ptr<juce::WebBrowserComponent> suspectPolicyBrowser_;
 
-                static constexpr int kPolicyRowH = 26;
+                static constexpr int kPolicyRowH = 28;
                 /** 3 rangées ; hauteur faible ⇒ police plus petite (LAF : ~0,75 × h ligne). */
-                static constexpr int kToggleStripH = 39;
+                static constexpr int kToggleStripH = 56;
 
                 void layoutSuspectPolicyRow(juce::Rectangle<int> area);
                 void layoutDetectorToggles(juce::Rectangle<int> area);
@@ -321,7 +348,7 @@ public:
             ContentComponent& owner_;
             R1DetectorKnobLookAndFeel detectorParamsLookAndFeel_;
             std::unique_ptr<ScrollContent> scrollContent_;
-            juce::Viewport columnViewport_;
+            R1InertialListViewport columnViewport_;
 
             JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(RightElectrodeColumn)
         };
@@ -380,6 +407,9 @@ public:
 
         std::vector<R1ElectrodeQualityState> electrodeQualityStates_;
         int hoveredElectrodeListRow_ = -1;
+        // Listener id for Recording electrode quality changes (used to update UI when Recording is modified externally).
+        int recordingQualityListenerId_ = -1;
+        Recording* recordingPtrForListeners_ = nullptr;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ContentComponent)
     };

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line Frequency Stepper</title>
+  <style>
+    :root {
+      --accent-top: #f070c0;
+      --accent-mid: #e862b0;
+      --accent-bot: #c84890;
+      --txt: #7a8088;
+      --groove: #121316;
+    }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .wrap {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 22px;
+      align-items: stretch;
+      gap: 3px;
+      padding: 0 2px;
+      box-sizing: border-box;
+    }
+    .labels {
+      position: relative;
+      color: var(--txt);
+      font-size: 6.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .l60, .l50 {
+      position: absolute;
+      right: 0;
+    }
+    .l60 { top: 0; }
+    .l50 { bottom: 0; }
+    .slider {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+    /* Rainure : pilule très sombre, encastrée (réf. 1:1) */
+    .track {
+      position: absolute;
+      left: 50%;
+      top: 3px;
+      bottom: 3px;
+      width: 5px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0a0b0d 0%, var(--groove) 22%, var(--groove) 78%, #0a0b0d 100%);
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.75),
+        inset 0 1px 2px rgba(0, 0, 0, 0.9),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.04),
+        0 0 0 1px rgba(0, 0, 0, 0.35);
+    }
+    /* Pouce : carré un peu plus large que la rainure, bandes horizontales + ligne accent */
+    .thumb {
+      position: absolute;
+      left: 50%;
+      width: 18px;
+      height: 16px;
+      transform: translate(-50%, -50%);
+      border-radius: 2px;
+      box-sizing: border-box;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0c0d10;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        0 2px 4px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.07) inset,
+        0 -1px 0 rgba(0, 0, 0, 0.4) inset;
+    }
+    .thumb .band-top,
+    .thumb .band-bot {
+      flex: 0 0 2px;
+      min-height: 2px;
+      background: linear-gradient(180deg, #14151a 0%, #0a0b0e 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .thumb .band-bot {
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .thumb .band-upper,
+    .thumb .band-lower {
+      flex: 1 1 0;
+      min-height: 0;
+      background: linear-gradient(180deg, #5a5e66 0%, #484c54 45%, #3d4148 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+    }
+    .thumb .band-lower {
+      background: linear-gradient(180deg, #4d5158 0%, #3d4148 55%, #35383e 100%);
+    }
+    .thumb .band-accent {
+      flex: 0 0 3px;
+      min-height: 3px;
+      background: linear-gradient(90deg,
+        var(--accent-bot) 0%,
+        var(--accent-mid) 38%,
+        var(--accent-top) 50%,
+        var(--accent-mid) 62%,
+        var(--accent-bot) 100%);
+      box-shadow:
+        0 0 6px var(--accent-mid),
+        0 0 2px var(--accent-top),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="labels">
+      <div class="l60">60 HZ</div>
+      <div class="l50">50 HZ</div>
+    </div>
+    <div class="slider" id="slider">
+      <div class="track"></div>
+      <div class="thumb" id="thumb">
+        <div class="band-top"></div>
+        <div class="band-upper"></div>
+        <div class="band-accent"></div>
+        <div class="band-lower"></div>
+        <div class="band-bot"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function first(key, fallback) {
+        const d = window.__JUCE__ && window.__JUCE__.initialisationData;
+        if (!d || !d[key] || !d[key].length) return fallback;
+        return d[key][0];
+      }
+      function num(key, fallback) {
+        const v = Number(first(key, fallback));
+        return Number.isFinite(v) ? v : fallback;
+      }
+      function str(key, fallback) {
+        const v = first(key, fallback);
+        return v == null ? fallback : String(v);
+      }
+      const eventName = str("r1LineFreqEvent", "r1LineFreqStepper");
+      const top = str("r1LineFreqAccentTop", "#f070c0");
+      const mid = str("r1LineFreqAccentMid", "#e862b0");
+      const bot = str("r1LineFreqAccentBot", "#c84890");
+      document.documentElement.style.setProperty("--accent-top", top);
+      document.documentElement.style.setProperty("--accent-mid", mid);
+      document.documentElement.style.setProperty("--accent-bot", bot);
+
+      const slider = document.getElementById("slider");
+      const thumb = document.getElementById("thumb");
+      if (!slider || !thumb) return;
+
+      let value = num("r1LineFreqDefault", 0) >= 0.5 ? 1 : 0;
+      let dragging = false;
+      let pointerId = null;
+
+      function thumbHalf() {
+        return thumb.offsetHeight > 0 ? thumb.offsetHeight * 0.5 : 8;
+      }
+      function yFor(v) {
+        const h = slider.clientHeight;
+        const half = thumbHalf();
+        return v ? half : Math.max(half, h - half);
+      }
+      function clampStep(v) { return v >= 0.5 ? 1 : 0; }
+      function emit(v) {
+        if (!window.__JUCE__ || !window.__JUCE__.backend || !window.__JUCE__.backend.emitEvent) return;
+        window.__JUCE__.backend.emitEvent(eventName, clampStep(v));
+      }
+      function draw() { thumb.style.top = yFor(value) + "px"; }
+      function setFromPointer(clientY) {
+        const r = slider.getBoundingClientRect();
+        const rel = (clientY - r.top) / Math.max(1, r.height);
+        const next = clampStep(1 - rel);
+        if (next !== value) {
+          value = next;
+          draw();
+          emit(value);
+        }
+      }
+      slider.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        dragging = true;
+        pointerId = e.pointerId;
+        slider.setPointerCapture(pointerId);
+        setFromPointer(e.clientY);
+        e.preventDefault();
+      });
+      slider.addEventListener("pointermove", function (e) {
+        if (!dragging || e.pointerId !== pointerId) return;
+        setFromPointer(e.clientY);
+        e.preventDefault();
+      });
+      function end(e) {
+        if (e && pointerId != null && e.pointerId === pointerId) {
+          try { slider.releasePointerCapture(pointerId); } catch (_) {}
+        }
+        dragging = false;
+        pointerId = null;
+      }
+      slider.addEventListener("pointerup", end);
+      slider.addEventListener("pointercancel", end);
+      slider.addEventListener("wheel", function (e) {
+        value = e.deltaY < 0 ? 1 : 0;
+        draw();
+        emit(value);
+        e.preventDefault();
+      }, { passive: false });
+
+      window.__r1LineFreq = {
+        setValue: function (v) {
+          value = clampStep(Number(v));
+          draw();
+        }
+      };
+      draw();
+    })();
+  </script>
+</body>
+</html>

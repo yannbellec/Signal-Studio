@@ -13,6 +13,34 @@ find_package(hdf5 CONFIG REQUIRED)
 find_package(ZLIB REQUIRED)
 add_subdirectory(third_party/HighFive)
 
+# ONNX Runtime (ICLabel DNN) — optionnel : stub si introuvable
+set(SIGNALSTUDIO_ONNXRUNTIME_ROOT "" CACHE PATH "Arbre précompilé ONNX Runtime (include/ + lib/libonnxruntime*)")
+find_package(onnxruntime CONFIG QUIET)
+if(onnxruntime_FOUND AND TARGET onnxruntime::onnxruntime)
+    message(STATUS "ONNX Runtime: package 'onnxruntime' (onnxruntime::onnxruntime)")
+    set(SIGNALSTUDIO_WITH_ONNXRUNTIME 1)
+else()
+    find_path(SIGNALSTUDIO_ORT_INCLUDE NAMES onnxruntime_cxx_api.h
+        PATHS
+            "${SIGNALSTUDIO_ONNXRUNTIME_ROOT}/include"
+            "$ENV{ONNXRUNTIME_ROOT}/include"
+            "/usr/local/include"
+    )
+    find_library(SIGNALSTUDIO_ORT_LIB NAMES onnxruntime
+        PATHS
+            "${SIGNALSTUDIO_ONNXRUNTIME_ROOT}/lib"
+            "$ENV{ONNXRUNTIME_ROOT}/lib"
+            "/usr/local/lib"
+    )
+    if(SIGNALSTUDIO_ORT_INCLUDE AND SIGNALSTUDIO_ORT_LIB)
+        message(STATUS "ONNX Runtime: ${SIGNALSTUDIO_ORT_LIB}")
+        set(SIGNALSTUDIO_WITH_ONNXRUNTIME 1)
+    else()
+        message(WARNING "ONNX Runtime introuvable — ICLabelClassifier en mode stub (définir vcpkg onnxruntime ou SIGNALSTUDIO_ONNXRUNTIME_ROOT).")
+        set(SIGNALSTUDIO_WITH_ONNXRUNTIME 0)
+    endif()
+endif()
+
 # Ajout des ressources (images)
 juce_add_binary_data(Assets SOURCES 
     Images/back.png 
@@ -94,6 +122,10 @@ target_sources(SignalStudio PRIVATE
     Source/Tools/Map2DWindow.cpp
     Source/Tools/R1RejectWindow.h
     Source/Tools/R1RejectWindow.cpp
+    Source/Tools/FastIca.h
+    Source/Tools/FastIca.cpp
+    Source/Tools/ICLabelClassifier.h
+    Source/Tools/ICLabelClassifier.cpp
     Source/Tools/PresetManager.h
     Source/Tools/PresetManager.cpp
     Source/Tools/CircularGauge.h
@@ -130,6 +162,18 @@ target_link_libraries(SignalStudio PRIVATE
     HighFive
     ZLIB::ZLIB
 )
+
+if(SIGNALSTUDIO_WITH_ONNXRUNTIME)
+    target_compile_definitions(SignalStudio PRIVATE SIGNALSTUDIO_WITH_ONNXRUNTIME=1)
+    if(TARGET onnxruntime::onnxruntime)
+        target_link_libraries(SignalStudio PRIVATE onnxruntime::onnxruntime)
+    else()
+        target_include_directories(SignalStudio PRIVATE ${SIGNALSTUDIO_ORT_INCLUDE})
+        target_link_libraries(SignalStudio PRIVATE ${SIGNALSTUDIO_ORT_LIB})
+    endif()
+else()
+    target_compile_definitions(SignalStudio PRIVATE SIGNALSTUDIO_WITH_ONNXRUNTIME=0)
+endif()
 
 # Options
 target_compile_definitions(SignalStudio PRIVATE JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0)

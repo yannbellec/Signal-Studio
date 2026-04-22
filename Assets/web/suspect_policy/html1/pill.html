@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Suspect policy</title>
+  <style>
+    :root {
+      --pill-top: #2c2c32;
+      --pill-bot: #1c1c22;
+      --fg: #e8e8ec;
+      --arrow: #6e7178;
+      --bezel: rgba(255, 255, 255, 0.12);
+      --outer: rgba(0, 0, 0, 0.62);
+    }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .frame {
+      height: 100%;
+      box-sizing: border-box;
+      padding: 1px 2px;
+      display: flex;
+      align-items: center;
+    }
+    .pill {
+      flex: 1;
+      min-width: 0;
+      height: 22px;
+      max-height: calc(100% - 2px);
+      border-radius: 999px;
+      box-sizing: border-box;
+      position: relative;
+      background: linear-gradient(180deg, var(--pill-top) 0%, var(--pill-bot) 100%);
+      border: 1px solid var(--outer);
+      box-shadow:
+        inset 0 0 0 1px var(--bezel),
+        inset 0 2px 4px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .row {
+      position: absolute;
+      inset: 1px;
+      border-radius: 999px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .arr {
+      flex: 0 0 22px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .arr:active { opacity: 0.82; }
+    .arr-l .tri {
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 4px 5px 4px 0;
+      border-color: transparent var(--arrow) transparent transparent;
+    }
+    .arr-r .tri {
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 4px 0 4px 5px;
+      border-color: transparent transparent transparent var(--arrow);
+    }
+    .label {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 8.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--fg);
+      line-height: 1.1;
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="pill" id="pill">
+      <div class="row">
+        <button type="button" class="arr arr-l" id="prev" aria-label="Previous option">
+          <span class="tri"></span>
+        </button>
+        <div class="label" id="label">Keep Suspects</div>
+        <button type="button" class="arr arr-r" id="next" aria-label="Next option">
+          <span class="tri"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function first(key, fallback) {
+        var d = window.__JUCE__ && window.__JUCE__.initialisationData;
+        if (!d || !d[key] || !d[key].length) return fallback;
+        return d[key][0];
+      }
+      function str(key, fallback) {
+        var v = first(key, fallback);
+        return v == null ? fallback : String(v);
+      }
+      function num(key, fallback) {
+        var v = Number(first(key, fallback));
+        return isFinite(v) ? v : fallback;
+      }
+      var eventName = str("r1SuspectPolicyEvent", "r1SuspectPolicyChange");
+      var labels = [
+        str("r1SuspectPolicyLabel1", "Keep Suspects"),
+        str("r1SuspectPolicyLabel2", "Interpolate Suspects"),
+        str("r1SuspectPolicyLabel3", "Visual Inspection")
+      ];
+      var ids = [1, 2, 3];
+      var defaultId = num("r1SuspectPolicyDefault", 1);
+      var index = 0;
+      if (defaultId >= 1 && defaultId <= 3) index = defaultId - 1;
+      var suppressEmit = false;
+      var labelEl = document.getElementById("label");
+      var prevBtn = document.getElementById("prev");
+      var nextBtn = document.getElementById("next");
+      if (!labelEl || !prevBtn || !nextBtn) return;
+
+      function emit(id) {
+        if (suppressEmit) return;
+        if (!window.__JUCE__ || !window.__JUCE__.backend || !window.__JUCE__.backend.emitEvent) return;
+        window.__JUCE__.backend.emitEvent(eventName, id);
+      }
+      function draw() {
+        labelEl.textContent = labels[index];
+      }
+      function step(delta) {
+        index = (index + delta + labels.length) % labels.length;
+        draw();
+        emit(ids[index]);
+      }
+      prevBtn.addEventListener("click", function () { step(-1); });
+      nextBtn.addEventListener("click", function () { step(1); });
+
+      window.__r1SuspectPolicy = {
+        setIndex: function (i) {
+          var n = Math.max(0, Math.min(2, Math.round(Number(i))));
+          suppressEmit = true;
+          index = n;
+          draw();
+          suppressEmit = false;
+        }
+      };
+      draw();
+    })();
+  </script>
+</body>
+</html>

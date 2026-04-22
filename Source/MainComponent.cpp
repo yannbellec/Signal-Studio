@@ -4,6 +4,7 @@
 #include "Tools/HDF5Serializer.h"
 #include "Tools/PresetManager.h"
 #include "Tools/SignalProcessor.h"
+#include "Tools/ICAWindow.h"
 #include "ElectrodeRegistry.h"
 #include <highfive/H5File.hpp>
 #include <highfive/H5DataSet.hpp>
@@ -574,6 +575,21 @@ static bool parseBidsEegChannelsTsv (const juce::File& tsv, juce::StringArray& o
     return true;
 }
 
+/** Champs fixes EDF (libellé canal 16 octets, etc.) : souvent ASCII ou ISO 8859-1.
+ *  `juce::String(const char*)` interprète de l’UTF-8 ; un octet 0xE4–0xFF seul est invalide en UTF-8 et l’UI affiche des « mauvais caractères ».
+ *  Ici chaque octet est mappé sur U+0000…U+00FF (Latin-1). */
+static juce::String edfIso8859_1BytesToString (const char* data, int len)
+{
+    juce::String s;
+    for (int i = 0; i < len; ++i)
+    {
+        const auto b = (unsigned char) data[i];
+        if (b == 0) break;
+        s += juce::String::charToString ((juce::juce_wchar) b);
+    }
+    return s.trim();
+}
+
 /** Renomme les canaux du Recording selon le sidecar BIDS si présent (ordre des lignes = ordre EDF). Retourne le nombre de canaux renommés. */
 static int tryApplyBidsChannelsTsvFromEdfSibling (Recording& rec, const juce::File& edfOrBdfFile, int ns)
 {
@@ -919,6 +935,7 @@ MainComponent::Toolbox::Toolbox()
     filtersSection.addTool(&bandB2Tool);
     filtersSection.addTool(&reRefTool);
     cleaningSection.addTool(&r1RejectTool);
+    cleaningSection.addTool(&icaTool);
     visualizersSection.addTool(&map2DTool);
     visualizersSection.addTool(&signalProcessorTool);
     visualizersSection.addTool(&templateTool);
@@ -1003,7 +1020,7 @@ MainComponent::ProcessingStrip::AppliedTool::AppliedTool(const juce::String& nam
 void MainComponent::ProcessingStrip::AppliedTool::paint(juce::Graphics& g)
 {
     auto area = getLocalBounds().reduced(2).toFloat();
-    const bool cleaningTool = (toolName == "R1 REJECT");
+    const bool cleaningTool = (toolName == "R1 REJECT" || toolName == "NEURICA");
     g.setColour(cleaningTool ? juce::Colour(0xff00b8d4).withAlpha(0.14f) : juce::Colours::white.withAlpha(0.1f));
     g.fillRoundedRectangle(area, 4.0f);
     g.setColour(cleaningTool ? juce::Colour(0xff00b8d4).withAlpha(0.55f) : juce::Colours::white.withAlpha(0.4f));
@@ -1339,6 +1356,18 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                     parent.r1RejectWindows.add(newWindow);
                 };
             }
+            else if (toolInfo.name == "NEURICA")
+            {
+                settingsCallback = [this, name = toolInfo.name]() {
+                    Recording* rec = parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr;
+                    auto* newWindow = new ICAWindow(name, rec);
+                    newWindow->onIcaRunComplete = [this]() { parent.updateVisualizerProcessing(); };
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() { parent.icaWindows.removeObject(newWindow); });
+                    };
+                    parent.icaWindows.add(newWindow);
+                };
+            }
             else if (toolInfo.name == "SENSOR HEALTH CHECK")
             {
                 settingsCallback = [this, name = toolInfo.name, i]() {
@@ -1469,6 +1498,11 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                                 for (auto* w : parent.r1RejectWindows)
                                     if (w != nullptr) w->closeButtonPressed();
                             }
+                            if (removedToolName == "NEURICA")
+                            {
+                                for (auto* w : parent.icaWindows)
+                                    if (w != nullptr) w->closeButtonPressed();
+                            }
                             juce::MessageManager::callAsync([this]() {
                                 refreshFromCurrentRecording();
                                 parent.updateVisualizerProcessing();
@@ -1512,6 +1546,7 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
         else if (toolName == "2D MAP") initialVal = 1.0;
         else if (toolName == "R1 REJECT") initialVal = 1.0;
+        else if (toolName == "NEURICA") initialVal = 1.0;
         else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
         else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
         else if (toolName == "STATSS") initialVal = 1.0; // Initial value for STATSS
@@ -1682,6 +1717,15 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
                 juce::MessageManager::callAsync([this, newWindow]() { parent.r1RejectWindows.removeObject(newWindow); });
             };
             parent.r1RejectWindows.add(newWindow);
+        }
+        else if (toolName == "NEURICA")
+        {
+            auto* newWindow = new ICAWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
+            newWindow->onIcaRunComplete = [this]() { parent.updateVisualizerProcessing(); };
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() { parent.icaWindows.removeObject(newWindow); });
+            };
+            parent.icaWindows.add(newWindow);
         }
         else if (toolName == "LOW PASS" || toolName == "HIGH PASS" || toolName == "FILTER PRO")
         {
@@ -2218,7 +2262,7 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (tool.name == "SIGNAL PROCESSOR") return "PROC";
             if (tool.name == "SENSOR HEALTH CHECK") return "CHECK";
             if (tool.name == "STATSS" || tool.name == "Exponent") return "TOOL";
-            if (tool.name == "R1 REJECT") return "CLEANING";
+            if (tool.name == "R1 REJECT" || tool.name == "NEURICA") return "CLEANING";
             if (tool.name == "2D MAP") return "VIZ";
             return "FILTER";
         };
@@ -2411,7 +2455,7 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (tool.name == "SIGNAL PROCESSOR") cat = "PROC";
             else if (tool.name == "SENSOR HEALTH CHECK") cat = "CHECK";
             else if (tool.name == "STATSS" || tool.name == "Exponent") cat = "TOOL";
-            else if (tool.name == "R1 REJECT") cat = "CLEANING";
+            else if (tool.name == "R1 REJECT" || tool.name == "NEURICA") cat = "CLEANING";
             else if (tool.name == "2D MAP") cat = "VIZ";
             std::vector<std::pair<juce::String, juce::String>> params;
             if (tool.name == "LOW PASS" || tool.name == "HIGH PASS" || tool.name == "NOTCH" || tool.name.contains("FILTER"))
@@ -3014,6 +3058,7 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
     else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
     else if (toolName == "2D MAP") initialVal = 1.0;
     else if (toolName == "R1 REJECT") initialVal = 1.0;
+    else if (toolName == "NEURICA") initialVal = 1.0;
     else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
     else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
     else if (toolName == "STATSS") initialVal = 1.0;
@@ -3204,6 +3249,13 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.r1RejectWindows.removeObject(newWindow); });
             };
             mc.r1RejectWindows.add(newWindow);
+        } else if (name == "NEURICA") {
+            auto* newWindow = new ICAWindow(name, mc.recordings[recIdx].get());
+            newWindow->onIcaRunComplete = [&mc]() { mc.updateVisualizerProcessing(); };
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.icaWindows.removeObject(newWindow); });
+            };
+            mc.icaWindows.add(newWindow);
         } else if (name == "SIGNAL PROCESSOR") {
             auto* newWindow = new SignalProcessorWindow(name, mc.recordings[recIdx].get());
             newWindow->onParameterChanged = [this]() {
@@ -6964,6 +7016,13 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { r1RejectWindows.removeObject(newWindow); });
         };
         r1RejectWindows.add(newWindow);
+    } else if (name == "NEURICA") {
+        auto* newWindow = new ICAWindow(name, recordings[recIdx].get());
+        newWindow->onIcaRunComplete = [this]() { updateVisualizerProcessing(); };
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { icaWindows.removeObject(newWindow); });
+        };
+        icaWindows.add(newWindow);
     } else if (name == "SIGNAL PROCESSOR") {
         auto* newWindow = new SignalProcessorWindow(name, recordings[recIdx].get());
         newWindow->onParameterChanged = [this]() { if (selectedRecordingIdx >= 0) updateVisualizerProcessing(); };
@@ -7003,16 +7062,20 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
                 if (chs.empty()) return {};
                 if (refIdx >= 0 && refIdx < (int)chs.size())
                     return SignalProcessor::calculateFFT(chs[(size_t)refIdx].samples, sr, fftSize);
-                // fallback: average across channels
+                // fallback: average across non-excluded channels
                 std::vector<float> avg;
+                int activeCount = 0;
                 for (int i = 0; i < (int)chs.size(); ++i)
                 {
+                    if (chs[(size_t)i].excluded) continue;
                     auto spec = SignalProcessor::calculateFFT(chs[(size_t)i].samples, sr, fftSize);
-                    if (i == 0) avg = spec;
+                    if (spec.empty()) continue;
+                    if (avg.empty()) avg = spec;
                     else for (size_t f = 0; f < spec.size() && f < avg.size(); ++f) avg[f] += spec[f];
+                    ++activeCount;
                 }
-                if ((int)chs.size() > 1 && !avg.empty())
-                    for (auto& v : avg) v /= (float)chs.size();
+                if (activeCount > 1 && !avg.empty())
+                    for (auto& v : avg) v /= (float)activeCount;
                 return avg;
             };
 
@@ -7256,8 +7319,11 @@ void MainComponent::runBackgroundProcessing()
                             float bandPowerSum = 0.0f;
                             int bandBinsTotal = 0;
 
-                            for (int ch = 0; ch < numChannels; ++ch)
+                for (int ch = 0; ch < numChannels; ++ch)
                             {
+                                // Skip channels marked Bad / excluded entirely.
+                                if (originalChannels[ch].excluded)
+                                    continue;
                                 // Pour la détection de dépassement de threshold, on calcule la puissance de bande
                                 // sur le signal brut (même référentiel que fftDataDb / threshold en REL), pas sur le
                                 // signal déjà filtré par tous les outils.
@@ -9085,7 +9151,12 @@ void MainComponent::loadEdfBdfFromPath(const juce::File& file)
             };
             std::vector<SignalHeader> sigs(ns);
 
-            for (int i = 0; i < ns; ++i) sigs[i].label = readFixedString(16);
+            for (int i = 0; i < ns; ++i)
+            {
+                std::vector<char> labelBuf(16, 0);
+                stream.read(labelBuf.data(), 16);
+                sigs[i].label = edfIso8859_1BytesToString (labelBuf.data(), 16);
+            }
             for (int i = 0; i < ns; ++i) sigs[i].transducer = readFixedString(80);
             for (int i = 0; i < ns; ++i) sigs[i].physDim = readFixedString(8);
             for (int i = 0; i < ns; ++i) sigs[i].physMin = readFixedString(8).getDoubleValue();
@@ -9104,9 +9175,12 @@ void MainComponent::loadEdfBdfFromPath(const juce::File& file)
                 if (sigs[i].digMax - sigs[i].digMin == 0) sigs[i].gain = 1.0;
                 else sigs[i].gain = (sigs[i].physMax - sigs[i].physMin) / (sigs[i].digMax - sigs[i].digMin);
                 sigs[i].offset = sigs[i].physMin - sigs[i].gain * sigs[i].digMin;
-                
-                newRec->channels.push_back({ sigs[i].label, {} });
-                newRec->channels[i].samples.resize(numRecords * sigs[i].nsSamples);
+
+                Recording::Channel ch;
+                ch.name = sigs[i].label;
+                ch.originalName = sigs[i].label;
+                ch.samples.resize(numRecords * sigs[i].nsSamples);
+                newRec->channels.push_back(std::move(ch));
             }
 
             // Frequency and duration (assuming common srate if possible, but EDF can vary per channel)

@@ -24,7 +24,8 @@ public:
     double totalDuration = 0.0;
     int totalSamples = 0;
     double sampleRate = 250.0; // Default sample rate
-
+    // Listener id for recording electrode quality changes
+    int qualityListenerId_ = -1;
 private:
     Recording* currentRecording;
     void loadDataFromRecording(); // New method to load data from currentRecording
