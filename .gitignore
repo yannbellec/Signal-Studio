@@ -25,3 +25,16 @@ cmake-build-ss/
 out.json
 raw_chat_data.json
 xdf_loader_error_*.log
+
+# ONNX Runtime précompilé macOS + archive (voir scripts/setup_macos_iclabel_deps.sh)
+third_party/onnxruntime/
+third_party/onnxruntime-osx-arm64*.tgz
+.venv-iclabel/
+
+# Dépendances pip --target pour ICLabel (voir scripts/install_iclabel_python_deps.sh)
+third_party/iclabel_pydeps/
+third_party/iclabel_python_executable.txt
+
+# Venv Signal Studio (scripts/install_signalstudio_python.sh)
+third_party/signalstudio_venv/
+third_party/signalstudio_python_executable.txt

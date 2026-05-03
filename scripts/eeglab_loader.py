@@ -1,7 +1,8 @@
 """
-EEGLAB .set file loader. Reads .set with scipy.io.loadmat(), extracts EEG data,
-channel names, sampling rate, and builds timestamps. Outputs the same JSON
-structure as xdf_loader.py for use by Signal Studio (loadCsvFileFromJson).
+EEGLAB .set loader for Signal Studio. Prefers MNE-Python (full chanlocs / labels,
+all MATLAB variants including v7.3 HDF5); falls back to scipy.io.loadmat.
+
+JSON shape matches xdf_loader / loadCsvFileFromJson (no channel_positions — C++ MontageResolver).
 """
 import sys
 import os
@@ -11,25 +12,12 @@ import json
 import numpy as np
 from typing import Dict, Any, List, Tuple, Optional
 
-# Ensure local imports resolve when running from anywhere
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from channel_positions import resolve_channel_positions
-
-# Keep stderr for debug logs; stdout only contains JSON for C++ parsing.
-
-try:
-    from scipy.io import loadmat
-except ImportError:
-    loadmat = None
-    print("ERROR: scipy.io.loadmat not available. Install scipy.", file=sys.stderr)
-    sys.stderr.flush()
-
 
 def _safe_scalar(value: Any, default: float = 0.0) -> float:
-    """Extract a scalar from numpy array or return default."""
     if value is None:
         return default
     try:
@@ -42,7 +30,6 @@ def _safe_scalar(value: Any, default: float = 0.0) -> float:
 
 
 def _safe_string(value: Any) -> str:
-    """Extract a string from numpy/cell array."""
     if value is None:
         return ""
     try:
@@ -59,13 +46,40 @@ def _safe_string(value: Any) -> str:
         return ""
 
 
-def load_eeglab_set(set_file_path: str) -> Tuple[List[List[float]], List[str], float, List[float], float]:
-    """
-    Load an EEGLAB .set file with scipy.io.loadmat() and return data in the
-    same format as xdf_loader (eeg_data, channel_names, sampling_rate, timestamps, original_total_duration).
-    """
-    if loadmat is None:
-        raise ValueError("scipy.io.loadmat not available.")
+def load_eeglab_set_mne(set_file_path: str) -> Tuple[List[List[float]], List[str], float, List[float], float]:
+    """MNE: robust EEGLAB import (chanlocs labels, .fdt sibling, HDF5 .set)."""
+    import mne  # noqa: WPS433 — optional heavy dep
+
+    if not os.path.isfile(set_file_path):
+        raise FileNotFoundError(f"EEGLAB .set file not found: {set_file_path}")
+
+    raw = mne.io.read_raw_eeglab(set_file_path, preload=True, verbose="ERROR")
+    data = raw.get_data()  # (n_channels, n_samples)
+    if data.ndim != 2:
+        raise ValueError("Expected 2D data from MNE.")
+    n_channels, n_samples = data.shape
+    if n_channels == 0 or n_samples == 0:
+        raise ValueError("Empty EEG data.")
+
+    sfreq = float(raw.info["sfreq"])
+    if sfreq <= 0:
+        sfreq = 250.0
+
+    channel_names = [str(raw.ch_names[i]).strip() for i in range(n_channels)]
+    for i, name in enumerate(channel_names):
+        if not name:
+            channel_names[i] = f"EEG {i + 1}"
+
+    timestamps = [i / sfreq for i in range(n_samples)]
+    original_total_duration = n_samples / sfreq if sfreq > 0 else 0.0
+
+    eeg_data = [data[c, :].astype(np.float64, copy=False).tolist() for c in range(n_channels)]
+    return eeg_data, channel_names, sfreq, timestamps, original_total_duration
+
+
+def load_eeglab_set_scipy(set_file_path: str) -> Tuple[List[List[float]], List[str], float, List[float], float]:
+    """Fallback: scipy.io.loadmat (may fail on v7.3 HDF5-only .set)."""
+    from scipy.io import loadmat
 
     if not os.path.isfile(set_file_path):
         raise FileNotFoundError(f"EEGLAB .set file not found: {set_file_path}")
@@ -98,12 +112,14 @@ def load_eeglab_set(set_file_path: str) -> Tuple[List[List[float]], List[str], f
     elif data.ndim == 3:
         data = data.reshape(data.shape[0], -1)
     if data.ndim != 2:
-        raise ValueError("EEG.data must be 2D (channels × samples) or 3D (channels × samples × trials).")
+        raise ValueError("EEG.data must be 2D (channels × samples) or 3D.")
     n_channels, n_samples = data.shape
     if n_channels == 0 or n_samples == 0:
         raise ValueError("EEG.data has zero channels or samples.")
 
-    srate = _safe_scalar(eeg["srate"] if hasattr(eeg, "__getitem__") else getattr(eeg, "srate", None), 250.0)
+    srate = _safe_scalar(
+        eeg["srate"] if hasattr(eeg, "__getitem__") else getattr(eeg, "srate", None), 250.0
+    )
     if srate <= 0:
         srate = 250.0
 
@@ -149,6 +165,23 @@ def load_eeglab_set(set_file_path: str) -> Tuple[List[List[float]], List[str], f
     return eeg_data, channel_names, float(srate), timestamps, original_total_duration
 
 
+def load_eeglab_set(set_file_path: str) -> Tuple[List[List[float]], List[str], float, List[float], float]:
+    """Try MNE first (recommended), then scipy."""
+    try:
+        return load_eeglab_set_mne(set_file_path)
+    except ImportError:
+        print("WARNING: mne not installed; using scipy fallback. pip install mne", file=sys.stderr)
+        sys.stderr.flush()
+        return load_eeglab_set_scipy(set_file_path)
+    except Exception as e_mne:
+        print(f"WARNING: MNE load failed ({e_mne}); trying scipy fallback.", file=sys.stderr)
+        sys.stderr.flush()
+        try:
+            return load_eeglab_set_scipy(set_file_path)
+        except Exception as e_sci:
+            raise RuntimeError(f"MNE error: {e_mne}; scipy error: {e_sci}") from e_sci
+
+
 if __name__ == "__main__":
     log_filename = f"eeglab_loader_error_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
     script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -174,13 +207,16 @@ if __name__ == "__main__":
     set_file_path = sys.argv[1]
 
     try:
-        print("DEBUG: Starting EEGLAB .set loading...", file=sys.stderr)
+        print("DEBUG: Starting EEGLAB .set loading (MNE preferred)...", file=sys.stderr)
         sys.stderr.flush()
-        eeg_data, channel_names, sampling_rate, timestamps, original_total_duration = load_eeglab_set(set_file_path)
-        print(f"DEBUG: Loaded {len(channel_names)} channels, {len(timestamps)} samples, {sampling_rate} Hz", file=sys.stderr)
+        eeg_data, channel_names, sampling_rate, timestamps, original_total_duration = load_eeglab_set(
+            set_file_path
+        )
+        print(
+            f"DEBUG: Loaded {len(channel_names)} channels, {len(timestamps)} samples, {sampling_rate} Hz",
+            file=sys.stderr,
+        )
         sys.stderr.flush()
-
-        channel_positions = resolve_channel_positions(channel_names)
 
         output = {
             "eeg_data": eeg_data,
@@ -189,7 +225,6 @@ if __name__ == "__main__":
             "timestamps": timestamps,
             "original_total_duration": original_total_duration,
             "fooof_quality_analysis": None,
-            "channel_positions": channel_positions,
             "error": None,
         }
         json_output = json.dumps(output)
@@ -220,10 +255,11 @@ if __name__ == "__main__":
         sys.stderr.flush()
         sys.exit(1)
     finally:
-        sys.stderr.write(f"DEBUG: Overall Python script execution took {time.time() - overall_start_time:.2f} seconds.\n")
+        sys.stderr.write(
+            f"DEBUG: Overall Python script execution took {time.time() - overall_start_time:.2f} seconds.\n"
+        )
         sys.stderr.flush()
         try:
             sys.stderr.close()
         except Exception:
             pass
-

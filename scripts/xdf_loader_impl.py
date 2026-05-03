@@ -941,7 +941,6 @@ if __name__ == "__main__":
         try:
             import pyxdf  # type: ignore
             import numpy as np  # type: ignore
-            from channel_positions import resolve_channel_positions  # type: ignore
         except Exception as import_err:
             msg = f"Import error in xdf_loader: {import_err}"
             output = {"error": msg}
@@ -996,9 +995,6 @@ if __name__ == "__main__":
 
         json_serialization_start_time = time.time()
 
-        # Resolve 10-20 positions for all channels (normalized head coordinates)
-        channel_positions = resolve_channel_positions(channel_names)
-
         output = {
             "eeg_data": eeg_data,
             "channel_names": channel_names,
@@ -1006,7 +1002,6 @@ if __name__ == "__main__":
             "timestamps": timestamps,
             "original_total_duration": original_total_duration,
             "fooof_quality_analysis": fooof_results,  # Include FOOOF results in JSON
-            "channel_positions": channel_positions,
             "error": None,
         }
         json_output = json.dumps(output)

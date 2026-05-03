@@ -14,6 +14,8 @@ bool HDF5Serializer::exportRecording(const Recording& rec, const std::string& fi
         auto meta = file.createGroup("metadata");
         meta.createAttribute("sampleRate", rec.sampleRate);
         meta.createAttribute("totalDuration", rec.totalDuration);
+        if (rec.kestrelUiStateJson.isNotEmpty())
+            meta.createAttribute("kestrelUiStateJson", rec.kestrelUiStateJson.toStdString());
 
         // Noms des canaux
         std::vector<std::string> channelNames;
@@ -86,6 +88,13 @@ bool HDF5Serializer::importRecording(Recording& rec, const std::string& filePath
         auto meta = file.getGroup("metadata");
         meta.getAttribute("sampleRate").read(rec.sampleRate);
         meta.getAttribute("totalDuration").read(rec.totalDuration);
+        rec.kestrelUiStateJson.clear();
+        if (meta.hasAttribute("kestrelUiStateJson"))
+        {
+            std::string uiStateJson;
+            meta.getAttribute("kestrelUiStateJson").read(uiStateJson);
+            rec.kestrelUiStateJson = juce::String(uiStateJson);
+        }
 
         std::vector<std::string> channelNames;
         meta.getDataSet("channelNames").read(channelNames);

@@ -13,7 +13,7 @@ import runpy
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-# Make sure local sibling imports (channel_positions, fooof_quality_analysis, etc.) resolve.
+# Make sure local sibling imports (fooof_quality_analysis, etc.) resolve.
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 

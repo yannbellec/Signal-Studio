@@ -31,6 +31,13 @@ public:
         return controlHeightSmall; // Default
     }
     void drawTabButton (juce::TabBarButton&, juce::Graphics&, bool isMouseOver, bool isMouseDown) override;
+    void drawTabbedButtonBarBackground (juce::TabbedButtonBar&, juce::Graphics&) override;
+
+    /** Fond chrome de la barre latérale (gris sombre, distinct du noir). */
+    static juce::Colour getSidePanelChromeColour() noexcept { return juce::Colour (0xff2c2d34); }
+
+    /** Identifiant du `TabbedComponent` latéral (onglets Fichiers / Outils). */
+    static constexpr const char* sideBarTabbedComponentName = "SignalStudioSideBarTabs";
     
     // ComboBox methods
     void drawComboBox (juce::Graphics& g, int width, int height, bool isButtonDown,

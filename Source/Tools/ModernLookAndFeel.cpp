@@ -2,6 +2,84 @@
 #include "AnimationCurves.h" // Inclure pour les fonctions d'easing
 #include "SensorHealthCheckColours.h" // Inclure le fichier de couleurs personnalisées
 
+namespace
+{
+void drawSideBarFolderGlyph (juce::Graphics& g, juce::Rectangle<float> inner, juce::Colour strokeColour, float stroke)
+{
+    const float w = inner.getWidth();
+    const float h = inner.getHeight();
+    const float x = inner.getX();
+    const float y = inner.getY();
+    auto tab = juce::Rectangle<float> (x + w * 0.08f, y + h * 0.12f, w * 0.52f, h * 0.30f);
+    auto body = juce::Rectangle<float> (x + w * 0.08f, y + h * 0.30f, w * 0.84f, h * 0.58f);
+    g.setColour (strokeColour);
+    g.drawRoundedRectangle (tab, 2.5f, stroke);
+    g.drawRoundedRectangle (body, 3.0f, stroke);
+}
+
+void drawSideBarHammerGlyph (juce::Graphics& g, juce::Rectangle<float> inner, juce::Colour strokeColour, float stroke)
+{
+    const float x = inner.getX();
+    const float y = inner.getY();
+    const float w = inner.getWidth();
+    const float h = inner.getHeight();
+    const float headY = y + h * 0.22f;
+    const float headL = x + w * 0.10f;
+    const float headR = x + w * 0.90f;
+    g.setColour (strokeColour);
+    g.drawLine (headL, headY, headR, headY, stroke);
+    g.drawLine (headL, headY, headL + w * 0.08f, headY + h * 0.12f, stroke);
+    g.drawLine (headR, headY, headR - w * 0.08f, headY + h * 0.12f, stroke);
+    const float cx = x + w * 0.54f;
+    g.drawLine (cx - w * 0.02f, headY, cx, y + h * 0.40f, stroke);
+    juce::Path handle;
+    handle.startNewSubPath (cx, y + h * 0.40f);
+    handle.lineTo (x + w * 0.36f, y + h * 0.90f);
+    g.strokePath (handle, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+}
+
+void drawSignalStudioSideBarTabImpl (juce::TabBarButton& button, juce::Graphics& g, bool isMouseOver, bool isMouseDown)
+{
+    auto area = button.getLocalBounds().toFloat();
+    const bool isSelected = button.isFrontTab();
+    const juce::Colour selectedBg (0xff2a2d36);
+    // Aligne le ratio d'espace avec les icones de la barre horizontale du dessus.
+    constexpr float iconBox = 34.0f;
+    constexpr float corner = 5.0f;
+    auto iconBounds = juce::Rectangle<float> (area.getCentreX() - iconBox * 0.5f, area.getCentreY() - iconBox * 0.5f,
+                                                iconBox, iconBox);
+    const bool hover = isMouseOver && !isSelected;
+
+    if (isSelected)
+    {
+        g.setColour (selectedBg);
+        g.fillRoundedRectangle (iconBounds, corner);
+    }
+    else if (hover || (isMouseDown && !isSelected))
+    {
+        g.setColour (selectedBg.withAlpha (0.5f));
+        g.fillRoundedRectangle (iconBounds, corner);
+        g.setColour (juce::Colours::white.withAlpha (0.26f));
+        g.drawRoundedRectangle (iconBounds.reduced (0.5f), corner, 1.0f);
+    }
+
+    const juce::Colour iconColour = juce::Colours::white.withAlpha (isSelected ? 0.92f : 0.45f);
+    auto inner = iconBounds.reduced (iconBox * 0.18f);
+    const float stroke = 1.65f;
+    if (button.getIndex() == 0)
+        drawSideBarFolderGlyph (g, inner, iconColour, stroke);
+    else
+        drawSideBarHammerGlyph (g, inner, iconColour, stroke);
+
+    if (isSelected)
+    {
+        auto indicatorArea = area.removeFromBottom (2.0f).reduced (15.0f, 0.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.78f));
+        g.fillRoundedRectangle (indicatorArea, 1.0f);
+    }
+}
+} // namespace
+
 ModernLookAndFeel::ModernLookAndFeel()
     : mainFont ("Segoe UI Variable", 14.0f, juce::Font::plain),
       titleFont ("Segoe UI Variable", 14.0f, juce::Font::bold),
@@ -124,8 +202,31 @@ void ModernLookAndFeel::animateLookAndFeelUpdates()
 }
 
 
+void ModernLookAndFeel::drawTabbedButtonBarBackground (juce::TabbedButtonBar& bar, juce::Graphics& g)
+{
+    if (auto* tc = bar.findParentComponentOfClass<juce::TabbedComponent>())
+    {
+        if (tc->getName() == ModernLookAndFeel::sideBarTabbedComponentName)
+        {
+            g.fillAll (getSidePanelChromeColour());
+            return;
+        }
+    }
+
+    LookAndFeel_V2::drawTabbedButtonBarBackground (bar, g);
+}
+
 void ModernLookAndFeel::drawTabButton (juce::TabBarButton& button, juce::Graphics& g, bool isMouseOver, bool isMouseDown)
 {
+    if (auto* tc = button.getTabbedButtonBar().findParentComponentOfClass<juce::TabbedComponent>())
+    {
+        if (tc->getName() == ModernLookAndFeel::sideBarTabbedComponentName)
+        {
+            drawSignalStudioSideBarTabImpl (button, g, isMouseOver, isMouseDown);
+            return;
+        }
+    }
+
     auto area = button.getLocalBounds().toFloat();
     auto isSelected = button.isFrontTab();
 

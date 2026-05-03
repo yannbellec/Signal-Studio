@@ -235,8 +235,7 @@ void TemplateWindow::ContentComponent::TopoplotView::calculateElectrodePositions
     if (recording == nullptr)
         return;
 
-    // Use positions provided by loaders (channel_positions parsed into Recording::Channel).
-    // Channels without positions are placed on an outer circle for visual diagnostics.
+    // Positions come from ingest (MontageResolver / BIDS / legacy JSON). Unresolved channels use an outer ring.
     std::vector<int> unresolvedIndices;
     unresolvedIndices.reserve(recording->channels.size());
 

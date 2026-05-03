@@ -1,3 +1,6 @@
 pyxdf
 scipy
+numpy
+scikit-learn
+mne
 

@@ -1,10 +1,13 @@
 #pragma once
 
+#include <cmath>
 #include <JuceHeader.h>
+#include "../Utf8Literal.h"
 #include "Recording.h"
 #include "WindowControlStrip.h"
 #include "ModernLookAndFeel.h"
 #include "SignalProcessorColours.h"
+#include "EegIcaChannelFilter.h"
 #include "FastIca.h"
 #include "ICLabelClassifier.h"
 
@@ -67,6 +70,7 @@ public:
         static constexpr int headerHeight = 50;
         static constexpr int sectionHeaderHeight = 24;
         static constexpr int sectionPresetRowHeight = 28;
+        static constexpr int oscAMetricsBarHeight = 32;
         static constexpr int sectionStripHeight = sectionHeaderHeight + sectionPresetRowHeight;
         static constexpr int bottomWhiteBandHeight = 150;
         static constexpr int algorithmColumnWidth = 110;
@@ -156,7 +160,7 @@ public:
                 g.fillRect(midR);
                 g.setColour(borderCol);
                 g.drawRect(center_, 1);
-                juce::String line = (presetIndex >= 0 && presetIndex < presets.size()) ? presets[presetIndex] : "—";
+                juce::String line = (presetIndex >= 0 && presetIndex < presets.size()) ? presets[presetIndex] : "-";
                 g.setColour(juce::Colours::white.withAlpha(0.95f));
                 g.drawFittedText(line, center_.reduced(6, 0), juce::Justification::centred, 1);
             }
@@ -377,18 +381,23 @@ public:
                 {
                     g.setColour(juce::Colours::white.withAlpha(0.40f));
                     g.setFont(juce::FontOptions(12.0f, juce::Font::plain));
-                    g.drawText("NEURICA : appuyez sur RUN pour lancer l’ICA\n(les IC apparaissent ici, l’EEG reste dans les canaux).",
-                                getLocalBounds().reduced(8), juce::Justification::centred, true);
+                    g.drawText(SignalStudioUtf8::str(
+                                   u8"NEURICA : appuyez sur RUN pour lancer l\u2019ICA\n"
+                                   u8"(les IC apparaissent ici, l\u2019EEG reste dans les canaux)."),
+                               getLocalBounds().reduced(8),
+                               juce::Justification::centred,
+                               true);
                     return;
                 }
 
-                const int rowH = 54;
-                const int rowGap = 6;
-                const int leftInfoW = 40;
-                const int labelPillW = 84;
-                const int rightPad = 6;
+                const int rowH = 48;
+                const int rowGap = 4;
+                const int leftInfoW = 34;
+                const int labelPillW = 30;
+                const int labelGutter = 10;
+                const int rightPad = 3;
                 const int waveX = leftInfoW;
-                const int waveW = juce::jmax(20, getWidth() - waveX - labelPillW - rightPad);
+                const int waveW = juce::jmax(16, getWidth() - waveX - labelGutter - labelPillW - rightPad);
 
                 for (int i = 0; i < (int) recording_->icaTimeCourses.size(); ++i)
                 {
@@ -403,37 +412,57 @@ public:
                     g.drawRect(row, 1);
 
                     g.setColour(juce::Colours::white.withAlpha(0.42f));
-                    g.setFont(juce::FontOptions(12.0f, juce::Font::plain));
-                    g.drawText(juce::String(i + 1).paddedLeft('0', 2), 4, y, leftInfoW - 8, rowH, juce::Justification::centredLeft, true);
+                    g.setFont(juce::FontOptions(11.0f, juce::Font::plain));
+                    g.drawText(juce::String(i + 1).paddedLeft('0', 2), 3, y, leftInfoW - 6, rowH, juce::Justification::centredLeft, true);
 
                     const auto& samples = recording_->icaTimeCourses[(size_t) i];
                     if (samples.size() < 2)
                         continue;
 
-                    float maxAbs = 1.0f;
-                    const size_t probeStep = juce::jmax((size_t)1, samples.size() / (size_t)512);
-                    for (size_t s = 0; s < samples.size(); s += probeStep)
+                    const size_t nSamp = samples.size();
+                    const double sr = recording_->sampleRate > 1.0 ? recording_->sampleRate : 250.0;
+                    const size_t win = juce::jmin(nSamp, (size_t) juce::jmax(600, (int) std::lround(sr * 2.5)));
+                    const size_t t0 = (nSamp > win) ? (nSamp - win) / 2 : 0;
+                    const size_t tEnd = t0 + win - 1;
+
+                    float maxAbs = 1.0e-6f;
+                    const size_t probeStep = juce::jmax((size_t)1, win / (size_t)768);
+                    for (size_t s = t0; s <= tEnd; s += probeStep)
                         maxAbs = juce::jmax(maxAbs, std::abs(samples[s]));
                     const float centerY = (float)y + (float)rowH * 0.5f;
-                    const float scaleY = ((float)rowH * 0.33f) / maxAbs;
+                    const float scaleY = ((float)rowH * 0.38f) / maxAbs;
 
-                    juce::Path p;
+                    const juce::Colour waveCol = juce::Colour(0xff49de85).withAlpha(0.92f);
+                    g.setColour(waveCol);
                     for (int px = 0; px < waveW; ++px)
                     {
-                        const double alpha = waveW > 1 ? (double)px / (double)(waveW - 1) : 0.0;
-                        const size_t idx = (size_t)juce::jlimit<int>(0, (int)samples.size() - 1, (int)std::lround(alpha * (double)(samples.size() - 1)));
-                        const float yy = centerY - (samples[idx] * scaleY);
-                        const float xx = (float)(waveX + px);
-                        if (px == 0) p.startNewSubPath(xx, yy); else p.lineTo(xx, yy);
+                        const double u0 = (double)px / (double)juce::jmax(1, waveW);
+                        const double u1 = (double)(px + 1) / (double)juce::jmax(1, waveW);
+                        size_t i0 = t0 + (size_t) std::floor(u0 * (double)(win - 1));
+                        size_t i1 = t0 + (size_t) std::ceil(u1 * (double)(win - 1)) + 1;
+                        i0 = juce::jmin(i0, tEnd);
+                        i1 = juce::jmin(i1, tEnd + 1);
+                        if (i1 <= i0) i1 = i0 + 1;
+                        float vmin = samples[i0], vmax = samples[i0];
+                        for (size_t ii = i0; ii < i1 && ii < nSamp; ++ii)
+                        {
+                            const float v = samples[ii];
+                            vmin = juce::jmin(vmin, v);
+                            vmax = juce::jmax(vmax, v);
+                        }
+                        const float x = (float)(waveX + px) + 0.5f;
+                        const float yHi = centerY - vmax * scaleY;
+                        const float yLo = centerY - vmin * scaleY;
+                        g.drawLine(x, yHi, x, yLo, 0.65f);
                     }
-
-                    g.setColour(juce::Colour(0xff49de85).withAlpha(0.90f));
-                    g.strokePath(p, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
                     juce::String lab = (recording_ != nullptr && (int) i < (int) recording_->icaClassifierLabels.size())
                         ? recording_->icaClassifierLabels[(size_t) i] : juce::String();
-                    if (lab.isEmpty()) lab = "—";
-                    auto pillR = juce::Rectangle<int>(getWidth() - rightPad - labelPillW, y + 10, labelPillW, rowH - 20);
+                    if (lab.isEmpty())
+                        lab = "?";
+                    const int pillH = 14;
+                    const int pillY = y + (rowH - pillH) / 2;
+                    auto pillR = juce::Rectangle<int>(getWidth() - rightPad - labelPillW, pillY, labelPillW, pillH);
                     juce::Colour pillBg = juce::Colour(0xff1e2a20);
                     juce::Colour pillText = juce::Colours::white.withAlpha(0.88f);
                     juce::String u = lab.toUpperCase();
@@ -442,26 +471,118 @@ public:
                     else if (u.contains ("MUSCLE") || u.contains ("EMG")) { pillBg = juce::Colour(0xff2a1515); pillText = juce::Colour(0xffff6b5c); }
                     else if (u.contains ("HEART") || u.contains ("ECG")) { pillBg = juce::Colour(0xff241528); pillText = juce::Colour(0xffb87cff); }
                     g.setColour(pillBg);
-                    g.fillRoundedRectangle(pillR.toFloat(), 5.0f);
-                    g.setColour(pillText.withAlpha(0.5f));
-                    g.drawRoundedRectangle(pillR.toFloat().reduced(0.4f), 5.0f, 0.7f);
-                    g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
+                    g.fillRoundedRectangle(pillR.toFloat(), 3.0f);
+                    g.setColour(pillText.withAlpha(0.45f));
+                    g.drawRoundedRectangle(pillR.toFloat().reduced(0.35f), 3.0f, 0.5f);
+                    g.setFont(juce::FontOptions(5.8f, juce::Font::bold));
                     g.setColour(pillText);
-                    g.drawFittedText(lab, pillR.reduced(4, 0), juce::Justification::centred, 1);
+                    g.drawFittedText(lab, pillR.reduced(1, 0), juce::Justification::centred, 1);
                 }
             }
 
         private:
             void updateHeight()
             {
-                const int rowH = 54;
-                const int rowGap = 6;
+                const int rowH = 48;
+                const int rowGap = 4;
                 const int n = (recording_ != nullptr && recording_->icaDecompositionValid)
                     ? (int) recording_->icaTimeCourses.size() : 0;
                 const int h = juce::jmax(1, n > 0 ? (n * (rowH + rowGap) - rowGap) : 120);
                 setSize(getWidth(), h);
             }
 
+            Recording* recording_ = nullptr;
+        };
+
+        /** Bande fine sous le preset OSC A : KEPT / REJ / BRAIN% / SNR (couleurs type maquette). */
+        class OscAIcaMetricsBar : public juce::Component
+        {
+        public:
+            void setRecording (Recording* r)
+            {
+                recording_ = r;
+                repaint();
+            }
+
+            void paint (juce::Graphics& g) override
+            {
+                const auto r = getLocalBounds().toFloat();
+                g.setColour (juce::Colour (0xff121214));
+                g.fillRect (r);
+
+                const juce::Colour labelCol (0xff666666);
+                const juce::Colour valueNeutral (0xffD1D1D1);
+                const juce::Colour valueRej (0xffE57373);
+                const juce::Colour valueBrain (0xff81C784);
+
+                int kept = 0, rej = 0;
+                if (recording_ != nullptr)
+                {
+                    std::vector<int> ix;
+                    EegIcaChannelFilter::collectIcaIclabelSensorIndices (*recording_, ix);
+                    kept = (int) ix.size();
+                    rej = juce::jmax (0, (int) recording_->channels.size() - kept);
+                }
+
+                juce::String brainStr = SignalStudioUtf8::str(u8"\u2014");
+                juce::String snrStr = SignalStudioUtf8::str(u8"\u2014");
+
+                if (recording_ != nullptr && recording_->icaDecompositionValid
+                    && recording_->icaTimeCourses.size() >= 2
+                    && recording_->icaClassifierLabels.size() == recording_->icaTimeCourses.size())
+                {
+                    const int K = (int) recording_->icaTimeCourses.size();
+                    double brainVar = 0.0, otherVar = 1e-30, totalVar = 1e-30;
+                    for (int k = 0; k < K; ++k)
+                    {
+                        double acc = 0.0;
+                        for (float s : recording_->icaTimeCourses[(size_t) k])
+                            acc += (double) s * (double) s;
+                        totalVar += acc;
+                        const juce::String lab = recording_->icaClassifierLabels[(size_t) k].toUpperCase();
+                        if (lab.contains ("BRAIN"))
+                            brainVar += acc;
+                        else
+                            otherVar += acc;
+                    }
+                    if (totalVar > 1e-20)
+                    {
+                        const double brainPct = 100.0 * brainVar / totalVar;
+                        brainStr = juce::String (std::lround (brainPct)) + "%";
+                    }
+                    const double snrLin = brainVar / otherVar;
+                    if (snrLin > 1.0e-18 && std::isfinite (snrLin))
+                    {
+                        const double snrDb = 10.0 * std::log10 (snrLin);
+                        snrStr = juce::String (juce::jlimit (-99.9, 99.9, snrDb), 1) + "dB";
+                    }
+                }
+
+                const int marginX = 10;
+                const int nCols = 4;
+                const int cellW = juce::jmax (40, (getWidth() - 2 * marginX) / nCols);
+
+                auto drawCell = [&] (int col, const juce::String& lab, const juce::String& val, juce::Colour valCol) {
+                    juce::Rectangle<int> cell (marginX + col * cellW, 0, cellW, getHeight());
+                    cell = cell.reduced (2, 0);
+                    g.setFont (juce::FontOptions (10.0f, juce::Font::plain));
+                    g.setColour (labelCol);
+                    const int labW = juce::jmin (cell.getWidth() - 6,
+                                                 (int) std::ceil ((double) g.getCurrentFont().getStringWidthFloat (lab)));
+                    auto labArea = cell.removeFromLeft (juce::jmin (labW + 5, cell.getWidth()));
+                    g.drawText (lab, labArea, juce::Justification::centredLeft, true);
+                    g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+                    g.setColour (valCol);
+                    g.drawText (val, cell, juce::Justification::centredLeft, true);
+                };
+
+                drawCell (0, "KEPT", juce::String (kept), valueNeutral);
+                drawCell (1, "REJ", juce::String (rej), valueRej);
+                drawCell (2, "BRAIN%", brainStr, valueBrain);
+                drawCell (3, "SNR", snrStr, valueNeutral);
+            }
+
+        private:
             Recording* recording_ = nullptr;
         };
 
@@ -480,7 +601,26 @@ public:
             algorithmLabel_.setColour(juce::Label::textColourId, juce::Colours::white.withAlpha(0.55f));
             addAndMakeVisible(algorithmLabel_);
 
-            algorithmCombo_.addItem("Fast ICA", 1);
+            algorithmCombo_.addItem("[P] FastICA", 1);
+            algorithmCombo_.addItem("[P] Infomax", 2);
+            algorithmCombo_.addItem("[P] Extended Infomax", 3);
+            algorithmCombo_.addItem("[P] Picard", 4);
+            algorithmCombo_.addItem("[P] Picard-O", 5);
+            algorithmCombo_.addItem("[B] SOBI", 6);
+            algorithmCombo_.addItem("[B] JADE", 7);
+            algorithmCombo_.addItem("[B] RICA", 8);
+            algorithmCombo_.addItem("[B] SICA", 9);
+            algorithmCombo_.addItem("[B] kICA", 10);
+            algorithmCombo_.addItem("[B] TICA", 11);
+            algorithmCombo_.addItem("[B] SlowICA", 12);
+            algorithmCombo_.addItem("[R] RobustICA", 13);
+            algorithmCombo_.addItem("[R] Complex ICA", 14);
+            algorithmCombo_.addItem("[R] Group ICA", 15);
+            algorithmCombo_.addItem("[R] VAE-ICA", 16);
+            algorithmCombo_.addItem("[R] iVAE", 17);
+            algorithmCombo_.addItem("[R] Flow-ICA", 18);
+            algorithmCombo_.addItem("[R] TCL", 19);
+            algorithmCombo_.addItem("[R] AMICA-like", 20);
             algorithmCombo_.setSelectedId(1, juce::dontSendNotification);
             addAndMakeVisible(algorithmCombo_);
 
@@ -499,11 +639,10 @@ public:
             addAndMakeVisible(oscBPreset_);
             addAndMakeVisible(filterPreset_);
             oscAViewport_.setViewedComponent(&oscAList_, false);
-            oscAViewport_.setScrollBarsShown(true, false, true, false);
-            oscAViewport_.setScrollBarThickness(8);
-            oscAViewport_.setColour(juce::ScrollBar::thumbColourId, juce::Colour(0xff3b4d66));
-            oscAViewport_.setColour(juce::ScrollBar::trackColourId, juce::Colour(0xff0f1621));
+            /** Pas de barre visible ; défilement vertical molette / trackpad (flags 3–4). */
+            oscAViewport_.setScrollBarsShown (false, false, true, false);
             addAndMakeVisible(oscAViewport_);
+            addAndMakeVisible(oscAMetricsBar_);
 
             oscAPreset_.presets.add(juce::String::fromUTF8(u8"ICLabel (DNN) — Auto-Classifier"));
             oscAPreset_.presets.add(juce::String::fromUTF8(u8"FastICA — Components"));
@@ -585,17 +724,8 @@ public:
                 }
             };
 
-            int sx = sec.methodX + sec.methodW;
-            g.setColour(juce::Colours::white.withAlpha(0.10f));
-            g.drawVerticalLine(sx, (float)secY + 3.0f, (float)sectionsBar.getBottom() - 3.0f);
             drawSectionHeader(sec.oscAX, sec.oscAW, "OSC A", juce::String::fromUTF8(u8"— ICA COMPONENTS"));
-            sx = sec.oscAX + sec.oscAW;
-            g.setColour(juce::Colours::white.withAlpha(0.10f));
-            g.drawVerticalLine(sx, (float)secY + 3.0f, (float)sectionsBar.getBottom() - 3.0f);
             drawSectionHeader(sec.oscBX, sec.oscBW, "OSC B", juce::String::fromUTF8(u8"— SIGNAL MONITOR"));
-            sx = sec.oscBX + sec.oscBW;
-            g.setColour(juce::Colours::white.withAlpha(0.10f));
-            g.drawVerticalLine(sx, (float)secY + 3.0f, (float)sectionsBar.getBottom() - 3.0f);
             drawSectionHeader(sec.filterX, sec.filterW, "FILTER", {});
 
             juce::Rectangle<int> methodHdr(sec.methodX, secY, sec.methodW, sectionHeaderHeight);
@@ -613,6 +743,19 @@ public:
                 g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
                 g.setColour(juce::Colours::white.withAlpha(0.55f));
                 g.drawText("CFG", cfg, juce::Justification::centred, true);
+            }
+
+            // Séparateurs METHOD | OSC A | OSC B | FILTER, prolongés verticalement jusqu’à la bande blanche
+            g.setColour(juce::Colours::white.withAlpha(0.10f));
+            {
+                const float yLineTop = (float) secY + 3.0f;
+                const float yLineBottom = (float) juce::jmax (0, getHeight() - 1 - bottomWhiteBandHeight);
+                if (yLineBottom > yLineTop)
+                {
+                    g.drawVerticalLine (sec.methodX + sec.methodW, yLineTop, yLineBottom);
+                    g.drawVerticalLine (sec.oscAX + sec.oscAW, yLineTop, yLineBottom);
+                    g.drawVerticalLine (sec.oscBX + sec.oscBW, yLineTop, yLineBottom);
+                }
             }
 
             juce::Rectangle<int> whiteBand(0, getHeight() - bottomWhiteBandHeight, getWidth(), bottomWhiteBandHeight);
@@ -678,10 +821,20 @@ public:
             const int yPresetRow = topStripHeight + headerHeight + sectionHeaderHeight;
             const int ph = sectionPresetRowHeight - 6;
             const int py = yPresetRow + 3;
-            const int pad = 6;
-            oscAPreset_.setBounds(sec.oscAX + pad, py, juce::jmax(40, sec.oscAW - 2 * pad), ph);
-            oscBPreset_.setBounds(sec.oscBX + pad, py, juce::jmax(40, sec.oscBW - 2 * pad), ph);
-            filterPreset_.setBounds(sec.filterX + pad, py, juce::jmax(40, sec.filterW - 2 * pad), ph);
+            // Largeur = intervalle exact entre les lignes verticales (même X que le tracé paint)
+            const int oscAContentX  = sec.methodX + sec.methodW;
+            const int oscAContentW  = juce::jmax(40, (sec.oscAX + sec.oscAW)  - (sec.methodX + sec.methodW));
+            const int oscBContentX  = sec.oscAX + sec.oscAW;
+            const int oscBContentW  = juce::jmax(40, (sec.oscBX + sec.oscBW)  - (sec.oscAX + sec.oscAW));
+            const int filterContentX  = sec.oscBX + sec.oscBW;
+            const int filterContentW  = juce::jmax(40, (sec.filterX + sec.filterW) - (sec.oscBX + sec.oscBW));
+
+            oscAPreset_.setBounds(oscAContentX, py, oscAContentW, ph);
+            oscBPreset_.setBounds(oscBContentX, py, oscBContentW, ph);
+            filterPreset_.setBounds(filterContentX, py, filterContentW, ph);
+
+            oscAMetricsBar_.setBounds(oscAContentX, oscAPreset_.getBottom(),
+                                      oscAContentW, oscAMetricsBarHeight);
 
             auto body = getLocalBounds().withTrimmedTop(topStripHeight + headerHeight + sectionStripHeight);
             body.removeFromTop(40); // marge demandée sous l'en-tête avant la zone basse
@@ -698,9 +851,10 @@ public:
             }
             label_.setBounds(body.reduced(10));
 
-            const int viewY = topStripHeight + headerHeight + sectionStripHeight + 40 + 8;
-            const int viewH = juce::jmax(60, getHeight() - viewY - bottomWhiteBandHeight - 8);
-            oscAViewport_.setBounds(sec.oscAX + 6, viewY, juce::jmax(100, sec.oscAW - 12), viewH);
+            /** Collée sous la barre métriques, même largeur que le preset (colonne OSC A). */
+            const int viewY = oscAMetricsBar_.getBottom();
+            const int viewH = juce::jmax(60, getHeight() - viewY - bottomWhiteBandHeight);
+            oscAViewport_.setBounds(oscAContentX, viewY, juce::jmax(100, oscAContentW), viewH);
             oscAList_.setSize(juce::jmax(1, oscAViewport_.getWidth()), oscAList_.getHeight());
             refreshOscAView();
         }
@@ -776,17 +930,51 @@ public:
             runButton_.setEnabled(false);
 
             juce::Component::SafePointer<ContentComponent> safeThis(this);
-            juce::Thread::launch([safeThis, rec]() {
+            const int algoSelection = algorithmCombo_.getSelectedId();
+            if (algoSelection >= 13)
+            {
+                juce::AlertWindow::showMessageBoxAsync(
+                    juce::AlertWindow::WarningIcon,
+                    "NEURICA - Research Algorithm",
+                    "Selected ICA algorithm is marked Research and may be slower or less stable.");
+            }
+            juce::Thread::launch([safeThis, rec, algoSelection]() {
                 juce::String err;
+                juce::String icaAsyncWarning;
                 bool ok = false;
+                bool dnnOk = true;
+                juce::String dnnErr;
                 try
                 {
-                    ok = FastIca::runOnRecording (*rec, err);
+                    juce::String algoKey = "fastica";
+                    switch (algoSelection)
+                    {
+                        case 2: algoKey = "infomax"; break;
+                        case 3: algoKey = "extended-infomax"; break;
+                        case 4: algoKey = "picard"; break;
+                        case 5: algoKey = "picard-o"; break;
+                        case 6: algoKey = "sobi"; break;
+                        case 7: algoKey = "jade"; break;
+                        case 8: algoKey = "rica"; break;
+                        case 9: algoKey = "sica"; break;
+                        case 10: algoKey = "kica"; break;
+                        case 11: algoKey = "tica"; break;
+                        case 12: algoKey = "slowica"; break;
+                        case 13: algoKey = "robustica"; break;
+                        case 14: algoKey = "complex-ica"; break;
+                        case 15: algoKey = "group-ica"; break;
+                        case 16: algoKey = "vae-ica"; break;
+                        case 17: algoKey = "ivae"; break;
+                        case 18: algoKey = "flow-ica"; break;
+                        case 19: algoKey = "tcl"; break;
+                        case 20: algoKey = "amica"; break;
+                        default: break;
+                    }
+                    ok = FastIca::runOnRecording (*rec, err, &icaAsyncWarning, algoKey);
                     if (ok)
                     {
                         ICLabelClassifier dnn;
-                        juce::String dnnErr;
-                        (void) dnn.classify (*rec, dnnErr);
+                        dnnOk = dnn.classify (*rec, dnnErr);
                     }
                 }
                 catch (const std::exception& e)
@@ -800,29 +988,40 @@ public:
                     err = "Exception inconnue pendant l’ICA ou le classifieur.";
                 }
 
-                juce::MessageManager::callAsync([safeThis, ok, err, rec]() {
+                juce::MessageManager::callAsync([safeThis, ok, err, dnnOk, dnnErr, rec, icaAsyncWarning]() {
                     if (safeThis == nullptr)
                         return;
                     if (ok)
                     {
                         juce::String st = "done";
-                        if (rec != nullptr && ! rec->channels.empty()
-                            && rec->icaFittedTimeSamples > 0
-                            && (int) rec->channels[0].samples.size() > rec->icaFittedTimeSamples)
+                        if (rec != nullptr && rec->icaFittedTimeSamples > 0)
                         {
-                            st << " · IC " << rec->icaFittedTimeSamples << "/"
-                               << (int) rec->channels[0].samples.size() << " pts";
+                            const int sensorT = EegIcaChannelFilter::firstIcaSensorNumSamples (*rec);
+                            if (sensorT > rec->icaFittedTimeSamples)
+                                st << " · IC " << rec->icaFittedTimeSamples << "/" << sensorT << " pts";
                         }
+                        if (icaAsyncWarning.isNotEmpty())
+                            st << " · canaux asynchrones";
+                        if (! dnnOk)
+                            st << " · ICLabel KO";
                         safeThis->icaStatusLabel_.setText(st, juce::dontSendNotification);
                         safeThis->refreshOscAView();
                         if (safeThis->owner_.onIcaRunComplete)
                             safeThis->owner_.onIcaRunComplete();
+                        if (icaAsyncWarning.isNotEmpty())
+                            juce::AlertWindow::showMessageBoxAsync(
+                                juce::AlertWindow::WarningIcon,
+                                "NEURICA - Canaux asynchrones",
+                                icaAsyncWarning);
+                        if (! dnnOk && dnnErr.isNotEmpty())
+                            juce::AlertWindow::showMessageBoxAsync(
+                                juce::AlertWindow::WarningIcon, "NEURICA - ICLabel", dnnErr);
                     }
                     else
                     {
                         safeThis->icaStatusLabel_.setText("error", juce::dontSendNotification);
                         juce::AlertWindow::showMessageBoxAsync(
-                            juce::AlertWindow::WarningIcon, "NEURICA — Fast ICA", err);
+                            juce::AlertWindow::WarningIcon, "NEURICA - Fast ICA", err);
                     }
                     safeThis->runButton_.setEnabled(true);
                 });
@@ -831,6 +1030,7 @@ public:
 
         void refreshOscAView()
         {
+            oscAMetricsBar_.setRecording(owner_.getRecording());
             oscAList_.setRecording(owner_.getRecording());
             oscAList_.setSize(juce::jmax(1, oscAViewport_.getWidth()), oscAList_.getHeight());
             oscAViewport_.setViewPosition(0, juce::jmin(oscAViewport_.getViewPositionY(),
@@ -851,6 +1051,7 @@ public:
         HeaderButton menuButton_ { HeaderButton::Kind::Menu };
         HeaderButton runButton_ { HeaderButton::Kind::Run };
         ColumnPresetSelector oscAPreset_;
+        OscAIcaMetricsBar oscAMetricsBar_;
         ColumnPresetSelector oscBPreset_;
         ColumnPresetSelector filterPreset_;
         juce::Viewport oscAViewport_;

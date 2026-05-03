@@ -1,6 +1,9 @@
 #include "ICLabelClassifier.h"
-#include <array>
+#include "../Utf8Literal.h"
+#include "EegIcaChannelFilter.h"
 #include <cmath>
+#include <cstdlib>
+#include <cstring>
 #include <vector>
 
 #if SIGNALSTUDIO_WITH_ONNXRUNTIME
@@ -9,48 +12,422 @@
 
 namespace
 {
-    static juce::String classIndexToString (int idx)
+    struct ScopedTempIclabelDir
     {
-        static const char* kIclabel7[] = {
-            "Brain", "Muscle", "Eye", "Heart", "Line", "Channel", "Other" };
-        if (idx >= 0 && idx < 7) return juce::String (kIclabel7[(size_t) idx]);
-        return "Class " + juce::String (idx);
+        juce::File dir;
+        explicit ScopedTempIclabelDir (juce::File d) : dir (std::move (d)) {}
+        ~ScopedTempIclabelDir()
+        {
+            if (dir.isDirectory())
+                dir.deleteRecursively();
+        }
+        ScopedTempIclabelDir (const ScopedTempIclabelDir&) = delete;
+        ScopedTempIclabelDir& operator= (const ScopedTempIclabelDir&) = delete;
+    };
+
+    /** Interprète enregistré lors de install_iclabel_python_deps.sh (ABI numpy/scipy). */
+    static juce::File resolveRecordedPythonExecutableFromBundle()
+    {
+#if JUCE_MAC || JUCE_IOS || JUCE_WINDOWS
+        auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+        const juce::File bundleMarker = exe.getParentDirectory().getParentDirectory()
+            .getChildFile ("Resources/iclabel_python_executable.txt");
+        if (bundleMarker.existsAsFile())
+        {
+            const juce::File p (bundleMarker.loadFileAsString().trim());
+            if (p.existsAsFile())
+                return p;
+        }
+#endif
+        const juce::File devMarker = juce::File::getCurrentWorkingDirectory()
+            .getChildFile ("third_party/iclabel_python_executable.txt");
+        if (devMarker.existsAsFile())
+        {
+            const juce::File p (devMarker.loadFileAsString().trim());
+            if (p.existsAsFile())
+                return p;
+        }
+        return {};
     }
 
-#if SIGNALSTUDIO_WITH_ONNXRUNTIME
-    static int64_t tensorElementCount (const std::vector<int64_t>& shape)
+    static juce::File resolvePythonExecutableForIclabel()
     {
-        int64_t n = 1;
-        for (auto s : shape) n *= s;
-        return n;
+        if (const char* env = std::getenv ("SIGNALSTUDIO_ICLABEL_PYTHON"))
+        {
+            const juce::File f (juce::String::fromUTF8 (env));
+            if (f.existsAsFile()) return f;
+        }
+
+        const juce::File recorded = resolveRecordedPythonExecutableFromBundle();
+        if (recorded.existsAsFile())
+            return recorded;
+
+#if JUCE_MAC || JUCE_IOS
+        const juce::File brewArm ("/opt/homebrew/bin/python3");
+        if (brewArm.existsAsFile()) return brewArm;
+        const juce::File brewIntel ("/usr/local/bin/python3");
+        if (brewIntel.existsAsFile()) return brewIntel;
+#endif
+
+#if JUCE_WINDOWS
+        return juce::File ("python");
+#else
+        return juce::File ("/usr/bin/python3");
+#endif
     }
 
-    /** Remplace 0 (après <0) et dims dynamiques par (C, T) : [1,C,T] ou [1,1,C,T]. */
-    static bool resolveIcaInputShape (std::vector<int64_t>& shape, int C, int T, juce::String& err)
+    static juce::File resolveIclabelRunScript()
     {
-        for (size_t d = 0; d < shape.size(); ++d) if (shape[d] < 0) shape[d] = 0;
+        if (const char* env = std::getenv ("SIGNALSTUDIO_ICLABEL_SCRIPT"))
+        {
+            const juce::File f (juce::String::fromUTF8 (env));
+            if (f.existsAsFile()) return f;
+        }
 
-        if (shape.size() == 3)
+        // Dev-first: même logique que FastIca (compute_ica.py) — les correctifs Python
+        // s’appliquent sans rebundler l’app.
+        juce::File pythonScript = juce::File::getSpecialLocation (juce::File::currentApplicationFile)
+                                      .getParentDirectory()
+                                      .getParentDirectory()
+                                      .getParentDirectory()
+                                      .getParentDirectory()
+                                      .getChildFile ("scripts")
+                                      .getChildFile ("iclabel_run.py");
+        if (pythonScript.existsAsFile()) return pythonScript;
+
+        const juce::File cwdScript = juce::File::getCurrentWorkingDirectory()
+            .getChildFile ("scripts/iclabel_run.py");
+        if (cwdScript.existsAsFile()) return cwdScript;
+
+        auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+#if JUCE_MAC || JUCE_IOS
+        const juce::File bundled = exe.getParentDirectory().getParentDirectory()
+            .getChildFile ("Resources/scripts/iclabel_run.py");
+        if (bundled.existsAsFile()) return bundled;
+#elif JUCE_WINDOWS
+        const juce::File bundledWin = exe.getParentDirectory().getChildFile ("Resources/scripts/iclabel_run.py");
+        if (bundledWin.existsAsFile()) return bundledWin;
+        const juce::File bundledWinAlt = exe.getParentDirectory().getParentDirectory()
+            .getChildFile ("Resources/scripts/iclabel_run.py");
+        if (bundledWinAlt.existsAsFile()) return bundledWinAlt;
+#endif
+
+#if JUCE_MAC || JUCE_IOS
+        const juce::File appSupport = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+            .getChildFile ("Application Support")
+            .getChildFile ("Signal Studio")
+            .getChildFile ("scripts/iclabel_run.py");
+#else
+        const juce::File appSupport = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+            .getChildFile ("Signal Studio")
+            .getChildFile ("scripts/iclabel_run.py");
+#endif
+        if (appSupport.existsAsFile()) return appSupport;
+
+        return {};
+    }
+
+    /** Dossier pip --target contenant le paquet `mne_icalabel` (voir scripts/install_iclabel_python_deps.sh). */
+    static juce::File resolveIclabelPyDepsDirectory()
+    {
+        if (const char* env = std::getenv ("SIGNALSTUDIO_ICLABEL_PYDEPS"))
         {
-            if (shape[0] == 0) shape[0] = 1;
-            if (shape[1] == 0) shape[1] = (int64_t) C;
-            if (shape[2] == 0) shape[2] = (int64_t) T;
+            const juce::File f (juce::String::fromUTF8 (env));
+            if (f.getChildFile ("mne_icalabel").isDirectory())
+                return f;
         }
-        else if (shape.size() == 4)
+
+        auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+#if JUCE_MAC || JUCE_IOS
+        const juce::File fromBundle = exe.getParentDirectory().getParentDirectory()
+            .getChildFile ("Resources/iclabel_pydeps");
+        if (fromBundle.getChildFile ("mne_icalabel").isDirectory())
+            return fromBundle;
+#elif JUCE_WINDOWS
+        const juce::File fromBundleWin = exe.getParentDirectory().getParentDirectory()
+            .getChildFile ("Resources/iclabel_pydeps");
+        if (fromBundleWin.getChildFile ("mne_icalabel").isDirectory())
+            return fromBundleWin;
+#endif
+
+#if JUCE_MAC || JUCE_IOS
+        const juce::File appSupport = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+            .getChildFile ("Application Support")
+            .getChildFile ("Signal Studio")
+            .getChildFile ("iclabel_pydeps");
+#else
+        const juce::File appSupport = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+            .getChildFile ("Signal Studio")
+            .getChildFile ("iclabel_pydeps");
+#endif
+        if (appSupport.getChildFile ("mne_icalabel").isDirectory())
+            return appSupport;
+
+        const juce::File cwdDeps = juce::File::getCurrentWorkingDirectory()
+            .getChildFile ("third_party/iclabel_pydeps");
+        if (cwdDeps.getChildFile ("mne_icalabel").isDirectory())
+            return cwdDeps;
+
+        return {};
+    }
+
+    static bool installIclabelPyDepsWithPip (const juce::File& pyExe, const juce::File& targetDir, juce::String& err)
+    {
+        if (! pyExe.existsAsFile())
         {
-            if (shape[0] == 0) shape[0] = 1;
-            if (shape[1] == 0) shape[1] = 1;
-            if (shape[2] == 0) shape[2] = (int64_t) C;
-            if (shape[3] == 0) shape[3] = (int64_t) T;
-        }
-        else
-        {
-            err = "ONNX: expected input rank 3 (N,C,T) or 4 (N,1,C,T), got " + juce::String ((int) shape.size());
+            err = SignalStudioUtf8::str(
+                u8"ICLabel : interpr\u00e9teur Python introuvable pour installer mne-icalabel.");
             return false;
         }
+        if (! targetDir.isDirectory() && ! targetDir.createDirectory())
+        {
+            err = SignalStudioUtf8::str(u8"ICLabel : impossible de cr\u00e9er le dossier de d\u00e9pendances Python: ")
+                  + targetDir.getFullPathName();
+            return false;
+        }
+
+        juce::ChildProcess pip;
+        juce::StringArray args;
+        args.add (pyExe.getFullPathName());
+        args.add ("-m");
+        args.add ("pip");
+        args.add ("install");
+        args.add ("--upgrade");
+        args.add ("--target");
+        args.add (targetDir.getFullPathName());
+        args.add ("mne-icalabel>=0.7");
+        args.add ("onnxruntime>=1.16");
+
+        if (! pip.start (args))
+        {
+            err = SignalStudioUtf8::str(u8"ICLabel : impossible de d\u00e9marrer pip pour installer mne-icalabel.");
+            return false;
+        }
+
+        if (! pip.waitForProcessToFinish (600000))
+        {
+            err = SignalStudioUtf8::str(u8"ICLabel : installation pip interrompue (timeout 10 min).");
+            return false;
+        }
+
+        const juce::String out = pip.readAllProcessOutput();
+        if (! targetDir.getChildFile ("mne_icalabel").isDirectory())
+        {
+            err = SignalStudioUtf8::str(
+                      u8"ICLabel : installation pip incompl\u00e8te, paquet mne_icalabel absent dans:\n")
+                  + targetDir.getFullPathName()
+                  + (out.isNotEmpty() ? juce::String ("\n---\n") + out : juce::String());
+            return false;
+        }
+
         return true;
     }
+
+    static juce::File preferredAutoInstallIclabelPyDepsDirectory()
+    {
+#if JUCE_MAC || JUCE_IOS
+        return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+            .getChildFile ("Application Support")
+            .getChildFile ("Signal Studio")
+            .getChildFile ("iclabel_pydeps");
+#else
+        return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+            .getChildFile ("Signal Studio")
+            .getChildFile ("iclabel_pydeps");
 #endif
+    }
+
+    /** Lance Python avec PYTHONPATH vers les deps embarquées (macOS / Linux : /usr/bin/env). */
+    static bool startIclabelPythonProcess (juce::ChildProcess& proc,
+                                           const juce::File& pyExe,
+                                           const juce::File& script,
+                                           const juce::File& workDir,
+                                           const juce::File& depsDir)
+    {
+#if JUCE_WINDOWS
+        juce::String cmdline;
+        if (depsDir.isDirectory())
+        {
+            /** PowerShell : pas de ambiguïtés sur les guillemets comme avec cmd.exe. */
+            auto esc = [] (const juce::String& s) -> juce::String {
+                return s.replace ("'", "''");
+            };
+            cmdline << "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \""
+                    << "$env:PYTHONPATH='" << esc (depsDir.getFullPathName()) << "'; "
+                    << "& '" << esc (pyExe.getFullPathName()) << "' -u "
+                    << "'" << esc (script.getFullPathName()) << "' "
+                    << "'" << esc (workDir.getFullPathName()) << "'\"";
+            return proc.start (cmdline);
+        }
+        cmdline << "\"" << pyExe.getFullPathName() << "\" \"" << script.getFullPathName() << "\" \"" << workDir.getFullPathName() << "\"";
+        return proc.start (cmdline);
+#else
+        juce::StringArray args;
+        if (depsDir.isDirectory())
+        {
+            juce::String pp = depsDir.getFullPathName();
+            if (const char* existing = std::getenv ("PYTHONPATH"))
+                if (std::strlen (existing) > 0)
+                    pp << ":" << juce::String (existing);
+            args.add ("/usr/bin/env");
+            args.add ("PYTHONPATH=" + pp);
+        }
+        args.add (pyExe.getFullPathName());
+        args.add (script.getFullPathName());
+        args.add (workDir.getFullPathName());
+        return proc.start (args);
+#endif
+    }
+
+    static bool writeDoubleVectorFile (const juce::File& path, const std::vector<double>& data, juce::String& err)
+    {
+        juce::FileOutputStream fos (path);
+        if (! fos.openedOk())
+        {
+            err = SignalStudioUtf8::str(u8"\u00e9criture ") + path.getFullPathName();
+            return false;
+        }
+        for (double v : data)
+            fos.write (&v, sizeof (double));
+        return true;
+    }
+
+    static bool writeIclabelPayload (const juce::File& workDir, Recording& rec, juce::String& err)
+    {
+        const int K = (int) rec.icaTimeCourses.size();
+        const int P = (int) rec.icaPcaEigenvalues.size();
+        if (K < 2 || P < 1)
+        {
+            err = SignalStudioUtf8::str(
+                u8"Matrices ICA incompl\u00e8tes \u2014 relancez NEURICA (RUN).");
+            return false;
+        }
+
+        std::vector<int> useCh;
+        EegIcaChannelFilter::collectIcaIclabelSensorIndices (rec, useCh);
+        const int Cuse = (int) useCh.size();
+        if (Cuse < 2)
+        {
+            err = SignalStudioUtf8::str(
+                u8"moins de 2 canaux EEG apr\u00e8s exclusion Annotation / Status / Trigger.");
+            return false;
+        }
+
+        const int T = (int) rec.channels[(size_t) useCh[0]].samples.size();
+        for (int u : useCh)
+        {
+            const int n = (int) rec.channels[(size_t) u].samples.size();
+            if (n < 8)
+            {
+                err = SignalStudioUtf8::str(u8"Signal capteur trop court pour ICLabel.");
+                return false;
+            }
+            if (n != T)
+            {
+                err = SignalStudioUtf8::str(u8"Longueurs de canaux EEG incoh\u00e9rentes pour ICLabel.");
+                return false;
+            }
+        }
+
+        auto* root = new juce::DynamicObject();
+        root->setProperty ("version", 2);
+        root->setProperty ("n_channels", Cuse);
+        root->setProperty ("n_ica_components", K);
+        root->setProperty ("n_pca_components", P);
+        root->setProperty ("n_samples", T);
+        root->setProperty ("sfreq", rec.sampleRate);
+        root->setProperty ("ica_unmixing_mode", rec.icaUnmixingMode);
+
+        juce::Array<juce::var> chArr;
+        for (int i = 0; i < Cuse; ++i)
+        {
+            const int c = useCh[(size_t) i];
+            auto* chObj = new juce::DynamicObject();
+            const auto& ch = rec.channels[(size_t) c];
+            chObj->setProperty ("name", ch.name);
+            if (ch.hasPosition3d
+                && (! std::isnan ((double) ch.position3dX))
+                && (! std::isnan ((double) ch.position3dY))
+                && (! std::isnan ((double) ch.position3dZ)))
+            {
+                chObj->setProperty ("has3d", true);
+                chObj->setProperty ("x3", (double) ch.position3dX);
+                chObj->setProperty ("y3", (double) ch.position3dY);
+                chObj->setProperty ("z3", (double) ch.position3dZ);
+            }
+            else if (ch.hasPosition && (! std::isnan ((double) ch.positionX)) && (! std::isnan ((double) ch.positionY)))
+            {
+                chObj->setProperty ("has2d", true);
+                chObj->setProperty ("x2", (double) ch.positionX);
+                chObj->setProperty ("y2", (double) ch.positionY);
+            }
+            else
+            {
+                chObj->setProperty ("has3d", false);
+                chObj->setProperty ("has2d", false);
+            }
+            chArr.add (juce::var (chObj));
+        }
+        root->setProperty ("channels", juce::var (chArr));
+
+        const juce::File metaPath = workDir.getChildFile ("meta.json");
+        if (! metaPath.replaceWithText (juce::JSON::toString (juce::var (root), true)))
+        {
+            err = SignalStudioUtf8::str(u8"\u00e9criture meta.json");
+            return false;
+        }
+
+        {
+            juce::FileOutputStream fos (workDir.getChildFile ("eeg.f32"));
+            if (! fos.openedOk())
+            {
+                err = SignalStudioUtf8::str(u8"\u00e9criture eeg.f32");
+                return false;
+            }
+            for (int i = 0; i < Cuse; ++i)
+            {
+                const int c = useCh[(size_t) i];
+                const auto& samples = rec.channels[(size_t) c].samples;
+                for (int t = 0; t < T; ++t)
+                {
+                    float v = samples[(size_t) t];
+                    fos.write (&v, sizeof (float));
+                }
+            }
+        }
+
+        const int Cfull = (int) rec.channels.size();
+        if ((int) rec.icaChannelMean.size() != Cfull || (int) rec.icaPcaV.size() != P * Cfull
+            || (int) rec.icaWOnWhitened.size() != K * Cfull)
+        {
+            err = SignalStudioUtf8::str(
+                u8"Matrices ICA incompl\u00e8tes \u2014 relancez NEURICA (RUN).");
+            return false;
+        }
+
+        std::vector<double> meanSel ((size_t) Cuse);
+        for (int i = 0; i < Cuse; ++i)
+            meanSel[(size_t) i] = rec.icaChannelMean[(size_t) useCh[(size_t) i]];
+
+        std::vector<double> pcaVsel ((size_t) (P * Cuse));
+        for (int row = 0; row < P; ++row)
+            for (int i = 0; i < Cuse; ++i)
+                pcaVsel[(size_t) (row * Cuse + i)]
+                    = rec.icaPcaV[(size_t) (row * Cfull + useCh[(size_t) i])];
+
+        std::vector<double> wSel ((size_t) (K * Cuse));
+        for (int k = 0; k < K; ++k)
+            for (int i = 0; i < Cuse; ++i)
+                wSel[(size_t) (k * Cuse + i)] = rec.icaWOnWhitened[(size_t) (k * Cfull + useCh[(size_t) i])];
+
+        if (! writeDoubleVectorFile (workDir.getChildFile ("ica_mean.f64"), meanSel, err)) return false;
+        if (! writeDoubleVectorFile (workDir.getChildFile ("pca_v.f64"), pcaVsel, err)) return false;
+        if (! writeDoubleVectorFile (workDir.getChildFile ("pca_eigenvalues.f64"), rec.icaPcaEigenvalues, err)) return false;
+        if (! writeDoubleVectorFile (workDir.getChildFile ("w_whitened.f64"), wSel, err)) return false;
+
+        err = {};
+        return true;
+    }
 }
 
 struct ICLabelClassifier::Pimpl
@@ -74,10 +451,19 @@ ICLabelClassifier& ICLabelClassifier::operator= (ICLabelClassifier&&) noexcept =
 
 juce::File ICLabelClassifier::defaultModelFile()
 {
+#if JUCE_MAC || JUCE_IOS
+    /** Sur macOS/iOS, JUCE mappe userApplicationDataDirectory vers ~/Library seulement (pas Application Support). */
+    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+        .getChildFile ("Application Support")
+        .getChildFile ("Signal Studio")
+        .getChildFile ("models")
+        .getChildFile ("iclabel_dnn.onnx");
+#else
     return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
         .getChildFile ("Signal Studio")
         .getChildFile ("models")
         .getChildFile ("iclabel_dnn.onnx");
+#endif
 }
 
 bool ICLabelClassifier::isModelLoaded() const
@@ -156,170 +542,169 @@ bool ICLabelClassifier::classify (Recording& rec, juce::String& errorMessage)
 {
     if (! rec.icaDecompositionValid || rec.icaTimeCourses.size() < 2)
     {
-        errorMessage = "Aucune décomposition ICA valide. Lancez d’abord NEURICA (RUN).";
+        errorMessage = SignalStudioUtf8::str(
+            u8"Aucune d\u00e9composition ICA valide. Lancez d\u2019abord NEURICA (RUN).");
         return false;
     }
 
-    const int C = (int) rec.icaTimeCourses.size();
-    int T = 0;
-    for (int c = 0; c < C; ++c)
+    const int K = (int) rec.icaTimeCourses.size();
+    std::vector<int> iclabSensorCh;
+    EegIcaChannelFilter::collectIcaIclabelSensorIndices (rec, iclabSensorCh);
+    const int Cuse = (int) iclabSensorCh.size();
+    if (Cuse < 2 || K < 2)
     {
-        const int n = (int) rec.icaTimeCourses[(size_t) c].size();
-        if (n < 2) { errorMessage = "IC time course trop courte"; return false; }
-        if (T == 0) T = n;
-        else if (T != n) { errorMessage = "Toutes les IC doivent avoir la même longueur"; return false; }
+        errorMessage = SignalStudioUtf8::str(
+            u8"Nombre de canaux EEG ou de composantes ICA incoh\u00e9rent (apr\u00e8s exclusion Annotation / Status / Trigger).");
+        return false;
     }
 
     rec.icaClassifierLabels.clear();
-    rec.icaClassifierLabels.resize ((size_t) C, juce::String());
+    rec.icaClassifierLabels.resize ((size_t) K, juce::String());
 
-#if ! SIGNALSTUDIO_WITH_ONNXRUNTIME
-    for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "—";
+    const juce::File pyExe = resolvePythonExecutableForIclabel();
+    const juce::File script = resolveIclabelRunScript();
+    if (! pyExe.existsAsFile())
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(
+            u8"ICLabel : interpr\u00e9teur Python introuvable.\n\n"
+            u8"Installez Python 3 et d\u00e9finissez SIGNALSTUDIO_ICLABEL_PYTHON si besoin.");
+        return false;
+    }
+    if (! script.existsAsFile())
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(
+            u8"ICLabel : script iclabel_run.py introuvable.\n\n"
+            u8"Attendu : Contents/Resources/scripts/iclabel_run.py dans l\u2019app, ou scripts/iclabel_run.py "
+            u8"\u00e0 la racine du projet, ou SIGNALSTUDIO_ICLABEL_SCRIPT.\n\n"
+            u8"D\u00e9pendances Python : bash scripts/install_iclabel_python_deps.sh puis recompiler.");
+        return false;
+    }
+
+    juce::File workDir = juce::File::getSpecialLocation (juce::File::tempDirectory)
+        .getChildFile ("signalstudio_iclabel_" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt64()));
+    if (! workDir.createDirectory())
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(u8"ICLabel : impossible de cr\u00e9er un dossier temporaire.");
+        return false;
+    }
+
+    ScopedTempIclabelDir cleanup { workDir };
+
+    juce::String payloadErr;
+    if (! writeIclabelPayload (workDir, rec, payloadErr))
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = "ICLabel : " + payloadErr;
+        return false;
+    }
+
+    juce::File depsDir = resolveIclabelPyDepsDirectory();
+    if (! depsDir.getChildFile ("mne_icalabel").isDirectory())
+    {
+        const juce::File installTarget = preferredAutoInstallIclabelPyDepsDirectory();
+        juce::Logger::writeToLog ("[ICLabel] Missing mne_icalabel, attempting auto-install to: "
+                                  + installTarget.getFullPathName());
+        juce::String installErr;
+        if (! installIclabelPyDepsWithPip (pyExe, installTarget, installErr))
+        {
+            for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+            errorMessage = installErr
+                           + SignalStudioUtf8::str(
+                                 u8"\n\n"
+                                 u8"Vous pouvez aussi installer manuellement :\n"
+                                 u8"  bash scripts/install_iclabel_python_deps.sh\n"
+                                 u8"puis recompiler l\u2019app.");
+            return false;
+        }
+        depsDir = resolveIclabelPyDepsDirectory();
+        if (! depsDir.getChildFile ("mne_icalabel").isDirectory())
+            depsDir = installTarget;
+    }
+
+    juce::ChildProcess proc;
+    if (! startIclabelPythonProcess (proc, pyExe, script, workDir, depsDir))
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(u8"ICLabel : impossible de lancer le processus Python.");
+        return false;
+    }
+
+    /** Inférence + features : plusieurs secondes à minutes selon la durée d’enregistrement. */
+    if (! proc.waitForProcessToFinish (600000))
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(u8"ICLabel : d\u00e9passement du d\u00e9lai (10 min).");
+        return false;
+    }
+
+    const juce::String pyLog = proc.readAllProcessOutput();
+
+    const juce::File resultFile = workDir.getChildFile ("result.json");
+    if (! resultFile.existsAsFile())
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(u8"ICLabel : pas de result.json apr\u00e8s Python.")
+                       + (pyLog.isNotEmpty() ? juce::String ("\n") + pyLog : juce::String());
+        return false;
+    }
+
+    const juce::var parsed = juce::JSON::parse (resultFile.loadFileAsString());
+    if (parsed.isVoid() || parsed.isUndefined())
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(u8"ICLabel : r\u00e9sultat JSON illisible.")
+                       + (pyLog.isNotEmpty() ? juce::String ("\n") + pyLog : juce::String());
+        return false;
+    }
+
+    const bool ok = (bool) parsed.getProperty ("ok", false);
+    if (! ok)
+    {
+        errorMessage = parsed.getProperty ("error", juce::var()).toString();
+        if (errorMessage.isEmpty())
+            errorMessage = SignalStudioUtf8::str(u8"ICLabel : \u00e9chec Python.");
+        const auto diagVar = parsed.getProperty ("diagnostics", juce::var());
+        if (diagVar.isObject())
+            errorMessage += "\nDiagnostics: " + juce::JSON::toString (diagVar, false);
+        if (pyLog.isNotEmpty())
+            errorMessage += juce::String ("\n---\n") + pyLog;
+        if (errorMessage.contains ("No module named")
+            || errorMessage.contains ("mne_icalabel")
+            || errorMessage.contains ("ModuleNotFoundError"))
+        {
+            errorMessage += SignalStudioUtf8::str(
+                u8"\n\n"
+                u8"Paquets Python manquants : ex\u00e9cutez \u00e0 la racine du d\u00e9p\u00f4t :\n"
+                u8"  bash scripts/install_iclabel_python_deps.sh\n"
+                u8"puis recompilez l\u2019app (le build copie third_party/iclabel_pydeps dans le bundle). "
+                u8"Vous pouvez aussi d\u00e9finir SIGNALSTUDIO_ICLABEL_PYDEPS vers un dossier pip --target.");
+        }
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        return false;
+    }
+
+    const auto labelsVar = parsed.getProperty ("labels", juce::var());
+    const auto* arr = labelsVar.getArray();
+    if (arr == nullptr || arr->size() != K)
+    {
+        for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+        errorMessage = SignalStudioUtf8::str(u8"ICLabel : liste de labels incorrecte.");
+        return false;
+    }
+
+    for (int i = 0; i < K; ++i)
+        rec.icaClassifierLabels[(size_t) i] = arr->getReference (i).toString();
+
+    const auto reliability = parsed.getProperty ("reliability", juce::var()).toString();
+    if (reliability.isNotEmpty())
+        juce::Logger::writeToLog ("[ICLabel] reliability=" + reliability);
+    const auto diagVar = parsed.getProperty ("diagnostics", juce::var());
+    if (diagVar.isObject())
+        juce::Logger::writeToLog ("[ICLabel] diagnostics: " + juce::JSON::toString (diagVar, false));
+
     errorMessage = {};
     return true;
-#else
-    if (! pimpl->session)
-    {
-        if (! loadModel (defaultModelFile(), errorMessage))
-        {
-            for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "DNN: no .onnx";
-            errorMessage = {};
-            return true;
-        }
-    }
-
-    try
-    {
-        const size_t inIdx = 0;
-        auto typeInfo = pimpl->session->GetInputTypeInfo (inIdx);
-        const auto tensorInfo = typeInfo.GetTensorTypeAndShapeInfo();
-        std::vector<int64_t> shape = tensorInfo.GetShape();
-
-        juce::String shapeErr;
-        if (! resolveIcaInputShape (shape, C, T, shapeErr))
-        {
-            errorMessage = shapeErr;
-            for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "?";
-            return false;
-        }
-
-        const int64_t count = tensorElementCount (shape);
-        if (count <= 0)
-        {
-            errorMessage = "Invalid input tensor size";
-            return false;
-        }
-
-        if (count != (int64_t) C * (int64_t) T)
-        {
-            errorMessage = "ONNX input element count " + juce::String ((int) count) + " != C*T (" + juce::String (C * T) + ")";
-            for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "?";
-            return false;
-        }
-
-        std::vector<float> inputData ((size_t) count);
-        for (int c = 0; c < C; ++c)
-            for (int t = 0; t < T; ++t)
-            {
-                const int64_t off = (int64_t) c * (int64_t) T + (int64_t) t;
-                inputData[(size_t) off] = rec.icaTimeCourses[(size_t) c][(size_t) t];
-            }
-
-        auto inputTensor = Ort::Value::CreateTensor<float> (pimpl->memory, inputData.data(), inputData.size(), shape.data(), shape.size());
-        if (pimpl->inputNamePtrs.empty() || pimpl->outputNamePtrs.empty())
-        {
-            errorMessage = "ONNX: missing I/O names";
-            return false;
-        }
-
-        std::array<const char*, 1> inNames = { pimpl->inputNamePtrs[0] };
-        std::array<const char*, 1> outNames = { pimpl->outputNamePtrs[0] };
-        std::array<Ort::Value, 1> inputs = { std::move (inputTensor) };
-
-        auto out = pimpl->session->Run (Ort::RunOptions { nullptr },
-                                          inNames.data(), inputs.data(), inputs.size(),
-                                          outNames.data(), outNames.size());
-        if (out.empty() || ! out[0].IsTensor())
-        {
-            errorMessage = "ONNX: no tensor output";
-            return false;
-        }
-
-        const float* outData = out[0].GetTensorData<float>();
-        const auto oinfo = out[0].GetTensorTypeAndShapeInfo();
-        const std::vector<int64_t> oShape = oinfo.GetShape();
-        const int64_t oCount = oinfo.GetElementCount();
-
-        if (oShape.size() == 2)
-        {
-            const int nClass = oShape[1] > 0 ? (int) oShape[1] : (oCount > 0 && C > 0 ? (int) (oCount / (int64_t) C) : 0);
-            for (int c = 0; c < C; ++c)
-            {
-                int best = 0;
-                float bestV = -1.0e30f;
-                for (int k = 0; k < nClass; ++k)
-                {
-                    const size_t i = (size_t) c * (size_t) nClass + (size_t) k;
-                    if (i < (size_t) oCount)
-                    {
-                        const float v = outData[i];
-                        if (v > bestV) { bestV = v; best = k; }
-                    }
-                }
-                rec.icaClassifierLabels[(size_t) c] = classIndexToString (best);
-            }
-        }
-        else if (oShape.size() == 3)
-        {
-            const int nClass = oShape[2] > 0 ? (int) oShape[2] : 0;
-            for (int c = 0; c < C; ++c)
-            {
-                int best = 0;
-                float bestV = -1.0e30f;
-                for (int k = 0; k < nClass; ++k)
-                {
-                    const size_t i = (size_t) c * (size_t) nClass + (size_t) k;
-                    if (i < (size_t) oCount)
-                    {
-                        const float v = outData[i];
-                        if (v > bestV) { bestV = v; best = k; }
-                    }
-                }
-                rec.icaClassifierLabels[(size_t) c] = classIndexToString (best);
-            }
-        }
-        else if (oShape.size() == 1)
-        {
-            int best = 0;
-            float bestV = -1.0e30f;
-            for (int k = 0; k < (int) oShape[0] && (int64_t) k < oCount; ++k)
-            {
-                const float v = outData[(size_t) k];
-                if (v > bestV) { bestV = v; best = k; }
-            }
-            for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = classIndexToString (best);
-        }
-        else
-        {
-            errorMessage = "ONNX: adapt output shape in ICLabelClassifier for this model";
-            for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "?";
-            return false;
-        }
-
-        errorMessage = {};
-        return true;
-    }
-    catch (const Ort::Exception& e)
-    {
-        errorMessage = e.what();
-        for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "err";
-        return false;
-    }
-    catch (const std::exception& e)
-    {
-        errorMessage = e.what();
-        for (int c = 0; c < C; ++c) rec.icaClassifierLabels[(size_t) c] = "err";
-        return false;
-    }
-#endif
 }

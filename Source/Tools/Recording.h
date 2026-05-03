@@ -42,12 +42,17 @@ struct Recording {
      */
     bool icaDecompositionValid = false;
     int icaFittedTimeSamples = 0;
-    std::vector<std::vector<float>> icaTimeCourses;       // [ic][t] — time courses des composantes
-    std::vector<std::vector<double>> icaTopography;        // [ic][c] — topographie (L2 ≈ 1 par IC)
-    std::vector<double> icaWOnWhitened;                    // C×C, S = W * Z (Z blanchi)
-    std::vector<double> icaPcaV;                          // C×C, colonnes = vecteurs propres covariance
-    std::vector<double> icaPcaEigenvalues;                 // C
+    std::vector<std::vector<float>> icaTimeCourses;       // [ic][t] — time courses des composantes (K = size())
+    std::vector<std::vector<double>> icaTopography;        // [ic][c] — topographie (L2 ≈ 1 par IC), K×C capteurs
+    /** Mode « direct » : K×C aplati ligne par ligne (une ligne IC = mapping capteurs → cette IC). Legacy : ancienne forme C×C. */
+    std::vector<double> icaWOnWhitened;
+    /** Matrice PCA capteurs : P×C aplati (lignes = composantes PCA). */
+    std::vector<double> icaPcaV;
+    /** Variance PCA par dimension (longueur P). */
+    std::vector<double> icaPcaEigenvalues;
     std::vector<double> icaChannelMean;                    // moyennes utilisées pour centrer avant ICA
+    /** « legacy » : ICLabel reconstruit B = W @ diag(1/√λ) @ V.T ; « direct » : B est la matrice W complète (MNE). */
+    juce::String icaUnmixingMode { "legacy" };
     /** Libellé ICLabel (DNN) par composante, aligné sur icaTimeCourses.size() */
     std::vector<juce::String> icaClassifierLabels;
     std::vector<Marker> markers;
@@ -112,6 +117,9 @@ struct Recording {
     };
     
     std::vector<ToolInstance> appliedTools;
+    // État UI persistant du tool Kestrel (JSON), stocké hors appliedTools
+    // pour éviter les mutations structurelles concurrentes de la liste d'outils.
+    juce::String kestrelUiStateJson;
 
     /** Mode global de traitement quand la puissance d'une époque dépasse le threshold d'une bande B2. */
     enum class BandB2ThresholdMode { FlagOnly, Reject, Interpolate };

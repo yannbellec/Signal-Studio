@@ -18,7 +18,7 @@ _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from channel_positions import resolve_channel_positions
+# Electrode 2D/3D positions: C++ ElectrodeRegistry (electrode_registry.json), not Python.
 
 # Try to import FOOOF analysis module
 FOOOF_AVAILABLE = False
@@ -222,9 +222,6 @@ if __name__ == "__main__":
 
         json_serialization_start_time = time.time()
 
-        # Resolve 10-20 positions for all channels (normalized head coordinates)
-        channel_positions = resolve_channel_positions(channel_names)
-
         output = {
             "eeg_data": eeg_data,
             "channel_names": channel_names,
@@ -232,7 +229,6 @@ if __name__ == "__main__":
             "timestamps": timestamps[::decimation_factor] if decimation_factor and len(timestamps) > 0 else timestamps,
             "original_total_duration": total_duration,
             "fooof_quality_analysis": fooof_results,
-            "channel_positions": channel_positions,
             "error": None
         }
         json_output = json.dumps(output)

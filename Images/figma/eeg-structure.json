@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "exportedAt": "2026-04-26T02:22:15.601Z",
+    "componentName": "eeg",
+    "totalElements": 4,
+    "nestingDepth": 3,
+    "plugin": "Figma to JSON Exporter"
+  },
+  "designTokens": {
+    "colors": {
+      "color-rgb(0, 0, 0)": "rgb(0, 0, 0)",
+      "color-rgb(217, 217, 217)": "rgb(217, 217, 217)"
+    },
+    "fonts": {},
+    "spacing": {},
+    "effects": {}
+  },
+  "structure": {
+    "name": "eeg",
+    "type": "FRAME",
+    "size": {
+      "w": 703,
+      "h": 219
+    },
+    "styles": {
+      "layout": {
+        "direction": "row",
+        "gap": 0,
+        "align": {
+          "main": "start",
+          "cross": "start"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "shw_ica",
+        "type": "BOOLEAN_OPERATION",
+        "size": {
+          "w": 564,
+          "h": 178
+        },
+        "styles": {
+          "bg": "rgb(0, 0, 0)"
+        },
+        "children": [
+          {
+            "name": "rectangle-1",
+            "type": "RECTANGLE",
+            "size": {
+              "w": 564,
+              "h": 178
+            },
+            "styles": {
+              "bg": "rgb(217, 217, 217)"
+            }
+          }
+        ]
+      },
+      {
+        "name": "eeg-1",
+        "type": "RECTANGLE",
+        "size": {
+          "w": 587,
+          "h": 190
+        }
+      }
+    ]
+  },
+  "summary": {
+    "components": 0,
+    "instances": 0,
+    "frames": 1,
+    "texts": 0,
+    "hasAutoLayout": true,
+    "hasEffects": true
+  }
+}

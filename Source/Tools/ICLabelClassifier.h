@@ -4,11 +4,16 @@
 #include <memory>
 
 /**
- * ICLabel-style DNN (ONNX). Charge un .onnx, exécute l’inférence sur les signaux
- * independants (composantes ICA en colonnes de \a Recording::channels).
+ * ICLabel : classification des composantes ICA via le pipeline officiel **mne-icalabel**
+ * (topo / PSD / autocorr + ICLabelNet ONNX), exécuté dans un sous-processus Python
+ * (`scripts/iclabel_run.py`).
  *
- * Le chemin par défaut pointe vers un emplacement factice (dossier app data) : placez
- * votre vrai .onnx à cet emplacement, ou appellez loadModel() explicitement.
+ * Dépendances : Python 3, paquets `mne`, `mne-icalabel`, `onnxruntime` (ou `torch`).
+ * Variables d’environnement : `SIGNALSTUDIO_ICLABEL_PYTHON`, `SIGNALSTUDIO_ICLABEL_SCRIPT`,
+ * `SIGNALSTUDIO_ICLABEL_PYDEPS` (dossier contenant le paquet `mne_icalabel` issu de `pip install --target`).
+ *
+ * `defaultModelFile()` / `loadModel()` conservent ONNX Runtime dans l’app pour usage optionnel ;
+ * `classify()` utilise le modèle fourni par mne-icalabel dans l’environnement Python.
  */
 class ICLabelClassifier
 {
@@ -20,19 +25,16 @@ public:
     ICLabelClassifier& operator= (ICLabelClassifier&&) noexcept;
     ~ICLabelClassifier();
 
-    /** Dossier factice : ~/Library/Application Support/Signal Studio/models/iclabel_dnn.onnx (macOS). */
+    /** Ancien chemin ONNX embarqué — conservé pour référence / essais ; ICLabel via Python utilise le modèle du paquet mne-icalabel. */
     static juce::File defaultModelFile();
 
-    /** Recharge le graphe (.onnx). */
+    /** Charge un graphe .onnx dans ONNX Runtime (optionnel ; non utilisé par classify). */
     bool loadModel (const juce::File& onnxFile, juce::String& errorMessage);
 
     bool isModelLoaded() const;
 
-    /**
-     * Utilise `Recording::icaTimeCourses` (décompositions ICA) et, pour un modèle complet,
-     * `icaTopography` peut être joint au tenseur d’entrée (à brancher selon le .onnx).
-     * Met à jour `rec.icaClassifierLabels` (aligné sur `icaTimeCourses.size()`).
-     */
+    /** Écrit les données nécessaires dans un dossier temporaire et lance `iclabel_run.py`.
+        Met à jour `rec.icaClassifierLabels` (une étiquette par composante). */
     bool classify (Recording& rec, juce::String& errorMessage);
 
 private:

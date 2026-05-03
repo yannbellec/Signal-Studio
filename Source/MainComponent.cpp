@@ -1,19 +1,19 @@
 #include "MainComponent.h"
+#include "Utf8Literal.h"
 #include "DebugLog.h"
 #include "Tools/Recording.h" // Explicitly include Recording.h for struct definition
 #include "Tools/HDF5Serializer.h"
 #include "Tools/PresetManager.h"
 #include "Tools/SignalProcessor.h"
 #include "Tools/ICAWindow.h"
-#include "ElectrodeRegistry.h"
-#include <highfive/H5File.hpp>
-#include <highfive/H5DataSet.hpp>
-#include <highfive/H5DataSpace.hpp>
-#include <zlib.h>
+#include "MontageResolver.h"
+#include "EeglabImporter.h"
+#include "SignalStudioPython.h"
 #include <functional>
 #include <cmath>
 #include <limits>
 #include <optional>
+#include <vector>
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_core/juce_core.h> // Required for juce::File and juce::FileOutputStream
 
@@ -93,15 +93,15 @@ static int tabLabelTextWidthPx(const juce::Font& font, const juce::String& text)
     return juce::roundToInt(glyphs.getBoundingBox(0, n, true).getWidth());
 }
 
-/** Auto-load xdf.xdf: répertoire du projet / cwd d’abord, puis ~/Desktop/xdf.xdf par défaut, puis ~/Downloads/xdf.xdf. */
-[[nodiscard]] static juce::File findAutoLoadXdfFile()
+/** Auto-load edf.edf: projet / cwd d’abord, puis ~/Documents/edf.edf par défaut, puis ~/Desktop/edf.edf, ~/Downloads/edf.edf. */
+[[nodiscard]] static juce::File findAutoLoadEdfFile()
 {
-    auto xdfAt = [](const juce::File& root) -> juce::File
+    auto edfAt = [](const juce::File& root) -> juce::File
     {
-        const juce::File inData = root.getChildFile("data").getChildFile("xdf.xdf");
+        const juce::File inData = root.getChildFile("data").getChildFile("edf.edf");
         if (inData.existsAsFile())
             return inData;
-        const juce::File inRoot = root.getChildFile("xdf.xdf");
+        const juce::File inRoot = root.getChildFile("edf.edf");
         if (inRoot.existsAsFile())
             return inRoot;
         return {};
@@ -110,7 +110,7 @@ static int tabLabelTextWidthPx(const juce::Font& font, const juce::String& text)
     juce::File dir = juce::File::getSpecialLocation(juce::File::currentApplicationFile).getParentDirectory();
     for (int i = 0; i < 16; ++i)
     {
-        juce::File f = xdfAt(dir);
+        juce::File f = edfAt(dir);
         if (f.existsAsFile())
             return f;
         juce::File parent = dir.getParentDirectory();
@@ -120,18 +120,23 @@ static int tabLabelTextWidthPx(const juce::Font& font, const juce::String& text)
     }
 
     juce::File cwd = juce::File::getCurrentWorkingDirectory();
-    juce::File f = xdfAt(cwd);
+    juce::File f = edfAt(cwd);
     if (f.existsAsFile())
         return f;
 
+    juce::File documents = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
+                               .getChildFile("edf.edf");
+    if (documents.existsAsFile())
+        return documents;
+
     juce::File desktop = juce::File::getSpecialLocation(juce::File::userDesktopDirectory)
-                             .getChildFile("xdf.xdf");
+                             .getChildFile("edf.edf");
     if (desktop.existsAsFile())
         return desktop;
 
     juce::File downloads = juce::File::getSpecialLocation(juce::File::userHomeDirectory)
                               .getChildFile("Downloads")
-                              .getChildFile("xdf.xdf");
+                              .getChildFile("edf.edf");
     if (downloads.existsAsFile())
         return downloads;
 
@@ -152,6 +157,7 @@ static bool isSupportedSignalDataExtension(const juce::String& extLower)
         || extLower == ".dat"
         || extLower == ".vmrk"
         || extLower == ".set"
+        || extLower == ".fdt"
         || extLower == ".h5"
         || extLower == ".hdf5";
 }
@@ -165,6 +171,7 @@ static bool isAcceptedSignalFileForFolderScan(const juce::String& extLower)
         || extLower == ".edf"
         || extLower == ".bdf"
         || extLower == ".set"
+        || extLower == ".fdt"
         || extLower == ".h5"
         || extLower == ".hdf5";
 }
@@ -590,8 +597,11 @@ static juce::String edfIso8859_1BytesToString (const char* data, int len)
     return s.trim();
 }
 
-/** Renomme les canaux du Recording selon le sidecar BIDS si présent (ordre des lignes = ordre EDF). Retourne le nombre de canaux renommés. */
-static int tryApplyBidsChannelsTsvFromEdfSibling (Recording& rec, const juce::File& edfOrBdfFile, int ns)
+/** Renomme les canaux du Recording selon le sidecar BIDS si présent (ordre des lignes = ordre EDF). Retourne le nombre de canaux renommés.
+ *  @param edfToRec  Si non nul, taille \a ns : pour la ligne TSV/EDF d’indice i, l’indice du canal dans \a rec, ou -1 si ce canal
+ *  EDF n’a pas été importé (ex. PSG : signaux lents exclus).
+ */
+static int tryApplyBidsChannelsTsvFromEdfSibling (Recording& rec, const juce::File& edfOrBdfFile, int ns, const int* edfToRec = nullptr)
 {
     const juce::String stem = edfOrBdfFile.getFileNameWithoutExtension();
     if (! stem.endsWithIgnoreCase ("_eeg"))
@@ -632,8 +642,24 @@ static int tryApplyBidsChannelsTsvFromEdfSibling (Recording& rec, const juce::Fi
         if (nm.isEmpty() || nm.equalsIgnoreCase ("n/a"))
             continue;
 
-        rec.channels[(size_t) i].name = nm;
-        rec.channels[(size_t) i].originalName = nm;
+        int dest;
+        if (edfToRec == nullptr)
+        {
+            dest = i;
+            if (dest < 0 || (size_t) dest >= rec.channels.size())
+                continue;
+        }
+        else
+        {
+            dest = edfToRec[i];
+            if (dest < 0)
+                continue;
+            if ((size_t) dest >= rec.channels.size())
+                continue;
+        }
+
+        rec.channels[(size_t) dest].name = nm;
+        rec.channels[(size_t) dest].originalName = nm;
         ++renamed;
 
         if (renamed <= 24)
@@ -940,6 +966,7 @@ MainComponent::Toolbox::Toolbox()
     visualizersSection.addTool(&signalProcessorTool);
     visualizersSection.addTool(&templateTool);
     visualizersSection.addTool(&testTool);
+    visualizersSection.addTool(&kestrelTool);
     analyzersSection.addTool(&sensorHealthCheckTool);
     analyzersSection.addTool(&statssTool);
 }
@@ -2183,7 +2210,10 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
         {
             g.setColour(juce::Colours::white.withAlpha(0.42f));
             g.setFont(juce::FontOptions(14.0f));
-            g.drawText("Aucun fichier chargé", getLocalBounds(), juce::Justification::centred, true);
+            g.drawText(SignalStudioUtf8::str(u8"Aucun fichier charg\u00e9"),
+                       getLocalBounds(),
+                       juce::Justification::centred,
+                       true);
             return;
         }
         if (!canvas.isTimerRunning())
@@ -3294,10 +3324,98 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.testWindows.removeObject(newWindow); });
             };
             mc.testWindows.add(newWindow);
+        } else if (name == "Kestrel") {
+            auto* newWindow = new KestrelWindow(name, mc.recordings[recIdx].get());
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.kestrelWindows.removeObject(newWindow); });
+            };
+            mc.kestrelWindows.add(newWindow);
         }
     };
     openToolWindows(toolName);
     repaint();
+}
+
+//==============================================================================
+MainComponent::SideBar::NativeFilesPanel::NativeFilesPanel(MainComponent& mc)
+    : parent(mc)
+    , browser(juce::FileBrowserComponent::openMode
+              | juce::FileBrowserComponent::canSelectFiles
+              | juce::FileBrowserComponent::canSelectDirectories
+              | juce::FileBrowserComponent::canSelectMultipleItems,
+              juce::File::getSpecialLocation(juce::File::userHomeDirectory),
+              nullptr,
+              nullptr)
+{
+    addAndMakeVisible(importButton);
+    addAndMakeVisible(homeButton);
+    addAndMakeVisible(browser);
+    browser.addListener(this);
+
+    importButton.onClick = [this]() { importSelection(); };
+    homeButton.onClick = [this]() {
+        browser.setRoot(juce::File::getSpecialLocation(juce::File::userHomeDirectory));
+        browser.refresh();
+    };
+    importButton.setTooltip("Importe uniquement le fichier selectionne");
+    homeButton.setTooltip("Retour au dossier utilisateur");
+}
+
+MainComponent::SideBar::NativeFilesPanel::~NativeFilesPanel()
+{
+    browser.removeListener(this);
+}
+
+void MainComponent::SideBar::NativeFilesPanel::resized()
+{
+    auto area = getLocalBounds().reduced(6);
+    auto top = area.removeFromTop(28);
+    importButton.setBounds(top.removeFromLeft(juce::jmax(120, top.getWidth() / 2)).reduced(0, 1));
+    homeButton.setBounds(top.reduced(6, 1));
+    area.removeFromTop(6);
+    browser.setBounds(area);
+}
+
+void MainComponent::SideBar::NativeFilesPanel::refreshFromDisk()
+{
+    browser.refresh();
+}
+
+void MainComponent::SideBar::NativeFilesPanel::selectionChanged() {}
+
+void MainComponent::SideBar::NativeFilesPanel::fileClicked(const juce::File&, const juce::MouseEvent&) {}
+
+void MainComponent::SideBar::NativeFilesPanel::fileDoubleClicked(const juce::File& file)
+{
+    // Aucune importation sur double-clic: l'utilisateur doit cliquer explicitement sur Importer selection.
+    if (file.isDirectory())
+    {
+        browser.setRoot(file);
+        browser.refresh();
+    }
+}
+
+void MainComponent::SideBar::NativeFilesPanel::browserRootChanged(const juce::File&) {}
+
+void MainComponent::SideBar::NativeFilesPanel::importSelection()
+{
+    const int num = browser.getNumSelectedFiles();
+    if (num <= 0)
+        return;
+
+    // Import minimaliste: un seul element selectionne, sans import massif.
+    auto sel = browser.getSelectedFile(0);
+    if (!sel.exists())
+        return;
+
+    if (sel.isDirectory())
+    {
+        parent.updateStatus("Selectionnez un fichier a importer (pas un dossier).");
+        return;
+    }
+
+    parent.importOneDataFileByExtension(sel);
+    parent.updateStatus("Import manuel: " + sel.getFileName());
 }
 
 //==============================================================================
@@ -3308,10 +3426,15 @@ MainComponent::SideBar::SideBar(MainComponent& p)
     addAndMakeVisible(sidebarTabs);
     filesViewport.setViewedComponent(&filesPanel, false);
     filesViewport.setScrollBarsShown(true, false);
+    sidebarTabs.setName (ModernLookAndFeel::sideBarTabbedComponentName);
+    sidebarTabs.setColour (juce::TabbedComponent::backgroundColourId, ModernLookAndFeel::getSidePanelChromeColour());
     sidebarTabs.addTab("FILES", juce::Colours::transparentBlack, &filesViewport, false);
     sidebarTabs.addTab("TOOLS", juce::Colours::transparentBlack, &toolbox, false);
     sidebarTabs.setTabBarDepth(60);  // Barre FILES/TOOLS x2
     sidebarTabs.setLookAndFeel(&parent.modernLookAndFeel);
+    for (int ti = 0; ti < sidebarTabs.getNumTabs(); ++ti)
+        if (auto* tabBtn = sidebarTabs.getTabbedButtonBar().getTabButton (ti))
+            tabBtn->setTooltip (ti == 0 ? "Fichiers" : "Outils");
     // Par défaut : onglet TOOLS (la palette inclut 2D MAP, etc.). FILES = index 0.
     sidebarTabs.setCurrentTabIndex(1, false);
 }
@@ -3319,8 +3442,8 @@ MainComponent::SideBar::SideBar(MainComponent& p)
 void MainComponent::SideBar::paint(juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
-    g.setColour(juce::Colours::black.withAlpha(0.4f));
-    g.fillRect(bounds);
+    g.setColour (ModernLookAndFeel::getSidePanelChromeColour());
+    g.fillRect (bounds);
     g.setColour(juce::Colours::white.withAlpha(0.05f));
     g.drawVerticalLine((int)bounds.getRight() - 1, 0, bounds.getBottom());
 }
@@ -3368,8 +3491,13 @@ std::vector<int> MainComponent::SideBar::RecordingListPanel::buildFlatRecordingO
     const int n = (int) parent.recordings.size();
     for (int fi = 0; fi < (int) parent.sidebarFolderNames_.size(); ++fi)
     {
+        const juce::String folderName = parent.sidebarFolderNames_[(size_t) fi].trim();
+        if (folderName.isEmpty())
+            continue;
+
         if (fi >= (int) parent.sidebarFolderExpanded_.size() || ! parent.sidebarFolderExpanded_[(size_t) fi])
             continue;
+
         for (int ri = 0; ri < n; ++ri)
         {
             if (parent.recordings[(size_t) ri]->sidebarFolderIndex == fi)
@@ -3378,7 +3506,10 @@ std::vector<int> MainComponent::SideBar::RecordingListPanel::buildFlatRecordingO
     }
     for (int ri = 0; ri < n; ++ri)
     {
-        if (parent.recordings[(size_t) ri]->sidebarFolderIndex < 0)
+        const int fi = parent.recordings[(size_t) ri]->sidebarFolderIndex;
+        const bool invalidFolder = fi >= 0 && (fi >= (int) parent.sidebarFolderNames_.size()
+                                                || parent.sidebarFolderNames_[(size_t) fi].trim().isEmpty());
+        if (fi < 0 || invalidFolder)
             order.push_back(ri);
     }
     return order;
@@ -3409,38 +3540,121 @@ int MainComponent::SideBar::RecordingListPanel::flatInsertIndexFromY(int y) cons
 
 void MainComponent::SideBar::RecordingListPanel::rebuildRows()
 {
+    // Sanitize durablement l'etat des dossiers pour eviter les lignes fantomes apres chargement auto.
+    {
+        std::vector<juce::String> newNames;
+        std::vector<bool> newExpanded;
+        std::vector<int> newParents;
+        std::vector<int> oldToNew (parent.sidebarFolderNames_.size(), -1);
+        newNames.reserve (parent.sidebarFolderNames_.size());
+        newExpanded.reserve (parent.sidebarFolderExpanded_.size());
+        newParents.reserve (parent.sidebarFolderParent_.size());
+
+        for (int i = 0; i < (int) parent.sidebarFolderNames_.size(); ++i)
+        {
+            const juce::String trimmed = parent.sidebarFolderNames_[(size_t) i].trim();
+            if (trimmed.isEmpty())
+                continue;
+
+            oldToNew[(size_t) i] = (int) newNames.size();
+            newNames.push_back (trimmed);
+            const bool exp = i < (int) parent.sidebarFolderExpanded_.size()
+                                 ? parent.sidebarFolderExpanded_[(size_t) i]
+                                 : true;
+            newExpanded.push_back (exp);
+            const int parentId = i < (int) parent.sidebarFolderParent_.size()
+                                     ? parent.sidebarFolderParent_[(size_t) i]
+                                     : -1;
+            newParents.push_back (parentId);
+        }
+
+        if (newNames.size() != parent.sidebarFolderNames_.size())
+        {
+            parent.sidebarFolderNames_ = std::move (newNames);
+            parent.sidebarFolderExpanded_ = std::move (newExpanded);
+            for (auto& p : newParents)
+                p = (p >= 0 && p < (int) oldToNew.size()) ? oldToNew[(size_t) p] : -1;
+            parent.sidebarFolderParent_ = std::move (newParents);
+
+            for (auto& rec : parent.recordings)
+            {
+                if (rec == nullptr)
+                    continue;
+                const int oldIdx = rec->sidebarFolderIndex;
+                if (oldIdx < 0 || oldIdx >= (int) oldToNew.size())
+                    rec->sidebarFolderIndex = -1;
+                else
+                    rec->sidebarFolderIndex = oldToNew[(size_t) oldIdx];
+            }
+        }
+    }
+
     rows_.clear();
     const int w = getWidth() > 0 ? getWidth() : juce::jmax(160, parent.sideBarWidth - 8);
     int y = 6;
-    rows_.push_back({ Row::ToolbarNewFolder, -1, -1, juce::Rectangle<int>(6, y, w - 12, kToolbarH) });
-    y += kToolbarH + 6;
+
+    auto appendFolderTree = [&](auto&& self, int folderId, int depth) -> void
+    {
+        if (folderId < 0 || folderId >= (int) parent.sidebarFolderNames_.size())
+            return;
+        const juce::String folderName = parent.sidebarFolderNames_[(size_t) folderId].trim();
+        if (folderName.isEmpty())
+            return;
+
+        const int indent = juce::jlimit (0, 120, depth * 14);
+        const int headerX = 4 + indent;
+        rows_.push_back({ Row::FolderHeader, folderId, -1, depth, juce::Rectangle<int>(headerX, y, w - 8 - indent, kFolderHeaderH) });
+        y += kFolderHeaderH;
+
+        const bool expanded = folderId < (int) parent.sidebarFolderExpanded_.size() ? parent.sidebarFolderExpanded_[(size_t) folderId] : true;
+        if (!expanded)
+            return;
+
+        for (int ri = 0; ri < (int) parent.recordings.size(); ++ri)
+        {
+            if (parent.recordings[(size_t) ri]->sidebarFolderIndex == folderId)
+            {
+                const int fileX = 6 + indent + 12;
+                rows_.push_back({ Row::FileEntry, folderId, ri, depth + 1, juce::Rectangle<int>(fileX, y, w - 12 - (indent + 12), kFileRowH) });
+                y += kFileRowH + 1;
+            }
+        }
+
+        for (int child = 0; child < (int) parent.sidebarFolderNames_.size(); ++child)
+        {
+            const int p = child < (int) parent.sidebarFolderParent_.size() ? parent.sidebarFolderParent_[(size_t) child] : -1;
+            if (p == folderId)
+                self(self, child, depth + 1);
+        }
+    };
 
     for (int fi = 0; fi < (int) parent.sidebarFolderNames_.size(); ++fi)
     {
-        rows_.push_back({ Row::FolderHeader, fi, -1, juce::Rectangle<int>(4, y, w - 8, kFolderHeaderH) });
-        y += kFolderHeaderH;
-        const bool expanded = fi < (int) parent.sidebarFolderExpanded_.size() ? parent.sidebarFolderExpanded_[(size_t) fi] : true;
-        if (expanded)
-        {
-            const int n = (int) parent.recordings.size();
-            for (int ri = 0; ri < n; ++ri)
-            {
-                if (parent.recordings[(size_t) ri]->sidebarFolderIndex == fi)
-                {
-                    rows_.push_back({ Row::FileEntry, fi, ri, juce::Rectangle<int>(10, y, w - 14, kFileRowH) });
-                    y += kFileRowH;
-                }
-            }
-        }
+        const int p = fi < (int) parent.sidebarFolderParent_.size() ? parent.sidebarFolderParent_[(size_t) fi] : -1;
+        if (p < 0)
+            appendFolderTree(appendFolderTree, fi, 0);
     }
 
     const int n = (int) parent.recordings.size();
     for (int ri = 0; ri < n; ++ri)
     {
-        if (parent.recordings[(size_t) ri]->sidebarFolderIndex < 0)
+        const int fi = parent.recordings[(size_t) ri]->sidebarFolderIndex;
+        const bool invalidFolder = fi >= 0 && (fi >= (int) parent.sidebarFolderNames_.size()
+                                                || parent.sidebarFolderNames_[(size_t) fi].trim().isEmpty());
+        if (fi < 0 || invalidFolder)
         {
-            rows_.push_back({ Row::FileEntry, -1, ri, juce::Rectangle<int>(6, y, w - 12, kFileRowH) });
-            y += kFileRowH;
+            rows_.push_back({ Row::FileEntry, -1, ri, 0, juce::Rectangle<int>(6, y, w - 12, kFileRowH) });
+            y += kFileRowH + 1;
+        }
+    }
+
+    // File de secours: quoi qu'il arrive, chaque fichier importe doit pouvoir s'afficher.
+    if (rows_.empty() && ! parent.recordings.empty())
+    {
+        for (int ri = 0; ri < (int) parent.recordings.size(); ++ri)
+        {
+            rows_.push_back({ Row::FileEntry, -1, ri, 0, juce::Rectangle<int>(6, y, w - 12, kFileRowH) });
+            y += kFileRowH + 1;
         }
     }
 
@@ -3475,29 +3689,134 @@ void MainComponent::SideBar::RecordingListPanel::paint(juce::Graphics& g)
             const bool expanded = rw.folderId >= 0 && rw.folderId < (int) parent.sidebarFolderExpanded_.size()
                                       ? parent.sidebarFolderExpanded_[(size_t) rw.folderId]
                                       : true;
+            if (rw.folderId == hoverRowFolderIdx_)
+            {
+                g.setColour(juce::Colours::white.withAlpha(0.10f));
+                g.fillRoundedRectangle(rw.bounds.toFloat().reduced(1.0f), 3.0f);
+            }
             g.setColour(juce::Colours::white.withAlpha(0.06f));
             g.fillRect(rw.bounds);
-            g.setColour(juce::Colours::white.withAlpha(0.55f));
+            const juce::String label = (rw.folderId >= 0 && rw.folderId < (int) parent.sidebarFolderNames_.size())
+                                           ? parent.sidebarFolderNames_[(size_t) rw.folderId]
+                                           : juce::String();
+
+            auto line = rw.bounds.reduced(8, 0);
+            auto arrowArea = line.removeFromLeft(12);
+
+            juce::Path chevron;
+            const float cx = (float) arrowArea.getCentreX();
+            const float cy = (float) arrowArea.getCentreY();
+            if (expanded)
+            {
+                // Vertical (down) when expanded.
+                chevron.startNewSubPath(cx - 3.5f, cy - 2.0f);
+                chevron.lineTo(cx, cy + 2.0f);
+                chevron.lineTo(cx + 3.5f, cy - 2.0f);
+            }
+            else
+            {
+                // Horizontal/right when collapsed.
+                chevron.startNewSubPath(cx - 2.0f, cy - 3.5f);
+                chevron.lineTo(cx + 2.0f, cy);
+                chevron.lineTo(cx - 2.0f, cy + 3.5f);
+            }
+
+            g.setColour(juce::Colours::white.withAlpha(0.72f));
+            g.strokePath(chevron, juce::PathStrokeType(1.35f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
-            const juce::String label = juce::String(expanded ? "\xe2\x96\xbc " : "\xe2\x96\xb6 ")
-                                       + (rw.folderId >= 0 && rw.folderId < (int) parent.sidebarFolderNames_.size()
-                                              ? parent.sidebarFolderNames_[(size_t) rw.folderId]
-                                              : juce::String());
-            g.drawText(label, rw.bounds.reduced(8, 0), juce::Justification::centredLeft);
+            g.drawText(label, line, juce::Justification::centredLeft, true);
         }
         else if (rw.kind == Row::FileEntry && rw.recordingIndex >= 0
                  && rw.recordingIndex < (int) parent.recordings.size())
         {
             auto& rec = parent.recordings[(size_t) rw.recordingIndex];
             const bool isSelected = rw.recordingIndex == parent.selectedRecordingIdx;
+            const bool isHover = rw.recordingIndex == hoverRowRecordingIdx_;
             if (isSelected)
             {
-                g.setColour(juce::Colours::white.withAlpha(0.12f));
-                g.fillRoundedRectangle(rw.bounds.toFloat(), 4.0f);
+                g.setColour(juce::Colours::white.withAlpha(0.14f));
+                g.fillRoundedRectangle(rw.bounds.toFloat().withTrimmedTop(5.0f).withTrimmedBottom(5.0f), 3.0f);
             }
-            g.setColour(isSelected ? juce::Colours::white : juce::Colours::white.withAlpha(0.42f));
+            else if (isHover)
+            {
+                g.setColour(juce::Colours::white.withAlpha(0.08f));
+                g.fillRoundedRectangle(rw.bounds.toFloat().withTrimmedTop(5.0f).withTrimmedBottom(5.0f), 3.0f);
+            }
+
+            const juce::String fallbackName = "Fichier charge " + juce::String(rw.recordingIndex + 1);
+            const juce::String cleaned = rec->fileName.trim();
+            const juce::String displayName = cleaned.isNotEmpty() ? cleaned : fallbackName;
+            juce::String extFirstLetter = "?";
+            if (cleaned.isNotEmpty())
+            {
+                const juce::String ext = juce::File(cleaned).getFileExtension().fromFirstOccurrenceOf(".", false, false);
+                if (ext.isNotEmpty())
+                    extFirstLetter = ext.substring(0, 1).toUpperCase();
+            }
+            auto flashyColourForLetter = [](juce::juce_wchar ch) -> juce::Colour
+            {
+                static const juce::Colour palette[] = {
+                    juce::Colours::red,
+                    juce::Colours::lime,
+                    juce::Colours::yellow,
+                    juce::Colours::cyan,
+                    juce::Colours::magenta,
+                    juce::Colours::orange,
+                    juce::Colours::blue,
+                    juce::Colours::white
+                };
+                const int idx = juce::jmax (0, (int) ch) % (int) std::size (palette);
+                return palette[(size_t) idx];
+            };
+
+            // Lettre de l'extension + texte dans une zone stable pour eviter tout effet de coupe.
+            auto textBounds = rw.bounds.reduced(12, 0).withTrimmedTop(5).withTrimmedBottom(5);
+            auto letterBounds = textBounds.removeFromLeft(11);
+            const juce::Colour letterColour = flashyColourForLetter (extFirstLetter[0]);
+            g.setColour (letterColour.withAlpha (0.95f));
+            g.setFont(juce::FontOptions(12.0f, juce::Font::bold | juce::Font::italic));
+            g.drawText(extFirstLetter, letterBounds, juce::Justification::centred, false);
+            // Epaisseur visuelle supplementaire.
+            auto shiftedLetterBounds = letterBounds.translated(1, 0);
+            g.drawText(extFirstLetter, shiftedLetterBounds, juce::Justification::centred, false);
+
+            textBounds.removeFromLeft(7);
+            g.setColour(isSelected ? juce::Colours::white.withAlpha(0.95f) : juce::Colours::white.withAlpha(0.78f));
             g.setFont(juce::FontOptions(12.0f, isSelected ? juce::Font::bold : juce::Font::plain));
-            g.drawText(rec->fileName, rw.bounds.reduced(8, 0), juce::Justification::centredLeft, true);
+            g.drawFittedText(displayName, textBounds, juce::Justification::centredLeft, 1, 0.9f);
+        }
+    }
+
+    const bool showingInternalDropHints = dragRecordingIndex_ >= 0 || hoverInsertFlatIndex_ >= 0 || hoverFolderDropTarget_ >= 0 || suggestDropToRoot_;
+    if (showingInternalDropHints)
+    {
+        const float pulse = 0.55f + 0.45f * std::sin (dragPulsePhase_);
+        const auto rootHintArea = getLocalBounds().toFloat().reduced (4.0f);
+        const auto rootDropArea = rootHintArea.withTop (rootHintArea.getBottom() - 34.0f);
+        if (suggestDropToRoot_)
+        {
+            g.setColour (juce::Colours::white.withAlpha (0.08f + 0.07f * pulse));
+            g.fillRoundedRectangle (rootDropArea, 6.0f);
+            g.setColour (juce::Colours::white.withAlpha (0.45f + 0.25f * pulse));
+            g.drawRoundedRectangle (rootDropArea, 6.0f, 1.2f);
+            g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+            g.drawText ("Drop to root", rootDropArea.toNearestInt(), juce::Justification::centred, true);
+        }
+
+        if (hoverFolderDropTarget_ >= 0)
+        {
+            for (const auto& rw : rows_)
+            {
+                if (rw.kind == Row::FolderHeader && rw.folderId == hoverFolderDropTarget_)
+                {
+                    auto r = rw.bounds.toFloat().reduced (1.0f);
+                    g.setColour (juce::Colours::white.withAlpha (0.07f + 0.08f * pulse));
+                    g.fillRoundedRectangle (r, 4.0f);
+                    g.setColour (juce::Colours::white.withAlpha (0.42f + 0.25f * pulse));
+                    g.drawRoundedRectangle (r, 4.0f, 1.2f);
+                    break;
+                }
+            }
         }
     }
 
@@ -3528,22 +3847,21 @@ void MainComponent::SideBar::RecordingListPanel::paint(juce::Graphics& g)
 
 void MainComponent::SideBar::RecordingListPanel::mouseDown(const juce::MouseEvent& e)
 {
-    if (e.mods.isPopupMenu())
+    const bool popupGesture = e.mods.isRightButtonDown()
+                           || e.mods.isPopupMenu()
+                           || (e.mods.isCtrlDown() && e.mods.isLeftButtonDown());
+
+    if (popupGesture)
     {
         juce::PopupMenu m;
-        m.addItem(10, "Nouveau dossier...");
+        m.addItem(10, "Create folder");
         m.showMenuAsync(juce::PopupMenu::Options(), [this](int r) {
             if (r == 10)
             {
-                auto* aw = new juce::AlertWindow("Nouveau dossier", "Nom du dossier :", juce::AlertWindow::QuestionIcon);
-                aw->addTextEditor("name", "Session A", "Nom");
-                aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
-                aw->addButton("Annuler", 0, juce::KeyPress(juce::KeyPress::escapeKey));
-                aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw](int result) {
-                    if (result == 1)
-                        parent.createSidebarFolder(aw->getTextEditorContents("name"));
-                    delete aw;
-                }), true);
+                const int newId = parent.createSidebarFolderAndGetIndex(buildAutoFolderName(), -1);
+                parent.refreshFilesSidebar();
+                if (newId >= 0)
+                    beginInlineFolderRename(newId);
             }
         });
         return;
@@ -3568,6 +3886,56 @@ void MainComponent::SideBar::RecordingListPanel::mouseDown(const juce::MouseEven
         }
         if (rw.kind == Row::FolderHeader && rw.folderId >= 0)
         {
+            if (popupGesture)
+            {
+                const int fi = rw.folderId;
+                juce::PopupMenu m;
+                m.addItem(201, "Create subfolder");
+                m.addItem(202, "Rename...");
+                m.addItem(203, "Supprimer dossier (conserver sous-dossiers)");
+                m.addItem(204, "Supprimer dossier + sous-dossiers");
+                m.showMenuAsync(juce::PopupMenu::Options(), [this, fi](int result) {
+                    if (result == 201)
+                    {
+                        const int newId = parent.createSidebarFolderAndGetIndex(buildAutoFolderName(), fi);
+                        parent.refreshFilesSidebar();
+                        if (newId >= 0)
+                            beginInlineFolderRename(newId);
+                    }
+                    else if (result == 202)
+                    {
+                        beginInlineFolderRename(fi);
+                    }
+                    else if (result == 203)
+                    {
+                        auto* aw = new juce::AlertWindow("Suppression dossier",
+                                                         "Supprimer ce dossier ?\nLes sous-dossiers seront conserves et remontes a la racine.",
+                                                         juce::AlertWindow::WarningIcon);
+                        aw->addButton("Supprimer", 1, juce::KeyPress(juce::KeyPress::returnKey));
+                        aw->addButton("Annuler", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+                        aw->enterModalState(true, juce::ModalCallbackFunction::create([this, fi, aw](int r) {
+                            if (r == 1) parent.deleteSidebarFolder(fi, false);
+                            delete aw;
+                        }), true);
+                    }
+                    else if (result == 204)
+                    {
+                        auto* aw = new juce::AlertWindow("Suppression recursive",
+                                                         "Supprimer ce dossier ET tous ses sous-dossiers ?",
+                                                         juce::AlertWindow::WarningIcon);
+                        aw->addButton("Supprimer tout", 1, juce::KeyPress(juce::KeyPress::returnKey));
+                        aw->addButton("Annuler", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+                        aw->enterModalState(true, juce::ModalCallbackFunction::create([this, fi, aw](int r) {
+                            if (r == 1) parent.deleteSidebarFolder(fi, true);
+                            delete aw;
+                        }), true);
+                    }
+                });
+                return;
+            }
+
+            pendingDragFolderIdx_ = rw.folderId;
+            folderDragStarted_ = false;
             if (rw.folderId < (int) parent.sidebarFolderExpanded_.size())
                 parent.sidebarFolderExpanded_[(size_t) rw.folderId] = ! parent.sidebarFolderExpanded_[(size_t) rw.folderId];
             syncSizeToContent();
@@ -3576,7 +3944,7 @@ void MainComponent::SideBar::RecordingListPanel::mouseDown(const juce::MouseEven
         }
         if (rw.kind == Row::FileEntry && rw.recordingIndex >= 0)
         {
-            if (e.mods.isRightButtonDown())
+            if (popupGesture)
             {
                 const int ri = rw.recordingIndex;
                 juce::PopupMenu m;
@@ -3616,11 +3984,124 @@ void MainComponent::SideBar::RecordingListPanel::mouseDown(const juce::MouseEven
     }
 }
 
+juce::String MainComponent::SideBar::RecordingListPanel::buildAutoFolderName() const
+{
+    const juce::String base = "New folder";
+    juce::String candidate = base;
+    int suffix = 2;
+    auto existsName = [this](const juce::String& n) -> bool
+    {
+        for (const auto& folderName : parent.sidebarFolderNames_)
+            if (folderName.equalsIgnoreCase(n))
+                return true;
+        return false;
+    };
+    while (existsName(candidate))
+        candidate = base + " " + juce::String(suffix++);
+    return candidate;
+}
+
+void MainComponent::SideBar::RecordingListPanel::beginInlineFolderRename(int folderId)
+{
+    if (folderId < 0 || folderId >= (int) parent.sidebarFolderNames_.size())
+        return;
+
+    rebuildRows();
+    juce::Rectangle<int> rowBounds;
+    for (const auto& rw : rows_)
+    {
+        if (rw.kind == Row::FolderHeader && rw.folderId == folderId)
+        {
+            rowBounds = rw.bounds.reduced(20, 3);
+            break;
+        }
+    }
+    if (rowBounds.isEmpty())
+        return;
+
+    editingFolderId_ = folderId;
+    folderNameEditor_ = std::make_unique<juce::TextEditor>();
+    auto* ed = folderNameEditor_.get();
+    addAndMakeVisible(ed);
+    ed->setText(parent.sidebarFolderNames_[(size_t) folderId], juce::dontSendNotification);
+    ed->setSelectAllWhenFocused(true);
+    ed->setBounds(rowBounds);
+    ed->onReturnKey = [this]()
+    {
+        if (!folderNameEditor_ || editingFolderId_ < 0)
+            return;
+        parent.renameSidebarFolder(editingFolderId_, folderNameEditor_->getText());
+        editingFolderId_ = -1;
+        folderNameEditor_.reset();
+    };
+    ed->onEscapeKey = [this]()
+    {
+        editingFolderId_ = -1;
+        folderNameEditor_.reset();
+        repaint();
+    };
+    ed->onFocusLost = [this]()
+    {
+        if (!folderNameEditor_ || editingFolderId_ < 0)
+            return;
+        parent.renameSidebarFolder(editingFolderId_, folderNameEditor_->getText());
+        editingFolderId_ = -1;
+        folderNameEditor_.reset();
+    };
+    ed->grabKeyboardFocus();
+}
+
+void MainComponent::SideBar::RecordingListPanel::mouseMove(const juce::MouseEvent& e)
+{
+    int newHoverRec = -1;
+    int newHoverFolder = -1;
+    for (const auto& rw : rows_)
+    {
+        if (!rw.bounds.contains(e.getPosition()))
+            continue;
+        if (rw.kind == Row::FileEntry && rw.recordingIndex >= 0)
+            newHoverRec = rw.recordingIndex;
+        else if (rw.kind == Row::FolderHeader && rw.folderId >= 0)
+            newHoverFolder = rw.folderId;
+        break;
+    }
+
+    if (newHoverRec != hoverRowRecordingIdx_ || newHoverFolder != hoverRowFolderIdx_)
+    {
+        hoverRowRecordingIdx_ = newHoverRec;
+        hoverRowFolderIdx_ = newHoverFolder;
+        repaint();
+    }
+}
+
+void MainComponent::SideBar::RecordingListPanel::mouseExit(const juce::MouseEvent&)
+{
+    if (hoverRowRecordingIdx_ != -1 || hoverRowFolderIdx_ != -1)
+    {
+        hoverRowRecordingIdx_ = -1;
+        hoverRowFolderIdx_ = -1;
+        repaint();
+    }
+}
+
 void MainComponent::SideBar::RecordingListPanel::mouseDrag(const juce::MouseEvent& e)
 {
+    auto* container = juce::DragAndDropContainer::findParentDragContainerFor(this);
+    if (pendingDragFolderIdx_ >= 0 && ! folderDragStarted_ && e.getDistanceFromDragStart() > 6 && container != nullptr)
+    {
+        folderDragStarted_ = true;
+        container->startDragging(juce::var(juce::String("sigstudio-folder:") + juce::String(pendingDragFolderIdx_)),
+                                 this,
+                                 juce::ScaledImage(juce::Image()),
+                                 true,
+                                 nullptr,
+                                 nullptr);
+        startTimerHz (60);
+        return;
+    }
+
     if (pendingDragRecordingIdx_ < 0 || reorderDragStarted_)
         return;
-    auto* container = juce::DragAndDropContainer::findParentDragContainerFor(this);
     if (e.getDistanceFromDragStart() > 6 && container != nullptr)
     {
         dragRecordingIndex_ = pendingDragRecordingIdx_;
@@ -3631,6 +4112,7 @@ void MainComponent::SideBar::RecordingListPanel::mouseDrag(const juce::MouseEven
                                  true,
                                  nullptr,
                                  nullptr);
+        startTimerHz (60);
     }
 }
 
@@ -3640,6 +4122,11 @@ void MainComponent::SideBar::RecordingListPanel::mouseUp(const juce::MouseEvent&
         parent.selectRecording(pendingDragRecordingIdx_);
     pendingDragRecordingIdx_ = -1;
     reorderDragStarted_ = false;
+    pendingDragFolderIdx_ = -1;
+    folderDragStarted_ = false;
+    hoverFolderDropTarget_ = -1;
+    suggestDropToRoot_ = false;
+    stopTimer();
 }
 
 bool MainComponent::SideBar::RecordingListPanel::isInterestedInFileDrag(const juce::StringArray& files)
@@ -3689,21 +4176,54 @@ void MainComponent::SideBar::RecordingListPanel::fileDragExit(const juce::String
 
 bool MainComponent::SideBar::RecordingListPanel::isInterestedInDragSource(const juce::DragAndDropTarget::SourceDetails& det)
 {
-    return det.description.toString().startsWith("sigstudio-rec:");
+    const auto d = det.description.toString();
+    return d.startsWith("sigstudio-rec:") || d.startsWith("sigstudio-folder:");
 }
 
 void MainComponent::SideBar::RecordingListPanel::itemDragEnter(const juce::DragAndDropTarget::SourceDetails& det)
 {
-    if (det.description.toString().startsWith("sigstudio-rec:"))
+    const juce::String desc = det.description.toString();
+    const bool isRec = desc.startsWith("sigstudio-rec:");
+    const bool isFolder = desc.startsWith("sigstudio-folder:");
+    if (isRec)
         hoverInsertFlatIndex_ = flatInsertIndexFromY(det.localPosition.y);
+    hoverFolderDropTarget_ = -1;
+    suggestDropToRoot_ = false;
+    if (isRec || isFolder)
+        startTimerHz (60);
     repaint();
 }
 
 void MainComponent::SideBar::RecordingListPanel::itemDragMove(const juce::DragAndDropTarget::SourceDetails& det)
 {
-    if (det.description.toString().startsWith("sigstudio-rec:"))
+    const juce::String desc = det.description.toString();
+    const bool isRec = desc.startsWith("sigstudio-rec:");
+    const bool isFolder = desc.startsWith("sigstudio-folder:");
+    if (isRec || isFolder)
     {
-        hoverInsertFlatIndex_ = flatInsertIndexFromY(det.localPosition.y);
+        if (isRec)
+            hoverInsertFlatIndex_ = flatInsertIndexFromY(det.localPosition.y);
+
+        hoverFolderDropTarget_ = -1;
+        for (const auto& rw : rows_)
+        {
+            if (rw.kind == Row::FolderHeader && rw.folderId >= 0 && rw.bounds.contains(det.localPosition))
+            {
+                hoverFolderDropTarget_ = rw.folderId;
+                break;
+            }
+        }
+
+        const int rootMarginX = 22;
+        const int rootMarginY = 18;
+        const auto b = getLocalBounds();
+        const bool nearOuterEdge = det.localPosition.x <= b.getX() + rootMarginX
+                                || det.localPosition.x >= b.getRight() - rootMarginX
+                                || det.localPosition.y <= b.getY() + rootMarginY
+                                || det.localPosition.y >= b.getBottom() - rootMarginY;
+        const bool inBottomSafeZone = det.localPosition.y >= b.getBottom() - 40;
+        suggestDropToRoot_ = (hoverFolderDropTarget_ < 0) && (nearOuterEdge || inBottomSafeZone);
+
         repaint();
     }
 }
@@ -3711,6 +4231,9 @@ void MainComponent::SideBar::RecordingListPanel::itemDragMove(const juce::DragAn
 void MainComponent::SideBar::RecordingListPanel::itemDragExit(const juce::DragAndDropTarget::SourceDetails&)
 {
     hoverInsertFlatIndex_ = -1;
+    hoverFolderDropTarget_ = -1;
+    suggestDropToRoot_ = false;
+    stopTimer();
     repaint();
 }
 
@@ -3718,9 +4241,50 @@ void MainComponent::SideBar::RecordingListPanel::itemDropped(const juce::DragAnd
 {
     hoverInsertFlatIndex_ = -1;
     dragRecordingIndex_ = -1;
+    const bool dropToRootRequested = suggestDropToRoot_;
+    suggestDropToRoot_ = false;
+    hoverFolderDropTarget_ = -1;
+    stopTimer();
     rebuildRows();
 
     const juce::String desc = det.description.toString();
+    if (desc.startsWith("sigstudio-folder:"))
+    {
+        const int fromFolder = desc.fromFirstOccurrenceOf(":", false, false).trim().getIntValue();
+        if (fromFolder < 0 || fromFolder >= (int) parent.sidebarFolderNames_.size())
+            return;
+
+        const juce::Point<int> local = det.localPosition;
+        int targetFolder = -1;
+        for (const auto& rw : rows_)
+        {
+            if (rw.kind == Row::FolderHeader && rw.folderId >= 0 && rw.bounds.contains(local))
+            {
+                targetFolder = rw.folderId;
+                const int fromParent = fromFolder < (int) parent.sidebarFolderParent_.size()
+                                           ? parent.sidebarFolderParent_[(size_t) fromFolder]
+                                           : -1;
+                const int targetParent = targetFolder < (int) parent.sidebarFolderParent_.size()
+                                             ? parent.sidebarFolderParent_[(size_t) targetFolder]
+                                             : -1;
+                const bool sameParent = fromParent == targetParent;
+                if (sameParent)
+                {
+                    const bool placeAfter = local.y > rw.bounds.getCentreY();
+                    parent.reorderSidebarFolderSibling(fromFolder, targetFolder, placeAfter);
+                }
+                else
+                {
+                    parent.moveSidebarFolder(fromFolder, targetFolder);
+                }
+                break;
+            }
+        }
+        if (targetFolder < 0 || dropToRootRequested)
+            parent.moveSidebarFolder(fromFolder, -1);
+        return;
+    }
+
     if (desc.startsWith("sigstudio-rec:"))
     {
         const int fromIdx = desc.fromFirstOccurrenceOf(":", false, false).trim().getIntValue();
@@ -3737,6 +4301,23 @@ void MainComponent::SideBar::RecordingListPanel::itemDropped(const juce::DragAnd
                 parent.refreshFilesSidebar();
                 return;
             }
+        }
+
+        // Drop hors de tout dossier => fichier a la racine (hors dossier).
+        bool overAnyFileRow = false;
+        for (const auto& rw : rows_)
+        {
+            if (rw.kind == Row::FileEntry && rw.bounds.contains(local))
+            {
+                overAnyFileRow = true;
+                break;
+            }
+        }
+        if (!overAnyFileRow || dropToRootRequested)
+        {
+            parent.recordings[(size_t) fromIdx]->sidebarFolderIndex = -1;
+            parent.refreshFilesSidebar();
+            return;
         }
 
         auto order = buildFlatRecordingOrder();
@@ -3761,6 +4342,14 @@ void MainComponent::SideBar::RecordingListPanel::itemDropped(const juce::DragAnd
         parent.applyRecordingPermutation(order);
         return;
     }
+}
+
+void MainComponent::SideBar::RecordingListPanel::timerCallback()
+{
+    dragPulsePhase_ += 0.24f;
+    if (dragPulsePhase_ > juce::MathConstants<float>::twoPi)
+        dragPulsePhase_ -= juce::MathConstants<float>::twoPi;
+    repaint();
 }
 
 //==============================================================================
@@ -4340,13 +4929,14 @@ MainComponent::MainComponent()
     statsToggle.setColour (juce::ToggleButton::textColourId, juce::Colours::white.withAlpha (0.5f));
     statsToggle.onClick = [this] { visualizer.showStats = statsToggle.getToggleState(); visualizer.repaint(); };
     
-    // Auto-load xdf.xdf (voir findAutoLoadXdfFile : projet, puis ~/Desktop/xdf.xdf, puis Downloads).
-    juce::File defaultXdf = findAutoLoadXdfFile();
-    if (defaultXdf.existsAsFile())
+    // Chargement par defaut: ~/Documents/edf.edf (si present).
+    const juce::File defaultEdf = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
+                                      .getChildFile("edf.edf");
+    if (defaultEdf.existsAsFile())
     {
-        juce::MessageManager::callAsync([this, defaultXdf]()
+        juce::MessageManager::callAsync([this, defaultEdf]()
         {
-            loadXdfFileFromPath(defaultXdf);
+            loadEdfBdfFromPath(defaultEdf);
         });
     }
 
@@ -4421,9 +5011,10 @@ struct MainComponent::BrainVisionCompanionWindow : public juce::DocumentWindow
             g.drawRoundedRectangle(r, 8.0f, 1.2f);
             g.setColour(juce::Colours::white.withAlpha(0.88f));
             g.setFont(juce::FontOptions(13.0f, juce::Font::plain));
-            g.drawFittedText("Déposez ici d'autres jeux de données (même session BrainVision)\n"
-                             "ou des fichiers adjacents : CSV, EDF, XDF, SET, HDF5…\n"
-                             "Ils seront ajoutés dans le même dossier de la barre de gauche.",
+            g.drawFittedText(SignalStudioUtf8::str(
+                                 u8"D\u00e9posez ici d'autres jeux de donn\u00e9es (m\u00eame session BrainVision)\n"
+                                 u8"ou des fichiers adjacents : CSV, EDF, XDF, SET, HDF5\u2026\n"
+                                 u8"Ils seront ajout\u00e9s dans le m\u00eame dossier de la barre de gauche."),
                              getLocalBounds().reduced(16, 20),
                              juce::Justification::centred,
                              5);
@@ -6475,7 +7066,8 @@ juce::PopupMenu MainComponent::getMenuForIndex (int i, const juce::String&)
     if (i == 0) { 
         m.addItem (1, "Load CSV Dataset..."); 
         m.addItem (9, "Load XDF Dataset (.xdf)...");
-        m.addItem (2, "Load EEGLAB Dataset (.set)..."); 
+        m.addItem (2, "Load EEGLAB Dataset (.set)...");
+        m.addItem (23, "Load EEGLAB FDT (.fdt binary)...");
         m.addItem (3, "Load BrainVision Dataset (.vhdr / .eeg)...");
         m.addItem (4, "Load EDF/BDF Dataset (.edf/.bdf)...");
         m.addItem (8, "Load HDF5 Dataset (.h5)...");
@@ -6543,6 +7135,7 @@ void MainComponent::menuItemSelected (int i, int)
     if (i == 1) loadCsvFile(); 
     else if (i == 9) loadXdfFile();
     else if (i == 2) loadEeglabFile();
+    else if (i == 23) loadFdtFile();
     else if (i == 3) loadBrainVisionFile();
     else if (i == 4) loadEdfBdfFile();
     else if (i == 8) loadHdf5File();
@@ -7110,6 +7703,12 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { testWindows.removeObject(newWindow); });
         };
         testWindows.add(newWindow);
+    } else if (name == "Kestrel") {
+        auto* newWindow = new KestrelWindow(name, recordings[recIdx].get());
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { kestrelWindows.removeObject(newWindow); });
+        };
+        kestrelWindows.add(newWindow);
     }
 }
 
@@ -7200,7 +7799,7 @@ void MainComponent::selectRecording(int index)
         visualizer.loadFromRecording(rec);
         visualizer.currentRecording = recordings[index].get(); // Stocker le pointeur pour le renommage
         updateStatus("ACTIVE: " + recordings[index]->fileName);
-        sideBar.repaint();
+        refreshFilesSidebar();
         repaintBothHomeCanvases();
         processingStrip.updateFileSelector();
         processingStrip.refreshFromCurrentRecording();
@@ -7610,20 +8209,183 @@ void MainComponent::refreshFilesSidebar()
     sideBar.refreshFileList();
 }
 
-int MainComponent::createSidebarFolderAndGetIndex(const juce::String& name)
+int MainComponent::createSidebarFolderAndGetIndex(const juce::String& name, int parentFolderId)
 {
     juce::String n = name.trim();
     if (n.isEmpty())
         return -1;
+    if (parentFolderId >= (int) sidebarFolderNames_.size())
+        parentFolderId = -1;
     sidebarFolderNames_.push_back(n);
     sidebarFolderExpanded_.push_back(true);
+    sidebarFolderParent_.push_back(parentFolderId);
     return (int) sidebarFolderNames_.size() - 1;
 }
 
-void MainComponent::createSidebarFolder(const juce::String& name)
+void MainComponent::createSidebarFolder(const juce::String& name, int parentFolderId)
 {
-    if (createSidebarFolderAndGetIndex(name) >= 0)
+    if (createSidebarFolderAndGetIndex(name, parentFolderId) >= 0)
         refreshFilesSidebar();
+}
+
+void MainComponent::renameSidebarFolder(int folderId, const juce::String& newName)
+{
+    if (folderId < 0 || folderId >= (int) sidebarFolderNames_.size())
+        return;
+    const juce::String trimmed = newName.trim();
+    if (trimmed.isEmpty())
+        return;
+    sidebarFolderNames_[(size_t) folderId] = trimmed;
+    refreshFilesSidebar();
+}
+
+void MainComponent::deleteSidebarFolder(int folderId, bool recursive)
+{
+    if (folderId < 0 || folderId >= (int) sidebarFolderNames_.size())
+        return;
+
+    std::vector<bool> toDelete(sidebarFolderNames_.size(), false);
+    toDelete[(size_t) folderId] = true;
+
+    if (recursive)
+    {
+        bool changed = true;
+        while (changed)
+        {
+            changed = false;
+            for (int i = 0; i < (int) sidebarFolderNames_.size(); ++i)
+            {
+                const int p = i < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) i] : -1;
+                if (p >= 0 && p < (int) toDelete.size() && toDelete[(size_t) p] && !toDelete[(size_t) i])
+                {
+                    toDelete[(size_t) i] = true;
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    if (!recursive)
+    {
+        // Reparent direct children to root when only deleting one folder.
+        for (auto& p : sidebarFolderParent_)
+            if (p == folderId)
+                p = -1;
+    }
+
+    std::vector<int> oldToNew(sidebarFolderNames_.size(), -1);
+    std::vector<juce::String> newNames;
+    std::vector<bool> newExpanded;
+    std::vector<int> newParents;
+    for (int old = 0; old < (int) sidebarFolderNames_.size(); ++old)
+    {
+        if (toDelete[(size_t) old])
+            continue;
+        oldToNew[(size_t) old] = (int) newNames.size();
+        newNames.push_back(sidebarFolderNames_[(size_t) old]);
+        newExpanded.push_back(old < (int) sidebarFolderExpanded_.size() ? sidebarFolderExpanded_[(size_t) old] : true);
+        newParents.push_back(old < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) old] : -1);
+    }
+
+    for (auto& p : newParents)
+        p = (p >= 0 && p < (int) oldToNew.size()) ? oldToNew[(size_t) p] : -1;
+
+    for (auto& rec : recordings)
+    {
+        if (rec == nullptr)
+            continue;
+        const int oldIdx = rec->sidebarFolderIndex;
+        rec->sidebarFolderIndex = (oldIdx >= 0 && oldIdx < (int) oldToNew.size()) ? oldToNew[(size_t) oldIdx] : -1;
+    }
+
+    sidebarFolderNames_ = std::move(newNames);
+    sidebarFolderExpanded_ = std::move(newExpanded);
+    sidebarFolderParent_ = std::move(newParents);
+    refreshFilesSidebar();
+}
+
+void MainComponent::moveSidebarFolder(int folderId, int newParentFolderId)
+{
+    if (folderId < 0 || folderId >= (int) sidebarFolderNames_.size())
+        return;
+    if (newParentFolderId < -1 || newParentFolderId >= (int) sidebarFolderNames_.size())
+        return;
+    if (newParentFolderId == folderId)
+        return;
+
+    // Prevent cycles.
+    int p = newParentFolderId;
+    while (p >= 0)
+    {
+        if (p == folderId)
+            return;
+        p = p < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) p] : -1;
+    }
+
+    if (folderId >= (int) sidebarFolderParent_.size())
+        sidebarFolderParent_.resize(sidebarFolderNames_.size(), -1);
+    sidebarFolderParent_[(size_t) folderId] = newParentFolderId;
+    refreshFilesSidebar();
+}
+
+void MainComponent::reorderSidebarFolderSibling(int folderId, int targetSiblingId, bool placeAfter)
+{
+    if (folderId < 0 || targetSiblingId < 0
+        || folderId >= (int) sidebarFolderNames_.size()
+        || targetSiblingId >= (int) sidebarFolderNames_.size()
+        || folderId == targetSiblingId)
+        return;
+
+    const int parentA = folderId < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) folderId] : -1;
+    const int parentB = targetSiblingId < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) targetSiblingId] : -1;
+    if (parentA != parentB)
+        return;
+
+    std::vector<int> order;
+    order.reserve(sidebarFolderNames_.size());
+    for (int i = 0; i < (int) sidebarFolderNames_.size(); ++i)
+        order.push_back(i);
+
+    auto itFrom = std::find(order.begin(), order.end(), folderId);
+    auto itTarget = std::find(order.begin(), order.end(), targetSiblingId);
+    if (itFrom == order.end() || itTarget == order.end())
+        return;
+
+    order.erase(itFrom);
+    itTarget = std::find(order.begin(), order.end(), targetSiblingId);
+    if (itTarget == order.end())
+        return;
+    const int insertPos = (int) std::distance(order.begin(), itTarget) + (placeAfter ? 1 : 0);
+    order.insert(order.begin() + juce::jlimit(0, (int) order.size(), insertPos), folderId);
+
+    std::vector<int> oldToNew(sidebarFolderNames_.size(), -1);
+    for (int newIdx = 0; newIdx < (int) order.size(); ++newIdx)
+        oldToNew[(size_t) order[(size_t) newIdx]] = newIdx;
+
+    std::vector<juce::String> newNames(order.size());
+    std::vector<bool> newExpanded(order.size(), true);
+    std::vector<int> newParents(order.size(), -1);
+    for (int newIdx = 0; newIdx < (int) order.size(); ++newIdx)
+    {
+        const int oldIdx = order[(size_t) newIdx];
+        newNames[(size_t) newIdx] = sidebarFolderNames_[(size_t) oldIdx];
+        newExpanded[(size_t) newIdx] = oldIdx < (int) sidebarFolderExpanded_.size() ? sidebarFolderExpanded_[(size_t) oldIdx] : true;
+        const int oldParent = oldIdx < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) oldIdx] : -1;
+        newParents[(size_t) newIdx] = (oldParent >= 0 && oldParent < (int) oldToNew.size()) ? oldToNew[(size_t) oldParent] : -1;
+    }
+
+    for (auto& rec : recordings)
+    {
+        if (rec == nullptr)
+            continue;
+        const int oldIdx = rec->sidebarFolderIndex;
+        rec->sidebarFolderIndex = (oldIdx >= 0 && oldIdx < (int) oldToNew.size()) ? oldToNew[(size_t) oldIdx] : -1;
+    }
+
+    sidebarFolderNames_ = std::move(newNames);
+    sidebarFolderExpanded_ = std::move(newExpanded);
+    sidebarFolderParent_ = std::move(newParents);
+    refreshFilesSidebar();
 }
 
 void MainComponent::importPathIntoSidebarFolder(const juce::File& path, int folderId)
@@ -7711,7 +8473,7 @@ void MainComponent::importOneDataFileByExtension(const juce::File& file)
 
     if (! isSupportedSignalDataExtension(ext))
     {
-        DBG_TO_FILE("[FileDrop] arrêt : extension « " << ext << " » non prise en charge (liste : csv, xdf, edf, bdf, vhdr, eeg, dat, vmrk, set, h5, hdf5).");
+        DBG_TO_FILE("[FileDrop] arrêt : extension « " << ext << " » non prise en charge (liste : csv, xdf, edf, bdf, vhdr, eeg, dat, vmrk, set, fdt, h5, hdf5).");
         return;
     }
 
@@ -7752,6 +8514,11 @@ void MainComponent::importOneDataFileByExtension(const juce::File& file)
     {
         DBG_TO_FILE("[FileLoad route] EEGLAB .set -> loadEeglabFromPath");
         loadEeglabFromPath (file);
+    }
+    else if (ext == ".fdt")
+    {
+        DBG_TO_FILE("[FileLoad route] EEGLAB .fdt -> loadFdtFromPath");
+        loadFdtFromPath (file);
     }
     else if (ext == ".h5" || ext == ".hdf5")
     {
@@ -8016,6 +8783,9 @@ void MainComponent::loadCsvFileDirect(const juce::File& file) {
                 if (entered > 0.0) newRec->sampleRate = entered;
                 newRec->totalSamples = samplesLoaded;
                 newRec->totalDuration = (double)samplesLoaded / newRec->sampleRate;
+                for (auto& ch : newRec->channels)
+                    ch.originalName = ch.name;
+                MontageResolver::resolveRecordingPositions(*newRec);
                 newRec->originalChannels = newRec->channels;
                 float totalHealthScore = 0.0f;
                 newRec->electrodeHealthScores.reserve(newRec->channels.size());
@@ -8038,6 +8808,9 @@ void MainComponent::loadCsvFileDirect(const juce::File& file) {
         if (samplesLoaded > 0) {
             newRec->totalSamples = samplesLoaded;
             newRec->totalDuration = (double)samplesLoaded / newRec->sampleRate;
+            for (auto& ch : newRec->channels)
+                ch.originalName = ch.name;
+            MontageResolver::resolveRecordingPositions(*newRec);
             newRec->originalChannels = newRec->channels;
 
             // Calculate health scores
@@ -8082,12 +8855,16 @@ void MainComponent::loadCsvFileDirect(const juce::File& file) {
         return;
     }
     
-    // Use Python script for CSV loading with FOOOF
-    juce::String command = "python3 \"" + pythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + file.getFullPathName().replace("\\\\", "/") + "\"";
-    DBG_TO_FILE("DEBUG (C++): Python command: " << command);
-    
+    const juce::File pyExe = SignalStudioPython::resolveInterpreter();
+    juce::StringArray pyArgs;
+    pyArgs.add (pyExe.getFullPathName());
+    pyArgs.add ("-u");
+    pyArgs.add (pythonScript.getFullPathName());
+    pyArgs.add (file.getFullPathName());
+    DBG_TO_FILE ("DEBUG (C++): Python CSV args: " << pyArgs.joinIntoString (" | "));
+
     juce::ChildProcess pythonProcess;
-    if (pythonProcess.start(command))
+    if (pythonProcess.start (pyArgs))
     {
         juce::String pythonOutput = pythonProcess.readAllProcessOutput();
         
@@ -8173,486 +8950,177 @@ void MainComponent::loadEeglabFromPath(const juce::File& setFile)
         return;
 
     updateStatus ("LOADING EEGLAB...");
-            DBG_TO_FILE("[EEGLAB] Loading: " << setFile.getFullPathName() << " (size=" << setFile.getSize() << ")");
+    DBG_TO_FILE("[EEGLAB] Loading via Python (eeglab_loader.py): " << setFile.getFullPathName());
 
-            juce::File fdtFile = setFile.withFileExtension(".fdt");
-            if (!fdtFile.existsAsFile()) fdtFile = setFile.getSiblingFile(setFile.getFileNameWithoutExtension() + ".fdt");
-            DBG_TO_FILE("[EEGLAB] .fdt path: " << fdtFile.getFullPathName() << " exists=" << (fdtFile.existsAsFile() ? "yes" : "no"));
+    juce::var parsedJson;
+    juce::String importerError;
+    if (! EeglabImporter::loadSetFileToJson (setFile, parsedJson, importerError))
+    {
+        updateStatus (importerError.isNotEmpty() ? importerError : "EEGLAB LOAD FAILED");
+        DBG_TO_FILE("[EEGLAB] " << importerError);
+        return;
+    }
 
-            int nbchan = 0;
-            int pnts = 0;
-            double srate = 250.0;
-            juce::String eeglabUnit = "uV";
-            bool mat5HasData = false;
-            std::vector<float> mat5Data;
-
-            // 1. Try to read .set as text
-            juce::String content;
-            {
-                juce::FileInputStream stream(setFile);
-                if (stream.openedOk()) content = stream.readEntireStreamAsString();
-            }
-            DBG_TO_FILE("[EEGLAB] .set read ok, length=" << content.length() << " contains(nbchan)=" << (content.contains("nbchan") ? "yes" : "no") << " contains(srate)=" << (content.contains("srate") ? "yes" : "no"));
-
-            if (content.contains("nbchan") || content.contains("srate")) {
-                DBG_TO_FILE("[EEGLAB] Parsing .set as TEXT");
-                juce::StringArray lines;
-                lines.addLines(content);
-                DBG_TO_FILE("[EEGLAB] Total lines: " << lines.size());
-                for (auto& line : lines) {
-                    juce::String l = line.trim().toLowerCase();
-                    if (l.startsWith("nbchan")) { nbchan = l.retainCharacters("0123456789").getIntValue(); DBG_TO_FILE("[EEGLAB] raw line: " << line.trim() << " -> nbchan=" << nbchan); }
-                    else if (l.startsWith("pnts")) { pnts = l.retainCharacters("0123456789").getIntValue(); DBG_TO_FILE("[EEGLAB] raw line: " << line.trim() << " -> pnts=" << pnts); }
-                    else if (l.startsWith("srate")) { srate = l.retainCharacters("0123456789.").getDoubleValue(); DBG_TO_FILE("[EEGLAB] raw line: " << line.trim() << " -> srate=" << srate); }
-                    else if (l.startsWith("unit") && l.contains("=")) {
-                        juce::String val = l.fromFirstOccurrenceOf("=", false, false).trim().trimCharactersAtEnd(";").unquoted().trim();
-                        if (val.isNotEmpty()) eeglabUnit = val;
-                        DBG_TO_FILE("[EEGLAB] raw line: " << line.trim() << " -> unit=" << eeglabUnit);
-                    }
-                }
-                DBG_TO_FILE("[EEGLAB] After text parse: nbchan=" << nbchan << " pnts=" << pnts << " srate=" << srate << " unit=" << eeglabUnit);
-            } else {
-                juce::MemoryBlock mb;
-                setFile.loadFileAsData(mb);
-                const uint8_t* data = (const uint8_t*)mb.getData();
-                size_t size = mb.getSize();
-
-                const char* mat5Magic = "MATLAB 5.0 MAT-file";
-                if (size >= 128 && memcmp(data, mat5Magic, 19) == 0) {
-                    DBG_TO_FILE("[EEGLAB] Trying MAT v5 binary parsing");
-                    bool swapEndian = (data[126] == 'I' && data[127] == 'M');
-                    auto read16 = [&](const uint8_t* q) -> uint16_t {
-                        uint16_t v; memcpy(&v, q, 2);
-                        if (swapEndian) v = (uint16_t)(((v >> 8) & 0xFF) | ((v & 0xFF) << 8));
-                        return v;
-                    };
-                    auto read32 = [&](const uint8_t* q) -> uint32_t {
-                        uint32_t v; memcpy(&v, q, 4);
-                        if (swapEndian) v = ((v >> 24) & 0xFF) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | ((v << 24) & 0xFF000000);
-                        return v;
-                    };
-                    auto readDouble = [&](const uint8_t* q) -> double {
-                        union { double d; uint64_t u; } u;
-                        memcpy(&u.u, q, 8);
-                        if (swapEndian) {
-                            uint64_t x = u.u;
-                            u.u = ((x & 0xFFULL) << 56) | ((x & 0xFF00ULL) << 40) | ((x & 0xFF0000ULL) << 24) | ((x & 0xFF000000ULL) << 8) | ((x >> 8) & 0xFF000000ULL) | ((x >> 24) & 0xFF0000ULL) | ((x >> 40) & 0xFF00ULL) | ((x >> 56) & 0xFFULL);
-                        }
-                        return u.d;
-                    };
-                    auto mat5Decompress = [](const uint8_t* src, size_t srcLen) -> std::vector<uint8_t> {
-                        if (srcLen == 0) return {};
-                        z_stream strm = {};
-                        if (inflateInit2(&strm, 15) != Z_OK) return {};
-                        strm.next_in = (z_const Bytef*)src;
-                        strm.avail_in = (uInt)(srcLen > 0xFFFFFFFFu ? 0xFFFFFFFFu : srcLen);
-                        std::vector<uint8_t> out;
-                        uint8_t buf[65536];
-                        int ret;
-                        do {
-                            strm.next_out = buf;
-                            strm.avail_out = (uInt)sizeof(buf);
-                            ret = inflate(&strm, Z_NO_FLUSH);
-                            if (ret != Z_OK && ret != Z_STREAM_END && ret != Z_BUF_ERROR) { inflateEnd(&strm); return {}; }
-                            out.insert(out.end(), buf, buf + sizeof(buf) - strm.avail_out);
-                        } while (ret == Z_OK);
-                        inflateEnd(&strm);
-                        return ret == Z_STREAM_END ? out : std::vector<uint8_t>{};
-                    };
-                    bool foundEEG = false;
-                    std::function<void(const uint8_t* streamData, size_t streamLen)> parseStream;
-                    parseStream = [&](const uint8_t* streamData, size_t streamLen) {
-                        const uint8_t* dataCur = streamData;
-                        const uint8_t* p = streamData;
-                        const uint8_t* end = streamData + streamLen;
-                        auto read16Cur = [&](const uint8_t* q) -> uint16_t {
-                            uint16_t v; memcpy(&v, q, 2);
-                            if (swapEndian) v = (uint16_t)(((v >> 8) & 0xFF) | ((v & 0xFF) << 8));
-                            return v;
-                        };
-                        auto read32Cur = [&](const uint8_t* q) -> uint32_t {
-                            uint32_t v; memcpy(&v, q, 4);
-                            if (swapEndian) v = ((v >> 24) & 0xFF) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | ((v << 24) & 0xFF000000);
-                            return v;
-                        };
-                        auto readDoubleCur = [&](const uint8_t* q) -> double {
-                            union { double d; uint64_t u; } u;
-                            memcpy(&u.u, q, 8);
-                            if (swapEndian) {
-                                uint64_t x = u.u;
-                                u.u = ((x & 0xFFULL) << 56) | ((x & 0xFF00ULL) << 40) | ((x & 0xFF0000ULL) << 24) | ((x & 0xFF000000ULL) << 8) | ((x >> 8) & 0xFF000000ULL) | ((x >> 24) & 0xFF0000ULL) | ((x >> 40) & 0xFF00ULL) | ((x >> 56) & 0xFFULL);
-                            }
-                            return u.d;
-                        };
-                        auto readTagCur = [&]() -> std::pair<uint32_t, uint32_t> {
-                            if (p + 8 > end) return {0, 0};
-                            uint16_t lo = read16Cur(p);
-                            if (lo != 0) {
-                                uint32_t typ = (uint32_t)lo, sz = (uint32_t)read16Cur(p + 2);
-                                p += 8;
-                                return {typ, sz};
-                            }
-                            uint32_t typ = read32Cur(p), sz = read32Cur(p + 4);
-                            p += 8;
-                            return {typ, sz};
-                        };
-                        auto align8Cur = [&]() { while ((size_t)(p - dataCur) & 7) p++; };
-                        auto skipCur = [&](uint32_t n) { p += n; align8Cur(); };
-                        while (!foundEEG && p + 8 <= end) {
-                            auto [tagType, tagSize] = readTagCur();
-                            if (tagType == 0 && tagSize == 0) break;
-                            if (tagType == 15) {
-                                std::vector<uint8_t> dec = mat5Decompress(p, tagSize);
-                                if (!dec.empty()) parseStream(dec.data(), dec.size());
-                                if (foundEEG) return;
-                                skipCur(tagSize);
-                                continue;
-                            }
-                            if (tagType != 14) { skipCur((tagSize + 7) & ~7u); continue; }
-                        const uint8_t* matrixEnd = p + tagSize;
-                        if (p + 8 > matrixEnd) { skipCur(tagSize); align8Cur(); continue; }
-                        (void)read32Cur(p); (void)read32Cur(p + 4);
-                        p += 8;
-                        uint8_t mxClass = (uint8_t)(p[4]);
-                        uint32_t flagsSz = 8;
-                        p += (flagsSz + 7) & ~7u;
-                        if (p + 8 > matrixEnd) { p = matrixEnd; align8Cur(); continue; }
-                        uint32_t dimSz = read32Cur(p + 4);
-                        p += 8;
-                        int ndims = (int)(dimSz / 4);
-                        if (ndims < 1 || ndims > 8 || p + (size_t)dimSz > matrixEnd) { p = matrixEnd; align8Cur(); continue; }
-                        int dims[8];
-                        for (int d = 0; d < ndims; d++) dims[d] = (int)read32Cur(p + d * 4);
-                        p += (dimSz + 7) & ~7u;
-                        if (p + 8 > matrixEnd) { p = matrixEnd; align8Cur(); continue; }
-                        uint32_t nameSz = read32Cur(p + 4);
-                        p += 8;
-                        juce::String arrayName;
-                        if (nameSz > 0 && nameSz < 1024 && p + nameSz <= matrixEnd) {
-                            arrayName = juce::String::fromUTF8((const char*)p, (int)nameSz).trim();
-                            p += (nameSz + 7) & ~7u;
-                        } else
-                            p += (nameSz + 7) & ~7u;
-                        if (mxClass == 2 && arrayName == "EEG") {
-                            if (p + 8 > matrixEnd) { p = matrixEnd; align8Cur(); break; }
-                            int fieldNameLen = 32;
-                            if (read16Cur(p) != 0) {
-                                fieldNameLen = (int)read32Cur(p + 4);
-                                if (fieldNameLen <= 0 || fieldNameLen > 256) fieldNameLen = 32;
-                                p += 8;
-                            } else {
-                                p += 8;
-                                if (p + 4 <= matrixEnd) {
-                                    fieldNameLen = (int)read32Cur(p);
-                                    if (fieldNameLen <= 0 || fieldNameLen > 256) fieldNameLen = 32;
-                                    p += 4;
-                                }
-                                align8Cur();
-                            }
-                            if (p + 8 > matrixEnd) { p = matrixEnd; align8Cur(); break; }
-                            uint32_t fnamesSz = read32Cur(p + 4);
-                            p += 8;
-                            int nFields = (int)(fnamesSz / (uint32_t)fieldNameLen);
-                            if (nFields <= 0 || nFields > 256) { p = matrixEnd; align8Cur(); break; }
-                            std::vector<juce::String> fieldNames;
-                            for (int f = 0; f < nFields && p + fieldNameLen <= matrixEnd; f++) {
-                                fieldNames.push_back(juce::String::fromUTF8((const char*)p, fieldNameLen).trim());
-                                p += fieldNameLen;
-                            }
-                            p = (const uint8_t*)(((size_t)p + 7) & ~7u);
-                            int nbchanIdx = -1, pntsIdx = -1, srateIdx = -1, dataIdx = -1;
-                            for (int i = 0; i < (int)fieldNames.size(); i++) {
-                                if (fieldNames[i] == "nbchan") nbchanIdx = i;
-                                else if (fieldNames[i] == "pnts") pntsIdx = i;
-                                else if (fieldNames[i] == "srate") srateIdx = i;
-                                else if (fieldNames[i] == "data") dataIdx = i;
-                            }
-                            for (int f = 0; f < nFields && p + 8 <= matrixEnd; f++) {
-                                uint32_t subTyp = read32Cur(p), subSz = read32Cur(p + 4);
-                                p += 8;
-                                if (subTyp == 14 && subSz > 0 && p + subSz <= matrixEnd) {
-                                    const uint8_t* q = p;
-                                    q += 16;
-                                    uint8_t subClass = (uint8_t)(q[4]);
-                                    q += 8;
-                                    uint32_t dSz = read32Cur(q + 4);
-                                    q += 8;
-                                    int d0 = (int)read32Cur(q), d1 = dSz >= 8 ? (int)read32Cur(q + 4) : 1;
-                                    q += (dSz + 7) & ~7u;
-                                    uint32_t subNameSz = read32Cur(q + 4);
-                                    q += 8 + ((subNameSz + 7) & ~7u);
-                                    if (q + 8 <= p + subSz) {
-                                        q += 8;
-                                        const uint8_t* prData = q;
-                                        if (f == nbchanIdx && (subClass == 6 || subClass == 7 || subClass == 12)) {
-                                            double v = readDoubleCur(prData); nbchan = (int)v; if (nbchan <= 0 && prData + 4 <= p + subSz) nbchan = (int)read32Cur(prData);
-                                        } else if (f == pntsIdx && (subClass == 6 || subClass == 7 || subClass == 12)) {
-                                            double v = readDoubleCur(prData); pnts = (int)v; if (pnts <= 0 && prData + 4 <= p + subSz) pnts = (int)read32Cur(prData);
-                                        } else if (f == srateIdx && (subClass == 6 || subClass == 7)) {
-                                            srate = readDoubleCur(prData); if (srate <= 0) srate = 250.0;
-                                        } else if (f == dataIdx && (subClass == 6 || subClass == 7)) {
-                                            int rows = d0, cols = d1;
-                                            if (rows > 0 && cols > 0 && (int64_t)rows * cols < 50000000) {
-                                                size_t n = (size_t)rows * cols;
-                                                mat5Data.resize(n);
-                                                const uint8_t* rp = prData;
-                                                for (size_t i = 0; i < n && rp + 8 <= p + subSz; i++) {
-                                                    mat5Data[i] = (float)readDoubleCur(rp);
-                                                    rp += 8;
-                                                }
-                                                if (rp <= p + subSz) { mat5HasData = true; nbchan = rows; pnts = cols; }
-                                            }
-                                        }
-                                    }
-                                }
-                                p += (subSz + 7) & ~7u;
-                                while ((size_t)(p - dataCur) & 7) p++;
-                            }
-                            foundEEG = true;
-                            break;
-                        }
-                        p = matrixEnd;
-                        align8Cur();
-                    }
-                    };
-                    parseStream(data + 128, size - 128);
-                    DBG_TO_FILE("[EEGLAB] After MAT v5 parse: nbchan=" << nbchan << " pnts=" << pnts << " srate=" << srate << " hasData=" << (mat5HasData ? "yes" : "no") << " dataSize=" << mat5Data.size());
-                } else {
-                    DBG_TO_FILE("[EEGLAB] .set as BINARY (no nbchan/srate in content), trying heuristic search");
-                    auto findDouble = [&](const char* key) -> double {
-                    for (size_t i = 0; i < size - 32; ++i) {
-                        if (memcmp(data + i, key, strlen(key)) == 0) {
-                            // Search for a double (8 bytes) or int (4 bytes) in the next 64 bytes
-                            // This is still very heuristic-based
-                            for (size_t j = i + strlen(key); j < i + 64 && j < size - 8; ++j) {
-                                // In MAT-v5, doubles are usually 8-byte aligned and follow a tag
-                                double val = *(double*)(data + j);
-                                if (val > 0 && val < 1000000) return val;
-                            }
-                        }
-                    }
-                    return 0;
-                };
-
-                    if (nbchan == 0) nbchan = (int)findDouble("nbchan");
-                    if (pnts == 0) pnts = (int)findDouble("pnts");
-                    if (srate == 250.0) {
-                        double s = findDouble("srate");
-                        if (s > 0) srate = s;
-                    }
-                    DBG_TO_FILE("[EEGLAB] After binary heuristic: nbchan=" << nbchan << " pnts=" << pnts << " srate=" << srate);
-                }
-            }
-
-            // 3. Fallback: guess from .fdt size if we have one piece of info
-            if (fdtFile.existsAsFile()) {
-                int64 totalBytes = fdtFile.getSize();
-                int64 totalFloats = totalBytes / 4;
-                DBG_TO_FILE("[EEGLAB] .fdt size: " << totalBytes << " bytes, totalFloats=" << totalFloats);
-                if (nbchan > 0 && pnts == 0) { pnts = (int)(totalFloats / nbchan); DBG_TO_FILE("[EEGLAB] Fallback: pnts from fdt = " << pnts); }
-                else if (pnts > 0 && nbchan == 0) { nbchan = (int)(totalFloats / pnts); DBG_TO_FILE("[EEGLAB] Fallback: nbchan from fdt = " << nbchan); }
-                else if (nbchan == 0 && pnts == 0) {
-                    if (totalFloats % 32 == 0) { nbchan = 32; pnts = (int)(totalFloats / 32); DBG_TO_FILE("[EEGLAB] Fallback: guess nbchan=32 pnts=" << pnts); }
-                }
-            }
-            DBG_TO_FILE("[EEGLAB] Final: nbchan=" << nbchan << " pnts=" << pnts << " fdtExists=" << (fdtFile.existsAsFile() ? "yes" : "no") << " mat5HasData=" << (mat5HasData ? "yes" : "no"));
-
-            if (nbchan > 0 && pnts > 0 && (fdtFile.existsAsFile() || mat5HasData)) {
-                auto newRec = std::make_unique<Recording>();
-                newRec->fileName = setFile.getFileName();
-                newRec->sampleRate = srate;
-                newRec->totalSamples = pnts;
-                newRec->totalDuration = (double)pnts / srate;
-                
-                for (int c = 0; c < nbchan; ++c) {
-                    newRec->channels.push_back({"CH" + juce::String(c + 1), {}});
-                    newRec->channels[c].samples.resize(pnts);
-                }
-                
-                if (mat5HasData && mat5Data.size() == (size_t)(nbchan * pnts)) {
-                    for (int c = 0; c < nbchan; ++c)
-                        for (int i = 0; i < pnts; ++i)
-                            newRec->channels[c].samples[i] = mat5Data[c + i * nbchan];
-                    normalizeRecordingUnits(*newRec, eeglabUnit);
-                    newRec->originalChannels = newRec->channels;
-                    recordings.push_back(std::move(newRec));
-                    processingStrip.updateFileSelector();
-                    selectRecording((int)recordings.size() - 1);
-                    updateStatus ("EEGLAB LOADED (MAT v5): " + juce::String(nbchan) + " CH");
-                    resized();
-                } else {
-                    juce::FileInputStream fdtStream(fdtFile);
-                    if (fdtStream.openedOk()) {
-                        for (int c = 0; c < nbchan; ++c) {
-                            fdtStream.read(newRec->channels[c].samples.data(), pnts * sizeof(float));
-                        }
-                        normalizeRecordingUnits(*newRec, eeglabUnit);
-                        newRec->originalChannels = newRec->channels; // Sauvegarder l'original
-                        recordings.push_back(std::move(newRec));
-                        processingStrip.updateFileSelector();
-                        selectRecording((int)recordings.size() - 1);
-                        updateStatus ("EEGLAB LOADED: " + juce::String(nbchan) + " CH");
-                        resized();
-                    } else {
-                        DBG_TO_FILE("[EEGLAB] ERROR: FDT READ ERROR - could not open " << fdtFile.getFullPathName());
-                        updateStatus ("FDT READ ERROR");
-                    }
-                }
-            } else if (!fdtFile.existsAsFile() && !mat5HasData) {
-                // First try Python eeglab_loader.py (same pattern as xdf_loader)
-                juce::File eeglabPythonScript = juce::File::getSpecialLocation(juce::File::currentApplicationFile)
-                                                    .getParentDirectory()
-                                                    .getParentDirectory()
-                                                    .getParentDirectory()
-                                                    .getParentDirectory()
-                                                    .getChildFile("scripts")
-                                                    .getChildFile("eeglab_loader.py");
-                if (eeglabPythonScript.existsAsFile())
-                {
-                    juce::String eeglabCommand = "python3 \"" + eeglabPythonScript.getFullPathName().replace("\\\\", "/") + "\" \"" + setFile.getFullPathName().replace("\\\\", "/") + "\"";
-                    DBG_TO_FILE("[EEGLAB] Trying Python eeglab_loader: " << eeglabPythonScript.getFullPathName());
-                    juce::ChildProcess eeglabPythonProcess;
-                    if (eeglabPythonProcess.start(eeglabCommand))
-                    {
-                        juce::String eeglabPythonOutput = eeglabPythonProcess.readAllProcessOutput();
-                        int eeglabExitCode = eeglabPythonProcess.getExitCode();
-                        juce::String eeglabJsonString = "";
-                        juce::StringArray eeglabOutputLines;
-                        eeglabOutputLines.addLines(eeglabPythonOutput.replace("\r\n", "\n"));
-                        for (const auto& line : eeglabOutputLines)
-                        {
-                            if (!line.startsWith("DEBUG:") && !line.startsWith("ERROR:") && !line.startsWith("PYTHON_ERROR_LOG_PATH:"))
-                                eeglabJsonString << line << "\n";
-                        }
-                        if (eeglabExitCode == 0 && !eeglabJsonString.trim().isEmpty())
-                        {
-                            juce::var eeglabParsedJson = juce::JSON::parse(eeglabJsonString);
-                            juce::String eeglabPythonError = eeglabParsedJson.getProperty("error", "").toString();
-                            if (eeglabPythonError.isEmpty())
-                            {
-                                loadCsvFileFromJson(eeglabParsedJson, setFile.getFileName());
-                                updateStatus("EEGLAB LOADED (Python): " + setFile.getFileName());
-                                DBG_TO_FILE("[EEGLAB] Loaded via eeglab_loader.py");
-                                resized();
-                                return;
-                            }
-                        }
-                        // Fallback failed: log full Python process output for debugging
-                        DBG_TO_FILE("[EEGLAB] Python eeglab_loader fallback failed. Exit code: " << eeglabExitCode);
-                        DBG_TO_FILE("[EEGLAB] Python process full output (stdout/stderr):");
-                        DBG_TO_FILE(eeglabPythonOutput);
-                    }
-                    else
-                    {
-                        DBG_TO_FILE("[EEGLAB] Python eeglab_loader process failed to start.");
-                    }
-                    DBG_TO_FILE("[EEGLAB] Python eeglab_loader fallback failed or script error, trying HDF5");
-                }
-
-                // No .fdt: try embedded EEGLAB format (single-file v7.3 HDF5)
-                bool embeddedLoaded = false;
-                try {
-                    HighFive::File file(setFile.getFullPathName().toStdString(), HighFive::File::ReadOnly);
-                    if (file.exist("EEG")) {
-                        auto eeg = file.getGroup("EEG");
-                        if (eeg.exist("data")) {
-                            DBG_TO_FILE("[EEGLAB] Trying embedded (HDF5) .set - no .fdt");
-                            int nCh = nbchan, nPnts = pnts;
-                            double sr = srate;
-                            if (eeg.exist("nbchan")) {
-                                std::vector<double> v; eeg.getDataSet("nbchan").read(v);
-                                if (!v.empty()) nCh = (int)v[0];
-                            }
-                            if (eeg.exist("pnts")) {
-                                std::vector<double> v; eeg.getDataSet("pnts").read(v);
-                                if (!v.empty()) nPnts = (int)v[0];
-                            }
-                            if (eeg.exist("srate")) {
-                                std::vector<double> v; eeg.getDataSet("srate").read(v);
-                                if (!v.empty() && v[0] > 0) sr = v[0];
-                            }
-                            if (nCh <= 0 || nPnts <= 0) {
-                                auto dataSet = eeg.getDataSet("data");
-                                auto dims = dataSet.getDimensions();
-                                if (dims.size() == 2) {
-                                    nCh = (int)dims[0]; nPnts = (int)dims[1];
-                                } else if (dims.size() == 3) {
-                                    int trials = (int)dims[0];
-                                    nPnts = (int)dims[1]; nCh = (int)dims[2];
-                                    if (trials > 1) nPnts *= trials;
-                                }
-                            }
-                            DBG_TO_FILE("[EEGLAB] Embedded: nbchan=" << nCh << " pnts=" << nPnts << " srate=" << sr);
-                            if (nCh > 0 && nPnts > 0) {
-                                auto dataSet = eeg.getDataSet("data");
-                                auto dims = dataSet.getDimensions();
-                                size_t total = dataSet.getElementCount();
-                                std::vector<float> dataFloats;
-                                try {
-                                    dataSet.read(dataFloats);
-                                } catch (...) {
-                                    std::vector<double> dataDoubles;
-                                    dataSet.read(dataDoubles);
-                                    dataFloats.resize(dataDoubles.size());
-                                    for (size_t i = 0; i < dataDoubles.size(); ++i) dataFloats[i] = (float)dataDoubles[i];
-                                }
-                                if (dataFloats.size() == total && total == (size_t)(nCh * nPnts)) {
-                                    auto newRec = std::make_unique<Recording>();
-                                    newRec->fileName = setFile.getFileName();
-                                    newRec->sampleRate = sr;
-                                    newRec->totalSamples = nPnts;
-                                    newRec->totalDuration = (double)nPnts / sr;
-                                    for (int c = 0; c < nCh; ++c) {
-                                        newRec->channels.push_back({"CH" + juce::String(c + 1), {}});
-                                        newRec->channels[c].samples.resize(nPnts);
-                                    }
-                                    if (dims.size() == 2) {
-                                        for (int c = 0; c < nCh; ++c)
-                                            for (int i = 0; i < nPnts; ++i)
-                                                newRec->channels[c].samples[i] = dataFloats[c * nPnts + i];
-                                    } else {
-                                        int trials = (int)dims[0];
-                                        int pntsPerTrial = (int)dims[1];
-                                        int nChan = (int)dims[2];
-                                        for (int c = 0; c < nCh; ++c) {
-                                            int outIdx = 0;
-                                            for (int t = 0; t < trials; ++t)
-                                                for (int p = 0; p < pntsPerTrial; ++p)
-                                                    newRec->channels[c].samples[outIdx++] = dataFloats[t * pntsPerTrial * nChan + p * nChan + c];
-                                        }
-                                    }
-                                    normalizeRecordingUnits(*newRec, eeglabUnit);
-                                    newRec->originalChannels = newRec->channels;
-                                    recordings.push_back(std::move(newRec));
-                                    processingStrip.updateFileSelector();
-                                    selectRecording((int)recordings.size() - 1);
-                                    updateStatus ("EEGLAB LOADED (embedded): " + juce::String(nCh) + " CH");
-                                    resized();
-                                    embeddedLoaded = true;
-                                    DBG_TO_FILE("[EEGLAB] Embedded load OK");
-                                }
-                            }
-                        }
-                    }
-                } catch (const std::exception& e) {
-                    DBG_TO_FILE("[EEGLAB] Embedded HDF5 failed: " << e.what());
-                }
-                if (!embeddedLoaded) {
-                    DBG_TO_FILE("[EEGLAB] PARSE ERROR: no .fdt and embedded load failed or not HDF5: " << setFile.getFullPathName());
-                    updateStatus ("EEGLAB PARSE ERROR");
-                }
-            } else {
-                if (nbchan <= 0) DBG_TO_FILE("[EEGLAB] PARSE ERROR: nbchan=" << nbchan << " (must be > 0)");
-                if (pnts <= 0) DBG_TO_FILE("[EEGLAB] PARSE ERROR: pnts=" << pnts << " (must be > 0)");
-                if (!fdtFile.existsAsFile()) DBG_TO_FILE("[EEGLAB] PARSE ERROR: .fdt file not found: " << fdtFile.getFullPathName());
-                updateStatus ("EEGLAB PARSE ERROR");
-            }
+    loadCsvFileFromJson (parsedJson, setFile.getFileName(), "EEGLAB Loaded: ");
 }
+
 
 void MainComponent::loadEeglabFile() {
     fileChooser = std::make_unique<juce::FileChooser> ("SELECT EEGLAB .SET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.set");
     fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
         loadEeglabFromPath(fc.getResult());
+    });
+}
+
+void MainComponent::loadFdtFile()
+{
+    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EEGLAB FDT", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.fdt");
+    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
+        const juce::File f = fc.getResult();
+        if (f.existsAsFile())
+            loadFdtFromPath (f);
+    });
+}
+
+void MainComponent::loadFdtFromPath (const juce::File& fdtFile)
+{
+    if (! fdtFile.existsAsFile())
+        return;
+
+    const juce::File setSibling = fdtFile.getSiblingFile (fdtFile.getFileNameWithoutExtension() + ".set");
+    if (setSibling.existsAsFile())
+    {
+        DBG_TO_FILE ("[FDT] Fichier .set voisin — chargement EEGLAB complet : " << setSibling.getFullPathName());
+        loadEeglabFromPath (setSibling);
+        return;
+    }
+
+    const juce::int64 sz = fdtFile.getSize();
+    if (sz < (juce::int64) (sizeof (float) * 32))
+    {
+        updateStatus ("FDT: fichier trop petit.");
+        return;
+    }
+    if (sz % (juce::int64) sizeof (float) != 0)
+    {
+        updateStatus ("FDT: taille non multiple de 4 octets (float32 attendu).");
+        return;
+    }
+    const juce::int64 nFloats64 = sz / (juce::int64) sizeof (float);
+    if (nFloats64 > (juce::int64) 0x7fffffff)
+    {
+        updateStatus ("FDT: fichier trop volumineux.");
+        return;
+    }
+    const int nFloats = (int) nFloats64;
+
+    juce::MessageManager::callAsync ([this, fdtFile, nFloats]()
+    {
+        auto* aw = new juce::AlertWindow (
+            "FDT EEGLAB (sans .set)",
+            "Binaire float32 (EEGLAB), canaux stockés en blocs consécutifs (comme dans ce logiciel pour le .fdt associé au .set).\n"
+            "Sans fichier .set du même nom, indiquez le nombre de canaux et le Hz. "
+            "(nombre total d'échantillons / canaux = points par canal)",
+            juce::AlertWindow::QuestionIcon);
+        aw->addTextEditor ("nbchan", "64", "Nombre de canaux :");
+        aw->addTextEditor ("srate", "250", "Échantillonnage (Hz) :");
+        aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
+        aw->addButton ("Annuler", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+
+        aw->enterModalState (true, juce::ModalCallbackFunction::create ([this, fdtFile, nFloats, aw](int result) mutable
+        {
+            const int nbchan = aw->getTextEditorContents ("nbchan").trim().getIntValue();
+            const double srate = aw->getTextEditorContents ("srate").trim().getDoubleValue();
+            delete aw;
+
+            if (result != 1)
+            {
+                updateStatus ("FDT : chargement annulé.");
+                return;
+            }
+            if (nbchan < 2 || srate <= 0.0)
+            {
+                updateStatus ("FDT : nombre de canaux ou fréquence invalide.");
+                return;
+            }
+            if (nFloats % nbchan != 0)
+            {
+                updateStatus ("FDT : " + juce::String (nFloats) + " échantillons non divisibles par "
+                              + juce::String (nbchan) + " canaux — vérifiez le nombre de canaux.");
+                return;
+            }
+            const int pnts = nFloats / nbchan;
+
+            updateStatus ("LOADING FDT...");
+
+            auto newRec = std::make_unique<Recording>();
+            newRec->fileName = fdtFile.getFileName();
+            newRec->sampleRate = srate;
+            newRec->totalSamples = pnts;
+            newRec->totalDuration = (double) pnts / srate;
+
+            for (int c = 0; c < nbchan; ++c)
+            {
+                Recording::Channel ch;
+                ch.name = "CH" + juce::String (c + 1);
+                ch.originalName = ch.name;
+                ch.samples.resize ((size_t) pnts);
+                newRec->channels.push_back (std::move (ch));
+            }
+
+            juce::FileInputStream fdtStream (fdtFile);
+            if (! fdtStream.openedOk())
+            {
+                DBG_TO_FILE ("[FDT] impossible d'ouvrir : " << fdtFile.getFullPathName());
+                updateStatus ("FDT READ ERROR");
+                return;
+            }
+            for (int c = 0; c < nbchan; ++c)
+            {
+                const size_t nbytes = (size_t) pnts * sizeof (float);
+                const size_t nread = fdtStream.read (newRec->channels[(size_t) c].samples.data(), nbytes);
+                if (nread != nbytes)
+                {
+                    updateStatus ("FDT : fin de fichier inattendue (canal " + juce::String (c + 1) + ").");
+                    return;
+                }
+            }
+
+            normalizeRecordingUnits (*newRec, "uV");
+            MontageResolver::resolveRecordingPositions (*newRec);
+            newRec->originalChannels = newRec->channels;
+
+            float totalHealthScore = 0.0f;
+            newRec->electrodeHealthScores.reserve (newRec->channels.size());
+            for (const auto& channel : newRec->channels)
+            {
+                const float score = calculateHealthScore (channel.samples);
+                newRec->electrodeHealthScores.push_back (score);
+                totalHealthScore += score;
+            }
+            newRec->globalHealthScore = totalHealthScore / (float) juce::jmax (1, (int) newRec->channels.size());
+
+            recordings.push_back (std::move (newRec));
+            processingStrip.updateFileSelector();
+            selectRecording ((int) recordings.size() - 1);
+
+            if (map2DWindows.size() > 0)
+            {
+                for (auto* w : map2DWindows)
+                    if (w != nullptr && w->isVisible())
+                        w->setRecording (recordings.back().get());
+            }
+            if (r1RejectWindows.size() > 0)
+            {
+                for (auto* w : r1RejectWindows)
+                    if (w != nullptr && w->isVisible())
+                        w->setRecording (recordings.back().get());
+            }
+
+            updateStatus ("FDT LOADED: " + juce::String (nbchan) + " CH × " + juce::String (pnts) + " pts");
+            DBG_TO_FILE ("[FDT] standalone OK nbchan=" << nbchan << " pnts=" << pnts << " srate=" << srate);
+            resized();
+        }), true);
     });
 }
 
@@ -8897,6 +9365,7 @@ bool MainComponent::loadBrainVisionFromPath(const juce::File& vhdrFile, int targ
                     }
                     DBG_TO_FILE("[BrainVision Import] lecture binaire EEG terminée ; marqueurs (.vmrk) parsés=" << newRec->markers.size());
                     normalizeRecordingUnits(*newRec, bvUnit);
+                    MontageResolver::resolveRecordingPositions(*newRec);
                     newRec->originalChannels = newRec->channels; // Sauvegarder l'original
                     if (targetSidebarFolderId >= 0)
                         newRec->sidebarFolderIndex = targetSidebarFolderId;
@@ -9167,62 +9636,113 @@ void MainComponent::loadEdfBdfFromPath(const juce::File& file)
             for (int i = 0; i < ns; ++i) sigs[i].nsSamples = readFixedString(8).getIntValue();
             for (int i = 0; i < ns; ++i) readFixedString(32); // reserved
 
+            // PSG / EDF+ multi-taux : ne pas mélanger longueurs (troncature min = désalignement EEG).
+            // On importe uniquement les canaux dont le nombre d’échantillons / bloc = le maximum
+            // (généralement EEG / haute fréquence) ; les canaux lents (resp, SpO2, position…) sont exclus.
+            int maxNs = 0;
+            for (int i = 0; i < ns; ++i)
+                maxNs = juce::jmax (maxNs, sigs[i].nsSamples);
+
+            if (maxNs <= 0)
+            {
+                updateStatus ("EDF: nombre d’échantillons par enregistrement nul (NS)");
+                return;
+            }
+
+            std::vector<int> edfToRecIndex ((size_t) ns, -1);
+            int nKept = 0;
+            for (int i = 0; i < ns; ++i)
+            {
+                if (sigs[i].nsSamples == maxNs)
+                    edfToRecIndex[(size_t) i] = nKept++;
+            }
+            if (nKept <= 0)
+            {
+                updateStatus ("EDF: aucun canal à fréquence maximale");
+                return;
+            }
+            {
+                int nExcl = ns - nKept;
+                if (nExcl > 0)
+                    DBG_TO_FILE ("[EDF] multi-taux: max " << maxNs << " smpl/bloc, import " << nKept << " canaux, excl. " << nExcl
+                                                          << " canal(aux) bas débit (PSG, etc.)");
+            }
+
             auto newRec = std::make_unique<Recording>();
             newRec->fileName = file.getFileName();
-            
-            // Calculate gain/offset and setup channels
-            for (int i = 0; i < ns; ++i) {
+
+            // Gain/offset (tous les canaux, pour le flux de lecture) puis buffers uniquement si importé
+            for (int i = 0; i < ns; ++i)
+            {
                 if (sigs[i].digMax - sigs[i].digMin == 0) sigs[i].gain = 1.0;
                 else sigs[i].gain = (sigs[i].physMax - sigs[i].physMin) / (sigs[i].digMax - sigs[i].digMin);
                 sigs[i].offset = sigs[i].physMin - sigs[i].gain * sigs[i].digMin;
-
+            }
+            for (int i = 0; i < ns; ++i)
+            {
+                if (edfToRecIndex[(size_t) i] < 0)
+                    continue;
                 Recording::Channel ch;
                 ch.name = sigs[i].label;
                 ch.originalName = sigs[i].label;
-                ch.samples.resize(numRecords * sigs[i].nsSamples);
-                newRec->channels.push_back(std::move(ch));
+                ch.samples.resize (numRecords * maxNs);
+                newRec->channels.push_back (std::move (ch));
             }
 
-            // Frequency and duration (assuming common srate if possible, but EDF can vary per channel)
-            // For visualization, we'll take the first channel's rate as reference
-            if (ns > 0 && recordDuration > 0) {
-                newRec->sampleRate = (double)sigs[0].nsSamples / recordDuration;
-                newRec->totalSamples = numRecords * sigs[0].nsSamples;
-                newRec->totalDuration = (double)numRecords * recordDuration;
+            if (recordDuration > 0.0)
+            {
+                newRec->sampleRate = (double) maxNs / recordDuration;
+                newRec->totalSamples = numRecords * maxNs;
+                newRec->totalDuration = (double) numRecords * recordDuration;
             }
 
-            // 3. Read Data Records
-            stream.setPosition(headerBytes);
-            
-            for (int r = 0; r < numRecords; ++r) {
-                for (int i = 0; i < ns; ++i) {
-                    int n = sigs[i].nsSamples;
-                    if (isBdf) {
-                        std::vector<uint8_t> buf(n * 3);
-                        stream.read(buf.data(), n * 3);
-                        for (int s = 0; s < n; ++s) {
-                            int32_t val = (buf[s*3] << 8) | (buf[s*3+1] << 16) | (buf[s*3+2] << 24);
-                            val >>= 8; // Sign extend 24-bit to 32-bit
-                            newRec->channels[i].samples[r * n + s] = (float)(val * sigs[i].gain + sigs[i].offset);
+            // 3. Read data records: toujours lire toutes les voies (ordre fichier), n’en décoder que nKept.
+            stream.setPosition (headerBytes);
+            for (int r = 0; r < numRecords; ++r)
+            {
+                for (int i = 0; i < ns; ++i)
+                {
+                    const int n = sigs[i].nsSamples;
+                    const int out = edfToRecIndex[(size_t) i];
+                    if (isBdf)
+                    {
+                        std::vector<uint8_t> buf ((size_t) n * 3u);
+                        stream.read (buf.data(), (juce::int64) n * 3);
+                        if (out < 0) continue;
+                        for (int s = 0; s < n; ++s)
+                        {
+                            int32_t val = (buf[(size_t) s * 3] << 8) | (buf[(size_t) s * 3 + 1] << 16) | (buf[(size_t) s * 3 + 2] << 24);
+                            val >>= 8; // 24 → 32 bit sign-extend
+                            newRec->channels[(size_t) out].samples[(size_t) r * (size_t) n + (size_t) s] =
+                                (float) (val * sigs[i].gain + sigs[i].offset);
                         }
-                    } else {
-                        std::vector<int16_t> buf(n);
-                        stream.read(buf.data(), n * 2);
-                        for (int s = 0; s < n; ++s) {
-                            newRec->channels[i].samples[r * n + s] = (float)(buf[s] * sigs[i].gain + sigs[i].offset);
+                    }
+                    else
+                    {
+                        std::vector<int16_t> buf ((size_t) n);
+                        stream.read (buf.data(), (juce::int64) n * 2);
+                        if (out < 0) continue;
+                        for (int s = 0; s < n; ++s)
+                        {
+                            newRec->channels[(size_t) out].samples[(size_t) r * (size_t) n + (size_t) s] =
+                                (float) (buf[(size_t) s] * sigs[i].gain + sigs[i].offset);
                         }
                     }
                 }
             }
 
-            // Normalize to µV using per-channel physDim (V -> ×1e6, mV -> ×1000, uV/µV -> no change)
             std::vector<juce::String> physDims;
-            physDims.reserve(ns);
-            for (int i = 0; i < ns; ++i) physDims.push_back(sigs[i].physDim);
-            normalizeRecordingUnitsPerChannel(*newRec, physDims);
+            physDims.reserve ((size_t) nKept);
+            for (int i = 0; i < ns; ++i)
+            {
+                if (edfToRecIndex[(size_t) i] >= 0) physDims.push_back (sigs[i].physDim);
+            }
+            normalizeRecordingUnitsPerChannel (*newRec, physDims);
 
-            const int bidsRenamed = tryApplyBidsChannelsTsvFromEdfSibling (*newRec, file, ns);
+            const int bidsRenamed = tryApplyBidsChannelsTsvFromEdfSibling (*newRec, file, ns, edfToRecIndex.data());
             const int bidsElectrodePos = tryApplyBidsElectrodesTsvFromEegSibling (*newRec, file);
+
+            MontageResolver::resolveRecordingPositions (*newRec);
 
             newRec->originalChannels = newRec->channels; // Sauvegarder l'original (avec noms BIDS si présents)
 
@@ -9247,7 +9767,9 @@ void MainComponent::loadEdfBdfFromPath(const juce::File& file)
             }
 
             {
-                juce::String st = juce::String (isBdf ? "BDF" : "EDF") + " LOADED: " + juce::String (ns) + " CH";
+                juce::String st = juce::String (isBdf ? "BDF" : "EDF") + " LOADED: " + juce::String (nKept) + " CH";
+                if (nKept < ns)
+                    st << " (" << juce::String (ns - nKept) << " canaux bas débit exclus)";
                 if (bidsRenamed > 0)
                     st << " — BIDS channels.tsv (" << bidsRenamed << " noms)";
                 if (bidsElectrodePos > 0)
@@ -9281,6 +9803,7 @@ void MainComponent::loadHdf5FromPath(const juce::File& file)
     if (HDF5Serializer::importRecording(*newRec, file.getFullPathName().toStdString()))
     {
         DBG_TO_FILE("[FileLoad HDF5] importRecording OK : " << file.getFileName());
+        MontageResolver::resolveRecordingPositions(*newRec);
         newRec->calculateHealthScores();
         recordings.push_back(std::move(newRec));
         processingStrip.updateFileSelector();
@@ -9343,12 +9866,12 @@ void MainComponent::loadXdfFileFromPath(const juce::File& file)
                 return;
             }
 
-            // Build Python3 command without manual shell quoting to avoid path/quote issues
-            const juce::String pythonExe { "/Library/Developer/CommandLineTools/usr/bin/python3" };
+            const juce::File pyExe = SignalStudioPython::resolveInterpreter();
             juce::StringArray pyArgs;
-            pyArgs.add(pythonExe);
-            pyArgs.add(pythonScript.getFullPathName());
-            pyArgs.add(file.getFullPathName());
+            pyArgs.add (pyExe.getFullPathName());
+            pyArgs.add ("-u");
+            pyArgs.add (pythonScript.getFullPathName());
+            pyArgs.add (file.getFullPathName());
             DBG_TO_FILE("DEBUG (C++): Python args: " << pyArgs.joinIntoString(" | "));
 
                 juce::uint32 startPythonProcessTime = juce::Time::getMillisecondCounter();
@@ -9559,30 +10082,12 @@ void MainComponent::loadXdfFileFromPath(const juce::File& file)
                                     newRec->channels.push_back(newChannel);
                                 }
 
-                                // Read optional channel_positions and store in each channel
+                                // Optional legacy JSON positions first (preserve BIDS-like sidecars / old loaders).
                                 juce::var channelPositionsVar = parsedJson.getProperty("channel_positions", juce::var());
                                 juce::DynamicObject* channelPositionsObj = channelPositionsVar.isObject() ? channelPositionsVar.getDynamicObject() : nullptr;
                                 for (auto& ch : newRec->channels)
                                 {
                                     ch.originalName = ch.name;
-
-                                    // Prefer central registry (single source of truth).
-                                    ElectrodeRegistry::ElectrodeCoords ec{};
-                                    const bool ok = ElectrodeRegistry::getInstance().resolve(ch.originalName, ec);
-
-                                    if (ok)
-                                    {
-                                        ch.positionX = ec.x2d;
-                                        ch.positionY = ec.y2d;
-                                        ch.hasPosition = true;
-                                        ch.position3dX = ec.x3d;
-                                        ch.position3dY = ec.y3d;
-                                        ch.position3dZ = ec.z3d;
-                                        ch.hasPosition3d = true;
-                                        continue;
-                                    }
-
-                                    // Fallback to file-provided channel_positions if present.
                                     if (channelPositionsObj != nullptr)
                                     {
                                         juce::var xyVar = channelPositionsObj->getProperty(ch.name);
@@ -9597,6 +10102,7 @@ void MainComponent::loadXdfFileFromPath(const juce::File& file)
                                         }
                                     }
                                 }
+                                MontageResolver::resolveRecordingPositions(*newRec);
 
                                 if (map2DWindows.size() > 0)
                                 {
@@ -9750,7 +10256,7 @@ void MainComponent::loadXdfFileFromPath(const juce::File& file)
                         + " ms.");
 }
 
-void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName)
+void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName, const juce::String& loadedStatusPrefix)
 {
     auto* eegDataVar = parsedJson.getProperty("eeg_data", juce::var()).getArray();
     juce::Array<juce::var>* channelNamesVar = parsedJson.getProperty("channel_names", juce::var()).getArray();
@@ -9821,30 +10327,11 @@ void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce:
                 newRec->channels.push_back(newChannel);
             }
 
-            // Read optional channel_positions and store in each channel
             juce::var channelPositionsVar = parsedJson.getProperty("channel_positions", juce::var());
             juce::DynamicObject* channelPositionsObj = channelPositionsVar.isObject() ? channelPositionsVar.getDynamicObject() : nullptr;
             for (auto& ch : newRec->channels)
             {
                 ch.originalName = ch.name;
-
-                // Prefer central registry (single source of truth).
-                ElectrodeRegistry::ElectrodeCoords ec{};
-                const bool ok = ElectrodeRegistry::getInstance().resolve(ch.originalName, ec);
-
-                if (ok)
-                {
-                    ch.positionX = ec.x2d;
-                    ch.positionY = ec.y2d;
-                    ch.hasPosition = true;
-                    ch.position3dX = ec.x3d;
-                    ch.position3dY = ec.y3d;
-                    ch.position3dZ = ec.z3d;
-                    ch.hasPosition3d = true;
-                    continue;
-                }
-
-                // Fallback to file-provided channel_positions if present.
                 if (channelPositionsObj != nullptr)
                 {
                     juce::var xyVar = channelPositionsObj->getProperty(ch.name);
@@ -9859,6 +10346,7 @@ void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce:
                     }
                 }
             }
+            MontageResolver::resolveRecordingPositions(*newRec);
 
             if (map2DWindows.size() > 0)
             {
@@ -9925,7 +10413,7 @@ void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce:
             recordings.push_back(std::move(newRec));
             processingStrip.updateFileSelector();
             selectRecording((int)recordings.size() - 1);
-            updateStatus("CSV Loaded: " + fileName);
+            updateStatus(loadedStatusPrefix.isNotEmpty() ? (loadedStatusPrefix + fileName) : (juce::String("CSV Loaded: ") + fileName));
             resized();
         } else {
             updateStatus("Failed to load CSV: No channels found.");

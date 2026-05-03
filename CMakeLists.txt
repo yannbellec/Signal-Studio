@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.15)
-set(CMAKE_TOOLCHAIN_FILE "/Users/constellation/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE STRING "")
+set(_SIGNALSTUDIO_TOOLCHAIN_LOCAL "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake")
+
+if(NOT EXISTS "${_SIGNALSTUDIO_TOOLCHAIN_LOCAL}")
+    message(FATAL_ERROR "Local vcpkg toolchain missing: ${_SIGNALSTUDIO_TOOLCHAIN_LOCAL}")
+endif()
+
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE OR NOT EXISTS "${CMAKE_TOOLCHAIN_FILE}")
+    set(CMAKE_TOOLCHAIN_FILE "${_SIGNALSTUDIO_TOOLCHAIN_LOCAL}" CACHE STRING "" FORCE)
+endif()
 project(SignalStudio VERSION 0.0.1)
 
 # Lien vers JUCE
@@ -22,12 +30,14 @@ if(onnxruntime_FOUND AND TARGET onnxruntime::onnxruntime)
 else()
     find_path(SIGNALSTUDIO_ORT_INCLUDE NAMES onnxruntime_cxx_api.h
         PATHS
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime/include"
             "${SIGNALSTUDIO_ONNXRUNTIME_ROOT}/include"
             "$ENV{ONNXRUNTIME_ROOT}/include"
             "/usr/local/include"
     )
     find_library(SIGNALSTUDIO_ORT_LIB NAMES onnxruntime
         PATHS
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime/lib"
             "${SIGNALSTUDIO_ONNXRUNTIME_ROOT}/lib"
             "$ENV{ONNXRUNTIME_ROOT}/lib"
             "/usr/local/lib"
@@ -47,6 +57,46 @@ juce_add_binary_data(Assets SOURCES
     Images/iconx.png
     Images/log.png
     Images/pet.png
+    Images/figma/chassis.png
+    Images/figma/A0.png
+    Images/figma/A1.png
+    Images/figma/A2.png
+    Images/figma/A3.png
+    Images/figma/A4.png
+    Images/figma/A5.png
+    Images/figma/A6.png
+    Images/figma/A7.png
+    Images/figma/audio.png
+    Images/figma/bt_++.png
+    Images/figma/bt_+.png
+    Images/figma/bt_--.png
+    Images/figma/bt_-.png
+    Images/figma/bt_apply.png
+    Images/figma/bt_brain.png
+    Images/figma/bt_class.png
+    Images/figma/bt_comp.png
+    Images/figma/bt_copy.png
+    Images/figma/bt_down.png
+    Images/figma/bt_empty.png
+    Images/figma/bt_eye.png
+    Images/figma/bt_ica.png
+    Images/figma/bt_left.png
+    Images/figma/bt_menu.png
+    Images/figma/bt_muscle.png
+    Images/figma/bt_noise.png
+    Images/figma/bt_reset.png
+    Images/figma/bt_right.png
+    Images/figma/bt_round.png
+    Images/figma/bt_run.png
+    Images/figma/bt_select.png
+    Images/figma/screen.png
+    Images/figma/bt_topo.png
+    Images/figma/bt_up.png
+    Images/figma/eeg.png
+    Images/figma/in.png
+    Images/figma/out.png
+    Images/figma/Frame.svg
+    Images/figma/eeg-structure.json
     Resources/electrode_registry.json
     font/pro.ttf
 )
@@ -59,17 +109,28 @@ juce_add_gui_app(SignalStudio
     PLIST_TO_MERGE "${CMAKE_CURRENT_SOURCE_DIR}/InfoPlistExtra.plist"
 )
 
+# Littéraux sources + exécution UTF-8 (Windows) : cohérent avec u8"" / SignalStudioUtf8::str.
+if(MSVC)
+    target_compile_options(SignalStudio PRIVATE /utf-8)
+endif()
+
 # Fichiers sources
 target_sources(SignalStudio PRIVATE 
+    Source/Utf8Literal.h
     Source/Main.cpp 
     Source/MainComponent.h 
     Source/MainComponent.cpp
+    Source/EeglabImporter.h
+    Source/EeglabImporter.cpp
+    Source/SignalStudioPython.h
+    Source/SignalStudioPython.cpp
     Source/CodeTokenisers.cpp
     Source/CodeTokenisers.h
     Source/ParticleData.h
     Source/GraphEngine.h
     Source/GraphEngine.cpp
     Source/ElectrodeRegistry.cpp
+    Source/MontageResolver.cpp
     Source/HeadRenderer.cpp
     Source/Tools/ModernLookAndFeel.h
     Source/Tools/ModernLookAndFeel.cpp
@@ -116,6 +177,8 @@ target_sources(SignalStudio PRIVATE
     Source/Tools/TemplateWindow.cpp
     Source/Tools/TestWindow.h
     Source/Tools/TestWindow.cpp
+    Source/Tools/KestrelWindow.h
+    Source/Tools/KestrelWindow.cpp
     Source/Tools/PreferencesWindow.h
     Source/Tools/PreferencesWindow.cpp
     Source/Tools/Map2DWindow.h
@@ -170,6 +233,8 @@ if(SIGNALSTUDIO_WITH_ONNXRUNTIME)
     else()
         target_include_directories(SignalStudio PRIVATE ${SIGNALSTUDIO_ORT_INCLUDE})
         target_link_libraries(SignalStudio PRIVATE ${SIGNALSTUDIO_ORT_LIB})
+        get_filename_component (_SIGNALSTUDIO_ORT_LIB_DIR "${SIGNALSTUDIO_ORT_LIB}" DIRECTORY)
+        set_target_properties (SignalStudio PROPERTIES BUILD_RPATH "${_SIGNALSTUDIO_ORT_LIB_DIR}")
     endif()
 else()
     target_compile_definitions(SignalStudio PRIVATE SIGNALSTUDIO_WITH_ONNXRUNTIME=0)
@@ -180,6 +245,92 @@ target_compile_definitions(SignalStudio PRIVATE JUCE_WEB_BROWSER=1 JUCE_USE_CURL
 
 # GENERATION DU HEADER (Indispensable)
 juce_generate_juce_header(SignalStudio)
+
+# ICLabel : script + dépendances Python (pip --target) dans le bundle Resources/
+if(APPLE)
+    set(SIGNALSTUDIO_ICLABEL_PYDEPS_SRC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/iclabel_pydeps")
+    set(ICLABEL_MARKER "${CMAKE_CURRENT_SOURCE_DIR}/third_party/iclabel_python_executable.txt")
+    if(EXISTS "${SIGNALSTUDIO_ICLABEL_PYDEPS_SRC}/mne_icalabel")
+        if(EXISTS "${ICLABEL_MARKER}")
+            add_custom_command(TARGET SignalStudio POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/iclabel_run.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/iclabel_run.py"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compute_ica.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/compute_ica.py"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/eeglab_loader.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/eeglab_loader.py"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mne_montage_resolve.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/mne_montage_resolve.py"
+                COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:SignalStudio>/../Resources/iclabel_pydeps"
+                COMMAND ${CMAKE_COMMAND} -E copy_directory
+                        "${SIGNALSTUDIO_ICLABEL_PYDEPS_SRC}"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/iclabel_pydeps"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${ICLABEL_MARKER}"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/iclabel_python_executable.txt"
+                COMMENT "Deploy Python scripts (iclabel, compute_ica, eeglab_loader, mne_montage_resolve), iclabel_pydeps and interpreter marker"
+            )
+        else()
+            add_custom_command(TARGET SignalStudio POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/iclabel_run.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/iclabel_run.py"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compute_ica.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/compute_ica.py"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/eeglab_loader.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/eeglab_loader.py"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mne_montage_resolve.py"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/mne_montage_resolve.py"
+                COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:SignalStudio>/../Resources/iclabel_pydeps"
+                COMMAND ${CMAKE_COMMAND} -E copy_directory
+                        "${SIGNALSTUDIO_ICLABEL_PYDEPS_SRC}"
+                        "$<TARGET_FILE_DIR:SignalStudio>/../Resources/iclabel_pydeps"
+                COMMENT "Deploy iclabel_run.py, compute_ica.py, eeglab_loader.py and iclabel_pydeps (marker missing)"
+            )
+            message(WARNING "ICLabel: third_party/iclabel_python_executable.txt absent — relancez bash scripts/install_iclabel_python_deps.sh")
+        endif()
+    else()
+        add_custom_command(TARGET SignalStudio POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/iclabel_run.py"
+                    "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/iclabel_run.py"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/compute_ica.py"
+                    "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/compute_ica.py"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/eeglab_loader.py"
+                    "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/eeglab_loader.py"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mne_montage_resolve.py"
+                    "$<TARGET_FILE_DIR:SignalStudio>/../Resources/scripts/mne_montage_resolve.py"
+            COMMENT "Deploy iclabel_run.py, compute_ica.py, eeglab_loader.py (iclabel_pydeps missing — run install_iclabel_python_deps.sh)"
+        )
+        message(WARNING "ICLabel: third_party/iclabel_pydeps absent. Exécutez: bash scripts/install_iclabel_python_deps.sh puis reconfigurez CMake.")
+    endif()
+endif()
+
+# Marqueur Python venv Signal Studio (scripts/install_signalstudio_python.sh) — bundle macOS
+if(APPLE)
+    set(_SIGNALSTUDIO_PY_MARKER "${CMAKE_CURRENT_SOURCE_DIR}/third_party/signalstudio_python_executable.txt")
+    if(EXISTS "${_SIGNALSTUDIO_PY_MARKER}")
+        add_custom_command(TARGET SignalStudio POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:SignalStudio>/../Resources"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${_SIGNALSTUDIO_PY_MARKER}"
+                    "$<TARGET_FILE_DIR:SignalStudio>/../Resources/signalstudio_python_executable.txt"
+            COMMENT "Deploy signalstudio_python_executable.txt (venv scripts: ICA, XDF, CSV, EEGLAB)")
+    endif()
+endif()
 
 # SECURITE : On dit au compilateur de regarder dans le dossier Source
 target_include_directories(SignalStudio PRIVATE 

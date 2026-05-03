@@ -14,6 +14,7 @@
 #include "Tools/StatssWindow.h"
 #include "Tools/TemplateWindow.h"
 #include "Tools/TestWindow.h"
+#include "Tools/KestrelWindow.h"
 #include "Tools/PreferencesWindow.h"
 #include "Tools/ReRefWindow.h"
 #include "Tools/Map2DWindow.h"
@@ -126,6 +127,7 @@ private:
         ToolItem statssTool { "STATSS", ToolCategory::Analyzers };
         ToolItem templateTool { "TEMPLATE", ToolCategory::Visualizers };
         ToolItem testTool { "Exponent", ToolCategory::Visualizers };
+        ToolItem kestrelTool { "Kestrel", ToolCategory::Visualizers };
     };
 
     // Composant pour la bande de traitement (Drop Zone)
@@ -295,9 +297,9 @@ private:
             void paint(juce::Graphics& g) override;
             void resized() override;
             void mouseDown(const juce::MouseEvent& e) override;
+            void mouseMove(const juce::MouseEvent& e) override;
             void mouseDrag(const juce::MouseEvent& e) override;
             void mouseUp(const juce::MouseEvent& e) override;
-            void mouseMove(const juce::MouseEvent& e) override;
             void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override;
 
             bool isInterestedInFileDrag(const juce::StringArray& files) override;
@@ -359,14 +361,38 @@ private:
 
     // Composant pour la barre latérale
     struct SideBar : public juce::Component {
+        struct NativeFilesPanel : public juce::Component,
+                                  private juce::FileBrowserListener
+        {
+            explicit NativeFilesPanel(MainComponent& mc);
+            ~NativeFilesPanel() override;
+            void resized() override;
+            void refreshFromDisk();
+
+        private:
+            void selectionChanged() override;
+            void fileClicked(const juce::File& file, const juce::MouseEvent& e) override;
+            void fileDoubleClicked(const juce::File& file) override;
+            void browserRootChanged(const juce::File& newRoot) override;
+            void importSelection();
+
+            MainComponent& parent;
+            juce::TextButton importButton { "Importer selection" };
+            juce::TextButton homeButton { "Accueil" };
+            juce::FileBrowserComponent browser;
+        };
+
         struct RecordingListPanel : public juce::Component,
                                    public juce::FileDragAndDropTarget,
-                                   public juce::DragAndDropTarget
+                                   public juce::DragAndDropTarget,
+                                   private juce::Timer
         {
             RecordingListPanel(MainComponent& mc);
             void paint(juce::Graphics& g) override;
             void resized() override;
             void mouseDown(const juce::MouseEvent& e) override;
+            void mouseMove(const juce::MouseEvent& e) override;
+            void mouseExit(const juce::MouseEvent& e) override;
             void mouseDrag(const juce::MouseEvent& e) override;
             void mouseUp(const juce::MouseEvent& e) override;
             bool isInterestedInFileDrag(const juce::StringArray& files) override;
@@ -379,12 +405,16 @@ private:
             void itemDragMove(const juce::DragAndDropTarget::SourceDetails& det) override;
             void itemDragExit(const juce::DragAndDropTarget::SourceDetails& det) override;
             void syncSizeToContent();
+            void timerCallback() override;
+            void beginInlineFolderRename(int folderId);
+            juce::String buildAutoFolderName() const;
 
         private:
             struct Row {
                 enum Kind { ToolbarNewFolder, FolderHeader, FileEntry } kind;
                 int folderId = -1;
                 int recordingIndex = -1;
+                int depth = 0;
                 juce::Rectangle<int> bounds;
             };
             void rebuildRows();
@@ -395,12 +425,21 @@ private:
             int contentHeight_ = 120;
             static constexpr int kToolbarH = 26;
             static constexpr int kFolderHeaderH = 28;
-            static constexpr int kFileRowH = 36;
+            static constexpr int kFileRowH = 32;
             int dragRecordingIndex_ = -1;
             int hoverInsertFlatIndex_ = -1;
             bool externalDragHover_ = false;
             int pendingDragRecordingIdx_ = -1;
             bool reorderDragStarted_ = false;
+            int pendingDragFolderIdx_ = -1;
+            bool folderDragStarted_ = false;
+            int hoverFolderDropTarget_ = -1;
+            bool suggestDropToRoot_ = false;
+            float dragPulsePhase_ = 0.0f;
+            int hoverRowRecordingIdx_ = -1;
+            int hoverRowFolderIdx_ = -1;
+            int editingFolderId_ = -1;
+            std::unique_ptr<juce::TextEditor> folderNameEditor_;
         };
 
         SideBar(MainComponent& p);
@@ -488,8 +527,12 @@ private:
     void loadXdfFile();
     /** Charge un .xdf via xdf_loader.py (même chemin que le menu). */
     void loadXdfFileFromPath(const juce::File& file);
-    void loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName); // Shared JSON parsing for CSV and XDF
+    /** @param loadedStatusPrefix if non-empty, success status is prefix + fileName; otherwise "CSV Loaded: " + fileName */
+    void loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName, const juce::String& loadedStatusPrefix = juce::String());
     void loadEeglabFile();
+    /** Binaire EEGLAB float32 seul (.fdt) ou délégation au .set si même base dans le dossier. */
+    void loadFdtFile();
+    void loadFdtFromPath(const juce::File& file);
     void loadEeglabFromPath(const juce::File& file);
     void loadBrainVisionFile();
     /** @param targetSidebarFolderId si >= 0, l'enregistrement créé est rangé dans ce dossier FILES. */
@@ -499,8 +542,12 @@ private:
     void tryLoadExternalDataFile(const juce::File& file);
     void loadDataFilesFromDirectory(const juce::File& directory, bool recursive);
     void importOneDataFileByExtension(const juce::File& file);
-    int createSidebarFolderAndGetIndex(const juce::String& name);
-    void createSidebarFolder(const juce::String& name);
+    int createSidebarFolderAndGetIndex(const juce::String& name, int parentFolderId = -1);
+    void createSidebarFolder(const juce::String& name, int parentFolderId = -1);
+    void renameSidebarFolder(int folderId, const juce::String& newName);
+    void deleteSidebarFolder(int folderId, bool recursive = false);
+    void moveSidebarFolder(int folderId, int newParentFolderId);
+    void reorderSidebarFolderSibling(int folderId, int targetSiblingId, bool placeAfter);
     void importPathIntoSidebarFolder(const juce::File& path, int folderId);
     void openBrainVisionCompanionImportWindow(int folderId, juce::File hintDirectory, const juce::String& sessionLabel);
     void closeBrainVisionCompanionWindow();
@@ -762,6 +809,7 @@ private:
     juce::OwnedArray<StatssWindow> statssWindows;
     juce::OwnedArray<TemplateWindow> templateWindows;
     juce::OwnedArray<TestWindow> testWindows;
+    juce::OwnedArray<KestrelWindow> kestrelWindows;
     juce::OwnedArray<ReRefWindow> reRefWindows;
     juce::OwnedArray<Map2DWindow> map2DWindows;
     juce::OwnedArray<R1RejectWindow> r1RejectWindows;
@@ -774,6 +822,7 @@ private:
     /** Liste FILES : dossiers virtuels (indices alignés avec sidebarFolderExpanded_). */
     std::vector<juce::String> sidebarFolderNames_;
     std::vector<bool> sidebarFolderExpanded_;
+    std::vector<int> sidebarFolderParent_;
 
     /** Réordonne recordings et met à jour les maps (HOME, pipeline, undo liés aux indices). perm[i] = ancien index à la position i. */
     void applyRecordingPermutation(const std::vector<int>& newOrderOfOldIndices);

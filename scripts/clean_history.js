@@ -19,7 +19,7 @@ function processHistory() {
         console.error(`Error: ${inputFile} not found.`);
         return;
     }
-
+ 
     const rawData = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
     let chatCount = 0;
 
