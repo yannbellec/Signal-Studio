@@ -28,6 +28,7 @@ const juce::StringArray kIcaAlgorithmLabels {
 
 constexpr int kIcaContrastOptionCount = 7;
 constexpr int kIcaNlOptionCount = 8;
+constexpr int kIcaInitializationOptionCount = 7;
 
 /** Aligné sur ``scripts/ica_menu_params.py``. */
 static void icaAlgorithmUiParamSupport(const juce::String& algorithmKey,
@@ -36,7 +37,8 @@ static void icaAlgorithmUiParamSupport(const juce::String& algorithmKey,
                                        bool& outContrastPanel,
                                        bool contrastRowOk[7],
                                        bool& outNlPanel,
-                                       bool nlRowOk[8]) noexcept
+                                       bool nlRowOk[8],
+                                       bool initRowOk[7]) noexcept
 {
     const juce::String k = algorithmKey.trim().toLowerCase();
     outDeflation = (k == "fastica");
@@ -77,6 +79,26 @@ static void icaAlgorithmUiParamSupport(const juce::String& algorithmKey,
     for (int i = 0; i < kIcaNlOptionCount; ++i)
         if (nlRowOk[i])
             outNlPanel = true;
+
+    for (int i = 0; i < kIcaInitializationOptionCount; ++i)
+        initRowOk[i] = false;
+
+    const bool fixedInit = (k == "sobi" || k == "jade" || k == "amica");
+    if (fixedInit)
+        initRowOk[5] = true;
+    else if (k == "fastica" || k == "infomax" || k == "extended-infomax" || k == "picard" || k == "picard-o"
+             || k == "rica" || k == "sica" || k == "kica" || k == "tica" || k == "slowica"
+             || k == "robustica" || k == "complex-ica" || k == "group-ica")
+    {
+        initRowOk[0] = initRowOk[1] = initRowOk[2] = initRowOk[3] = initRowOk[5] = true;
+    }
+    else if (k == "vae-ica" || k == "ivae" || k == "flow-ica" || k == "tcl")
+    {
+        initRowOk[0] = initRowOk[1] = initRowOk[2] = initRowOk[5] = true;
+        initRowOk[4] = (k == "vae-ica" || k == "ivae");
+    }
+    else
+        initRowOk[5] = true;
 }
 
 static juce::Rectangle<int> displayBoundsStretchedUp(int x, int y, int w, int h) noexcept
@@ -278,6 +300,106 @@ KestrelWindow::ContentComponent::ContentComponent(Recording* initialRecording,
     {
         if (currentRecording_ != nullptr)
             saveKestrelStateToRecording();
+    };
+    displayScreen_.onNeuricaRandomSeedEditRequest = [this]()
+    {
+        if (! displayScreen_.getIcaUiRandomSeedSupportedByAlgorithm())
+            return;
+        auto* aw = new juce::AlertWindow("NEURICA",
+                                         "Random seed (integer >= 0):",
+                                         juce::AlertWindow::QuestionIcon);
+        aw->addTextEditor("seed", juce::String(displayScreen_.getIcaRandomSeedFixedValue()),
+                           "Value");
+        aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+        aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+        aw->enterModalState(true,
+                              juce::ModalCallbackFunction::create([this, aw](int result)
+                                                                  {
+                                                                      if (result == 1)
+                                                                      {
+                                                                          const int v = aw->getTextEditorContents("seed").getIntValue();
+                                                                          displayScreen_.setIcaRandomSeedFixedValue(v);
+                                                                          if (currentRecording_ != nullptr)
+                                                                              saveKestrelStateToRecording();
+                                                                          refreshDisplayScreenData();
+                                                                      }
+                                                                      delete aw;
+                                                                  }),
+                              true);
+    };
+    displayScreen_.onNeuricaNRestartsEditRequest = [this]()
+    {
+        if (! displayScreen_.getIcaUiRandomSeedSupportedByAlgorithm())
+            return;
+        auto* aw = new juce::AlertWindow("NEURICA",
+                                         "Number of restarts (1 to 64):",
+                                         juce::AlertWindow::QuestionIcon);
+        aw->addTextEditor("nr", juce::String(displayScreen_.getIcaNRestartsFixedValue()),
+                           "N");
+        aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+        aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+        aw->enterModalState(true,
+                              juce::ModalCallbackFunction::create([this, aw](int result)
+                                                                  {
+                                                                      if (result == 1)
+                                                                      {
+                                                                          const int v = aw->getTextEditorContents("nr").getIntValue();
+                                                                          displayScreen_.setIcaNRestartsFixedValue(v);
+                                                                          if (currentRecording_ != nullptr)
+                                                                              saveKestrelStateToRecording();
+                                                                          refreshDisplayScreenData();
+                                                                      }
+                                                                      delete aw;
+                                                                  }),
+                              true);
+    };
+    displayScreen_.onNeuricaInitAmplitudeScaleEditRequest = [this]()
+    {
+        if (! displayScreen_.getIcaUiRandomSeedSupportedByAlgorithm())
+            return;
+        auto* aw = new juce::AlertWindow("NEURICA",
+                                         "Init amplitude scale (scalar > 0):",
+                                         juce::AlertWindow::QuestionIcon);
+        aw->addTextEditor("amp", juce::String(displayScreen_.getIcaInitAmplitudeScaleFixedValue(), 8),
+                           "Value");
+        aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+        aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+        aw->enterModalState(true,
+                              juce::ModalCallbackFunction::create([this, aw](int result)
+                                                                  {
+                                                                      if (result == 1)
+                                                                      {
+                                                                          const double v = aw->getTextEditorContents("amp").getDoubleValue();
+                                                                          displayScreen_.setIcaInitAmplitudeScaleFixedValue(v);
+                                                                          if (currentRecording_ != nullptr)
+                                                                              saveKestrelStateToRecording();
+                                                                          refreshDisplayScreenData();
+                                                                      }
+                                                                      delete aw;
+                                                                  }),
+                              true);
+    };
+    displayScreen_.onNeuricaRejectionManualEditRequest = [this]()
+    {
+        auto* aw = new juce::AlertWindow("NEURICA",
+                                         "Comma-separated IC indices to reject (0-based, e.g. 0,2,5):",
+                                         juce::AlertWindow::QuestionIcon);
+        aw->addTextEditor("idx", displayScreen_.getIcaRejectionManualIndices(), "Indices");
+        aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+        aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+        aw->enterModalState(true,
+                              juce::ModalCallbackFunction::create([this, aw](int result)
+                                                                  {
+                                                                      if (result == 1)
+                                                                      {
+                                                                          displayScreen_.setIcaRejectionManualIndices(aw->getTextEditorContents("idx"));
+                                                                          if (currentRecording_ != nullptr)
+                                                                              saveKestrelStateToRecording();
+                                                                          refreshDisplayScreenData();
+                                                                      }
+                                                                      delete aw;
+                                                                  }),
+                              true);
     };
     setPaintingIsUnclipped(true);
     refreshDisplayScreenData();
@@ -1056,14 +1178,16 @@ void KestrelWindow::ContentComponent::refreshDisplayScreenData()
         bool d = false, e = false, cPanel = false, nlPanel = false;
         bool cRows[7] = {};
         bool nlRows[8] = {};
-        icaAlgorithmUiParamSupport(currentIcaAlgorithmKey(), d, e, cPanel, cRows, nlPanel, nlRows);
+        bool initRows[7] = {};
+        icaAlgorithmUiParamSupport(currentIcaAlgorithmKey(), d, e, cPanel, cRows, nlPanel, nlRows, initRows);
         displayScreen_.setIcaNeuricaAlgorithmKeyContext(currentIcaAlgorithmKey());
-        displayScreen_.setIcaNeuricaAlgoSupport(d, e, cPanel, cRows, nlPanel, nlRows);
+        displayScreen_.setIcaNeuricaAlgoSupport(d, e, cPanel, cRows, nlPanel, nlRows, initRows);
         displayScreen_.recomputeIcaLogcoshBetaPane();
         displayScreen_.recomputeIcaAnnealPane();
         displayScreen_.recomputeIcaBatchPane();
         displayScreen_.recomputeIcaParallelPane();
         displayScreen_.recomputeIcaOptimizerPane();
+        displayScreen_.recomputeIcaRandomSeedRow();
         if (! cPanel && displayScreen_.getIcaAlgorithmMiddleTabRow() == 3)
             displayScreen_.setIcaAlgorithmMiddleTabRow(0);
         if (! nlPanel && displayScreen_.getIcaAlgorithmMiddleTabRow() == 4)
@@ -1242,8 +1366,35 @@ void KestrelWindow::ContentComponent::runNeuricaIcaFromKestrel()
     const int icaPatience = displayScreen_.getIcaEarlyStoppingPatience();
     const bool icaNesterovMomentum = displayScreen_.getIcaNesterovMomentumEnabled();
     const juce::String icaInitialization = displayScreen_.getIcaInitializationKey();
+    const bool icaRandomSeedAuto = displayScreen_.getIcaRandomSeedAuto();
+    const int icaRandomSeed = displayScreen_.getIcaRandomSeedFixedValue();
+    const bool icaNRestartsAuto = displayScreen_.getIcaNRestartsAuto();
+    const int icaNRestarts = displayScreen_.getIcaNRestartsFixedValue();
+    const bool icaInitAmplitudeScaleAuto = displayScreen_.getIcaInitAmplitudeScaleAuto();
+    const double icaInitAmplitudeScale = displayScreen_.getIcaInitAmplitudeScaleFixedValue();
+    const bool icaStabPrec32 = displayScreen_.getIcaStabilityPrecisionFloat32();
+    const juce::String icaStabDev = displayScreen_.getIcaStabilityDeviceKey();
+    const juce::String icaStabWreg = displayScreen_.getIcaStabilityWRegKey();
+    const bool icaStabCondMon = displayScreen_.getIcaStabilityCondMonitorEnabled();
+    const double icaStabCondTh = displayScreen_.getIcaStabilityCondThreshold();
+    const juce::String icaStabOrtho = displayScreen_.getIcaStabilityOrthogonalizationKey();
+    const bool icaStabSymDec = displayScreen_.getIcaStabilitySymmetricDecorrelation();
+    const juce::String icaStabSign = displayScreen_.getIcaStabilitySignFlipKey();
+    const juce::String icaStabSort = displayScreen_.getIcaStabilitySortKey();
+    const int icaRejStrat = displayScreen_.getIcaRejectionStrategyIndex();
+    const bool icaRejCompAuto = displayScreen_.getIcaRejectionComponentsAuto();
+    const juce::String icaRejManual = displayScreen_.getIcaRejectionManualIndices();
+    const double icaRejSoftA = displayScreen_.getIcaRejectionSoftAlpha();
+    const double icaRejBfmin = displayScreen_.getIcaRejectionBandFmin();
+    const double icaRejBfmax = displayScreen_.getIcaRejectionBandFmax();
+    const int icaRejReref = displayScreen_.getIcaRejectionRerefIndex();
+    const int icaRejInterp = displayScreen_.getIcaRejectionInterpIndex();
+    const bool icaRejWavOn = displayScreen_.getIcaRejectionWaveletOn();
+    const int icaRejWavLv = displayScreen_.getIcaRejectionWaveletLevel();
+    const bool icaRejBase = displayScreen_.getIcaRejectionBaselineOn();
+    const double icaRejHp = displayScreen_.getIcaRejectionPostHighpassHz();
 
-    juce::Thread::launch([safeThis, rec, algorithmKey, fasticaDeflation, fasticaExtendedSubgaussian, contrastFun, nonlin, logcoshBeta, icaAnnealOn, icaAnnealSchedule, icaBatchMode, icaBatchSize, icaNWorkers, icaOptimizer, icaLearningRate, icaAdaptiveLr, icaLrSchedule, icaMomentum, icaAdamEpsilon, icaWeightDecay, icaGradientClipping, icaGradientClipValue, icaMaxIterations, icaTolerance, icaPatience, icaNesterovMomentum, icaInitialization]() {
+    juce::Thread::launch([safeThis, rec, algorithmKey, fasticaDeflation, fasticaExtendedSubgaussian, contrastFun, nonlin, logcoshBeta, icaAnnealOn, icaAnnealSchedule, icaBatchMode, icaBatchSize, icaNWorkers, icaOptimizer, icaLearningRate, icaAdaptiveLr, icaLrSchedule, icaMomentum, icaAdamEpsilon, icaWeightDecay, icaGradientClipping, icaGradientClipValue, icaMaxIterations, icaTolerance, icaPatience, icaNesterovMomentum, icaInitialization, icaRandomSeedAuto, icaRandomSeed, icaNRestartsAuto, icaNRestarts, icaInitAmplitudeScaleAuto, icaInitAmplitudeScale, icaStabPrec32, icaStabDev, icaStabWreg, icaStabCondMon, icaStabCondTh, icaStabOrtho, icaStabSymDec, icaStabSign, icaStabSort, icaRejStrat, icaRejCompAuto, icaRejManual, icaRejSoftA, icaRejBfmin, icaRejBfmax, icaRejReref, icaRejInterp, icaRejWavOn, icaRejWavLv, icaRejBase, icaRejHp]() {
         juce::String err;
         juce::String icaAsyncWarning;
         bool ok = false;
@@ -1252,7 +1403,7 @@ void KestrelWindow::ContentComponent::runNeuricaIcaFromKestrel()
 
         try
         {
-            ok = FastIca::runOnRecording(*rec, err, &icaAsyncWarning, algorithmKey, fasticaDeflation, fasticaExtendedSubgaussian, contrastFun, nonlin, logcoshBeta, icaAnnealOn, icaAnnealSchedule, icaBatchMode, icaBatchSize, icaNWorkers, icaOptimizer, icaLearningRate, icaAdaptiveLr, icaLrSchedule, icaMomentum, icaAdamEpsilon, icaWeightDecay, icaGradientClipping, icaGradientClipValue, icaMaxIterations, icaTolerance, icaPatience, icaNesterovMomentum, icaInitialization);
+            ok = FastIca::runOnRecording(*rec, err, &icaAsyncWarning, algorithmKey, fasticaDeflation, fasticaExtendedSubgaussian, contrastFun, nonlin, logcoshBeta, icaAnnealOn, icaAnnealSchedule, icaBatchMode, icaBatchSize, icaNWorkers, icaOptimizer, icaLearningRate, icaAdaptiveLr, icaLrSchedule, icaMomentum, icaAdamEpsilon, icaWeightDecay, icaGradientClipping, icaGradientClipValue, icaMaxIterations, icaTolerance, icaPatience, icaNesterovMomentum, icaInitialization, icaRandomSeedAuto, icaRandomSeed, icaNRestartsAuto, icaNRestarts, icaInitAmplitudeScaleAuto, icaInitAmplitudeScale, icaStabPrec32, icaStabDev, icaStabWreg, icaStabCondMon, icaStabCondTh, icaStabOrtho, icaStabSymDec, icaStabSign, icaStabSort, icaRejStrat, icaRejCompAuto, icaRejManual, icaRejSoftA, icaRejBfmin, icaRejBfmax, icaRejReref, icaRejInterp, icaRejWavOn, icaRejWavLv, icaRejBase, icaRejHp);
             if (ok)
             {
                 ICLabelClassifier dnn;
@@ -1331,7 +1482,15 @@ void KestrelWindow::ContentComponent::resetKestrelToolState()
     displayScreen_.setIcaTolerance(1.0e-6);
     displayScreen_.setIcaEarlyStoppingPatience(12);
     displayScreen_.setIcaNesterovMomentumEnabled(true);
-    displayScreen_.setIcaInitializationKey("default");
+    displayScreen_.setIcaInitializationKey("identity");
+    displayScreen_.setIcaRandomSeedAuto(true);
+    displayScreen_.setIcaRandomSeedFixedValue(97);
+    displayScreen_.setIcaNRestartsAuto(true);
+    displayScreen_.setIcaNRestartsFixedValue(5);
+    displayScreen_.setIcaInitAmplitudeScaleAuto(true);
+    displayScreen_.setIcaInitAmplitudeScaleFixedValue(1.0);
+    displayScreen_.restoreIcaStabilityFromPersisted(0, true, 2, 1, false, 1.0e12, 3, false, 0, 4);
+    displayScreen_.restoreIcaRejectionFromPersisted(0, 0, true, {}, 0.25, 48.0, 52.0, 0, 0, false, 3, false, 0.5);
     displayScreen_.restoreIcaOptimizerNavigationFromPersisted(0, 0);
     displayScreen_.setIcaAlgorithmMiddleTabRow(0);
     displayScreen_.setIcaMasterMenuRow(0);
@@ -1393,6 +1552,8 @@ void KestrelWindow::ContentComponent::reapplyNeuricaGridFromKestrelJsonIfStored(
         gm = 1;
         gc = 2;
     }
+    if (obj->hasProperty("icaInitializationMiddleTabRow"))
+        displayScreen_.setIcaInitializationMiddleTabRow(readInt(obj->getProperty("icaInitializationMiddleTabRow"), 0));
     displayScreen_.restoreNeuricaTableGridFromPersisted(gm, gr, gc, gscroll);
     displayScreen_.syncNeuricaTableSelectionWithMiddleTab();
     if (gm == 1)
@@ -1459,11 +1620,41 @@ void KestrelWindow::ContentComponent::saveKestrelStateToRecording()
         obj->setProperty("icaPatience", displayScreen_.getIcaEarlyStoppingPatience());
         obj->setProperty("icaNesterovMomentum", displayScreen_.getIcaNesterovMomentumEnabled());
         obj->setProperty("icaInitialization", displayScreen_.getIcaInitializationKey());
+        obj->setProperty("icaRandomSeedAuto", displayScreen_.getIcaRandomSeedAuto());
+        obj->setProperty("icaRandomSeed", displayScreen_.getIcaRandomSeedFixedValue());
+        obj->setProperty("icaNRestartsAuto", displayScreen_.getIcaNRestartsAuto());
+        obj->setProperty("icaNRestarts", displayScreen_.getIcaNRestartsFixedValue());
+        obj->setProperty("icaInitAmplitudeScaleAuto", displayScreen_.getIcaInitAmplitudeScaleAuto());
+        obj->setProperty("icaInitAmplitudeScale", displayScreen_.getIcaInitAmplitudeScaleFixedValue());
         obj->setProperty("icaOptimizerParamRow", displayScreen_.getIcaOptimizerParamRow());
         obj->setProperty("icaOptimizerSubmenuScroll", displayScreen_.getIcaOptimizerSubmenuScroll());
         obj->setProperty("icaNeuricaGridRow", displayScreen_.getIcaNeuricaGridCellRow());
         obj->setProperty("icaNeuricaGridCol", displayScreen_.getIcaNeuricaGridCellCol());
         obj->setProperty("icaMasterMenuRow", displayScreen_.getIcaMasterMenuRow());
+        obj->setProperty("icaInitializationMiddleTabRow", displayScreen_.getIcaInitializationMiddleTabRow());
+        obj->setProperty("icaStabilityMiddleTabRow", displayScreen_.getIcaStabilityMiddleTabRow());
+        obj->setProperty("icaStabilityPrecisionFloat32", displayScreen_.getIcaStabilityPrecisionFloat32());
+        obj->setProperty("icaStabilityGpuIndex", displayScreen_.getIcaStabilityGpuIndex());
+        obj->setProperty("icaStabilityWRegIndex", displayScreen_.getIcaStabilityWRegIndex());
+        obj->setProperty("icaStabilityCondMonitor", displayScreen_.getIcaStabilityCondMonitorEnabled());
+        obj->setProperty("icaStabilityCondThreshold", displayScreen_.getIcaStabilityCondThreshold());
+        obj->setProperty("icaStabilityOrthoIndex", displayScreen_.getIcaStabilityOrthoIndex());
+        obj->setProperty("icaStabilitySymmetricDecorr", displayScreen_.getIcaStabilitySymmetricDecorrelation());
+        obj->setProperty("icaStabilitySignFlipIndex", displayScreen_.getIcaStabilitySignFlipIndex());
+        obj->setProperty("icaStabilitySortIndex", displayScreen_.getIcaStabilitySortIndex());
+        obj->setProperty("icaRejectionMiddleTabRow", displayScreen_.getIcaRejectionMiddleTabRow());
+        obj->setProperty("icaRejectionStrategyIndex", displayScreen_.getIcaRejectionStrategyIndex());
+        obj->setProperty("icaRejectionComponentsAuto", displayScreen_.getIcaRejectionComponentsAuto());
+        obj->setProperty("icaRejectionManualIndices", displayScreen_.getIcaRejectionManualIndices());
+        obj->setProperty("icaRejectionSoftAlpha", displayScreen_.getIcaRejectionSoftAlpha());
+        obj->setProperty("icaRejectionBandFmin", displayScreen_.getIcaRejectionBandFmin());
+        obj->setProperty("icaRejectionBandFmax", displayScreen_.getIcaRejectionBandFmax());
+        obj->setProperty("icaRejectionRerefIndex", displayScreen_.getIcaRejectionRerefIndex());
+        obj->setProperty("icaRejectionInterpIndex", displayScreen_.getIcaRejectionInterpIndex());
+        obj->setProperty("icaRejectionWaveletOn", displayScreen_.getIcaRejectionWaveletOn());
+        obj->setProperty("icaRejectionWaveletLevel", displayScreen_.getIcaRejectionWaveletLevel());
+        obj->setProperty("icaRejectionBaselineOn", displayScreen_.getIcaRejectionBaselineOn());
+        obj->setProperty("icaRejectionPostHighpassHz", displayScreen_.getIcaRejectionPostHighpassHz());
         obj->setProperty("icaAlgoSubmenuScroll", displayScreen_.getIcaAlgorithmSubmenuScroll());
     }
 
@@ -1583,6 +1774,53 @@ void KestrelWindow::ContentComponent::restoreKestrelStateFromRecording()
         displayScreen_.setIcaNesterovMomentumEnabled((bool) obj->getProperty("icaNesterovMomentum"));
     if (obj->hasProperty("icaInitialization"))
         displayScreen_.setIcaInitializationKey(obj->getProperty("icaInitialization").toString());
+    if (obj->hasProperty("icaRandomSeedAuto"))
+        displayScreen_.setIcaRandomSeedAuto((bool) obj->getProperty("icaRandomSeedAuto"));
+    if (obj->hasProperty("icaRandomSeed"))
+        displayScreen_.setIcaRandomSeedFixedValue(readInt(obj->getProperty("icaRandomSeed"), 97));
+    if (obj->hasProperty("icaNRestartsAuto"))
+        displayScreen_.setIcaNRestartsAuto((bool) obj->getProperty("icaNRestartsAuto"));
+    if (obj->hasProperty("icaNRestarts"))
+        displayScreen_.setIcaNRestartsFixedValue(readInt(obj->getProperty("icaNRestarts"), 5));
+    if (obj->hasProperty("icaInitAmplitudeScaleAuto"))
+        displayScreen_.setIcaInitAmplitudeScaleAuto((bool) obj->getProperty("icaInitAmplitudeScaleAuto"));
+    if (obj->hasProperty("icaInitAmplitudeScale"))
+        displayScreen_.setIcaInitAmplitudeScaleFixedValue((double) obj->getProperty("icaInitAmplitudeScale"));
+    if (obj->hasProperty("icaStabilityMiddleTabRow"))
+    {
+        const int stabMid = readInt(obj->getProperty("icaStabilityMiddleTabRow"), 0);
+        const bool stabPrec = obj->hasProperty("icaStabilityPrecisionFloat32")
+                                  ? (bool) obj->getProperty("icaStabilityPrecisionFloat32")
+                                  : true;
+        const int stabGpu = obj->hasProperty("icaStabilityGpuIndex") ? readInt(obj->getProperty("icaStabilityGpuIndex"), 2) : 2;
+        const int stabWreg = obj->hasProperty("icaStabilityWRegIndex") ? readInt(obj->getProperty("icaStabilityWRegIndex"), 1) : 1;
+        const bool stabCond = obj->hasProperty("icaStabilityCondMonitor") ? (bool) obj->getProperty("icaStabilityCondMonitor") : false;
+        const double stabCondTh = obj->hasProperty("icaStabilityCondThreshold")
+                                      ? (double) obj->getProperty("icaStabilityCondThreshold")
+                                      : 1.0e12;
+        const int stabOrtho = obj->hasProperty("icaStabilityOrthoIndex") ? readInt(obj->getProperty("icaStabilityOrthoIndex"), 3) : 3;
+        const bool stabSym = obj->hasProperty("icaStabilitySymmetricDecorr") ? (bool) obj->getProperty("icaStabilitySymmetricDecorr") : false;
+        const int stabSign = obj->hasProperty("icaStabilitySignFlipIndex") ? readInt(obj->getProperty("icaStabilitySignFlipIndex"), 0) : 0;
+        const int stabSort = obj->hasProperty("icaStabilitySortIndex") ? readInt(obj->getProperty("icaStabilitySortIndex"), 4) : 4;
+        displayScreen_.restoreIcaStabilityFromPersisted(stabMid, stabPrec, stabGpu, stabWreg, stabCond, stabCondTh, stabOrtho, stabSym, stabSign, stabSort);
+    }
+    if (obj->hasProperty("icaRejectionStrategyIndex") || obj->hasProperty("icaRejectionMiddleTabRow"))
+    {
+        const int rejMid = obj->hasProperty("icaRejectionMiddleTabRow") ? readInt(obj->getProperty("icaRejectionMiddleTabRow"), 0) : 0;
+        const int rejStrat = obj->hasProperty("icaRejectionStrategyIndex") ? readInt(obj->getProperty("icaRejectionStrategyIndex"), 0) : 0;
+        const bool rejAuto = obj->hasProperty("icaRejectionComponentsAuto") ? (bool) obj->getProperty("icaRejectionComponentsAuto") : true;
+        const juce::String rejMan = obj->hasProperty("icaRejectionManualIndices") ? obj->getProperty("icaRejectionManualIndices").toString() : juce::String();
+        const double rejSoft = obj->hasProperty("icaRejectionSoftAlpha") ? (double) obj->getProperty("icaRejectionSoftAlpha") : 0.25;
+        const double rejBfmin = obj->hasProperty("icaRejectionBandFmin") ? (double) obj->getProperty("icaRejectionBandFmin") : 48.0;
+        const double rejBfmax = obj->hasProperty("icaRejectionBandFmax") ? (double) obj->getProperty("icaRejectionBandFmax") : 52.0;
+        const int rejReref = obj->hasProperty("icaRejectionRerefIndex") ? readInt(obj->getProperty("icaRejectionRerefIndex"), 0) : 0;
+        const int rejInterp = obj->hasProperty("icaRejectionInterpIndex") ? readInt(obj->getProperty("icaRejectionInterpIndex"), 0) : 0;
+        const bool rejWavOn = obj->hasProperty("icaRejectionWaveletOn") ? (bool) obj->getProperty("icaRejectionWaveletOn") : false;
+        const int rejWavLv = obj->hasProperty("icaRejectionWaveletLevel") ? readInt(obj->getProperty("icaRejectionWaveletLevel"), 3) : 3;
+        const bool rejBase = obj->hasProperty("icaRejectionBaselineOn") ? (bool) obj->getProperty("icaRejectionBaselineOn") : false;
+        const double rejHp = obj->hasProperty("icaRejectionPostHighpassHz") ? (double) obj->getProperty("icaRejectionPostHighpassHz") : 0.5;
+        displayScreen_.restoreIcaRejectionFromPersisted(rejMid, rejStrat, rejAuto, rejMan, rejSoft, rejBfmin, rejBfmax, rejReref, rejInterp, rejWavOn, rejWavLv, rejBase, rejHp);
+    }
     refreshDisplayScreenData();
     if (obj->hasProperty("icaNeuricaGridRow") && obj->hasProperty("icaNeuricaGridCol"))
     {
@@ -1595,6 +1833,8 @@ void KestrelWindow::ContentComponent::restoreKestrelStateFromRecording()
             gm = 1;
             gc = 2;
         }
+        if (obj->hasProperty("icaInitializationMiddleTabRow"))
+            displayScreen_.setIcaInitializationMiddleTabRow(readInt(obj->getProperty("icaInitializationMiddleTabRow"), 0));
         displayScreen_.restoreNeuricaTableGridFromPersisted(gm, gr, gc, gscroll);
         displayScreen_.syncNeuricaTableSelectionWithMiddleTab();
         if (gm == 1)

@@ -52,8 +52,18 @@ from mne_montage_resolve import apply_safe_montage
 from ica_backends import CONTRACT_VERSION, dispatch_research_backend
 from ica_backends.common import fastica_symmetric
 
+from ica_rejection_post import apply_neurica_rejection_postprocess
+from ica_stability_post import (
+    apply_fastica_symmetric_decorrelation_prefit,
+    apply_neurica_stability_postprocess,
+)
 from ica_menu_params import (
+    effective_ica_initialization,
     effective_ica_n_workers,
+    effective_ica_n_restarts_int,
+    effective_ica_init_amplitude_scale_float,
+    effective_ica_random_seed_int,
+    effective_fastica_symmetric_rng_seed,
     effective_logcosh_beta,
     effective_menu_deflation,
     effective_menu_extended_subgaussian,
@@ -112,6 +122,30 @@ def _normalize_mixing_columns_l2_polarity(mixing_cc: np.ndarray, s_rows: np.ndar
         if float(col[idx]) < 0.0:
             mixing_cc[:, j] *= -1.0
             s_rows[j, :] *= -1.0
+
+
+def _maybe_attach_fastica_w_init(fit_params: dict, meta: dict, _xc_uv: np.ndarray, n_ic: int) -> None:
+    """Sklearn FastICA ``parallel`` : ``w_init`` (n_ic × n_ic). Espace blanchi interne MNE : amorce orthogonale."""
+    if str(fit_params.get("algorithm", "")) != "parallel":
+        return
+    ini = effective_ica_initialization(meta)
+    c = int(_xc_uv.shape[0])
+    n = int(max(1, min(n_ic, c)))
+    if ini == "identity":
+        fit_params["w_init"] = np.eye(n, dtype=np.float64)
+        return
+    seeds = ("random_gaussian", "pca_warm_start", "svd", "sobi")
+    if ini not in seeds:
+        return
+    rs = effective_ica_random_seed_int(meta)
+    if rs is None:
+        rng = np.random.default_rng()
+    else:
+        off = {"random_gaussian": 0, "pca_warm_start": 11, "svd": 17, "sobi": 23}.get(ini, 0)
+        rng = np.random.default_rng(int(rs) + int(off))
+    a = rng.standard_normal((n, n))
+    q, _ = np.linalg.qr(a)
+    fit_params["w_init"] = q.astype(np.float64)
 
 
 def _resolve_ica_method(meta: dict) -> tuple[str, dict, str]:
@@ -291,11 +325,39 @@ def _external_robustica(xc_uv: np.ndarray, n_rank: int, meta: dict | None = None
 
     nl = effective_symmetric_nonlinearity(meta)
     lb = effective_logcosh_beta(meta)
-    w, s = fastica_symmetric(
-        z, int(z.shape[0]), max_iter=700, tol=1e-5, nonlinearity=nl, logcosh_beta=lb
-    )
-    b_core = w @ whitening
-    return b_core, s, pca_comp, p_eig
+    n_r = effective_ica_n_restarts_int(meta)
+
+    def _offdiag_score(suv: np.ndarray) -> float:
+        k, t = int(suv.shape[0]), int(suv.shape[1])
+        if k < 2 or t < 4:
+            return 0.0
+        sn = suv / (np.std(suv, axis=1, keepdims=True) + 1e-12)
+        g = (sn @ sn.T) / float(t)
+        np.fill_diagonal(g, 0.0)
+        return float(np.mean(np.abs(g)))
+
+    best_b: np.ndarray | None = None
+    best_s: np.ndarray | None = None
+    best_sc = float("inf")
+    for r in range(n_r):
+        mm = dict(meta)
+        mm["ica_multirun_trial_index"] = r
+        w, s = fastica_symmetric(
+            z,
+            int(z.shape[0]),
+            max_iter=700,
+            tol=1e-5,
+            nonlinearity=nl,
+            logcosh_beta=lb,
+            rng_seed=effective_fastica_symmetric_rng_seed(mm),
+        )
+        b_core = w @ whitening
+        sc = _offdiag_score(s)
+        if sc < best_sc:
+            best_sc = sc
+            best_b, best_s = b_core, s
+    assert best_b is not None and best_s is not None
+    return best_b, best_s, pca_comp, p_eig
 
 
 def _external_complex_ica(xc_uv: np.ndarray, n_rank: int, meta: dict | None = None):
@@ -310,8 +372,15 @@ def _external_complex_ica(xc_uv: np.ndarray, n_rank: int, meta: dict | None = No
     z, pca_comp_aug, p_eig_aug, whitening_aug = _pca_whitening(x_aug, max(2, min(2 * n_rank, x_aug.shape[0])))
     nl = effective_symmetric_nonlinearity(meta)
     lb = effective_logcosh_beta(meta)
+    rs = effective_ica_random_seed_int(meta)
     w, s_aug = fastica_symmetric(
-        z, min(n_rank, z.shape[0]), max_iter=700, tol=1e-5, nonlinearity=nl, logcosh_beta=lb
+        z,
+        min(n_rank, z.shape[0]),
+        max_iter=700,
+        tol=1e-5,
+        nonlinearity=nl,
+        logcosh_beta=lb,
+        rng_seed=rs,
     )
     # Reproject demixing on original real sensor space by least-squares fit over centered EEG.
     s_uv = s_aug
@@ -347,8 +416,15 @@ def _external_group_ica(xc_uv: np.ndarray, n_rank: int, meta: dict | None = None
     y = np.concatenate([g[0][:min_p, :] for g in group_proj], axis=1)
     nl = effective_symmetric_nonlinearity(meta)
     lb = effective_logcosh_beta(meta)
+    rs = effective_ica_random_seed_int(meta)
     w_group, s_group = fastica_symmetric(
-        y, min(min_p, n_rank), max_iter=700, tol=1e-5, nonlinearity=nl, logcosh_beta=lb
+        y,
+        min(min_p, n_rank),
+        max_iter=700,
+        tol=1e-5,
+        nonlinearity=nl,
+        logcosh_beta=lb,
+        rng_seed=rs,
     )
 
     # Global sensor whitening for backprojection to C channels.
@@ -505,9 +581,19 @@ def main() -> int:
         eeg_uV = volts_fit * 1e6
         mean_uv = np.mean(eeg_uV, axis=1)
         xc_uv = eeg_uV - mean_uv[:, np.newaxis]
+        amp_scale = float(effective_ica_init_amplitude_scale_float(meta))
+        if abs(amp_scale - 1.0) > 1e-18:
+            xc_uv = xc_uv * amp_scale
 
         n_rank = _sensor_rank(volts_fit)
         method, fit_params, method_label = _resolve_ica_method(meta)
+        if method == "fastica":
+            apply_fastica_symmetric_decorrelation_prefit(meta, fit_params)
+        n_restart_runs = int(effective_ica_n_restarts_int(meta))
+        if method == "fastica" and n_restart_runs > 1:
+            fit_params["n_init"] = n_restart_runs
+        if method == "fastica":
+            _maybe_attach_fastica_w_init(fit_params, meta, xc_uv, n_rank)
 
         ica = None
         backend_family = "classic"
@@ -576,10 +662,11 @@ def main() -> int:
                     )
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
+                rs_mne = effective_ica_random_seed_int(meta)
                 ica_kw: dict = {
                     "n_components": n_rank,
                     "method": method,
-                    "random_state": 97,
+                    "random_state": rs_mne,
                     "max_iter": 500,
                     "fit_params": fit_params,
                 }
@@ -631,6 +718,11 @@ def main() -> int:
                     raise RuntimeError("ICA: pca_explained_variance_ incompatible avec pca_components_")
             backend_family = "classic"
 
+        s_uv, b_core, stability_notes = apply_neurica_stability_postprocess(
+            meta, xc_uv, s_uv, b_core, float(raw.info["sfreq"])
+        )
+        diagnostics["stability_post"] = stability_notes
+
         scale_x = max(1e-12, float(np.max(np.abs(xc_uv))))
         resid = float(np.max(np.abs(s_uv - b_core @ xc_uv)))
         resid_ratio = resid / scale_x
@@ -644,6 +736,11 @@ def main() -> int:
         # Topographie : pseudo-inverse de B, colonnes normalisées (C, K)
         mixing = np.linalg.pinv(b_core, rcond=1e-12)
         _normalize_mixing_columns_l2_polarity(mixing, s_uv)
+
+        s_uv, mixing, rejection_notes = apply_neurica_rejection_postprocess(
+            meta, float(raw.info["sfreq"]), xc_uv, s_uv, mixing
+        )
+        diagnostics["rejection_post"] = rejection_notes
 
         topo_kc = np.zeros((k_ic, c), dtype=np.float64)
         for ic in range(k_ic):

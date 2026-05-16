@@ -470,30 +470,247 @@ def effective_ica_optimizer(meta: dict) -> str:
     return normalize_ica_optimizer_key(meta.get("ica_optimizer", "adam"))
 
 
-ICA_INITIALIZATION_KEYS = frozenset(
-    {
-        "xavier_uniform",
-        "xavier_normal",
-        "kaiming_uniform",
-        "kaiming_normal",
-        "orthogonal",
-        "identity",
-        "default",
-    }
+ICA_INITIALIZATION_MENU_KEYS: tuple[str, ...] = (
+    "random_gaussian",
+    "pca_warm_start",
+    "svd",
+    "sobi",
+    "prior_model",
+    "identity",
+    "user_matrix",
 )
+
+ICA_INITIALIZATION_KEYS = frozenset(ICA_INITIALIZATION_MENU_KEYS)
+
+_LEGACY_ICA_INIT_ALIASES: dict[str, str] = {
+    "default": "identity",
+    "xavier_uniform": "random_gaussian",
+    "xavier_normal": "random_gaussian",
+    "kaiming_uniform": "random_gaussian",
+    "kaiming_normal": "random_gaussian",
+    "orthogonal": "svd",
+}
 
 
 def normalize_ica_initialization_key(raw: object) -> str:
     s = str(raw or "").strip().lower().replace("-", "_")
     if s in ICA_INITIALIZATION_KEYS:
         return s
-    return "default"
+    if s in _LEGACY_ICA_INIT_ALIASES:
+        return _LEGACY_ICA_INIT_ALIASES[s]
+    return "identity"
+
+
+def initialization_option_mask(algorithm_key: str) -> list[bool]:
+    """
+    Une entrée par ``ICA_INITIALIZATION_MENU_KEYS`` (NEURICA → Initialization).
+
+    - **random_gaussian** / **identity** : backends itératifs (``w_init`` sklearn, PyTorch ``nn.init``).
+    - **pca_warm_start** / **svd** : amorce à partir des directions PCA / valeurs singulières des données.
+    - **sobi** : amorce style démixage par covariances (approximation ; pas pour pipelines SOBI/JADE fixes).
+    - **prior_model** : VAE-ICA / iVAE (prior variationnel) uniquement.
+    - **user_matrix** : réservé (matrice utilisateur / fichier) — désactivé tant que l’UI fichier est absente.
+    """
+    k = normalize_ica_algorithm_key(algorithm_key)
+    z = [False] * len(ICA_INITIALIZATION_MENU_KEYS)
+
+    fixed = k in ("sobi", "jade", "amica")
+    if fixed:
+        z[5] = True
+        return z
+
+    iterative_mne = k in ("fastica", "infomax", "extended-infomax", "picard", "picard-o")
+    iterative_sym = k in (
+        "rica",
+        "sica",
+        "kica",
+        "tica",
+        "slowica",
+        "robustica",
+        "robust-ica",
+        "complex-ica",
+        "complexica",
+        "cica",
+        "group-ica",
+        "groupica",
+        "gica",
+    )
+    deep = k in ("vae-ica", "vaeica", "ivae", "flow-ica", "flowica", "tcl")
+
+    if iterative_mne or iterative_sym:
+        z[0] = z[1] = z[2] = z[3] = z[5] = True
+        z[4] = False
+        z[6] = False
+        return z
+    if deep:
+        z[0] = z[1] = z[2] = z[5] = True
+        z[3] = False
+        z[4] = k in ("vae-ica", "vaeica", "ivae")
+        z[6] = False
+        return z
+
+    z[5] = True
+    return z
 
 
 def effective_ica_initialization(meta: dict) -> str:
-    if not ica_ui_supports_optimizer_panel(str(meta.get("ica_algorithm", ""))):
-        return "default"
-    return normalize_ica_initialization_key(meta.get("ica_initialization", "default"))
+    algo = str(meta.get("ica_algorithm", ""))
+    req = normalize_ica_initialization_key(meta.get("ica_initialization", "identity"))
+    mask = initialization_option_mask(algo)
+    keys = ICA_INITIALIZATION_MENU_KEYS
+    try:
+        idx = keys.index(req)
+    except ValueError:
+        idx = -1
+    if 0 <= idx < len(mask) and mask[idx]:
+        return keys[idx]
+    for i, ok in enumerate(mask):
+        if ok:
+            return keys[i]
+    return "identity"
+
+
+def random_seed_ui_supported(algorithm_key: str) -> bool:
+    """
+    Grille NEURICA « Random seed » : grisée pour pipelines déterministes / non pilotables
+    (MNE **SOBI** / **JADE** / **AMICA-like** : pas d’équivalent documenté de ``random_state``).
+    """
+    k = normalize_ica_algorithm_key(algorithm_key)
+    if k in ("sobi", "jade", "amica"):
+        return False
+    return True
+
+
+def effective_ica_random_seed_auto(meta: dict) -> bool:
+    if not random_seed_ui_supported(str(meta.get("ica_algorithm", ""))):
+        return True
+    v = meta.get("ica_random_seed_auto", True)
+    if isinstance(v, str):
+        s = v.strip().lower()
+        if s in ("0", "false", "off", "no", "fixed"):
+            return False
+        return True
+    return bool(v)
+
+
+def effective_ica_random_seed_int(meta: dict) -> int | None:
+    """
+    ``None`` = mode **auto** (aléa non figé : ``random_state=None`` MNE, pas de ``torch.manual_seed``,
+    RNG NumPy non initialisé de façon fixe).
+    Sinon entier \u2265 0 pour reproductibilité.
+    """
+    if not random_seed_ui_supported(str(meta.get("ica_algorithm", ""))):
+        return 97
+    if effective_ica_random_seed_auto(meta):
+        return None
+    try:
+        v = int(meta.get("ica_random_seed", 97))
+    except (TypeError, ValueError):
+        v = 97
+    if v < 0:
+        v = 0
+    if v > 2_147_483_647:
+        v = 2_147_483_647
+    return v
+
+
+def n_restarts_ui_supported(algorithm_key: str) -> bool:
+    """
+    Grille « N restarts » : multi-run **documenté** (ex. sklearn ``n_init``) ou surcharges internes
+    (``fastica_symmetric``) ; mêmes exclusions que ``random_seed_ui_supported`` (SOBI/JADE/AMICA-like
+    : pas d’équivalent paramétré côté UI).
+    """
+    return random_seed_ui_supported(algorithm_key)
+
+
+def effective_ica_n_restarts_auto(meta: dict) -> bool:
+    if not n_restarts_ui_supported(str(meta.get("ica_algorithm", ""))):
+        return True
+    v = meta.get("ica_n_restarts_auto", True)
+    if isinstance(v, str):
+        s = v.strip().lower()
+        if s in ("0", "false", "off", "no", "fixed"):
+            return False
+        return True
+    return bool(v)
+
+
+def effective_ica_n_restarts_int(meta: dict) -> int:
+    """
+    Nombre d’essais indépendants (≥ 1). Mode **auto** : 1 (un seul run, équivalent défaut sklearn).
+    Mode valeur fixe : entier borné (usage RAM / temps).
+    """
+    if not n_restarts_ui_supported(str(meta.get("ica_algorithm", ""))):
+        return 1
+    if effective_ica_n_restarts_auto(meta):
+        return 1
+    try:
+        v = int(meta.get("ica_n_restarts", 5))
+    except (TypeError, ValueError):
+        v = 5
+    if v < 1:
+        v = 1
+    if v > 64:
+        v = 64
+    return v
+
+
+def effective_fastica_symmetric_rng_seed(meta: dict) -> int | None:
+    """
+    Graine pour ``fastica_symmetric`` : même ``effective_ica_random_seed_int`` que NEURICA,
+    plus décalage par ``ica_multirun_trial_index`` pour essais multiples distincts.
+    Si la graine NEURICA est **auto** (``None``), renvoie ``None`` — RNG non figée à chaque essai.
+    """
+    k = str(meta.get("ica_algorithm", ""))
+    if not random_seed_ui_supported(k):
+        base: int | None = 97
+    else:
+        base = effective_ica_random_seed_int(meta)
+    if base is None:
+        return None
+    trial = int(meta.get("ica_multirun_trial_index", 0) or 0)
+    return int(base) + int(trial) * 10007
+
+
+def init_amplitude_scale_ui_supported(algorithm_key: str) -> bool:
+    """
+    Échelle d’amplitude sur les données **centrées** avant blanchiment / ICA :
+    mêmes exclusions UI que la graine / N restarts (SOBI/JADE/AMICA-like).
+    """
+    return random_seed_ui_supported(algorithm_key)
+
+
+def effective_ica_init_amplitude_scale_auto(meta: dict) -> bool:
+    if not init_amplitude_scale_ui_supported(str(meta.get("ica_algorithm", ""))):
+        return True
+    v = meta.get("ica_init_amplitude_scale_auto", True)
+    if isinstance(v, str):
+        s = v.strip().lower()
+        if s in ("0", "false", "off", "no", "fixed"):
+            return False
+        return True
+    return bool(v)
+
+
+def effective_ica_init_amplitude_scale_float(meta: dict) -> float:
+    """
+    Facteur positif sur ``xc_uv`` (µV centré) avant fit ICA. Mode **auto** : ``1.0``.
+    """
+    if not init_amplitude_scale_ui_supported(str(meta.get("ica_algorithm", ""))):
+        return 1.0
+    if effective_ica_init_amplitude_scale_auto(meta):
+        return 1.0
+    try:
+        v = float(meta.get("ica_init_amplitude_scale", 1.0))
+    except (TypeError, ValueError):
+        v = 1.0
+    if not math.isfinite(v):
+        v = 1.0
+    if v <= 0.0:
+        v = 1e-12
+    if v > 1e12:
+        v = 1e12
+    return float(v)
 
 
 def normalize_ica_learning_rate(raw: object) -> float:

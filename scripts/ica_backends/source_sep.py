@@ -4,7 +4,11 @@ from typing import Any
 
 import numpy as np
 
-from ica_menu_params import effective_logcosh_beta, effective_symmetric_nonlinearity
+from ica_menu_params import (
+    effective_fastica_symmetric_rng_seed,
+    effective_logcosh_beta,
+    effective_symmetric_nonlinearity,
+)
 
 from .common import fastica_symmetric, pca_whitening
 
@@ -15,7 +19,13 @@ def run_rica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = None)
     lb = effective_logcosh_beta(m)
     z, pca_comp, p_eig, whitening = pca_whitening(xc_uv, n_rank)
     w, s = fastica_symmetric(
-        z, min(n_rank, z.shape[0]), nonlinearity=nl, tol=1e-5, max_iter=700, logcosh_beta=lb
+        z,
+        min(n_rank, z.shape[0]),
+        nonlinearity=nl,
+        tol=1e-5,
+        max_iter=700,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(m),
     )
     # Simple RICA-like shrinkage regularization
     s = np.sign(s) * np.maximum(np.abs(s) - 0.05 * np.std(s), 0.0)
@@ -29,7 +39,13 @@ def run_sica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = None)
     lb = effective_logcosh_beta(m)
     z, pca_comp, p_eig, whitening = pca_whitening(xc_uv, n_rank)
     w, s = fastica_symmetric(
-        z, min(n_rank, z.shape[0]), nonlinearity=nl, tol=1e-5, max_iter=700, logcosh_beta=lb
+        z,
+        min(n_rank, z.shape[0]),
+        nonlinearity=nl,
+        tol=1e-5,
+        max_iter=700,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(m),
     )
     # Sparse thresholding for SICA behavior
     thr = 0.10 * np.std(s)
@@ -52,7 +68,13 @@ def run_kica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = None)
     x_feat = phi.T  # M x T
     z, pca_comp, p_eig, _ = pca_whitening(x_feat, min(n_rank, x_feat.shape[0]))
     w, s = fastica_symmetric(
-        z, min(n_rank, z.shape[0]), nonlinearity=nl, tol=1e-5, max_iter=700, logcosh_beta=lb
+        z,
+        min(n_rank, z.shape[0]),
+        nonlinearity=nl,
+        tol=1e-5,
+        max_iter=700,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(m),
     )
     b_core = s @ np.linalg.pinv(xc_uv, rcond=1e-12)
     # keep PCA fields aligned to original channel dimension
@@ -78,7 +100,13 @@ def run_tica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = None)
     x_aug = np.concatenate(lagged, axis=0)
     z, pca_comp_aug, p_eig_aug, _ = pca_whitening(x_aug, min(2 * n_rank, x_aug.shape[0]))
     w, s = fastica_symmetric(
-        z, min(n_rank, z.shape[0]), nonlinearity=nl, tol=1e-5, max_iter=700, logcosh_beta=lb
+        z,
+        min(n_rank, z.shape[0]),
+        nonlinearity=nl,
+        tol=1e-5,
+        max_iter=700,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(m),
     )
     b_core = s @ np.linalg.pinv(xc_uv, rcond=1e-12)
     zc, pca_c, eig_c, _ = pca_whitening(xc_uv, min(n_rank, xc_uv.shape[0]))
@@ -95,7 +123,13 @@ def run_slowica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = No
     slow_x = xc_uv - 0.5 * dx
     z, pca_comp, p_eig, _ = pca_whitening(slow_x, n_rank)
     w, s = fastica_symmetric(
-        z, min(n_rank, z.shape[0]), nonlinearity=nl, tol=1e-5, max_iter=700, logcosh_beta=lb
+        z,
+        min(n_rank, z.shape[0]),
+        nonlinearity=nl,
+        tol=1e-5,
+        max_iter=700,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(m),
     )
     b_core = s @ np.linalg.pinv(xc_uv, rcond=1e-12)
     return b_core, s, pca_comp, p_eig

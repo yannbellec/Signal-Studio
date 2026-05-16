@@ -1,8 +1,73 @@
 #include "TemplateWindow.h"
-#include "ModernLookAndFeel.h"
 #include <map>
+#include <memory>
 #include <limits>
 #include <cmath>
+
+namespace
+{
+[[nodiscard]] juce::WebBrowserComponent::Options makeEegnetWebBrowserOptions()
+{
+    juce::WebBrowserComponent::Options opts;
+#if JUCE_WINDOWS && JUCE_USE_WIN_WEBVIEW2
+    opts = opts.withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
+               .withWinWebView2Options (
+                   juce::WebBrowserComponent::Options::WinWebView2{}.withBackgroundColour (juce::Colour (0xff2c2c2c)));
+#endif
+    return opts.withAppleWkWebViewOptions (
+               juce::WebBrowserComponent::Options::AppleWkWebView{}.withAllowAccessToEnclosingDirectory (true))
+        .withNativeIntegrationEnabled (true);
+}
+
+/** micro_drive.html : bundle Resources/EEGNet ou arborescence du dépôt (même logique que KNOB / JSAudioKnobs). */
+[[nodiscard]] juce::File findEegNetMicroDriveHtml()
+{
+    juce::Array<juce::File> candidates;
+
+    auto addIf = [&candidates] (const juce::File& f)
+    {
+        if (! f.existsAsFile())
+            return;
+        for (const auto& e : candidates)
+            if (e == f)
+                return;
+        candidates.add (f);
+    };
+
+#if JUCE_MAC
+    {
+        const juce::File app (juce::File::getSpecialLocation (juce::File::currentApplicationFile));
+        const juce::File html (app.getChildFile ("Contents")
+                                   .getChildFile ("Resources")
+                                   .getChildFile ("EEGNet")
+                                   .getChildFile ("micro_drive.html"));
+        addIf (html);
+    }
+#endif
+    juce::File dir = juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory();
+    for (int i = 0; i < 24; ++i)
+    {
+        addIf (dir.getChildFile ("Resources").getChildFile ("EEGNet").getChildFile ("micro_drive.html"));
+        addIf (dir.getChildFile ("EEGNet").getChildFile ("micro_drive.html"));
+        dir = dir.getParentDirectory();
+        if (! dir.exists())
+            break;
+    }
+
+    juce::File best;
+    juce::int64 bestMs = -1;
+    for (const auto& f : candidates)
+    {
+        const juce::int64 ms = f.getLastModificationTime().toMilliseconds();
+        if (ms > bestMs)
+        {
+            bestMs = ms;
+            best = f;
+        }
+    }
+    return best;
+}
+} // namespace
 
 //==============================================================================
 TemplateWindow::TemplateWindow(const juce::String& name, Recording* initialRecording)
@@ -14,9 +79,15 @@ TemplateWindow::TemplateWindow(const juce::String& name, Recording* initialRecor
     setWantsKeyboardFocus(false);
     setContentNonOwned(&content, true);
     setResizable(true, true);
-    setResizeLimits(400, 300, 2000, 1500);
-    
-    centreWithSize(800, 600);
+    if (name.equalsIgnoreCase ("EEGNET"))
+        setResizeLimits (900, 880, 2400, 1600);
+    else
+        setResizeLimits (400, 300, 2000, 1500);
+
+    if (name.equalsIgnoreCase ("EEGNET"))
+        centreWithSize (1240, 940);
+    else
+        centreWithSize (800, 600);
     setVisible(true);
     toBack();
     setMinimised(false);
@@ -39,35 +110,62 @@ void TemplateWindow::minimiseButtonPressed()
 
 //==============================================================================
 TemplateWindow::ContentComponent::ContentComponent(const juce::String& name, Recording* initialRecording)
-    : currentRecording(initialRecording)
+    : currentRecording(initialRecording), windowTitle_(name)
 {
     setOpaque(true);
-    
-    addAndMakeVisible(topoplotView);
-    
-    if (currentRecording)
-        setRecording(currentRecording);
-    
-    startTimer(100); // Update every 100ms
+
+    if (windowTitle_.equalsIgnoreCase ("EEGNET"))
+    {
+        eegnetBrowser_ = std::make_unique<juce::WebBrowserComponent> (makeEegnetWebBrowserOptions());
+        addAndMakeVisible (*eegnetBrowser_);
+        const juce::File html = findEegNetMicroDriveHtml();
+        if (html.existsAsFile())
+        {
+            juce::URL page (html);
+            page = page.withParameter ("_k", juce::String (html.getLastModificationTime().toMilliseconds()));
+            eegnetBrowser_->goToURL (page.toString (true));
+        }
+        else
+        {
+            juce::Logger::writeToLog ("EEGNET: Resources/EEGNet/micro_drive.html introuvable (relancez un build CMake).");
+        }
+    }
+    else if (shouldShowTopoplot())
+    {
+        addAndMakeVisible(topoplotView);
+        if (currentRecording)
+            setRecording(currentRecording);
+        startTimer(100);
+    }
 }
 
 TemplateWindow::ContentComponent::~ContentComponent()
 {
     stopTimer();
+    if (eegnetBrowser_ != nullptr)
+        eegnetBrowser_->goToURL ("about:blank");
 }
 
 void TemplateWindow::ContentComponent::paint(juce::Graphics& g)
 {
-    g.fillAll(SignalProcessorColours::background());
+    if (windowTitle_.equalsIgnoreCase ("EEGNET"))
+        g.fillAll (juce::Colour (0xff2c2c2c));
+    else
+        g.fillAll (SignalProcessorColours::background());
 }
 
 void TemplateWindow::ContentComponent::resized()
 {
-    topoplotView.setBounds(getLocalBounds());
+    if (eegnetBrowser_ != nullptr)
+        eegnetBrowser_->setBounds (getLocalBounds());
+    else if (shouldShowTopoplot())
+        topoplotView.setBounds(getLocalBounds());
 }
 
 void TemplateWindow::ContentComponent::timerCallback()
 {
+    if (! shouldShowTopoplot())
+        return;
     if (currentRecording)
     {
         topoplotView.updateData();
@@ -78,7 +176,8 @@ void TemplateWindow::ContentComponent::timerCallback()
 void TemplateWindow::ContentComponent::setRecording(Recording* newRecording)
 {
     currentRecording = newRecording;
-    topoplotView.setRecording(newRecording);
+    if (shouldShowTopoplot())
+        topoplotView.setRecording(newRecording);
 }
 
 //==============================================================================

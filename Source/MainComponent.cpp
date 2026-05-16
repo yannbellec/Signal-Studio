@@ -832,6 +832,9 @@ void MainComponent::ToolItem::paint(juce::Graphics& g)
     case ToolCategory::Cleaning:
         accent = juce::Colour(0xff00b8d4);
         break;
+    case ToolCategory::UI:
+        accent = juce::Colour(0xfff39c12);
+        break;
     default:
         break;
     }
@@ -953,6 +956,7 @@ MainComponent::Toolbox::Toolbox()
     addAndMakeVisible(visualizersSection);
     addAndMakeVisible(analyzersSection);
     addAndMakeVisible(cleaningSection);
+    addAndMakeVisible(uiSection);
     
     // Ajouter les tools à leurs catégories respectives
     filtersSection.addTool(&filterProTool);
@@ -967,8 +971,10 @@ MainComponent::Toolbox::Toolbox()
     visualizersSection.addTool(&templateTool);
     visualizersSection.addTool(&testTool);
     visualizersSection.addTool(&kestrelTool);
+    visualizersSection.addTool(&eegnetTool);
     analyzersSection.addTool(&sensorHealthCheckTool);
     analyzersSection.addTool(&statssTool);
+    uiSection.addTool(&knobTool);
 }
 
 void MainComponent::Toolbox::paint(juce::Graphics& g)
@@ -998,11 +1004,16 @@ void MainComponent::Toolbox::resized()
 
     int h4 = cleaningSection.getPreferredHeight();
     cleaningSection.setBounds(area.getX(), area.getY(), area.getWidth(), h4);
+    area.removeFromTop(h4 + sectionGap);
+
+    int h5 = uiSection.getPreferredHeight();
+    uiSection.setBounds(area.getX(), area.getY(), area.getWidth(), h5);
 
     filtersSection.resized();
     visualizersSection.resized();
     analyzersSection.resized();
     cleaningSection.resized();
+    uiSection.resized();
 }
 
 //==============================================================================
@@ -1448,6 +1459,31 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                     parent.templateWindows.add(newWindow);
                 };
             }
+            else if (toolInfo.name == "EEGNET")
+            {
+                settingsCallback = [this, name = toolInfo.name, i]() {
+                    auto* newWindow = new TemplateWindow(name, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() {
+                            parent.templateWindows.removeObject(newWindow);
+                        });
+                    };
+                    parent.templateWindows.add(newWindow);
+                };
+            }
+            else if (toolInfo.name == "KNOB")
+            {
+                settingsCallback = [this]() {
+                    auto* newWindow = new KnobWindow();
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() {
+                            parent.knobWindows.removeObject(newWindow);
+                        });
+                    };
+                    parent.knobWindows.add(newWindow);
+                };
+            }
             else if (toolInfo.name == "Exponent")
             {
                 settingsCallback = [this, name = toolInfo.name, i]() {
@@ -1578,6 +1614,8 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
         else if (toolName == "STATSS") initialVal = 1.0; // Initial value for STATSS
         else if (toolName == "Exponent") initialVal = 1.0; // Initial value for Exponent
+        else if (toolName == "EEGNET") initialVal = 1.0;
+        else if (toolName == "KNOB") initialVal = 1.0;
 
         if (toolName == "NOTCH")
         {
@@ -1881,6 +1919,26 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
             };
             parent.testWindows.add(newWindow);
         }
+        else if (toolName == "EEGNET")
+        {
+            auto* newWindow = new TemplateWindow(toolName, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() {
+                    parent.templateWindows.removeObject(newWindow);
+                });
+            };
+            parent.templateWindows.add(newWindow);
+        }
+        else if (toolName == "KNOB")
+        {
+            auto* newWindow = new KnobWindow();
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() {
+                    parent.knobWindows.removeObject(newWindow);
+                });
+            };
+            parent.knobWindows.add(newWindow);
+        }
     }
 }
 
@@ -2113,8 +2171,7 @@ void MainComponent::HomeCanvas::timerCallback()
         && (int) parent.recordings.size() > 0)
         needTimer = true;
 
-    parent.repaint();
-    canvasContent.repaint();
+    // Pas de parent.repaint() ici : updateContentTransform() invalide déjà ce HomeCanvas (pas toute la fenêtre).
 
     if (!needTimer)
         stopTimer();
@@ -2195,14 +2252,18 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
     g.drawLine(bounds.getWidth(), bounds.getHeight(), wall.getRight(), wall.getBottom(), 0.5f);
     g.drawRect(wall, 0.5f);
 
-    g.setColour(juce::Colours::white.withAlpha(0.03f));
-    const int gridStep = 24;
-    for (int x = 0; x < getWidth(); x += gridStep)
-        g.drawVerticalLine(x, 0, getHeight());
-    for (int y = 0; y < getHeight(); y += gridStep)
-        g.drawHorizontalLine(y, 0, getWidth());
-
     MainComponent& mc = canvas.parent;
+    // Grille : très coûteuse sur un grand canvas ; sautée pendant le déplacement des cartes (HOME).
+    if (! (draggedToolIndex != -2 && &canvas != &mc.relationCanvas))
+    {
+        g.setColour(juce::Colours::white.withAlpha(0.03f));
+        const int gridStep = 24;
+        for (int x = 0; x < getWidth(); x += gridStep)
+            g.drawVerticalLine(x, 0, getHeight());
+        for (int y = 0; y < getHeight(); y += gridStep)
+            g.drawHorizontalLine(y, 0, getWidth());
+    }
+
     if (&canvas == &mc.relationCanvas)
     {
         const int n = (int)mc.recordings.size();
@@ -2260,12 +2321,15 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
         const int portOffset = 6;
         const juce::Colour crateBg (0xff1a1b1e);
         const juce::Colour crateBorder (0xff2d3d36);
+        /** Pendant le drag carte : moins de couches néon, pas d’animation sur les fils / formes d’onde. */
+        const bool litePipelinePaint = (draggedToolIndex != -2);
         auto crateColourForCategory = [](const juce::String& cat) -> juce::Colour {
             if (cat == "SOURCE") return juce::Colour(0xff3eb489);  // vert
             if (cat == "FILTER") return juce::Colour(0xff4a7ab8);   // bleu
             if (cat == "PROC")   return juce::Colour(0xffe6a23c);   // orange
             if (cat == "CHECK")  return juce::Colour(0xff9b59b6);   // violet
             if (cat == "TOOL")   return juce::Colour(0xff3498db);   // cyan
+            if (cat == "UI")     return juce::Colour(0xfff39c12);   // ambre
             if (cat == "VIZ")    return juce::Colour(0xff48dbfb);   // 2D MAP / visualisation topo
             if (cat == "CLEANING") return juce::Colour(0xff00b8d4);   // turquoise (cleaning)
             return juce::Colour(0xff6c7a89);  // gris par défaut
@@ -2291,15 +2355,19 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             const auto& tool = rec.appliedTools[toolIdx];
             if (tool.name == "SIGNAL PROCESSOR") return "PROC";
             if (tool.name == "SENSOR HEALTH CHECK") return "CHECK";
-            if (tool.name == "STATSS" || tool.name == "Exponent") return "TOOL";
+            if (tool.name == "STATSS" || tool.name == "Exponent" || tool.name == "EEGNET") return "TOOL";
+            if (tool.name == "KNOB") return "UI";
             if (tool.name == "R1 REJECT" || tool.name == "NEURICA") return "CLEANING";
             if (tool.name == "2D MAP") return "VIZ";
             return "FILTER";
         };
         // ---- Lignes de liaison : néon très brillant et bien plus fin ----
         const float coreStroke = 1.35f;
-        const struct { float width; float alpha; } neonLayers[] = {
+        const struct { float width; float alpha; } neonLayersFull[] = {
             { 5.0f, 0.08f }, { 4.0f, 0.14f }, { 3.0f, 0.22f }, { 2.2f, 0.42f }, { 1.7f, 0.68f }, { coreStroke, 0.94f }
+        };
+        const struct { float width; float alpha; } neonLayersLite[] = {
+            { 2.2f, 0.42f }, { coreStroke, 0.94f }
         };
         // Trajet étendu dans les cartes (sortie / entrée) pour que le point semble sortir et entrer
         const float extendIntoCard = 32.0f;
@@ -2326,7 +2394,17 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             float midX = (ax + bx) * 0.5f;
             p.quadraticTo(midX, ay, midX, (ay + by) * 0.5f);
             p.quadraticTo(midX, by, bx, by);
-            for (const auto& layer : neonLayers) {
+            if (litePipelinePaint)
+            {
+                for (const auto& layer : neonLayersLite)
+                {
+                    g.setColour(lineColour.withAlpha(layer.alpha));
+                    g.strokePath(p, juce::PathStrokeType(layer.width, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                }
+                return;
+            }
+            for (const auto& layer : neonLayersFull)
+            {
                 g.setColour(lineColour.withAlpha(layer.alpha));
                 g.strokePath(p, juce::PathStrokeType(layer.width, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             }
@@ -2408,7 +2486,7 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             g.setColour(crateBorder.withAlpha(0.4f));
             g.drawRoundedRectangle(sigRect, 4.0f, 0.5f);
             juce::Colour waveCol = inPipeline ? edgeCol : disconnectedGrey;
-            const float tScroll = (float)(juce::Time::getMillisecondCounter() * 0.001);
+            const float tScroll = litePipelinePaint ? 0.0f : (float)(juce::Time::getMillisecondCounter() * 0.001);
             const float scrollSpeed = 24.0f;
             auto drawWaveformInRect = [&](const std::vector<float>& samples) {
                 int n = (int)samples.size();
@@ -2422,7 +2500,8 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
                 g.setColour(waveCol);
                 juce::Path p;
                 bool first = true;
-                for (float x = sigRect.getX(); x <= sigRect.getRight(); x += 1.0f) {
+                const float xStride = litePipelinePaint ? 2.0f : 1.0f;
+                for (float x = sigRect.getX(); x <= sigRect.getRight(); x += xStride) {
                     float u = (x - sigRect.getX()) / sigRect.getWidth();
                     int idx = (startIdx + (int)(u * (float)n)) % n;
                     if (idx < 0) idx += n;
@@ -2484,7 +2563,8 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             juce::String cat = "FILTER";
             if (tool.name == "SIGNAL PROCESSOR") cat = "PROC";
             else if (tool.name == "SENSOR HEALTH CHECK") cat = "CHECK";
-            else if (tool.name == "STATSS" || tool.name == "Exponent") cat = "TOOL";
+            else if (tool.name == "STATSS" || tool.name == "Exponent" || tool.name == "EEGNET") cat = "TOOL";
+            else if (tool.name == "KNOB") cat = "UI";
             else if (tool.name == "R1 REJECT" || tool.name == "NEURICA") cat = "CLEANING";
             else if (tool.name == "2D MAP") cat = "VIZ";
             std::vector<std::pair<juce::String, juce::String>> params;
@@ -2935,7 +3015,12 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDrag(const juce::MouseEvent&
                 dragStartPos = newPos;
                 dragStartMousePos = e.getPosition();
             }
-            repaint();
+            const juce::uint32 nowMs = juce::Time::getMillisecondCounter();
+            if (nowMs - lastCardDragRepaintMs_ >= 16u)
+            {
+                lastCardDragRepaintMs_ = nowMs;
+                repaint();
+            }
         }
     } else if (isPanning) {
         juce::Point<int> delta = e.getPosition() - lastPanPos;
@@ -2964,6 +3049,7 @@ void MainComponent::HomeCanvas::CanvasContent::mouseUp(const juce::MouseEvent&)
     isPanningWithToolButton_ = false;
     draggedToolIndex = -2;
     skipFirstDragFrame_ = false;
+    lastCardDragRepaintMs_ = 0;
 }
 
 void MainComponent::HomeCanvas::CanvasContent::mouseMove(const juce::MouseEvent& e)
@@ -3093,6 +3179,8 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
     else if (toolName == "SENSOR HEALTH CHECK") initialVal = 1.0;
     else if (toolName == "STATSS") initialVal = 1.0;
     else if (toolName == "Exponent") initialVal = 1.0;
+    else if (toolName == "EEGNET") initialVal = 1.0;
+    else if (toolName == "KNOB") initialVal = 1.0;
 
     if (toolName == "NOTCH") {
         Recording::ToolInstance notchTool;
@@ -3330,6 +3418,18 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.kestrelWindows.removeObject(newWindow); });
             };
             mc.kestrelWindows.add(newWindow);
+        } else if (name == "EEGNET") {
+            auto* newWindow = new TemplateWindow(name, mc.recordings[recIdx].get());
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.templateWindows.removeObject(newWindow); });
+            };
+            mc.templateWindows.add(newWindow);
+        } else if (name == "KNOB") {
+            auto* newWindow = new KnobWindow();
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.knobWindows.removeObject(newWindow); });
+            };
+            mc.knobWindows.add(newWindow);
         }
     };
     openToolWindows(toolName);
@@ -7709,6 +7809,18 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { kestrelWindows.removeObject(newWindow); });
         };
         kestrelWindows.add(newWindow);
+    } else if (name == "EEGNET") {
+        auto* newWindow = new TemplateWindow(name, recordings[recIdx].get());
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { templateWindows.removeObject(newWindow); });
+        };
+        templateWindows.add(newWindow);
+    } else if (name == "KNOB") {
+        auto* newWindow = new KnobWindow();
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { knobWindows.removeObject(newWindow); });
+        };
+        knobWindows.add(newWindow);
     }
 }
 

@@ -1,21 +1,34 @@
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
+
+from ica_menu_params import effective_fastica_symmetric_rng_seed
 
 from .common import fastica_symmetric, pca_whitening
 
 
-def run_amica_like(xc_uv: np.ndarray, n_rank: int, n_models: int = 2, n_iter: int = 6):
+def run_amica_like(
+    xc_uv: np.ndarray,
+    n_rank: int,
+    meta: dict[str, Any] | None = None,
+    n_models: int = 2,
+    n_iter: int = 6,
+):
     """
     Python-only AMICA-like surrogate:
     mixture of ICA models with soft responsibilities (EM-style).
     """
+    m = meta or {}
     z, pca_comp, p_eig, whitening = pca_whitening(xc_uv, n_rank)
     k = min(n_rank, z.shape[0])
     models = []
+    base_rs = effective_fastica_symmetric_rng_seed(m)
     for mi in range(n_models):
         nonlin = "gauss" if mi % 2 == 0 else "tanh"
-        w, _ = fastica_symmetric(z, k, nonlinearity=nonlin, tol=1e-5, max_iter=500)
+        rs = None if base_rs is None else int(base_rs) + mi * 17
+        w, _ = fastica_symmetric(z, k, nonlinearity=nonlin, tol=1e-5, max_iter=500, rng_seed=rs)
         models.append(w)
 
     t = z.shape[1]
@@ -36,7 +49,8 @@ def run_amica_like(xc_uv: np.ndarray, n_rank: int, n_models: int = 2, n_iter: in
         for mi in range(n_models):
             rw = np.sqrt(np.maximum(resp[mi, :], 1e-9))[np.newaxis, :]
             z_w = z * rw
-            w, _ = fastica_symmetric(z_w, k, nonlinearity="tanh", tol=1e-5, max_iter=300)
+            rs_m = None if base_rs is None else int(base_rs) + mi * 17 + 101
+            w, _ = fastica_symmetric(z_w, k, nonlinearity="tanh", tol=1e-5, max_iter=300, rng_seed=rs_m)
             models[mi] = w
 
     # Compose final sources as responsibility-weighted mixture

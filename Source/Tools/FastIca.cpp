@@ -108,7 +108,34 @@ bool FastIca::runOnRecording (Recording& rec,
                               double icaTolerance,
                               int icaPatience,
                               bool icaNesterovMomentum,
-                              const juce::String& icaInitialization)
+                              const juce::String& icaInitialization,
+                              bool icaRandomSeedAuto,
+                              int icaRandomSeed,
+                              bool icaNRestartsAuto,
+                              int icaNRestarts,
+                              bool icaInitAmplitudeScaleAuto,
+                              double icaInitAmplitudeScale,
+                              bool icaStabilityPrecisionFloat32,
+                              const juce::String& icaStabilityDevice,
+                              const juce::String& icaStabilityWReg,
+                              bool icaStabilityCondMonitor,
+                              double icaStabilityCondThreshold,
+                              const juce::String& icaStabilityOrthogonalization,
+                              bool icaStabilitySymmetricDecorrelation,
+                              const juce::String& icaStabilitySignFlip,
+                              const juce::String& icaStabilitySort,
+                              int icaRejectionStrategyIndex,
+                              bool icaRejectionComponentsAuto,
+                              juce::String icaRejectionManualIndices,
+                              double icaRejectionSoftAlpha,
+                              double icaRejectionBandFmin,
+                              double icaRejectionBandFmax,
+                              int icaRejectionRerefIndex,
+                              int icaRejectionInterpIndex,
+                              bool icaRejectionWaveletOn,
+                              int icaRejectionWaveletLevel,
+                              bool icaRejectionBaselineOn,
+                              double icaRejectionPostHighpassHz)
 {
     if (optionalWarning != nullptr)
         optionalWarning->clear();
@@ -293,6 +320,73 @@ bool FastIca::runOnRecording (Recording& rec,
                 ini = "default";
             root->setProperty ("ica_initialization", ini);
         }
+        root->setProperty ("ica_random_seed_auto", icaRandomSeedAuto);
+        root->setProperty ("ica_random_seed", juce::jlimit (0, 2147483647, icaRandomSeed));
+        root->setProperty ("ica_n_restarts_auto", icaNRestartsAuto);
+        root->setProperty ("ica_n_restarts", juce::jlimit (1, 64, icaNRestarts));
+        root->setProperty ("ica_init_amplitude_scale_auto", icaInitAmplitudeScaleAuto);
+        root->setProperty ("ica_init_amplitude_scale", juce::jlimit (1.0e-12, 1.0e12, icaInitAmplitudeScale));
+        root->setProperty ("ica_stability_precision", icaStabilityPrecisionFloat32 ? juce::String ("float32") : juce::String ("float64"));
+        {
+            juce::String dev = icaStabilityDevice.trim().toLowerCase();
+            if (dev != "cuda" && dev != "mps" && dev != "cpu")
+                dev = "cpu";
+            root->setProperty ("ica_stability_device", dev);
+        }
+        {
+            juce::String wr = icaStabilityWReg.trim().toLowerCase();
+            if (wr != "tikhonov" && wr != "none")
+                wr = "none";
+            root->setProperty ("ica_stability_w_reg", wr);
+        }
+        root->setProperty ("ica_stability_cond_monitor", icaStabilityCondMonitor);
+        root->setProperty ("ica_stability_cond_threshold", juce::jlimit (1.0, 1.0e18, icaStabilityCondThreshold));
+        {
+            juce::String ortho = icaStabilityOrthogonalization.trim().toLowerCase();
+            if (ortho != "gram-schmidt" && ortho != "symmetric" && ortho != "qr" && ortho != "none")
+                ortho = "none";
+            root->setProperty ("ica_stability_orthogonalization", ortho);
+        }
+        root->setProperty ("ica_stability_symmetric_decorrelation", icaStabilitySymmetricDecorrelation);
+        {
+            juce::String sf = icaStabilitySignFlip.trim().toLowerCase();
+            if (sf != "none" && sf != "max_abs" && sf != "pos_kurtosis")
+                sf = "none";
+            root->setProperty ("ica_stability_sign_flip", sf);
+        }
+        {
+            juce::String st = icaStabilitySort.trim().toLowerCase();
+            if (st != "kurtosis" && st != "variance" && st != "neg_entropy" && st != "dom_frequency" && st != "user")
+                st = "user";
+            root->setProperty ("ica_stability_sort", st);
+        }
+        {
+            static const char* rejStrat[] = {
+                "subtract_wx", "zero_activation", "soft_threshold", "wavelet_shrink",
+                "selective_frequency", "robust_subtract"
+            };
+            const int rsi = juce::jlimit (0, 5, icaRejectionStrategyIndex);
+            root->setProperty ("ica_rejection_strategy", juce::String (rejStrat[(size_t) rsi]));
+        }
+        root->setProperty ("ica_rejection_components_auto", icaRejectionComponentsAuto);
+        root->setProperty ("ica_rejection_manual_indices", icaRejectionManualIndices);
+        root->setProperty ("ica_rejection_soft_alpha", juce::jlimit (0.0, 1.0, icaRejectionSoftAlpha));
+        root->setProperty ("ica_rejection_band_fmin", juce::jlimit (0.01, 1.0e6, icaRejectionBandFmin));
+        root->setProperty ("ica_rejection_band_fmax", juce::jlimit (0.01, 1.0e6, icaRejectionBandFmax));
+        {
+            const int rr = juce::jlimit (0, 2, icaRejectionRerefIndex);
+            const char* keys[] = { "none", "average", "rest" };
+            root->setProperty ("ica_rejection_rereference", juce::String (keys[(size_t) rr]));
+        }
+        {
+            const int ii = juce::jlimit (0, 2, icaRejectionInterpIndex);
+            const char* keys[] = { "spherical_spline", "laplacian", "nearest" };
+            root->setProperty ("ica_rejection_interpolation", juce::String (keys[(size_t) ii]));
+        }
+        root->setProperty ("ica_rejection_wavelet_on", icaRejectionWaveletOn);
+        root->setProperty ("ica_rejection_wavelet_level", juce::jlimit (1, 16, icaRejectionWaveletLevel));
+        root->setProperty ("ica_rejection_baseline_on", icaRejectionBaselineOn);
+        root->setProperty ("ica_rejection_post_highpass_hz", juce::jlimit (0.0, 1.0e6, icaRejectionPostHighpassHz));
         juce::Array<juce::var> chNames;
         for (int ii = 0; ii < Cica; ++ii)
             chNames.add (rec.channels[(size_t) icaSensorIdx[(size_t) ii]].name);

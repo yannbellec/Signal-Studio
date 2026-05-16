@@ -175,6 +175,8 @@ target_sources(SignalStudio PRIVATE
     Source/Tools/StatssWindow.cpp
     Source/Tools/TemplateWindow.h
     Source/Tools/TemplateWindow.cpp
+    Source/Tools/KnobWindow.h
+    Source/Tools/KnobWindow.cpp
     Source/Tools/TestWindow.h
     Source/Tools/TestWindow.cpp
     Source/Tools/KestrelWindow.h
@@ -330,6 +332,40 @@ if(APPLE)
                     "$<TARGET_FILE_DIR:SignalStudio>/../Resources/signalstudio_python_executable.txt"
             COMMENT "Deploy signalstudio_python_executable.txt (venv scripts: ICA, XDF, CSV, EEGLAB)")
     endif()
+endif()
+
+# JSAudioKnobs (outil KNOB) : copie locale dans le bundle — aucun appel réseau à l'exécution
+if(APPLE)
+    add_custom_command(TARGET SignalStudio POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:SignalStudio>/../Resources/JSAudioKnobs"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/Resources/JSAudioKnobs"
+                "$<TARGET_FILE_DIR:SignalStudio>/../Resources/JSAudioKnobs"
+        COMMENT "Deploy JSAudioKnobs (local KNOB gallery)")
+else()
+    add_custom_command(TARGET SignalStudio POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:SignalStudio>/Resources/JSAudioKnobs"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/Resources/JSAudioKnobs"
+                "$<TARGET_FILE_DIR:SignalStudio>/Resources/JSAudioKnobs"
+        COMMENT "Deploy JSAudioKnobs (local KNOB gallery)")
+endif()
+
+# EEGNET : interface Web « Micro Drive » (Resources/EEGNet)
+if(APPLE)
+    add_custom_command(TARGET SignalStudio POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:SignalStudio>/../Resources/EEGNet"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/Resources/EEGNet"
+                "$<TARGET_FILE_DIR:SignalStudio>/../Resources/EEGNet"
+        COMMENT "Deploy EEGNet (Micro Drive UI)")
+else()
+    add_custom_command(TARGET SignalStudio POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:SignalStudio>/Resources/EEGNet"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/Resources/EEGNet"
+                "$<TARGET_FILE_DIR:SignalStudio>/Resources/EEGNet"
+        COMMENT "Deploy EEGNet (Micro Drive UI)")
 endif()
 
 # SECURITE : On dit au compilateur de regarder dans le dossier Source

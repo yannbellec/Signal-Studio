@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>EEGNET — Micro Drive & Neural Decoder</title>
+<style>
+  /* ——— Thème sombre (Micro Drive) ——— */
+  body.theme-dark {
+    --page-bg: #2c2c2c;
+    --plug-shell: #1d1d1d;
+    --header-bg: #141414;
+    --accent: #ff4734;
+    --accent-bright: #ff5a48;
+    --accent-glow: rgba(255,71,52,0.55);
+    --text-display: #c2645c;
+    --text-display-strong: #d76358;
+    --io-bg: #181818;
+    --display-stripe: rgba(255,90,72,0.055);
+    --display-radial: radial-gradient(ellipse at 50% 40%, #3d1212 0%, #1a0606 70%, #110404 100%);
+    --xy-cross: rgba(255,90,72,0.12);
+    --path-stroke: #ff5a48;
+    --path-fill: #1a0606;
+    --watermark: rgba(220,80,60,0.22);
+    --dropdown-bg: #1a0606;
+    --dropdown-border: #4a1814;
+    --dropdown-text: #b08581;
+    --dropdown-arrow: #c0807a;
+    --knob-track: #2a2a2a;
+    --knob-face: #161616;
+    --knob-rim: #0a0a0a;
+    --knob-needle: #aaa;
+    --knobs-bg: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1.2px) 0 0 / 3px 3px,
+      linear-gradient(to bottom, #232323, #1c1c1c);
+    --mode-row-bg: linear-gradient(to bottom, #1c1c1c, #1a1a1a);
+    --icon-muted: #c44438;
+    --meter-fill: linear-gradient(to right, #b96b1a, #ff4030 80%, #ff7050);
+    --chrome-bg: #1a1a1a;
+    --chrome-border: #0a0a0a;
+    --chrome-text: #9a9a9a;
+    --chrome-select-bg: #252525;
+    --chrome-select-fg: #ccc;
+    --float-bg: #3a3a3a;
+    --preset-fg: #888;
+    --gear-fg: #777;
+    --klabel: #b0b0b0;
+    --ringmod-fg: #cfcfcf;
+    --io-label: #888;
+    --meter-bg: #2a2a2a;
+    --tiny-dot: var(--accent);
+  }
+
+  /* ——— Thème blanc / gris (ex-« Micro SH », variante couleur) ——— */
+  body.theme-white {
+    --page-bg: #d4d4d4;
+    --plug-shell: #e6e6e6;
+    --header-bg: #dedede;
+    --accent: #b6b6b6;
+    --accent-bright: #9a9a9a;
+    --accent-glow: rgba(200,200,200,0.45);
+    --text-display: #7a7a7a;
+    --text-display-strong: #5c5c5c;
+    --io-bg: #cfcfcf;
+    --display-stripe: rgba(255,255,255,0.35);
+    --display-radial: radial-gradient(ellipse at 50% 40%, #f0f0f0 0%, #d8d8d8 70%, #c8c8c8 100%);
+    --xy-cross: rgba(0,0,0,0.08);
+    --path-stroke: #707070;
+    --path-fill: #e8e8e8;
+    --watermark: rgba(0,0,0,0.12);
+    --dropdown-bg: #f2f2f2;
+    --dropdown-border: #bdbdbd;
+    --dropdown-text: #555;
+    --dropdown-arrow: #888;
+    --knob-track: #b0b0b0;
+    --knob-face: #dcdcdc;
+    --knob-rim: #a8a8a8;
+    --knob-needle: #555;
+    --knobs-bg: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 1.2px) 0 0 / 3px 3px,
+      linear-gradient(to bottom, #e4e4e4, #dadada);
+    --mode-row-bg: linear-gradient(to bottom, #dadada, #d2d2d2);
+    --icon-muted: #777;
+    --meter-fill: linear-gradient(to right, #888, #aaa 80%, #c0c0c0);
+    --chrome-bg: #ececec;
+    --chrome-border: #c0c0c0;
+    --chrome-text: #555;
+    --chrome-select-bg: #fff;
+    --chrome-select-fg: #333;
+    --float-bg: #c8c8c8;
+    --preset-fg: #666;
+    --gear-fg: #666;
+    --klabel: #555;
+    --ringmod-fg: #444;
+    --io-label: #666;
+    --meter-bg: #b8b8b8;
+    --tiny-dot: #888;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100vh; }
+
+  body {
+    background: var(--page-bg);
+    font-family: 'Helvetica Neue', 'Arial', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 16px;
+    color: #ddd;
+    transition: background 0.25s ease;
+  }
+
+  body.theme-white { color: #333; }
+
+  .stage {
+    position: relative;
+    width: 720px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ——— Barre fine View / Theme ——— */
+  .top-chrome {
+    width: 540px;
+    max-width: 100%;
+    min-height: 26px;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 12px;
+    padding: 4px 12px;
+    background: var(--chrome-bg);
+    border: 1px solid var(--chrome-border);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.35px;
+    color: var(--chrome-text);
+    user-select: none;
+  }
+  .top-chrome .view {
+    margin-right: auto;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-size: 10px;
+    opacity: 0.85;
+  }
+  .theme-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .theme-row label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.75;
+  }
+  .screen-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .screen-row label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.75;
+  }
+  .screen-select {
+    appearance: none;
+    background: var(--chrome-select-bg);
+    color: var(--chrome-select-fg);
+    border: 1px solid var(--chrome-border);
+    border-radius: 3px;
+    padding: 3px 22px 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    min-width: 140px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M3 4.5L6 8l3-3.5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+  }
+  body.theme-white .screen-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M3 4.5L6 8l3-3.5z'/%3E%3C/svg%3E");
+  }
+
+  .ee-outer {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #screenNeural {
+    display: none;
+    width: 100%;
+    align-self: stretch;
+    padding: 0 4px 16px;
+  }
+  #screenNeural iframe {
+    width: 100%;
+    min-height: 860px;
+    border: 0;
+    border-radius: 14px;
+    background: #08080a;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+  body.layout-neural .stage { display: none !important; }
+  body.layout-neural #screenNeural { display: block !important; }
+  body.layout-neural {
+    align-items: flex-start;
+    padding-top: 20px;
+  }
+  .theme-select {
+    appearance: none;
+    background: var(--chrome-select-bg);
+    color: var(--chrome-select-fg);
+    border: 1px solid var(--chrome-border);
+    border-radius: 3px;
+    padding: 3px 22px 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M3 4.5L6 8l3-3.5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+  }
+  body.theme-white .theme-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M3 4.5L6 8l3-3.5z'/%3E%3C/svg%3E");
+  }
+
+  .plugin-wrap {
+    position: relative;
+    width: 540px;
+    max-width: 100%;
+  }
+
+  .plugin {
+    width: 540px;
+    max-width: 100%;
+    background: var(--plug-shell);
+    border-radius: 0 0 14px 14px;
+    overflow: hidden;
+    box-shadow:
+      0 24px 48px rgba(0,0,0,0.45),
+      0 6px 12px rgba(0,0,0,0.35),
+      inset 0 0 0 1px rgba(255,255,255,0.02);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+  body.theme-white .plugin {
+    box-shadow:
+      0 16px 32px rgba(0,0,0,0.12),
+      inset 0 0 0 1px rgba(255,255,255,0.6);
+  }
+
+  .header {
+    height: 48px;
+    background: var(--header-bg);
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px;
+    border-bottom: 1px solid #050505;
+    transition: background 0.25s ease;
+  }
+  body.theme-white .header {
+    border-bottom-color: #b8b8b8;
+  }
+
+  .power-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent-glow);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+  body.theme-white .power-dot {
+    background: #d2d2d2;
+    box-shadow: 0 0 5px rgba(220,220,220,0.5);
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 0.95;
+    color: var(--accent);
+    font-family: 'Arial Black', 'Helvetica Neue', sans-serif;
+    font-weight: 900;
+    user-select: none;
+    transition: color 0.25s ease;
+  }
+  .logo .lo-1 { font-size: 9.5px; letter-spacing: 1.2px; }
+  .logo .lo-2 { font-size: 14.5px; letter-spacing: 0.5px; margin-top: 1px; }
+
+  .preset {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    color: var(--preset-fg);
+    font-size: 13px;
+    letter-spacing: 0.4px;
+  }
+  .chev { color: #555; font-size: 12px; cursor: pointer; user-select: none; }
+  body.theme-white .chev { color: #888; }
+
+  .gear {
+    color: var(--gear-fg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+
+  .display {
+    position: relative;
+    height: 360px;
+    display: grid;
+    grid-template-columns: 70px 1fr 70px;
+    background:
+      repeating-linear-gradient(128deg, transparent 0, transparent 16px, var(--display-stripe) 16px, var(--display-stripe) 17px),
+      var(--display-radial);
+    transition: background 0.25s ease;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 22px 0 36px;
+    background: rgba(0,0,0,0.12);
+    position: relative;
+    z-index: 3;
+  }
+  body.theme-white .side {
+    background: rgba(255,255,255,0.25);
+  }
+
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--text-display);
+    font-size: 11px;
+    letter-spacing: 0.2px;
+  }
+  .ctrl .lbl { font-size: 11px; color: var(--text-display-strong); }
+  .ctrl .ico {
+    color: var(--text-display-strong);
+    margin: 2px 0;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ctrl .val {
+    font-size: 11px;
+    color: var(--text-display-strong);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .ctrl .val .tri { font-size: 7px; opacity: 0.8; }
+
+  .xy { position: relative; overflow: hidden; }
+  .xy svg.path-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .xy .path-line {
+    fill: none;
+    stroke: var(--path-stroke);
+  }
+  .xy circle.node {
+    fill: var(--path-fill);
+    stroke: var(--path-stroke);
+  }
+
+  .xy::before, .xy::after {
+    content: "";
+    position: absolute;
+    background: var(--xy-cross);
+  }
+  .xy::before {
+    left: 0; right: 0;
+    top: 50%;
+    height: 1px;
+  }
+  .xy::after {
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 1px;
+  }
+
+  .watermark {
+    position: absolute;
+    bottom: 22px;
+    left: 0; right: 0;
+    text-align: center;
+    color: var(--watermark);
+    font-family: 'Arial Black', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 4px;
+    pointer-events: none;
+    z-index: 2;
+    transition: color 0.25s ease;
+  }
+  .watermark small {
+    display: block;
+    font-size: 6px;
+    letter-spacing: 2.5px;
+    margin-top: 2px;
+    font-weight: 700;
+  }
+
+  .dropdown {
+    position: absolute;
+    top: 122px;
+    left: 78px;
+    background: var(--dropdown-bg);
+    border: 1px solid var(--dropdown-border);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    min-width: 96px;
+    border-radius: 2px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .dropdown::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 8px;
+    border: 7px solid transparent;
+    border-right-color: var(--dropdown-arrow);
+    border-left: 0;
+  }
+  .dd-item {
+    padding: 6px 28px 6px 14px;
+    font-size: 12px;
+    color: var(--dropdown-text);
+    cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+  .dd-item.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  body.theme-white .dd-item.active {
+    background: #888;
+    color: #fff;
+  }
+  .dd-item + .dd-item { border-top: 1px solid rgba(255,255,255,0.06); }
+
+  .knobs {
+    background: var(--knobs-bg);
+    padding: 26px 28px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 20px;
+    row-gap: 6px;
+    transition: background 0.25s ease;
+  }
+
+  .knob-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .knob {
+    width: 72px;
+    height: 72px;
+    position: relative;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .knob svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .knob-track { stroke: var(--knob-track); }
+  .knob-face { fill: var(--knob-face); stroke: var(--knob-rim); }
+  .knob-needle-line { stroke: var(--knob-needle); }
+
+  .klabel {
+    font-size: 10.5px;
+    color: var(--klabel);
+    letter-spacing: 2.2px;
+    font-weight: 600;
+  }
+  .knob-value {
+    font-size: 9px;
+    color: var(--text-display-strong);
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+    min-height: 12px;
+  }
+
+  .mode-row {
+    padding: 4px 28px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 20px;
+    align-items: center;
+    background: var(--mode-row-bg);
+    transition: background 0.25s ease;
+  }
+  .mode-row .icon-group { justify-self: start; }
+  .mode-row .ringmod { justify-self: end; grid-column: 3; }
+
+  .icon-group {
+    display: flex;
+    background: #141414;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4);
+  }
+  body.theme-white .icon-group {
+    background: #d0d0d0;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
+  }
+  .icon-btn {
+    width: 36px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--icon-muted);
+    cursor: pointer;
+  }
+  .icon-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  body.theme-white .icon-btn.active {
+    background: #888;
+    color: #fff;
+  }
+
+  .ringmod {
+    background: #141414;
+    border-radius: 4px;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ringmod-fg);
+    font-size: 10.5px;
+    letter-spacing: 1.6px;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4);
+  }
+  body.theme-white .ringmod {
+    background: #d0d0d0;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
+  }
+  .ringmod-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 4px var(--accent-glow);
+  }
+
+  .io {
+    background: var(--io-bg);
+    padding: 9px 18px;
+    display: grid;
+    grid-template-columns: 1fr 30px 1fr;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid #0a0a0a;
+    transition: background 0.25s ease;
+  }
+  body.theme-white .io {
+    border-top-color: #b0b0b0;
+  }
+  .io-side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .io-side.right { justify-content: flex-end; }
+  .io-label {
+    font-size: 9px;
+    color: var(--io-label);
+    letter-spacing: 2.4px;
+    font-weight: 700;
+  }
+  .meter {
+    height: 3px;
+    width: 130px;
+    background: var(--meter-bg);
+    position: relative;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: var(--meter-fill);
+    width: 65%;
+    transition: width 0.08s linear;
+  }
+  .meter-tick {
+    position: absolute;
+    top: -2px; bottom: -2px;
+    width: 1px;
+    background: rgba(255,255,255,0.35);
+  }
+  body.theme-white .meter-tick {
+    background: rgba(0,0,0,0.25);
+  }
+
+  .tiny-knob {
+    width: 22px; height: 22px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, var(--knob-face), var(--knob-rim) 70%),
+      var(--knob-face);
+    position: relative;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .tiny-knob .tk-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    margin-top: -1.5px;
+    border-radius: 50%;
+    background: var(--tiny-dot);
+    transform: rotate(var(--tiny-rot, 0deg)) translateY(-8px);
+    transform-origin: 50% 50%;
+    pointer-events: none;
+  }
+
+  .floats {
+    position: absolute;
+    right: -6px;
+    bottom: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    z-index: 10;
+  }
+  .float-btn {
+    width: 52px; height: 52px;
+    background: var(--float-bg);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gear-fg);
+    box-shadow:
+      0 6px 14px rgba(0,0,0,0.35),
+      inset 0 0 0 1px rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: background 0.25s ease;
+  }
+
+  .icon-svg { width: 14px; height: 14px; display: block; }
+  .icon-svg.lg { width: 18px; height: 18px; }
+</style>
+</head>
+<body class="theme-dark">
+
+<div class="ee-outer">
+<div class="stage">
+  <div class="top-chrome">
+    <span class="view">View</span>
+    <div class="theme-row">
+      <label for="themeSelect">Theme</label>
+      <select id="themeSelect" class="theme-select" aria-label="Theme">
+        <option value="dark" selected>Dark</option>
+        <option value="white">White</option>
+      </select>
+    </div>
+    <div class="screen-row">
+      <label for="screenSelect">Écran</label>
+      <select id="screenSelect" class="screen-select" aria-label="Écran">
+        <option value="micro" selected>Micro Drive</option>
+        <option value="neural">Neural Decoder</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="plugin-wrap">
+    <div class="plugin" id="microDrive">
+
+    <div class="header">
+      <span class="power-dot"></span>
+      <span class="logo">
+        <span class="lo-1">MICRO</span>
+        <span class="lo-2">DRIVE</span>
+      </span>
+      <div class="preset">
+        <span class="chev">&lt;</span>
+        <span>Preset Name</span>
+        <span class="chev">&gt;</span>
+      </div>
+      <span class="gear">
+        <svg class="icon-svg lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="display">
+      <div class="side">
+        <div class="ctrl">
+          <span class="lbl">mod</span>
+          <span class="ico">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M12 2v8"/>
+              <path d="M5.6 6.6a8 8 0 1 0 12.8 0"/>
+            </svg>
+          </span>
+          <span class="val">on</span>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">playb.</span>
+          <span class="ico">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M21 12a9 9 0 1 1-3-6.7"/>
+              <path d="M21 4v5h-5"/>
+            </svg>
+          </span>
+          <span class="val">fwd</span>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">blend</span>
+          <span class="ico" style="font-weight:700; font-size:13px;">X</span>
+          <span class="val">30%</span>
+        </div>
+      </div>
+
+      <div class="xy">
+        <svg class="path-layer" viewBox="0 0 400 360" preserveAspectRatio="none">
+          <polyline class="path-line"
+            points="138,118 232,102 290,178"
+            fill="none"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+          <line class="path-line" x1="290" y1="178" x2="220" y2="320"
+            stroke-width="1.6"
+            stroke-dasharray="4 5"
+            stroke-linecap="round"/>
+          <circle class="node" cx="138" cy="118" r="5.5" stroke-width="1.6"/>
+          <circle class="node" cx="232" cy="102" r="5.5" stroke-width="1.6"/>
+          <circle class="node" cx="290" cy="178" r="5.5" stroke-width="1.6"/>
+          <circle class="node" cx="220" cy="320" r="5.5" stroke-width="1.6"/>
+        </svg>
+
+        <div class="dropdown">
+          <div class="dd-item active">forward</div>
+          <div class="dd-item">backward</div>
+          <div class="dd-item">bounce</div>
+        </div>
+
+        <div class="watermark">
+          HEAVYOCITY
+          <small>RAW INSPIRATION</small>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="ctrl">
+          <span class="lbl">speed</span>
+          <span class="ico">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/>
+              <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="val">16th <span class="tri">▾</span></span>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">mode</span>
+          <span class="ico">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M4 16c3 0 3-8 6-8s3 8 6 8 3-4 4-4"/>
+              <circle cx="4" cy="16" r="1.5" fill="currentColor" stroke="none"/>
+              <circle cx="20" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="val">path</span>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">tone</span>
+          <span class="ico" style="font-weight:700; font-size:13px;">Y</span>
+          <span class="val" id="toneReadout">70%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="knobs">
+      <div class="knob-cell">
+        <div class="knob" data-knob="movement" data-value="0.42" title="Drag vertical pour ajuster">
+          <svg viewBox="0 0 100 100">
+            <circle class="knob-track" cx="50" cy="50" r="40" fill="none" stroke-width="3"/>
+            <circle class="knob-face" cx="50" cy="50" r="32" stroke-width="1"/>
+            <g class="knob-needle" transform="rotate(0 50 50)">
+              <line class="knob-needle-line" x1="50" y1="22" x2="50" y2="34" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="klabel">MOVEMENT</div>
+        <div class="knob-value" data-readout="movement">42%</div>
+      </div>
+      <div class="knob-cell">
+        <div class="knob" data-knob="tone" data-value="0.55" title="Drag vertical pour ajuster">
+          <svg viewBox="0 0 100 100">
+            <circle class="knob-track" cx="50" cy="50" r="40" fill="none" stroke-width="3"/>
+            <circle class="knob-face" cx="50" cy="50" r="32" stroke-width="1"/>
+            <g class="knob-needle" transform="rotate(0 50 50)">
+              <line class="knob-needle-line" x1="50" y1="22" x2="50" y2="34" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="klabel">TONE</div>
+        <div class="knob-value" data-readout="tone">55%</div>
+      </div>
+      <div class="knob-cell">
+        <div class="knob" data-knob="feedback" data-value="0.38" title="Drag vertical pour ajuster">
+          <svg viewBox="0 0 100 100">
+            <circle class="knob-track" cx="50" cy="50" r="40" fill="none" stroke-width="3"/>
+            <circle class="knob-face" cx="50" cy="50" r="32" stroke-width="1"/>
+            <g class="knob-needle" transform="rotate(0 50 50)">
+              <line class="knob-needle-line" x1="50" y1="22" x2="50" y2="34" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="klabel">FEEDBACK</div>
+        <div class="knob-value" data-readout="feedback">38%</div>
+      </div>
+    </div>
+
+    <div class="mode-row">
+      <div class="icon-group">
+        <div class="icon-btn" title="atom">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <ellipse cx="12" cy="12" rx="10" ry="4"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>
+            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="icon-btn active" title="bolt">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2 4 14h6l-1 8 10-13h-7z"/>
+          </svg>
+        </div>
+        <div class="icon-btn" title="star">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <line x1="12" y1="2" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <line x1="5" y1="5" x2="19" y2="19"/>
+            <line x1="19" y1="5" x2="5" y2="19"/>
+          </svg>
+        </div>
+      </div>
+      <div></div>
+      <div class="ringmod">
+        <span class="ringmod-dot"></span>
+        <span>RINGMOD</span>
+      </div>
+    </div>
+
+    <div class="io">
+      <div class="io-side">
+        <span class="io-label">INPUT</span>
+        <div class="meter" id="meterIn">
+          <div class="meter-fill" style="width:55%"></div>
+          <div class="meter-tick" style="left:80%"></div>
+        </div>
+      </div>
+      <div class="tiny-knob" id="tinyKnob" data-value="0.5" title="Drag vertical">
+        <span class="tk-mark"></span>
+      </div>
+      <div class="io-side right">
+        <div class="meter" id="meterOut">
+          <div class="meter-fill" style="width:60%"></div>
+          <div class="meter-tick" style="left:82%"></div>
+        </div>
+        <span class="io-label">OUTPUT</span>
+      </div>
+    </div>
+
+    </div>
+
+    <div class="floats">
+      <div class="float-btn">
+        <svg class="icon-svg lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="14 4 20 4 20 10"/>
+          <polyline points="10 20 4 20 4 14"/>
+          <line x1="20" y1="4" x2="14" y2="10"/>
+          <line x1="4" y1="20" x2="10" y2="14"/>
+        </svg>
+      </div>
+      <div class="float-btn">
+        <svg class="icon-svg lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+          <path d="M18 3 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 z" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screenNeural">
+  <iframe id="neuralDecoderFrame" title="EEGNET Neural Decoder" data-src="eegnet_neural_panel.html"></iframe>
+</div>
+</div>
+
+<script>
+(function () {
+  const themeSelect = document.getElementById('themeSelect');
+  const screenSelect = document.getElementById('screenSelect');
+  function syncBodyClass() {
+    const t = themeSelect ? themeSelect.value : 'dark';
+    const neural = screenSelect && screenSelect.value === 'neural';
+    document.body.className = 'theme-' + t + (neural ? ' layout-neural' : '');
+  }
+  if (themeSelect) themeSelect.addEventListener('change', syncBodyClass);
+  if (screenSelect) {
+    screenSelect.addEventListener('change', () => {
+      syncBodyClass();
+      const f = document.getElementById('neuralDecoderFrame');
+      if (f && screenSelect.value === 'neural' && !f.getAttribute('src')) {
+        const base = f.getAttribute('data-src') || 'eegnet_neural_panel.html';
+        f.src = base + '?t=' + Date.now();
+      }
+    });
+  }
+  syncBodyClass();
+
+  function setKnobRotation(knobEl, v) {
+    const clamped = Math.max(0, Math.min(1, v));
+    knobEl.dataset.value = String(clamped);
+    const deg = -135 + clamped * 270;
+    const needle = knobEl.querySelector('.knob-needle');
+    if (needle) needle.setAttribute('transform', 'rotate(' + deg + ' 50 50)');
+    const id = knobEl.dataset.knob;
+    const pct = Math.round(clamped * 100);
+    const ro = document.querySelector('[data-readout=\"' + id + '\"]');
+    if (ro) ro.textContent = pct + '%';
+    if (id === 'tone') {
+      const tr = document.getElementById('toneReadout');
+      if (tr) tr.textContent = pct + '%';
+    }
+  }
+
+  /** Un seul drag actif (gros boutons + mini I/O). */
+  let drag = null;
+
+  function onPointerMove(clientY) {
+    if (!drag) return;
+    if (drag.type === 'knob') {
+      const dy = drag.y0 - clientY;
+      drag.y0 = clientY;
+      drag.v = Math.max(0, Math.min(1, drag.v + dy * 0.0045));
+      setKnobRotation(drag.el, drag.v);
+    } else if (drag.type === 'tiny') {
+      const dy = drag.y0 - clientY;
+      drag.y0 = clientY;
+      drag.v = Math.max(0, Math.min(1, drag.v + dy * 0.006));
+      drag.el.dataset.value = String(drag.v);
+      drag.el.style.setProperty('--tiny-rot', (-135 + drag.v * 270) + 'deg');
+    }
+  }
+
+  function endDrag() {
+    drag = null;
+  }
+
+  window.addEventListener('mousemove', e => onPointerMove(e.clientY));
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchmove', e => {
+    if (e.touches.length) onPointerMove(e.touches[0].clientY);
+  }, { passive: false });
+  window.addEventListener('touchend', endDrag);
+
+  function bindVerticalKnob(knobEl) {
+    knobEl.addEventListener('mousedown', e => {
+      e.preventDefault();
+      drag = {
+        type: 'knob',
+        el: knobEl,
+        v: parseFloat(knobEl.dataset.value || '0.5', 10),
+        y0: e.clientY
+      };
+    });
+    knobEl.addEventListener('touchstart', e => {
+      if (!e.touches.length) return;
+      e.preventDefault();
+      drag = {
+        type: 'knob',
+        el: knobEl,
+        v: parseFloat(knobEl.dataset.value || '0.5', 10),
+        y0: e.touches[0].clientY
+      };
+    }, { passive: false });
+
+    knobEl.addEventListener('wheel', e => {
+      e.preventDefault();
+      const v = parseFloat(knobEl.dataset.value || '0.5', 10);
+      setKnobRotation(knobEl, v + (e.deltaY < 0 ? 0.04 : -0.04));
+    }, { passive: false });
+
+    knobEl.addEventListener('dblclick', () => setKnobRotation(knobEl, 0.5));
+
+    setKnobRotation(knobEl, parseFloat(knobEl.dataset.value || '0.5', 10));
+  }
+
+  document.querySelectorAll('.knob').forEach(bindVerticalKnob);
+
+  const tiny = document.getElementById('tinyKnob');
+  if (tiny) {
+    function applyTiny(v) {
+      const clamped = Math.max(0, Math.min(1, v));
+      tiny.dataset.value = String(clamped);
+      tiny.style.setProperty('--tiny-rot', (-135 + clamped * 270) + 'deg');
+    }
+    tiny.addEventListener('mousedown', e => {
+      e.preventDefault();
+      drag = {
+        type: 'tiny',
+        el: tiny,
+        v: parseFloat(tiny.dataset.value || '0.5', 10),
+        y0: e.clientY
+      };
+    });
+    tiny.addEventListener('touchstart', e => {
+      if (!e.touches.length) return;
+      e.preventDefault();
+      drag = {
+        type: 'tiny',
+        el: tiny,
+        v: parseFloat(tiny.dataset.value || '0.5', 10),
+        y0: e.touches[0].clientY
+      };
+    }, { passive: false });
+    tiny.addEventListener('wheel', e => {
+      e.preventDefault();
+      const v = parseFloat(tiny.dataset.value || '0.5', 10);
+      applyTiny(v + (e.deltaY < 0 ? 0.05 : -0.05));
+    }, { passive: false });
+    tiny.addEventListener('dblclick', () => applyTiny(0.5));
+    applyTiny(0.5);
+  }
+
+  document.querySelectorAll('.dd-item').forEach(it => {
+    it.addEventListener('click', () => {
+      document.querySelectorAll('.dd-item').forEach(x => x.classList.remove('active'));
+      it.classList.add('active');
+      const lbl = document.querySelector('.side:first-of-type .ctrl:nth-child(2) .val');
+      const map = { forward: 'fwd', backward: 'bwd', bounce: 'bnc' };
+      const key = it.textContent.trim();
+      if (lbl && lbl.firstChild) lbl.firstChild.nodeValue = map[key] || key;
+    });
+  });
+
+  document.querySelectorAll('.ctrl').forEach(c => {
+    const lbl = c.querySelector('.lbl');
+    if (lbl && lbl.textContent === 'mod') {
+      c.addEventListener('click', () => {
+        const v = c.querySelector('.val');
+        if (v) v.textContent = v.textContent === 'on' ? 'off' : 'on';
+      });
+    }
+  });
+
+  document.querySelectorAll('.icon-group .icon-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      b.parentElement.querySelectorAll('.icon-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from dataclasses import asdict
 from typing import Any
 
 import numpy as np
+
+from ica_menu_params import effective_ica_n_restarts_int
 
 from .amica import run_amica_like
 from .common import IcaContract
@@ -12,16 +13,24 @@ from .group import run_group_ica_multi_recordings, run_group_ica_single_recordin
 from .source_sep import run_kica, run_rica, run_sica, run_slowica, run_tica
 
 
-def dispatch_research_backend(
-    algorithm_key: str,
+def _mean_abs_offdiag_corr(s_uv: np.ndarray) -> float:
+    """Score plus bas = sources plus « décorrélées » (point de vue interférences croisées)."""
+    k, t = int(s_uv.shape[0]), int(s_uv.shape[1])
+    if k < 2 or t < 4:
+        return 0.0
+    sn = s_uv / (np.std(s_uv, axis=1, keepdims=True) + 1e-12)
+    g = (sn @ sn.T) / float(t)
+    np.fill_diagonal(g, 0.0)
+    return float(np.mean(np.abs(g)))
+
+
+def _run_research_once(
+    key: str,
     xc_uv: np.ndarray,
     n_rank: int,
-    group_inputs: list[np.ndarray] | None = None,
-    meta: dict[str, Any] | None = None,
-) -> IcaContract:
-    key = algorithm_key.strip().lower().replace("_", "-")
-    m: dict[str, Any] = dict(meta) if meta else {}
-    m["ica_algorithm"] = key
+    group_inputs: list[np.ndarray] | None,
+    m: dict[str, Any],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, str, str, dict[str, Any]]:
     family = "source-sep"
     fit_mode = "single"
     diagnostics: dict[str, Any] = {}
@@ -50,7 +59,7 @@ def dispatch_research_backend(
         b_core, s_uv, pca_comp, p_eig, diagnostics = run_tcl(xc_uv, n_rank, m)
     elif key == "amica":
         family = "amica"
-        b_core, s_uv, pca_comp, p_eig, diagnostics = run_amica_like(xc_uv, n_rank)
+        b_core, s_uv, pca_comp, p_eig, diagnostics = run_amica_like(xc_uv, n_rank, m)
     elif key == "group-ica":
         family = "group"
         fit_mode = "group"
@@ -59,7 +68,40 @@ def dispatch_research_backend(
         else:
             b_core, s_uv, pca_comp, p_eig, diagnostics = run_group_ica_single_recording(xc_uv, n_rank, m)
     else:
-        raise RuntimeError(f"Research backend inconnu: {algorithm_key}")
+        raise RuntimeError(f"Research backend inconnu: {key}")
+
+    return b_core, s_uv, pca_comp, p_eig, family, fit_mode, diagnostics
+
+
+def dispatch_research_backend(
+    algorithm_key: str,
+    xc_uv: np.ndarray,
+    n_rank: int,
+    group_inputs: list[np.ndarray] | None = None,
+    meta: dict[str, Any] | None = None,
+) -> IcaContract:
+    key = algorithm_key.strip().lower().replace("_", "-")
+    m: dict[str, Any] = dict(meta) if meta else {}
+    m["ica_algorithm"] = key
+
+    n_r = int(effective_ica_n_restarts_int(m))
+    if n_r <= 1:
+        b_core, s_uv, pca_comp, p_eig, family, fit_mode, diagnostics = _run_research_once(
+            key, xc_uv, n_rank, group_inputs, m
+        )
+    else:
+        best_sc = float("inf")
+        best_pack: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, str, str, dict[str, Any]] | None = None
+        for r in range(n_r):
+            mm = dict(m)
+            mm["ica_multirun_trial_index"] = r
+            pack = _run_research_once(key, xc_uv, n_rank, group_inputs, mm)
+            sc = _mean_abs_offdiag_corr(pack[1])
+            if sc < best_sc:
+                best_sc = sc
+                best_pack = pack
+        assert best_pack is not None
+        b_core, s_uv, pca_comp, p_eig, family, fit_mode, diagnostics = best_pack
 
     return IcaContract(
         ok=True,
@@ -74,4 +116,3 @@ def dispatch_research_backend(
         b_core=b_core,
         s_uv=s_uv,
     )
-

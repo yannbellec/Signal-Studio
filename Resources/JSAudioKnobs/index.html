@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="format-detection" content="telephone=no,address=no,email=no,date=no"/>
+<title>KNOB — JSAudioKnobs (local)</title>
+<style>
+  html, body { margin:0; height:100%; background:#141416; color:#ddd; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  body {
+    padding:16px 18px 28px;
+    box-sizing:border-box;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1 { font-size:16px; font-weight:600; margin:0 0 6px; -webkit-user-select:none; user-select:none; }
+  .sub { font-size:11px; opacity:0.62; margin:0 0 16px; line-height:1.45; max-width:700px; -webkit-user-select:none; user-select:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); gap:22px 14px; align-items:start; }
+  .cell { text-align:center; }
+  .meta {
+    margin:0 0 6px;
+    pointer-events:none;
+    -webkit-user-select:none;
+    user-select:none;
+    text-decoration:none !important;
+  }
+  .idNum {
+    font-size:15px;
+    font-weight:700;
+    color:#e8c95c;
+    font-variant-numeric:tabular-nums;
+  }
+  .idSep { font-size:12px; opacity:0.45; margin:0 3px; color:#888; }
+  .idStr {
+    font-size:11px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+    color:#a8a8a8;
+    text-decoration:none !important;
+    -webkit-text-fill-color:#a8a8a8;
+  }
+  .type {
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:#8c8c8c;
+    margin:0 0 8px;
+    word-break:break-word;
+    pointer-events:none;
+    -webkit-user-select:none;
+    user-select:none;
+    text-decoration:none !important;
+  }
+  .knobHost {
+    position:relative;
+    min-height:58px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .knobHost .knob img {
+    max-width: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+</style>
+<link rel="stylesheet" href="magic-knob.css"/>
+<link rel="stylesheet" href="magic-selector.css"/>
+<script src="knobs.js"></script>
+</head>
+<body>
+<h1>JSAudioKnobs</h1>
+<p class="sub">Fichiers locaux. Cadrans ~48&nbsp;px à l’écran, sprites 128&nbsp;px (netteté Retina). Glisser verticalement pour la valeur. Identifiants&nbsp;: numéro · id DOM. Entrée 15&nbsp;: cadran CSS «&nbsp;Black Magic&nbsp;» (local). 16–17&nbsp;: menus radiaux (clair / sombre).</p>
+<div class="grid" id="grid"></div>
+<template id="magic-knob-svg-inline">
+  <svg class="magic-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="magic-turbulence" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+        <feTurbulence id="magic-fe-turb" type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="2" seed="50" result="turb">
+          <animate attributeName="baseFrequency" dur="48s" keyTimes="0;0.5;1" values="0.01 0.06;0.04 0.09;0.02 0.04" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="turb" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+</template>
+<script>
+(function () {
+  var types = ["LittlePhatty","Vintage","FStyle","SSLish","RedScale","Silver","Aqua","kjLED","Credence","Wedge","Hexagonal","Hippy","Bluesbreaker","Oscar"];
+  var grid = document.getElementById("grid");
+  var displayScale = 48 / 128;
+  types.forEach(function (t, i) {
+    var num = i + 1;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = t;
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    var knobDiv = document.createElement("div");
+    knobDiv.className = "knob";
+    knobDiv.id = id;
+    host.appendChild(knobDiv);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+  });
+  function knobChanged(id, val) {}
+  types.forEach(function (t, i) {
+    var num = i + 1;
+    var id = "knob_" + num;
+    try {
+      new Knob({
+        id: id,
+        type: t,
+        size: "xlarge",
+        displayScale: displayScale,
+        lowVal: 0,
+        highVal: 100,
+        value: Math.min(100, 12 + i * 6),
+        label: true,
+        lblTxtColor: "#b8b8b8",
+        sensitivity: 1
+      });
+    } catch (e) {
+      console.error("Knob init failed for " + t, e);
+    }
+  });
+  (function addMagicCssKnobCell() {
+    var num = types.length + 1;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "Black Magic (CSS)";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    var mk = document.createElement("section");
+    mk.id = "magic-knob-root";
+    mk.className = "magic-knob-root magic-knob-root--grid";
+    mk.style.setProperty("--value", "0");
+    mk.setAttribute("aria-label", "Cadran CSS");
+    var stage = document.createElement("div");
+    stage.className = "magic-stage";
+    var scale = document.createElement("div");
+    scale.className = "magic-scale";
+    var main = document.createElement("div");
+    main.className = "magic-main";
+    main.innerHTML =
+      '<div class="outer-glow"></div><div class="circle-line"></div><div class="inner">' +
+      '<span><div class="particles-wrapper">' +
+      '<div class="particle particle-1"></div><div class="particle particle-2"></div><div class="particle particle-3"></div>' +
+      "</div></span>" +
+      '<input type="range" min="0" max="100" value="0" aria-label="Valeur cadran CSS"/>' +
+      '<output data-value="0">0</output>' +
+      '<div class="halo-inner"></div><div class="halo-outer"></div></div>';
+    scale.appendChild(main);
+    stage.appendChild(scale);
+    mk.appendChild(stage);
+    var tpl = document.getElementById("magic-knob-svg-inline");
+    if (tpl && tpl.content) {
+      mk.appendChild(tpl.content.cloneNode(true));
+    }
+    host.appendChild(mk);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+  })();
+  (function addRadialMenuCells() {
+    var extra = [
+      { label: "Radial menu", dark: false, radioName: "ms_ring_a" },
+      { label: "Radial menu (dark)", dark: true, radioName: "ms_ring_b" }
+    ];
+    var base = types.length + 1;
+    extra.forEach(function (x, j) {
+      var num = base + j + 1;
+      var id = "knob_" + num;
+      var cell = document.createElement("div");
+      cell.className = "cell";
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var spanN = document.createElement("span");
+      spanN.className = "idNum";
+      spanN.textContent = String(num);
+      var sep = document.createElement("span");
+      sep.className = "idSep";
+      sep.textContent = " · ";
+      var spanId = document.createElement("span");
+      spanId.className = "idStr";
+      spanId.textContent = id;
+      meta.appendChild(spanN);
+      meta.appendChild(sep);
+      meta.appendChild(spanId);
+      var typeEl = document.createElement("div");
+      typeEl.className = "type";
+      typeEl.textContent = x.label;
+      var host = document.createElement("div");
+      host.className = "knobHost";
+      var ms = document.createElement("div");
+      ms.className = "ms-root" + (x.dark ? " ms-root--dark" : "");
+      var sel = document.createElement("div");
+      sel.className = "selector";
+      var knobEl = document.createElement("div");
+      knobEl.className = "knob";
+      knobEl.setAttribute("role", "button");
+      knobEl.setAttribute("tabindex", "0");
+      knobEl.setAttribute("aria-label", "Ouvrir le menu radial");
+      var ul = document.createElement("ul");
+      var labels = ["Back", "Home", "Search", "Star", "More", "Refresh"];
+      labels.forEach(function (lab, i) {
+        var li = document.createElement("li");
+        var span = document.createElement("span");
+        span.textContent = lab;
+        var inp = document.createElement("input");
+        inp.type = "radio";
+        inp.name = x.radioName;
+        inp.setAttribute("aria-label", lab);
+        if (i === 0) inp.checked = true;
+        li.appendChild(span);
+        li.appendChild(inp);
+        ul.appendChild(li);
+      });
+      sel.appendChild(knobEl);
+      sel.appendChild(ul);
+      ms.appendChild(sel);
+      host.appendChild(ms);
+      cell.appendChild(meta);
+      cell.appendChild(typeEl);
+      cell.appendChild(host);
+      grid.appendChild(cell);
+    });
+  })();
+})();
+</script>
+
+<script src="magic-knob.js"></script>
+<script src="magic-selector.js"></script>
+</body>
+</html>

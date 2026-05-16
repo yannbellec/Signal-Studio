@@ -13,6 +13,7 @@
 #include "Tools/SensorHealthCheckWindow.h"
 #include "Tools/StatssWindow.h"
 #include "Tools/TemplateWindow.h"
+#include "Tools/KnobWindow.h"
 #include "Tools/TestWindow.h"
 #include "Tools/KestrelWindow.h"
 #include "Tools/PreferencesWindow.h"
@@ -67,7 +68,8 @@ private:
         Filters,
         Visualizers,
         Analyzers,
-        Cleaning
+        Cleaning,
+        UI
     };
     
     // Composant pour un outil dans la boîte à outils
@@ -113,6 +115,7 @@ private:
         ToolCategorySection visualizersSection { "VISUALIZERS", ToolCategory::Visualizers };
         ToolCategorySection analyzersSection { "ANALYZERS", ToolCategory::Analyzers };
         ToolCategorySection cleaningSection { "CLEANING", ToolCategory::Cleaning };
+        ToolCategorySection uiSection { "UI", ToolCategory::UI };
         
         ToolItem filterProTool { "FILTER PRO", ToolCategory::Filters };
         ToolItem notchTool { "NOTCH", ToolCategory::Filters };
@@ -128,6 +131,8 @@ private:
         ToolItem templateTool { "TEMPLATE", ToolCategory::Visualizers };
         ToolItem testTool { "Exponent", ToolCategory::Visualizers };
         ToolItem kestrelTool { "Kestrel", ToolCategory::Visualizers };
+        ToolItem eegnetTool { "EEGNET", ToolCategory::Visualizers };
+        ToolItem knobTool { "KNOB", ToolCategory::UI };
     };
 
     // Composant pour la bande de traitement (Drop Zone)
@@ -318,6 +323,8 @@ private:
             juce::Point<int> dragStartPos;
             juce::Point<int> dragStartMousePos;  // position souris au début du drag (pour suivi fluide)
             bool skipFirstDragFrame_ = false;   // évite la "téléportation" au premier mouvement
+            /** Limite les repaint pendant le drag carte (~60 Hz) pour éviter le lag avec beaucoup d’outils. */
+            juce::uint32 lastCardDragRepaintMs_ = 0;
             /** Mode "tracer un lien" : -2 = aucun, -1 = sortie Signal, >=0 = sortie outil i (en attente d'une entrée) */
             int pendingLinkOutputNode_ = -2;
             /** Vitesse du pan (lissée) pour inertie au relâchement. */
@@ -808,6 +815,7 @@ private:
     juce::OwnedArray<SensorHealthCheckWindow> sensorHealthCheckWindows;
     juce::OwnedArray<StatssWindow> statssWindows;
     juce::OwnedArray<TemplateWindow> templateWindows;
+    juce::OwnedArray<KnobWindow> knobWindows;
     juce::OwnedArray<TestWindow> testWindows;
     juce::OwnedArray<KestrelWindow> kestrelWindows;
     juce::OwnedArray<ReRefWindow> reRefWindows;

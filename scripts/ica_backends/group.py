@@ -5,7 +5,12 @@ from typing import Any
 
 import numpy as np
 
-from ica_menu_params import effective_ica_n_workers, effective_logcosh_beta, effective_symmetric_nonlinearity
+from ica_menu_params import (
+    effective_fastica_symmetric_rng_seed,
+    effective_ica_n_workers,
+    effective_logcosh_beta,
+    effective_symmetric_nonlinearity,
+)
 
 from .common import fastica_symmetric, pca_whitening
 
@@ -57,7 +62,13 @@ def run_group_ica_single_recording(xc_uv: np.ndarray, n_rank: int, meta: dict[st
 
     y = np.concatenate([z[:min_p, :] for z in z_parts], axis=1)
     w_group, _ = fastica_symmetric(
-        y, min(min_p, n_rank), max_iter=700, tol=1e-5, nonlinearity=nl, logcosh_beta=lb
+        y,
+        min(min_p, n_rank),
+        max_iter=700,
+        tol=1e-5,
+        nonlinearity=nl,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(mm),
     )
 
     z_global, pca_comp, p_eig, whitening = pca_whitening(xc_uv, min_p)
@@ -115,7 +126,13 @@ def run_group_ica_multi_recordings(group_xc_uv: list[np.ndarray], n_rank: int, m
 
     y = np.concatenate([z[:min_p, :] for z in z_parts], axis=1)
     w_group, _ = fastica_symmetric(
-        y, min(min_p, n_rank), max_iter=700, tol=1e-5, nonlinearity=nl, logcosh_beta=lb
+        y,
+        min(min_p, n_rank),
+        max_iter=700,
+        tol=1e-5,
+        nonlinearity=nl,
+        logcosh_beta=lb,
+        rng_seed=effective_fastica_symmetric_rng_seed(mm),
     )
 
     # Return components on first recording as primary output contract

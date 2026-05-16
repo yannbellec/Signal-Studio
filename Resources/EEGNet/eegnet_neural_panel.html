@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EEGNET — Neural Decoder</title>
+<style>
+:root {
+  --bg-0: #0a0a0c;
+  --bg-1: #131316;
+  --bg-2: #18181c;
+  --bg-3: #1f1f23;
+  --bg-rail: #16161a;
+  --bg-cell: #1c1c20;
+  --bg-viz: #180c0c;
+  --bg-viz-deep: #0d0606;
+  --line: #26262b;
+  --line-soft: #1f1f24;
+  --line-strong: #3a3a40;
+  --text-1: #f3f3f5;
+  --text-2: #a4a4ac;
+  --text-3: #6a6a72;
+  --text-4: #44444a;
+  --accent: #ff5234;
+  --accent-2: #ff7a4a;
+  --accent-glow: rgba(255,82,52,0.6);
+  --accent-soft: rgba(255,82,52,0.12);
+  --accent-line: rgba(255,82,52,0.25);
+  --cyan: #4ad9ff;
+  --teal: #3fb8a8;
+  --amber: #f2b339;
+  --purple: #a87cff;
+  --pink: #ff5a8a;
+  --green: #5dd672;
+  --hatch: rgba(255,82,52,0.06);
+  --shadow-deep: 0 30px 80px rgba(0,0,0,0.55), 0 8px 24px rgba(0,0,0,0.45);
+  --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.05);
+  --radius-lg: 18px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: inherit; }
+body {
+  background: radial-gradient(ellipse at 50% 0%, #1a1a1f 0%, #08080a 70%);
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--text-1);
+  padding: 24px 12px;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.plugin {
+  width: 100%;
+  max-width: 1280px;
+  background: linear-gradient(180deg, #1f1f23 0%, #141417 100%);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid rgba(255,255,255,0.08);
+  box-shadow: var(--shadow-deep), var(--shadow-inset);
+  overflow: hidden;
+  position: relative;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  padding: 12px 18px;
+  background: linear-gradient(180deg, #222226 0%, #1a1a1d 100%);
+  border-bottom: 0.5px solid var(--line);
+  gap: 16px;
+  height: 54px;
+}
+.led { width: 11px; height: 11px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow), inset 0 0 4px rgba(255,160,120,0.5); flex-shrink: 0; transition: opacity 0.2s ease, box-shadow 0.2s ease; }
+.led.idle { opacity: 0.38; box-shadow: 0 0 4px rgba(255,82,52,0.2), inset 0 0 3px rgba(255,160,120,0.25); }
+.brand { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.brand .b1 { font-size: 9px; font-weight: 700; letter-spacing: 3px; color: var(--accent); opacity: 0.8; }
+.brand .b2 { font-size: 16px; font-weight: 800; letter-spacing: 2.5px; color: var(--accent); margin-top: 2px; }
+.divider { width: 1px; height: 24px; background: var(--line); }
+.preset-block { display: flex; align-items: center; flex: 1; justify-content: center; gap: 18px; }
+.preset-arrow { background: none; border: 0; color: var(--text-3); cursor: pointer; font-size: 18px; padding: 0 6px; transition: color .15s; }
+.preset-arrow:hover { color: var(--text-1); }
+.preset-name { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.preset-name .pn-label { font-size: 9px; color: var(--text-3); letter-spacing: 1.5px; text-transform: uppercase; }
+.preset-name .pn-value { font-size: 14px; color: var(--text-1); letter-spacing: 0.5px; font-weight: 500; font-family: var(--font-mono); margin-top: 2px; }
+.top-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tool-btn {
+  background: var(--bg-cell); border: 0.5px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--text-2); font-size: 10px; letter-spacing: 1px; font-weight: 600; padding: 7px 11px; cursor: pointer;
+  transition: all .15s; font-family: var(--font-sans);
+}
+.tool-btn:hover { color: var(--text-1); border-color: var(--line-strong); }
+.tool-btn.active { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 0 10px var(--accent-glow); }
+.gear-btn { background: none; border: 0; color: var(--text-3); cursor: pointer; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.gear-btn:hover { color: var(--text-1); }
+
+.body { display: grid; grid-template-columns: minmax(200px, 248px) 1fr minmax(220px, 304px); min-height: 640px; }
+.rail-left {
+  background: var(--bg-rail); border-right: 0.5px solid var(--line); overflow-y: auto; max-height: 720px;
+}
+.rail-left::-webkit-scrollbar { width: 6px; }
+.rail-left::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+.section { border-bottom: 0.5px solid var(--line); }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+}
+.section-header .sh-title {
+  font-size: 10px; letter-spacing: 2px; font-weight: 700; color: var(--text-2); text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-header .sh-title::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity: 0.6; }
+.section-header .sh-chevron { color: var(--text-3); font-size: 11px; transition: transform .2s; }
+.section.collapsed .sh-chevron { transform: rotate(-90deg); }
+.section.collapsed .section-body { display: none; }
+.section-body { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.param-row { display: grid; grid-template-columns: 78px 1fr 56px; align-items: center; gap: 8px; padding: 5px 0; }
+.param-row .pl { font-size: 11px; color: var(--text-2); letter-spacing: 0.3px; }
+.param-row .pv { font-size: 11px; color: var(--accent); font-family: var(--font-mono); font-weight: 500; text-align: right; letter-spacing: -0.3px; }
+.slider {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--bg-2);
+  border-radius: 2px; outline: none; border: 0.5px solid var(--line);
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; cursor: pointer; box-shadow: 0 0 6px var(--accent-glow);
+}
+.param-toggle { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.tog { position: relative; width: 28px; height: 14px; background: var(--bg-2); border-radius: 7px; cursor: pointer; border: 0.5px solid var(--line); transition: all .15s; }
+.tog::after { content: ""; position: absolute; width: 10px; height: 10px; background: var(--text-3); border-radius: 50%; top: 1px; left: 1px; transition: all .15s; }
+.tog.on { background: var(--accent-soft); border-color: var(--accent-line); }
+.tog.on::after { background: var(--accent); left: 16px; box-shadow: 0 0 4px var(--accent-glow); }
+.param-select {
+  background: var(--bg-2); border: 0.5px solid var(--line); border-radius: 4px; color: var(--accent);
+  font-size: 10px; font-family: var(--font-mono); font-weight: 500; padding: 3px 6px; cursor: pointer; text-align: right; width: 100%; outline: none;
+}
+
+.center { display: flex; flex-direction: column; background: var(--bg-0); position: relative; min-width: 0; }
+.hero { height: 215px; position: relative; background: radial-gradient(ellipse at center, var(--bg-viz) 0%, var(--bg-viz-deep) 80%); overflow: hidden; border-bottom: 0.5px solid var(--line); }
+.hero::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(58deg, transparent 0, transparent 11px, var(--hatch) 11px, var(--hatch) 12px);
+  pointer-events: none; z-index: 0;
+}
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.hero-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 8px 14px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hero-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: var(--text-2); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.hero-label::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 6px var(--accent-glow)} 50%{opacity:0.4;box-shadow:0 0 0 var(--accent-glow)} }
+.hero-stats { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 10px; color: var(--text-2); flex-wrap: wrap; }
+.hero-stats span b { color: var(--accent); font-weight: 500; }
+.hero-bot { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 4px; }
+.hero-axis { font-family: var(--font-mono); font-size: 9px; color: var(--text-3); letter-spacing: 0.5px; }
+
+.tabs { display: flex; flex-wrap: wrap; background: var(--bg-1); border-bottom: 0.5px solid var(--line); min-height: 38px; padding: 0 4px; gap: 0; }
+.tab {
+  background: none; border: 0; color: var(--text-3); font-size: 10px; letter-spacing: 1.2px; font-weight: 600; text-transform: uppercase;
+  padding: 0 10px; cursor: pointer; position: relative; transition: color .15s; display: flex; align-items: center; gap: 6px; font-family: var(--font-sans);
+}
+.tab:hover { color: var(--text-2); }
+.tab.active { color: var(--accent); }
+.tab.active::after { content: ""; position: absolute; bottom: -1px; left: 10px; right: 10px; height: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+
+.panel-area { flex: 1; position: relative; background: radial-gradient(ellipse at center, var(--bg-viz) 0%, var(--bg-viz-deep) 75%); overflow: hidden; min-height: 280px; }
+.panel-area::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(58deg, transparent 0, transparent 11px, var(--hatch) 11px, var(--hatch) 12px);
+  pointer-events: none; z-index: 0;
+}
+.panel { position: absolute; inset: 0; z-index: 1; display: none; padding: 18px 22px; overflow: auto; }
+.panel.active { display: block; }
+.panel-title { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--text-2); text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.panel-title small { font-family: var(--font-mono); font-weight: 400; font-size: 10px; color: var(--text-3); letter-spacing: 0.5px; text-transform: none; }
+
+.topo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; padding: 6px 0; align-content: start; max-height: 360px; overflow-y: auto; }
+.topo-cell { background: rgba(255,82,52,0.04); border-radius: var(--radius-sm); padding: 6px 4px 4px; text-align: center; border: 0.5px solid var(--line); cursor: pointer; transition: all .15s; }
+.topo-cell:hover { border-color: var(--accent-line); background: rgba(255,82,52,0.08); }
+.topo-cell .tc-label { font-family: var(--font-mono); font-size: 8px; color: var(--text-3); margin-top: 2px; }
+.flow-container { height: calc(100% - 30px); display: flex; align-items: center; justify-content: center; padding: 10px 0; min-height: 200px; }
+.flow-container svg { width: 100%; height: 100%; max-height: 260px; }
+.latent-svg { width: 100%; height: calc(100% - 30px); min-height: 200px; }
+.confusion-wrap { display: flex; align-items: center; justify-content: center; height: calc(100% - 30px); gap: 20px; flex-wrap: wrap; }
+.confusion-grid { display: grid; gap: 3px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: var(--radius-md); border: 0.5px solid var(--line); }
+.confusion-cell { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 500; border-radius: 3px; cursor: pointer; transition: transform .15s; }
+.confusion-cell:hover { transform: scale(1.08); }
+.confusion-axis-label { font-size: 9px; color: var(--text-3); font-family: var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
+.curves-svg { width: 100%; height: calc(100% - 30px); min-height: 200px; }
+.curves-legend { position: absolute; top: 18px; right: 22px; display: flex; gap: 14px; font-family: var(--font-mono); font-size: 10px; z-index: 2; }
+.curves-legend .ll { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.curves-legend .ll::before { content: ""; width: 12px; height: 2px; border-radius: 1px; }
+.curves-legend .train::before { background: var(--accent); }
+.curves-legend .val::before { background: var(--cyan); }
+.head-wrap { display: flex; align-items: center; justify-content: center; height: calc(100% - 30px); min-height: 200px; }
+.head-wrap svg { max-height: 100%; max-width: 100%; }
+
+.rail-right {
+  background: var(--bg-rail); border-left: 0.5px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 720px;
+}
+.rail-right::-webkit-scrollbar { width: 6px; }
+.rail-right::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+.rr-section-title { font-size: 9px; letter-spacing: 2px; font-weight: 700; color: var(--text-2); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rr-section-title small { font-family: var(--font-mono); font-size: 9px; color: var(--text-3); letter-spacing: 0.5px; font-weight: 400; }
+.class-list { display: flex; flex-direction: column; gap: 8px; }
+.class-row { display: grid; grid-template-columns: 26px 1fr 38px; align-items: center; gap: 8px; }
+.class-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; }
+.class-name { font-size: 11px; color: var(--text-1); font-weight: 500; letter-spacing: 0.3px; }
+.class-bar-wrap { position: relative; height: 4px; background: var(--bg-2); border-radius: 2px; overflow: hidden; }
+.class-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; transition: width 0.3s cubic-bezier(0.4,0,0.2,1); }
+.class-prob { font-family: var(--font-mono); font-size: 10px; font-weight: 500; text-align: right; color: var(--text-2); letter-spacing: -0.3px; }
+.gauge-wrap { display: flex; align-items: center; justify-content: center; padding: 6px 0 4px; position: relative; }
+.gauge-wrap svg { width: 160px; height: 95px; }
+.gauge-value { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); text-align: center; }
+.gauge-value .gv-num { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--accent); letter-spacing: -1px; line-height: 1; }
+.gauge-value .gv-unit { font-family: var(--font-mono); font-size: 9px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat-cell { background: var(--bg-cell); border: 0.5px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; }
+.stat-cell .sl { font-size: 9px; letter-spacing: 1.2px; color: var(--text-3); text-transform: uppercase; font-weight: 600; }
+.stat-cell .sv { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--text-1); margin-top: 4px; letter-spacing: -0.5px; }
+.stat-cell .sv.acc { color: var(--accent); }
+.stat-cell .sv.loss { color: var(--cyan); }
+.mini-saliency { height: 56px; background: var(--bg-viz-deep); border-radius: var(--radius-sm); border: 0.5px solid var(--line); position: relative; overflow: hidden; }
+.mini-saliency canvas { width: 100%; height: 100%; display: block; }
+
+.knob-rack {
+  display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-start; padding: 22px 24px 16px;
+  background: linear-gradient(180deg, #19191c 0%, #1d1d20 100%); border-top: 0.5px solid var(--line); border-bottom: 0.5px solid var(--line); position: relative; gap: 12px;
+}
+.knob-rack::before, .knob-rack::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 48px;
+  background-image: repeating-linear-gradient(45deg, transparent 0, transparent 3px, rgba(255,255,255,0.018) 3px, rgba(255,255,255,0.018) 4px); pointer-events: none;
+}
+.knob-rack::before { left: 0; } .knob-rack::after { right: 0; }
+.ndknob { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; z-index: 1; }
+.ndknob-wrap { width: 88px; height: 88px; position: relative; display: flex; align-items: center; justify-content: center; }
+.ndknob-body {
+  width: 66px; height: 66px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #2a2a2e 0%, #08080a 80%);
+  position: relative; box-shadow: inset 0 2px 1px rgba(255,255,255,0.06), inset 0 -2px 2px rgba(0,0,0,0.6), 0 5px 12px rgba(0,0,0,0.55);
+  cursor: ns-resize; touch-action: none;
+}
+.ndknob-indicator { position: absolute; top: 7px; left: 50%; width: 2px; height: 12px; background: var(--text-1); border-radius: 1px; transform-origin: 1px 26px; }
+.ndknob-label { font-size: 9px; color: var(--text-2); letter-spacing: 1.8px; font-weight: 700; text-transform: uppercase; }
+.ndknob-value { font-family: var(--font-mono); font-size: 10px; color: var(--accent); font-weight: 500; letter-spacing: -0.3px; margin-top: -3px; }
+
+.bottom-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 22px; background: var(--bg-0); border-top: 0.5px solid var(--line); gap: 12px;
+}
+.bb-section { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bb-label { font-size: 9px; letter-spacing: 1.5px; color: var(--text-3); text-transform: uppercase; font-weight: 600; margin-right: 4px; }
+.opt-btn {
+  width: 38px; height: 28px; background: var(--bg-cell); border: 0.5px solid var(--line); border-radius: var(--radius-sm);
+  color: var(--text-2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+  font-family: var(--font-mono); transition: all .15s;
+}
+.opt-btn:hover:not(.on) { color: var(--text-1); border-color: var(--line-strong); }
+.opt-btn.on { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 0 10px var(--accent-glow); }
+.transport { display: flex; gap: 4px; align-items: center; background: var(--bg-1); padding: 3px; border-radius: var(--radius-sm); border: 0.5px solid var(--line); }
+.transport-btn { width: 28px; height: 24px; background: transparent; border: 0; color: var(--text-2); cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.transport-btn:hover { background: var(--bg-3); color: var(--text-1); }
+.transport-btn.rec.on { background: var(--accent); color: #fff; box-shadow: 0 0 8px var(--accent-glow); }
+.pill {
+  background: var(--bg-cell); border: 0.5px solid var(--line); border-radius: var(--radius-sm); padding: 7px 12px; color: var(--text-1); font-size: 10px; letter-spacing: 1.5px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-family: var(--font-sans); text-transform: uppercase;
+}
+.pill .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 5px var(--accent-glow); }
+.pill.off .pdot { background: var(--text-4); box-shadow: none; }
+.pill.off { color: var(--text-3); }
+
+.meters { display: flex; flex-wrap: wrap; align-items: center; padding: 10px 24px; gap: 14px; background: #050506; }
+.meters .mlab { font-size: 9px; letter-spacing: 2px; color: var(--text-3); font-weight: 700; }
+.nd-meter-bar { flex: 1; min-width: 80px; height: 6px; background: #0c0c0e; border-radius: 3px; position: relative; overflow: hidden; border: 0.5px solid var(--line-soft); }
+.nd-meter-fill { height: 100%; background: linear-gradient(90deg, #2a2a2e 0%, #4a4a50 50%, var(--accent) 90%); border-radius: 3px; transition: width 0.08s linear; }
+.nd-meter-master {
+  width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #26262a, #08080a 80%); position: relative; flex-shrink: 0;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 2px 5px rgba(0,0,0,0.5); cursor: ns-resize; touch-action: none;
+}
+.nd-meter-master .tk {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  top: 3.5px;
+  left: 50%;
+  margin-left: -1.5px;
+  box-shadow: 0 0 4px var(--accent-glow);
+  transform-origin: 50% 11px;
+}
+.meters-clock { font-family: var(--font-mono); font-size: 10px; color: var(--text-2); letter-spacing: 0.5px; background: var(--bg-1); padding: 4px 8px; border-radius: 4px; border: 0.5px solid var(--line); }
+.meters-clock b { color: var(--accent); font-weight: 500; }
+.freq-svg { position: absolute; inset: 34px 22px 18px; width: calc(100% - 44px); height: calc(100% - 52px); }
+</style>
+</head>
+<body>
+<div class="plugin">
+<div class="topbar">
+  <div class="led" id="ledStatus"></div>
+  <div class="brand"><span class="b1">NEURAL</span><span class="b2">EEGNET</span></div>
+  <div class="divider"></div>
+  <div class="preset-block">
+    <button type="button" class="preset-arrow" id="presetPrev">‹</button>
+    <div class="preset-name">
+      <span class="pn-label">PRESET</span>
+      <span class="pn-value" id="presetName">Mu/Beta Decoder · 4-class</span>
+    </div>
+    <button type="button" class="preset-arrow" id="presetNext">›</button>
+  </div>
+  <div class="divider"></div>
+  <div class="top-tools">
+    <button type="button" class="tool-btn" data-toggle="ab"><span class="ic">⇄</span> A/B</button>
+    <button type="button" class="tool-btn"><span class="ic">↶</span> UNDO</button>
+    <button type="button" class="tool-btn"><span class="ic">↷</span> REDO</button>
+    <button type="button" class="tool-btn active" id="learnBtn"><span class="ic">✦</span> LEARN</button>
+    <button type="button" class="tool-btn"><span class="ic">↓</span> SAVE</button>
+  </div>
+  <button type="button" class="gear-btn" title="Settings">⚙</button>
+</div>
+
+<div class="body">
+  <div class="rail-left" id="railLeftMount"></div>
+  <div class="center">
+    <div class="hero">
+      <canvas id="eegCanvas" width="800" height="430"></canvas>
+      <div class="hero-overlay">
+        <div class="hero-top">
+          <div class="hero-label">Live EEG · 64 ch · saliency overlay</div>
+          <div class="hero-stats">
+            <span>SR <b>256 Hz</b></span><span>WIN <b>2.0 s</b></span>
+            <span>RMS <b id="rmsStat">12.4 µV</b></span><span>SNR <b id="snrStat">18.2 dB</b></span>
+          </div>
+        </div>
+        <div class="hero-bot">
+          <div class="hero-axis">−2.0s</div><div class="hero-axis">−1.5s</div><div class="hero-axis">−1.0s</div>
+          <div class="hero-axis">−0.5s</div><div class="hero-axis">now</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" id="tabBar"></div>
+    <div class="panel-area">
+      <div class="panel active" data-panel="freq">
+        <div class="panel-title"><span>Temporal Filter Bank · FFT Response</span><small>16 filters · 0.5—50 Hz · learned</small></div>
+        <svg class="freq-svg" viewBox="0 0 800 280" preserveAspectRatio="none" id="freqSvg"></svg>
+      </div>
+      <div class="panel" data-panel="topo">
+        <div class="panel-title"><span>Spatial Filters · Depthwise Topographies F₁ × D = 32</span><small>scalp projection · 10-10 montage</small></div>
+        <div class="topo-grid" id="topoGrid"></div>
+      </div>
+      <div class="panel" data-panel="flow">
+        <div class="panel-title"><span>Architecture Signal Flow</span><small>(1, 64, 512) → (4)</small></div>
+        <div class="flow-container"><svg viewBox="0 0 900 280" id="flowSvg"></svg></div>
+      </div>
+      <div class="panel" data-panel="latent">
+        <div class="panel-title"><span>Latent Space · UMAP projection</span><small>n=480 test samples · live sample shown</small></div>
+        <svg class="latent-svg" viewBox="0 0 800 280" id="latentSvg"></svg>
+      </div>
+      <div class="panel" data-panel="confusion">
+        <div class="panel-title"><span>Confusion Matrix · Validation</span><small>n=480 · accuracy 87.3%</small></div>
+        <div class="confusion-wrap">
+          <div class="confusion-axes"><span class="confusion-axis-label" style="writing-mode:vertical-rl;transform:rotate(180deg);align-self:center">predicted</span></div>
+          <div><div class="confusion-grid" id="confusionGrid"></div>
+            <div style="text-align:center;font-size:9px;color:var(--text-3);letter-spacing:1px;margin-top:8px;text-transform:uppercase;font-family:var(--font-mono)">ground truth</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" data-panel="curves">
+        <div class="panel-title"><span>Training Curves · loss + accuracy</span><small>epoch 142 / 200</small></div>
+        <div class="curves-legend"><span class="ll train">train</span><span class="ll val">val</span></div>
+        <svg class="curves-svg" viewBox="0 0 800 280" id="curvesSvg"></svg>
+      </div>
+      <div class="panel" data-panel="head">
+        <div class="panel-title"><span>3D Head · Channel Importance</span><small>aggregate spatial filter weights</small></div>
+        <div class="head-wrap"><svg viewBox="0 0 360 300" id="headSvg"></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="rail-right">
+    <div>
+      <div class="rr-section-title">Class Probabilities <small id="lastUpdate">live · 16ms</small></div>
+      <div class="class-list" id="classList"></div>
+    </div>
+    <div>
+      <div class="rr-section-title">Confidence <small id="confTag">— smoothed</small></div>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 160 95">
+          <path d="M 16 87 A 64 64 0 0 1 144 87" fill="none" stroke="#2a2a30" stroke-width="6" stroke-linecap="round"/>
+          <path id="gaugeArc" d="M 16 87 A 64 64 0 0 1 144 87" fill="none" stroke="url(#gaugeGrad)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="62 100"/>
+          <defs><linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3a3a40"/><stop offset="0.5" stop-color="#ff7a4a"/><stop offset="1" stop-color="#ff5234"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="gauge-value"><div class="gv-num" id="gaugeNum">62</div><div class="gv-unit">% confidence</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="rr-section-title">Training Status <small id="trainTag">epoch 142</small></div>
+      <div class="stats-grid">
+        <div class="stat-cell"><div class="sl">train loss</div><div class="sv loss" id="trainLoss">0.421</div></div>
+        <div class="stat-cell"><div class="sl">val loss</div><div class="sv loss" id="valLoss">0.487</div></div>
+        <div class="stat-cell"><div class="sl">val acc</div><div class="sv acc" id="valAcc">87.3%</div></div>
+        <div class="stat-cell"><div class="sl">val κ</div><div class="sv acc" id="valKappa">0.83</div></div>
+        <div class="stat-cell"><div class="sl">ITR</div><div class="sv" id="itr">38.4</div></div>
+        <div class="stat-cell"><div class="sl">params</div><div class="sv" id="paramCount">2.4K</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="rr-section-title">Saliency · last window</div>
+      <div class="mini-saliency"><canvas id="saliencyCanvas" width="280" height="56"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="knob-rack" id="ndKnobRack"></div>
+
+<div class="bottom-bar">
+  <div class="bb-section"><span class="bb-label">OPT</span>
+    <button type="button" class="opt-btn">SGD</button><button type="button" class="opt-btn on">ADAM</button><button type="button" class="opt-btn">ADAMW</button>
+  </div>
+  <div class="bb-section"><span class="bb-label">MODE</span>
+    <button type="button" class="opt-btn">TRAIN</button><button type="button" class="opt-btn on">EVAL</button><button type="button" class="opt-btn">INFER</button>
+  </div>
+  <div class="transport">
+    <button type="button" class="transport-btn rec on" title="record">●</button>
+    <button type="button" class="transport-btn" title="play">▶</button>
+    <button type="button" class="transport-btn" title="pause">‖</button>
+    <button type="button" class="transport-btn" title="stop">■</button>
+    <button type="button" class="transport-btn" title="reset">↺</button>
+  </div>
+  <div class="bb-section" style="gap:6px">
+    <button type="button" class="pill"><span class="pdot"></span>AUGMENT</button>
+    <button type="button" class="pill"><span class="pdot"></span>BATCHNORM</button>
+    <button type="button" class="pill off"><span class="pdot"></span>EARLY-STOP</button>
+  </div>
+</div>
+
+<div class="meters">
+  <span class="mlab">INPUT</span>
+  <div class="nd-meter-bar"><div class="nd-meter-fill" id="ndMeterIn" style="width:62%"></div></div>
+  <div class="nd-meter-master" id="ndMeterMaster"><span class="tk" id="ndMeterTk"></span></div>
+  <div class="nd-meter-bar"><div class="nd-meter-fill" id="ndMeterOut" style="width:48%"></div></div>
+  <span class="mlab">OUTPUT</span>
+  <div class="meters-clock">EPOCH <b id="clockEpoch">142</b> · STEP <b id="clockStep">2840</b> · <span id="clockTime">14:42:08</span></div>
+</div>
+</div>
+
+<script src="eegnet_neural_panel.js" defer></script>
+</body>
+</html>

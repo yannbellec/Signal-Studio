@@ -1,0 +1,631 @@
+/* Cadran « Black Magic » — port local (même rendu que la démo d’origine ; préfixe #magic-knob-root).
+ * Textures externes → data-URI. Pas d’import de polices distantes. */
+
+@property --value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes magic-reveal-needle {
+  from {
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+@keyframes magic-particle-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-200px);
+  }
+}
+
+#magic-knob-root {
+  --value: 0;
+  --glow-color-opacity: var(--value);
+  --glow-color-luminance: 10;
+  --bg-color: hsl(229deg 29% 10%);
+  --glow-color-p3: 0.99 0.71 0.18;
+  --glow-color: hsl(43deg 92% 58% / calc(0.12 + var(--value) * 0.007));
+  --bg-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  --water-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.08' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  position: relative;
+  margin-top: 40px;
+  padding: 28px 12px 40px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@supports (color: color(display-p3 0 0 0)) {
+  #magic-knob-root {
+    --glow-color: color-mix(
+      in lch,
+      color(
+        display-p3 var(--glow-color-p3) / calc(var(--value) * 0.55% + 0.02)
+      ),
+      white calc(var(--glow-color-luminance) * 1%)
+    );
+  }
+}
+
+#magic-knob-root *,
+#magic-knob-root *::before,
+#magic-knob-root *::after {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+#magic-knob-root .magic-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  text-align: center;
+  color: #c8c8c8;
+  letter-spacing: 0.02em;
+}
+
+#magic-knob-root .magic-section-note {
+  font-size: 11px;
+  opacity: 0.55;
+  text-align: center;
+  margin: 0 0 20px;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.45;
+}
+
+/* Zone autour du cadran : fond transparent (le fond de la page KNOB transparaît). Le disque .magic-main garde son rendu d’origine. */
+#magic-knob-root .magic-stage {
+  width: 100%;
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: transparent;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: visible;
+}
+
+/* Réduction d’ensemble sans toucher aux proportions / styles internes du cadran */
+#magic-knob-root .magic-scale {
+  width: 500px;
+  height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.44);
+  transform-origin: center center;
+}
+
+#magic-knob-root .magic-main {
+  width: min(500px, 92vw);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10e5px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    hsl(274deg 14% 12%),
+    hsl(274deg 16% 4%)
+  );
+  position: relative;
+  display: block;
+  z-index: 1;
+}
+
+#magic-knob-root .magic-main::after {
+  content: "";
+  position: absolute;
+  width: 80%;
+  height: 80%;
+  background: hsl(240deg 24% 10%);
+  display: block;
+  border-radius: inherit;
+  box-shadow: inset 0 0 26px rgb(0 0 0 / 80%),
+    inset 0 -4px 6px -1px rgba(255 255 255 / 10%);
+  z-index: 0;
+  margin: auto;
+  inset: 0;
+}
+
+#magic-knob-root .magic-main::before {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1 / 1;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.3),
+    inset 0 -1px 2px rgb(0 0 0 / 0.3), 0 0 20px 2px rgb(0 0 0 / 20%);
+  z-index: 11;
+  border-radius: 1e5px;
+  pointer-events: none;
+  margin: auto;
+  inset: 0;
+}
+
+#magic-knob-root .circle-line {
+  --glow-color-opacity: calc(var(--value) / 2);
+  --glow-color-luminance: 70;
+  --glow-color: color-mix(
+    in lch,
+    color(display-p3 0.99 0.71 0.18 / calc(var(--glow-color-opacity) * 1%)),
+    white calc(var(--glow-color-luminance) * 1%)
+  );
+  position: absolute;
+  width: 80.5%;
+  height: 80.5%;
+  inset: 0;
+  margin: auto;
+  background: conic-gradient(
+    from 0.5turn,
+    transparent calc(100% - var(--value) * 1%),
+    var(--glow-color) calc(100% - calc(var(--value) * 1%))
+  );
+  -webkit-mask-image: conic-gradient(from 0.5turn, black, black, transparent);
+  mask-image: conic-gradient(from 0.5turn, black, black, transparent);
+  border-radius: 1e5px;
+  transform: rotateY(180deg);
+  z-index: 1;
+}
+
+@supports not (color: color(display-p3 0 0 0)) {
+  #magic-knob-root .circle-line {
+    --glow-color: hsl(
+      43deg calc(50% + var(--value) * 0.45%) 55% / calc(0.2 + var(--value) * 0.006)
+    );
+  }
+}
+
+#magic-knob-root .outer-glow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transform: rotate(calc(var(--value) * 3.6 * 1deg));
+  z-index: 0;
+  pointer-events: none;
+}
+
+#magic-knob-root .outer-glow::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 18px;
+  height: 44px;
+  margin-left: -9px;
+  background: var(--glow-color);
+  border-radius: 100%;
+  z-index: 0;
+  -webkit-filter: blur(18px);
+  filter: blur(18px);
+  mix-blend-mode: plus-lighter;
+  opacity: calc(var(--value) / 100);
+}
+
+#magic-knob-root .inner {
+  width: min(300px, 60vw);
+  aspect-ratio: 1 / 1;
+  position: absolute;
+  margin: auto;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+#magic-knob-root .inner:active {
+  cursor: grabbing;
+}
+
+#magic-knob-root .halo-outer {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  box-shadow: inset 0 0 16px rgb(0 0 0 / 100%), inset 0 0 8px rgb(0 0 0 / 80%),
+    inset 0 0 6px rgb(0 0 0 / 60%);
+  border-radius: 1e5px;
+  transform: scale(1.66) rotateY(180deg);
+  z-index: 5;
+  pointer-events: none;
+}
+
+#magic-knob-root .halo-outer::before {
+  --glow-color-opacity: calc(var(--value) / 2);
+  --glow-color-luminance: 10;
+  --glow-color: color-mix(
+    in lch,
+    color(
+      display-p3 var(--glow-color-p3) / calc(var(--glow-color-opacity) * 1%)
+    ),
+    white calc(var(--glow-color-luminance) * 1%)
+  );
+  content: "";
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: scale(0.6) rotate(calc(var(--value) * 3.6 * -1deg));
+  border-radius: 1e5px;
+  background-color: var(--bg-color);
+  background-image: radial-gradient(
+      ellipse at 50% calc(210% + calc(var(--value) / 2 * -1%)),
+      var(--glow-color) 30%,
+      transparent 40%
+    ),
+    linear-gradient(
+      to bottom right,
+      rgb(255 255 255 / 4%) 45%,
+      rgb(0 0 0 / 0%) 50%
+    );
+  z-index: 2;
+  -webkit-backdrop-filter: saturate(1.5);
+  backdrop-filter: saturate(1.5);
+}
+
+@supports not (color: color(display-p3 0 0 0)) {
+  #magic-knob-root .halo-outer::before {
+    --glow-color: hsl(
+      40deg calc(var(--value) * 0.9%) 52% / calc(0.15 + var(--value) * 0.005)
+    );
+  }
+}
+
+#magic-knob-root .halo-outer::after {
+  content: "";
+  display: block;
+  position: absolute;
+  border-radius: 10e5px;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 80%),
+    rgb(0 0 0 / 10%)
+  );
+  transform: scale(0.6);
+  z-index: 6;
+  mix-blend-mode: soft-light;
+}
+
+#magic-knob-root .halo-inner {
+  --glow-color-opacity: var(--value);
+  --glow-color: color-mix(
+    in lch,
+    color(
+      display-p3 var(--glow-color-p3) / calc(var(--glow-color-opacity) * 1%)
+    ),
+    white 20%
+  );
+  background: conic-gradient(
+    from 0.5turn,
+    transparent calc(100% - var(--value) * 1%),
+    var(--glow-color) calc(100% - var(--value) * 1%)
+  );
+  -webkit-mask-image: conic-gradient(from 0.5turn, black, black, transparent);
+  mask-image: conic-gradient(from 0.5turn, black, black, transparent);
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 1e5px;
+  opacity: 0.7;
+  transform: scale(1.66) rotateY(180deg);
+  mix-blend-mode: plus-lighter;
+  z-index: -1;
+  -webkit-filter: saturate(2);
+  filter: saturate(2);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@supports not (color: color(display-p3 0 0 0)) {
+  #magic-knob-root .halo-inner {
+    --glow-color: hsl(
+      44deg calc(55% + var(--value) * 0.35%) 58% / calc(0.2 + var(--value) * 0.006)
+    );
+  }
+}
+
+#magic-knob-root .halo-inner::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-image: var(--water-noise);
+  background-size: 80px;
+  -webkit-mask-image: conic-gradient(
+    from 0.5turn,
+    transparent calc(100% - var(--value) * 1%),
+    white calc(100% - var(--value) * 1%)
+  );
+  mask-image: conic-gradient(
+    from 0.5turn,
+    transparent calc(100% - var(--value) * 1%),
+    white calc(100% - var(--value) * 1%)
+  );
+  -webkit-filter: brightness(2.2) url(#magic-turbulence);
+  filter: brightness(2.2) url(#magic-turbulence);
+  mix-blend-mode: overlay;
+  opacity: calc(0.15 + var(--value) * 0.006);
+  pointer-events: none;
+}
+
+#magic-knob-root .inner > span {
+  display: block;
+  position: absolute;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  border-radius: 10e5px;
+  box-shadow: 0 0 26px rgb(0 0 0 / 80%);
+  transform: rotate(calc(var(--value) * 3.6 * 1deg));
+  transform-origin: center center;
+  pointer-events: none;
+}
+
+#magic-knob-root .inner > span::after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 3px;
+  height: 99px;
+  background: #fff;
+  top: 100%;
+  left: 50%;
+  border-radius: 0 0 2px 2px;
+  z-index: -1;
+  box-shadow: 0 0 calc(20px + calc(var(--value) / 10 * 1px))
+      calc(5px + calc(var(--value) / 6 * 1px)) var(--glow-color),
+    inset 0 0 1px var(--glow-color), 0 0 2px 1px black;
+  transform: translateX(-50%);
+  transform-origin: center top;
+  animation: magic-reveal-needle 1s ease forwards;
+  -webkit-filter: saturate(200%);
+  filter: saturate(200%);
+}
+
+#magic-knob-root .inner > span::before {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 3px;
+  height: 13%;
+  background: #fff;
+  top: 105%;
+  left: 50%;
+  z-index: -1;
+  opacity: calc(var(--value) / 5);
+  box-shadow: 0 0 calc(20px + calc(var(--value) / 10 * 1px))
+    calc(5px + calc(var(--value) / 6 * 1px)) var(--glow-color);
+  transform: translateX(calc(-50% + 15px));
+  -webkit-filter: blur(5px) saturate(200%) url(#magic-turbulence);
+  filter: blur(5px) saturate(200%) url(#magic-turbulence);
+  transform-origin: center left;
+  pointer-events: none;
+}
+
+#magic-knob-root .inner input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  z-index: 20;
+  margin: 0;
+  pointer-events: none;
+}
+
+#magic-knob-root .inner output {
+  color: var(--glow-color);
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "tnum";
+  font-size: clamp(2.2rem, 10vw, 5rem);
+  font-weight: 500;
+  position: absolute;
+  z-index: 15;
+  text-shadow: 0 0 2px black;
+  user-select: none;
+  pointer-events: none;
+}
+
+#magic-knob-root .inner output::after {
+  content: attr(data-value);
+  position: absolute;
+  inset: 0;
+  color: hsl(43deg 95% 62% / calc(0.3 + var(--value) * 0.006));
+  opacity: 0.88;
+  -webkit-filter: blur(calc(var(--value) / 10 * 1px)) saturate(5);
+  filter: blur(calc(var(--value) / 10 * 1px)) saturate(5);
+  user-select: none;
+  pointer-events: none;
+  mix-blend-mode: plus-lighter;
+}
+
+@supports (color: color(display-p3 0 0 0)) {
+  #magic-knob-root .inner output::after {
+    color: color-mix(
+      in lch,
+      color(
+        display-p3 0.99 0.71 0.18 / calc(var(--glow-color-opacity) * 0.8% + 0.04)
+      ),
+      white 78%
+    );
+  }
+}
+
+#magic-knob-root .particles-wrapper {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  left: 45%;
+  top: 97%;
+  overflow: hidden;
+  transform: rotate(90deg);
+  transform-origin: center center;
+  -webkit-mask-image: radial-gradient(circle, #000, transparent 70%);
+  mask-image: radial-gradient(circle, #000, transparent 70%);
+  opacity: calc(var(--value) / 10);
+  -webkit-filter: brightness(2.2);
+  filter: brightness(2.2);
+  pointer-events: none;
+}
+
+#magic-knob-root .particle,
+#magic-knob-root .particle::after {
+  background: transparent;
+}
+
+#magic-knob-root .particle::after {
+  position: absolute;
+  content: "";
+  top: 100px;
+}
+
+#magic-knob-root [class*="particle-"] {
+  border-radius: 10px;
+  -webkit-filter: blur(0.5px) saturate(200%) contrast(200%);
+  filter: blur(0.5px) saturate(200%) contrast(200%);
+}
+
+#magic-knob-root .particle-1,
+#magic-knob-root .particle-2,
+#magic-knob-root .particle-3 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -1px 0 0 -1px;
+  animation: magic-particle-drift
+    clamp(3s, calc(22s - var(--value) * 0.18s), 24s) linear infinite;
+}
+
+#magic-knob-root .particle-1 {
+  width: 1px;
+  height: 1px;
+  box-shadow: 2px 4px var(--glow-color), -6px 12px var(--glow-color),
+    14px -8px var(--glow-color), -12px -18px var(--glow-color),
+    22px 18px var(--glow-color), -20px 6px var(--glow-color),
+    8px 24px var(--glow-color), -4px -28px var(--glow-color);
+}
+
+#magic-knob-root .particle-1::after {
+  width: 1px;
+  height: 1px;
+  box-shadow: -8px 6px var(--glow-color), 16px 14px var(--glow-color),
+    -18px -10px var(--glow-color), 10px -22px var(--glow-color);
+}
+
+#magic-knob-root .particle-2 {
+  width: 2px;
+  height: 2px;
+  margin: -1px 0 0 -1px;
+  box-shadow: 4px 10px var(--glow-color), -14px 8px var(--glow-color),
+    20px -12px var(--glow-color), -8px -20px var(--glow-color);
+  animation-delay: -1.2s;
+}
+
+#magic-knob-root .particle-2::after {
+  width: 2px;
+  height: 2px;
+  box-shadow: -10px 16px var(--glow-color), 12px -6px var(--glow-color);
+  animation-delay: -0.6s;
+}
+
+#magic-knob-root .particle-3 {
+  width: 1px;
+  height: 1px;
+  box-shadow: 6px -14px var(--glow-color), -16px 4px var(--glow-color),
+    18px 20px var(--glow-color);
+  animation-delay: -2s;
+}
+
+#magic-knob-root .particle-3::after {
+  width: 1px;
+  height: 1px;
+  box-shadow: 4px 8px var(--glow-color), -12px -16px var(--glow-color);
+}
+
+#magic-knob-root .magic-svg defs {
+  display: block;
+}
+
+#magic-knob-root .magic-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pendant le glisser : moins de filtres SVG / animations concurrentes (rendu identique au repos). */
+#magic-knob-root[data-lowfx="1"] .halo-inner::after {
+  -webkit-filter: brightness(2.2);
+  filter: brightness(2.2);
+}
+
+#magic-knob-root[data-lowfx="1"] .inner > span::before {
+  -webkit-filter: blur(5px) saturate(200%);
+  filter: blur(5px) saturate(200%);
+}
+
+#magic-knob-root[data-lowfx="1"] .inner output::after {
+  -webkit-filter: none;
+  filter: none;
+  opacity: 0.75;
+}
+
+#magic-knob-root[data-lowfx="1"] .particle-1,
+#magic-knob-root[data-lowfx="1"] .particle-2,
+#magic-knob-root[data-lowfx="1"] .particle-3 {
+  animation-play-state: paused;
+}
+
+/* Même grille que les cadrans 48px : pas de bloc géant, échelle ~48px de diamètre. */
+#magic-knob-root.magic-knob-root--grid {
+  margin-top: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+  max-width: none;
+}
+
+#magic-knob-root.magic-knob-root--grid .magic-stage {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0 auto;
+  position: relative;
+  overflow: visible;
+}
+
+#magic-knob-root.magic-knob-root--grid .magic-scale {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 500px;
+  height: 500px;
+  margin-left: -250px;
+  margin-top: -250px;
+  transform: scale(0.096);
+  transform-origin: center center;
+}
+
+#magic-knob-root.magic-knob-root--grid .inner output {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#magic-knob-root.magic-knob-root--grid .inner output::after {
+  -webkit-filter: blur(0.35px) saturate(2);
+  filter: blur(0.35px) saturate(2);
+}

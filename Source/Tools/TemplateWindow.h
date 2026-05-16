@@ -1,13 +1,14 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include <memory>
 #include "Recording.h"
 #include "SignalProcessorColours.h"
 #include "SignalProcessorLayout.h"
 
 //==============================================================================
 /*
-    Cette classe représente la fenêtre Template pour afficher des cartes topographiques 2D.
+    Fenêtre « template » : carte topo pour TEMPLATE ; pour EEGNET interface Web « Micro Drive » (Resources/EEGNet). KNOB → KnobWindow.
 */
 class TemplateWindow : public juce::DocumentWindow
 {
@@ -34,8 +35,16 @@ public:
 
     private:
         Recording* currentRecording = nullptr;
-        
-        // Composant pour afficher le topoplot
+        juce::String windowTitle_;
+
+        std::unique_ptr<juce::WebBrowserComponent> eegnetBrowser_;
+
+        bool shouldShowTopoplot() const noexcept
+        {
+            return ! windowTitle_.equalsIgnoreCase("EEGNET");
+        }
+
+        // Composant pour afficher le topoplot (désactivé pour KNOB / EEGNET)
         class TopoplotView : public juce::Component
         {
         public:

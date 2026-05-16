@@ -296,6 +296,9 @@ void SignalProcessor::applyToolInPlace(std::vector<float>& samples,
     {
         return;
     }
+
+    if (toolName == "EEGNET" || toolName == "KNOB")
+        return;
 }
 
 void SignalProcessor::applyReRefInPlace(std::vector<Recording::Channel>& channels, int refChannelIndex)

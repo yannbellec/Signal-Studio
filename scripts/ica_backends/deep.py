@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -26,6 +25,8 @@ from ica_menu_params import (
     effective_ica_nesterov_momentum,
     effective_ica_optimizer,
     effective_ica_initialization,
+    effective_ica_random_seed_int,
+    effective_fastica_symmetric_rng_seed,
     effective_logcosh_beta,
     effective_symmetric_nonlinearity,
 )
@@ -62,6 +63,28 @@ def _require_torch():
         return torch, nn, optim
     except Exception as e:  # pragma: no cover
         raise RuntimeError(f"PyTorch requis pour backend deep ({e})")
+
+
+def _torch_manual_seed_from_meta(meta: dict[str, Any] | None) -> None:
+    """Reproductibilité : ``ica_random_seed`` si mode fixe ; sinon pas de graine figée."""
+    torch, _, _ = _require_torch()
+    m = meta or {}
+    s = effective_ica_random_seed_int(m)
+    trial = int(m.get("ica_multirun_trial_index", 0) or 0)
+    if s is not None:
+        torch.manual_seed(int(s) + trial * 10007)
+
+
+def _stability_torch_device(meta: dict[str, Any] | None):
+    """NEURICA Stability > GPU: cuda / mps / cpu (fallback si indisponible)."""
+    torch, _, _ = _require_torch()
+    m = meta or {}
+    d = str(m.get("ica_stability_device", "cpu")).lower().strip()
+    if d in ("cuda", "gpu") and torch.cuda.is_available():
+        return torch.device("cuda:0")
+    if d == "mps" and hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
 
 
 def _apply_torch_num_threads(meta: dict[str, Any] | None) -> None:
@@ -149,58 +172,67 @@ def _maybe_clip_gradients(torch_mod, parameters, enabled: bool, clip_value: floa
 
 
 def _apply_nn_module_initialization(torch, nn, module, meta: dict[str, Any] | None) -> None:
-    """Initialisation des ``nn.Linear`` pour les backends profonds (UI NEURICA)."""
+    """Initialisation des ``nn.Linear`` pour les backends profonds (UI NEURICA : ``ica_initialization``)."""
     m = meta or {}
     k = effective_ica_initialization(m)
-    if k == "default":
-        return
+
+    def init_linear(child: Any) -> None:
+        if k == "identity":
+            with torch.no_grad():
+                r, c = child.weight.shape
+                child.weight.zero_()
+                d = min(r, c)
+                child.weight[:d, :d].copy_(torch.eye(d, dtype=child.weight.dtype, device=child.weight.device))
+        elif k == "random_gaussian":
+            nn.init.normal_(child.weight, mean=0.0, std=0.02)
+        elif k in ("pca_warm_start", "svd", "sobi"):
+            nn.init.xavier_normal_(child.weight)
+        elif k == "prior_model":
+            nn.init.xavier_normal_(child.weight)
+            with torch.no_grad():
+                child.weight.add_(torch.randn_like(child.weight) * 0.01)
+        elif k == "user_matrix":
+            with torch.no_grad():
+                r, c = child.weight.shape
+                child.weight.zero_()
+                d = min(r, c)
+                child.weight[:d, :d].copy_(torch.eye(d, dtype=child.weight.dtype, device=child.weight.device))
+        else:
+            nn.init.xavier_uniform_(child.weight)
+
     for child in module.modules():
         if isinstance(child, nn.Linear):
-            if k == "xavier_uniform":
-                nn.init.xavier_uniform_(child.weight)
-            elif k == "xavier_normal":
-                nn.init.xavier_normal_(child.weight)
-            elif k == "kaiming_uniform":
-                nn.init.kaiming_uniform_(child.weight, a=math.sqrt(5))
-            elif k == "kaiming_normal":
-                nn.init.kaiming_normal_(child.weight, a=math.sqrt(5))
-            elif k == "orthogonal":
-                nn.init.orthogonal_(child.weight)
-            elif k == "identity":
-                with torch.no_grad():
-                    r, c = child.weight.shape
-                    child.weight.zero_()
-                    d = min(r, c)
-                    child.weight[:d, :d].copy_(torch.eye(d, dtype=child.weight.dtype, device=child.weight.device))
+            init_linear(child)
             if child.bias is not None:
                 nn.init.zeros_(child.bias)
 
 
 def _apply_flow_unmixing_init(torch, nn, w, meta: dict[str, Any] | None) -> None:
-    """Matrice de démélangeage carrée (Flow-ICA) : défaut = identité."""
+    """Matrice de démélangeage carrée (Flow-ICA)."""
     m = meta or {}
     k = effective_ica_initialization(m)
     with torch.no_grad():
         n = int(w.shape[0])
-        if k in ("default", "identity"):
-            w.copy_(torch.eye(n, dtype=w.dtype, device=w.device))
+        dev, dt = w.device, w.dtype
+        if k == "identity":
+            w.copy_(torch.eye(n, dtype=dt, device=dev))
             return
-        if k == "orthogonal":
+        if k == "random_gaussian":
+            a = torch.randn(n, n, dtype=dt, device=dev)
+            q, _ = torch.linalg.qr(a)
+            w.copy_(q)
+            return
+        if k in ("pca_warm_start", "svd", "sobi"):
             nn.init.orthogonal_(w)
             return
-        if k == "xavier_uniform":
-            nn.init.xavier_uniform_(w)
+        if k == "prior_model":
+            w.copy_(torch.eye(n, dtype=dt, device=dev))
+            w.add_(torch.randn(n, n, dtype=dt, device=dev) * 0.02)
             return
-        if k == "xavier_normal":
-            nn.init.xavier_normal_(w)
+        if k == "user_matrix":
+            w.copy_(torch.eye(n, dtype=dt, device=dev))
             return
-        if k == "kaiming_uniform":
-            nn.init.kaiming_uniform_(w, a=math.sqrt(5))
-            return
-        if k == "kaiming_normal":
-            nn.init.kaiming_normal_(w, a=math.sqrt(5))
-            return
-        w.copy_(torch.eye(n, dtype=w.dtype, device=w.device))
+        w.copy_(torch.eye(n, dtype=dt, device=dev))
 
 
 def _ae_loss_terms(model, xb, torch):
@@ -215,12 +247,13 @@ def _ae_loss_terms(model, xb, torch):
 def _train_simple_autoencoder(xc_uv: np.ndarray, latent_dim: int, epochs: int = 80, meta: dict[str, Any] | None = None):
     torch, nn, optim = _require_torch()
     _apply_torch_num_threads(meta)
-    x = torch.tensor(xc_uv.T, dtype=torch.float32)
+    dev = _stability_torch_device(meta)
+    x = torch.tensor(xc_uv.T, dtype=torch.float32, device=dev)
     in_dim = x.shape[1]
     t_n = int(x.shape[0])
     latent_dim = int(max(2, min(latent_dim, in_dim)))
-    torch.manual_seed(97)
     m = meta or {}
+    _torch_manual_seed_from_meta(m)
     epochs = int(max(1, effective_ica_max_iterations(m)))
     patience = int(max(1, effective_ica_patience(m)))
     tol = float(max(1.0e-12, effective_ica_tolerance(m)))
@@ -241,7 +274,7 @@ def _train_simple_autoencoder(xc_uv: np.ndarray, latent_dim: int, epochs: int = 
             y = self.dec(h)
             return y, h
 
-    model = AE()
+    model = AE().to(dev)
     _apply_nn_module_initialization(torch, nn, model, m)
     opt_key = effective_ica_optimizer(m)
     lr = float(effective_ica_learning_rate(m))
@@ -406,9 +439,10 @@ def run_flow_ica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = N
     try:
         torch, _nn, optim = _require_torch()
         _apply_torch_num_threads(m)
-        torch.manual_seed(97)
-        z_t = torch.tensor(z.T, dtype=torch.float32)  # (T, K)
-        w = torch.zeros(k, k, dtype=torch.float32, requires_grad=True)
+        _torch_manual_seed_from_meta(m)
+        dev = _stability_torch_device(m)
+        z_t = torch.tensor(z.T, dtype=torch.float32, device=dev)  # (T, K)
+        w = torch.zeros(k, k, dtype=torch.float32, requires_grad=True, device=dev)
         _apply_flow_unmixing_init(torch, _nn, w, m)
         opt_key = effective_ica_optimizer(m)
         lr = float(effective_ica_learning_rate(m))
@@ -511,7 +545,13 @@ def run_flow_ica(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = N
         nl = effective_symmetric_nonlinearity(m)
         lb = effective_logcosh_beta(m)
         w0, s0 = fastica_symmetric(
-            z, min(k, z.shape[0]), max_iter=700, tol=1e-5, nonlinearity=nl, logcosh_beta=lb
+            z,
+            min(k, z.shape[0]),
+            max_iter=700,
+            tol=1e-5,
+            nonlinearity=nl,
+            logcosh_beta=lb,
+            rng_seed=effective_fastica_symmetric_rng_seed(m),
         )
         _ = w0
         b_core = s0 @ np.linalg.pinv(xc_uv, rcond=1e-12)
@@ -527,21 +567,22 @@ def run_tcl(xc_uv: np.ndarray, n_rank: int, meta: dict[str, Any] | None = None):
     m.setdefault("ica_algorithm", "tcl")
     torch, nn, optim = _require_torch()
     _apply_torch_num_threads(m)
+    dev = _stability_torch_device(m)
     c, t = xc_uv.shape
     n_win = int(max(4, min(20, t // 1000 if t > 0 else 4)))
     edges = np.linspace(0, t, n_win + 1, dtype=int)
-    x = torch.tensor(xc_uv.T, dtype=torch.float32)
-    y = torch.zeros((t,), dtype=torch.long)
+    x = torch.tensor(xc_uv.T, dtype=torch.float32, device=dev)
+    y = torch.zeros((t,), dtype=torch.long, device=dev)
     for i in range(n_win):
         y[edges[i]:edges[i + 1]] = i
     latent_dim = int(max(2, min(n_rank, c)))
-    torch.manual_seed(97)
+    _torch_manual_seed_from_meta(m)
     nl = effective_symmetric_nonlinearity(m)
     if nl == "atanh":
         nl = "tanh"
     act = _torch_act_module(nn, nl)
-    model = nn.Sequential(nn.Linear(c, 128), act, nn.Linear(128, latent_dim))
-    head = nn.Linear(latent_dim, n_win)
+    model = nn.Sequential(nn.Linear(c, 128), act, nn.Linear(128, latent_dim)).to(dev)
+    head = nn.Linear(latent_dim, n_win).to(dev)
     _apply_nn_module_initialization(torch, nn, model, m)
     _apply_nn_module_initialization(torch, nn, head, m)
     opt_key = effective_ica_optimizer(m)

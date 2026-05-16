@@ -84,10 +84,11 @@ def fastica_symmetric(
     tol: float = 1e-6,
     nonlinearity: str = "tanh",
     logcosh_beta: float = 1.0,
+    rng_seed: int | None = 97,
 ) -> tuple[np.ndarray, np.ndarray]:
     p, t = int(z.shape[0]), int(z.shape[1])
     k = int(max(2, min(n_components, p)))
-    rng = np.random.default_rng(97)
+    rng = np.random.default_rng() if rng_seed is None else np.random.default_rng(int(rng_seed))
     w = rng.normal(size=(k, p))
     w = sym_decorrelation(w)
 
