@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "signalstudio.eeg_conformer_architecture",
+  "display_name": "EEG-Conformer Architecture",
+  "version": "1.0.0",
+  "category": "deep_learning",
+  "execution": {
+    "kind": "python",
+    "timeout_sec": 600,
+    "entry": "run.py"
+  },
+  "run": {
+    "phase": "dl_architecture_eeg_conformer",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_out": true,
+    "model_out": true
+  },
+  "params": [],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": ""
+  },
+  "author": {
+    "name": "Signal Studio",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "builtin"
+  },
+  "legacy": {
+    "filter_type": "DlEegConformerArchitecture",
+    "step": "eeg_conformer_build_spec"
+  }
+}

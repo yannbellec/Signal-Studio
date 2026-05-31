@@ -34,7 +34,7 @@ public:
     void drawTabbedButtonBarBackground (juce::TabbedButtonBar&, juce::Graphics&) override;
 
     /** Fond chrome de la barre latérale (gris sombre, distinct du noir). */
-    static juce::Colour getSidePanelChromeColour() noexcept { return juce::Colour (0xff2c2d34); }
+    static juce::Colour getSidePanelChromeColour() noexcept { return juce::Colour (0xff16161a); }
 
     /** Identifiant du `TabbedComponent` latéral (onglets Fichiers / Outils). */
     static constexpr const char* sideBarTabbedComponentName = "SignalStudioSideBarTabs";

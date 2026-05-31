@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, macos]
+  pull_request:
+    branches: [main, master, macos]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Clone JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git "${{github.workspace}}/JUCE"
+
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh
+
+      - name: Cache vcpkg packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            vcpkg/installed
+            vcpkg/packages
+            ~/.cache/vcpkg
+          key: vcpkg-macos-${{ hashFiles('vcpkg.json', 'vcpkg/versions/baseline.json') }}
+          restore-keys: vcpkg-macos-
+
+      - name: Install system dependencies
+        run: brew install hdf5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Builder golden normalize tests
+        run: python3 scripts/test_builder_run_golden_normalize.py
+
+      - name: Configure CMake
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJUCE_DIR="${{github.workspace}}/JUCE" \
+            -DCMAKE_TOOLCHAIN_FILE="${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+            -DSIGNALSTUDIO_BUNDLE_PYTHON_VENV=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel $(sysctl -n hw.ncpu)
+
+      - name: Run tests
+        if: always()
+        run: ctest --test-dir build --output-on-failure --no-tests=ignore
+
+  builder-golden:
+    runs-on: macos-latest
+    if: vars.SIGNALSTUDIO_GOLDEN_DATA_ROOT != ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Clone JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git "${{github.workspace}}/JUCE"
+
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Configure CMake
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DJUCE_DIR="${{github.workspace}}/JUCE" \
+            -DCMAKE_TOOLCHAIN_FILE="${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+            -DSIGNALSTUDIO_BUNDLE_PYTHON_VENV=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel $(sysctl -n hw.ncpu)
+
+      - name: Compare builder golden (placeholder)
+        env:
+          SIGNALSTUDIO_GOLDEN_DATA_ROOT: ${{ vars.SIGNALSTUDIO_GOLDEN_DATA_ROOT }}
+        run: |
+          python3 scripts/test_builder_run_golden_normalize.py
+          echo "Full golden compare requires headless Run harness + dataset (local gate for now)."
+          test -d tests/golden/builder

@@ -67,8 +67,7 @@ private:
 
 static void logToStderr(const juce::String& msg)
 {
-    std::fprintf(stderr, "%s\n", msg.toRawUTF8());
-    std::fflush(stderr);
+    DBG_TO_FILE(msg);
 }
 
 static void logToFile(const juce::String& msg)

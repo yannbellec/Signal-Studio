@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAÏVE BAYES / QDA</title>
+    <script src="chart.umd.min.js"></script>
+    <script src="nbqda_viz.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%; height: 100%; overflow: hidden;
+            background: #0a0b0d;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #b0b0b0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .nbqda-root {
+            display: grid;
+            /* haut = bas (3), milieu +20 % (4) → 30 % / 40 % / 30 % */
+            grid-template-rows: 3fr 4fr 3fr;
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            gap: 4px;
+        }
+
+        .band {
+            position: relative;
+            min-height: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .chassis-dark, .chassis-light {
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .chassis-dark {
+            background: radial-gradient(ellipse farthest-corner at 50% -100%, #363940 0%, #0f1012 100%);
+            border: 1px solid #000;
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6), 0 30px 60px rgba(0, 0, 0, 0.9);
+        }
+
+        .chassis-light {
+            background: radial-gradient(ellipse farthest-corner at 50% -100%, #484c55 0%, #1c1e22 100%);
+            border: 1px solid #111;
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.4), 0 25px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .chassis-dark::before, .chassis-light::before {
+            content: "";
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .chassis-dark::before { opacity: 0.08; }
+        .chassis-light::before { opacity: 0.07; }
+
+        .band-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .band-top .band-content {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 12px 6px;
+            overflow: hidden;
+            justify-content: flex-start;
+        }
+        .hdr {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 6px; flex-shrink: 0;
+        }
+        .hdr h1 {
+            font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
+            color: #e8e8e8; font-weight: 600;
+        }
+        .hdr .rec {
+            font-size: 10px; color: #888; max-width: 55%;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 5px 8px;
+            align-items: center;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+        .controls label { color: #888; }
+        .controls select, .controls input[type="number"] {
+            background: rgba(0,0,0,0.35);
+            border: 1px solid #2a2a30;
+            color: #ddd;
+            padding: 5px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            width: 100%;
+            min-height: 24px;
+        }
+        .btn-row { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+        button {
+            cursor: pointer; border: 1px solid #333; border-radius: 3px;
+            padding: 6px 14px; font-size: 11px; font-weight: 600;
+            background: rgba(255,255,255,0.06); color: #eee;
+        }
+        button.train { border-color: rgba(57,255,20,0.35); color: #b8ffb0; }
+        button.predict { border-color: rgba(0,217,255,0.35); color: #a8ecff; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .status { grid-column: 1 / -1; font-size: 10px; color: #9a9a9a; min-height: 16px; margin-top: 2px; }
+
+        /* —— Bande 2 : deux écrans —— */
+        .band-mid .band-content {
+            display: flex;
+            flex-direction: column;
+            padding: 4px 6px;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .viz-split {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            gap: 6px;
+            width: 100%;
+        }
+        .viz-pane {
+            flex: 1 1 0;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            gap: 3px;
+        }
+        .pane-head {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .pane-head label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .pane-tab-sel {
+            flex: 1;
+            min-width: 0;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid #2a2a30;
+            color: #ddd;
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 3px;
+        }
+        .pane-aux {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 10px;
+            width: 100%;
+        }
+        .pane-aux.visible { display: flex; }
+        .pane-aux select {
+            max-width: 120px;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid #2a2a30;
+            color: #ddd;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .chart-frame {
+            flex: 1 1 0;
+            min-height: 100px;
+            min-width: 0;
+            width: 100%;
+            position: relative;
+            background: #1a1c20;
+            border: 1px solid rgba(0,0,0,0.55);
+            border-radius: 4px;
+            box-shadow: inset 0 2px 12px rgba(0,0,0,0.45);
+            overflow: hidden;
+        }
+        .viz-canvas-box {
+            position: absolute;
+            inset: 0;
+        }
+        .viz-canvas-box canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .band-bot .band-content { pointer-events: none; }
+    </style>
+</head>
+<body>
+<div class="nbqda-root">
+    <section class="band band-top" id="bandTop">
+        <div class="chassis-dark"></div>
+        <div class="band-content">
+            <div class="hdr">
+                <h1>NAÏVE BAYES / QDA</h1>
+                <span class="rec" id="recordingLabel">Recording: —</span>
+            </div>
+            <div class="controls">
+                <label for="modelSel">Model</label>
+                <select id="modelSel">
+                    <option value="gnb">Gaussian Naive Bayes (sklearn)</option>
+                    <option value="qda">Quadratic Discriminant Analysis (sklearn)</option>
+                </select>
+                <label for="featSel">Features</label>
+                <select id="featSel">
+                    <option value="band_power">Band power (MNE / scipy Welch)</option>
+                    <option value="channel_rms">Per-channel RMS</option>
+                </select>
+                <label for="labelSel">Labels</label>
+                <select id="labelSel">
+                    <option value="time_segments">Time segments (equal blocks)</option>
+                    <option value="markers">Event markers</option>
+                </select>
+                <label for="numClasses">Classes</label>
+                <input type="number" id="numClasses" min="2" max="8" value="2">
+                <div class="btn-row">
+                    <button type="button" class="train" id="btnTrain">Train</button>
+                    <button type="button" class="predict" id="btnPredict" disabled>Classify</button>
+                </div>
+                <div class="status" id="statusLabel">Ready - load a recording, then Train.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="band band-mid" id="bandMid">
+        <div class="chassis-light"></div>
+        <div class="band-content">
+            <div class="viz-split">
+                <div class="viz-pane" id="vizPaneL">
+                    <div class="pane-head">
+                        <label for="tabSelL">View</label>
+                        <select class="pane-tab-sel" id="tabSelL"></select>
+                    </div>
+                    <div class="pane-aux" id="vizAuxL">
+                        <label>Feature <select id="featureSelectL"></select></label>
+                        <label><input type="checkbox" id="showEmpiricalL" checked> Empirical μ±σ</label>
+                    </div>
+                    <div class="chart-frame" id="chartFrameL">
+                        <div class="viz-canvas-box">
+                            <canvas id="vizCanvasL"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="viz-pane" id="vizPaneR">
+                    <div class="pane-head">
+                        <label for="tabSelR">View</label>
+                        <select class="pane-tab-sel" id="tabSelR"></select>
+                    </div>
+                    <div class="pane-aux" id="vizAuxR">
+                        <label>Feature <select id="featureSelectR"></select></label>
+                        <label><input type="checkbox" id="showEmpiricalR" checked> Empirical μ±σ</label>
+                    </div>
+                    <div class="chart-frame" id="chartFrameR">
+                        <div class="viz-canvas-box">
+                            <canvas id="vizCanvasR"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="band band-bot" id="bandBot">
+        <div class="chassis-dark"></div>
+        <div class="band-content"></div>
+    </section>
+</div>
+<script>
+const TAB_LABELS = [
+  'Distribution', 'Confusion', 'Covariance 2D', 'ROC / AUC',
+  'Log-proba', 'Features', 'Calibration'
+];
+const VIZ_KEYS = [
+  'gaussian_viz', 'confusion_matrix_viz', 'covariance_scatter_viz', 'roc_curve_viz',
+  'log_proba_trials_viz', 'feature_importance_viz', 'calibration_viz'
+];
+const PANES = ['L', 'R'];
+
+let hostState = {
+  recording_name: '',
+  busy: false,
+  model_trained: false,
+  status: '',
+  left_tab: 0,
+  right_tab: 1,
+  feature_index_left: 0,
+  feature_index_right: 0,
+  gaussian_viz: null,
+  confusion_matrix_viz: null,
+  covariance_scatter_viz: null,
+  roc_curve_viz: null,
+  log_proba_trials_viz: null,
+  feature_importance_viz: null,
+  calibration_viz: null,
+  viz_meta: null
+};
+
+function emitNative(event, payload) {
+  if (window.__JUCE__ && window.__JUCE__.backend && window.__JUCE__.backend.emitEvent)
+    window.__JUCE__.backend.emitEvent(event, payload || {});
+}
+
+function readParamsFromForm() {
+  return {
+    model: document.getElementById('modelSel').value,
+    feature_mode: document.getElementById('featSel').value,
+    label_mode: document.getElementById('labelSel').value,
+    num_classes: parseInt(document.getElementById('numClasses').value, 10) || 2,
+    epoch_length_sec: 1.0
+  };
+}
+
+function tabForPane(side) {
+  return side === 'L' ? (hostState.left_tab | 0) : (hostState.right_tab | 0);
+}
+
+function setTabForPane(side, tab) {
+  const t = Math.max(0, Math.min(6, tab | 0));
+  if (side === 'L') hostState.left_tab = t;
+  else hostState.right_tab = t;
+}
+
+function featureIndexForPane(side) {
+  return side === 'L'
+    ? (hostState.feature_index_left | 0)
+    : (hostState.feature_index_right | 0);
+}
+
+function setFeatureIndexForPane(side, idx) {
+  if (side === 'L') hostState.feature_index_left = idx;
+  else hostState.feature_index_right = idx;
+}
+
+function buildPaneTabSelects() {
+  PANES.forEach(side => {
+    const sel = document.getElementById('tabSel' + side);
+    if (!sel) return;
+    const cur = tabForPane(side);
+    sel.innerHTML = '';
+    TAB_LABELS.forEach((label, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+    sel.value = String(cur);
+  });
+}
+
+function populateFeatureSelectFor(side) {
+  const sel = document.getElementById('featureSelect' + side);
+  const aux = document.getElementById('vizAux' + side);
+  const gv = hostState.gaussian_viz;
+  const tab = tabForPane(side);
+  if (!sel || !aux) return;
+  sel.innerHTML = '';
+  const show = tab === 0 && gv && gv.features && gv.features.length;
+  aux.classList.toggle('visible', !!show);
+  if (!show) return;
+  gv.features.forEach((f, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = f.name || ('Feature ' + (i + 1));
+    sel.appendChild(opt);
+  });
+  sel.value = String(featureIndexForPane(side));
+}
+
+function layoutChartFrames() {
+  const split = document.querySelector('.viz-split');
+  if (!split || split.clientHeight < 20) return;
+  PANES.forEach(side => {
+    const pane = document.getElementById('vizPane' + side);
+    const frame = document.getElementById('chartFrame' + side);
+    const head = pane && pane.querySelector('.pane-head');
+    const aux = document.getElementById('vizAux' + side);
+    if (!pane || !frame) return;
+    const headH = head ? head.offsetHeight : 22;
+    const auxH = aux && aux.classList.contains('visible') ? aux.offsetHeight + 2 : 0;
+    const h = Math.max(100, split.clientHeight - headH - auxH - 4);
+    const w = Math.max(100, pane.clientWidth);
+    frame.style.height = h + 'px';
+    frame.style.width = w + 'px';
+    frame.style.flex = '0 0 auto';
+  });
+}
+
+let refreshPending = false;
+let layoutRetryCount = 0;
+
+function renderPane(side) {
+  const tab = tabForPane(side);
+  const canvas = document.getElementById('vizCanvas' + side);
+  const frame = document.getElementById('chartFrame' + side);
+  if (!canvas || !frame) return false;
+  if (frame.clientWidth < 40 || frame.clientHeight < 40) return false;
+  if (!window.NbQdaViz) return true;
+  const showEmp = document.getElementById('showEmpirical' + side);
+  try {
+    window.NbQdaViz.renderTab(tab, hostState, canvas, {
+      featureIndex: featureIndexForPane(side),
+      showEmpirical: showEmp ? showEmp.checked : true
+    });
+    if (window.NbQdaViz.afterLayout) window.NbQdaViz.afterLayout(canvas);
+  } catch (err) {
+    console.error('renderPane ' + side, err);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const w = frame.clientWidth;
+      const h = frame.clientHeight;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.fillStyle = '#1a1c20';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#ccc';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Chart error: ' + (err.message || err), w / 2, h / 2);
+    }
+  }
+  return true;
+}
+
+function refreshViz() {
+  if (refreshPending) return;
+  refreshPending = true;
+  requestAnimationFrame(() => {
+    refreshPending = false;
+    buildPaneTabSelects();
+    PANES.forEach(populateFeatureSelectFor);
+    layoutChartFrames();
+    requestAnimationFrame(() => {
+      layoutChartFrames();
+      requestAnimationFrame(() => {
+        let ok = true;
+        PANES.forEach(side => {
+          if (!renderPane(side)) ok = false;
+        });
+        if (!ok && layoutRetryCount < 12) {
+          layoutRetryCount++;
+          refreshViz();
+          return;
+        }
+        layoutRetryCount = 0;
+      });
+    });
+  });
+}
+
+function applyUiFromState() {
+  document.getElementById('recordingLabel').textContent =
+    hostState.recording_name ? ('Recording: ' + hostState.recording_name) : 'Recording: (none)';
+  document.getElementById('statusLabel').textContent = hostState.status || '';
+  document.getElementById('btnTrain').disabled = !!hostState.busy;
+  document.getElementById('btnPredict').disabled = !!hostState.busy || !hostState.model_trained;
+  ['modelSel','featSel','labelSel','numClasses'].forEach(id => {
+    document.getElementById(id).disabled = !!hostState.busy;
+  });
+  if (hostState.params) {
+    document.getElementById('modelSel').value = hostState.params.model || 'gnb';
+    document.getElementById('featSel').value = hostState.params.feature_mode || 'band_power';
+    document.getElementById('labelSel').value = hostState.params.label_mode || 'time_segments';
+    document.getElementById('numClasses').value = hostState.params.num_classes || 2;
+  }
+  if (typeof hostState.left_tab !== 'number' && typeof hostState.active_tab === 'number')
+    hostState.left_tab = hostState.active_tab;
+  if (typeof hostState.left_tab === 'number')
+    hostState.left_tab = Math.max(0, Math.min(6, hostState.left_tab));
+  if (typeof hostState.right_tab === 'number')
+    hostState.right_tab = Math.max(0, Math.min(6, hostState.right_tab));
+  refreshViz();
+}
+
+window.__nbqdaHost = {
+  applyState(next) {
+    if (!next || typeof next !== 'object') return;
+    hostState = Object.assign(hostState, next);
+    applyUiFromState();
+  },
+  applyStateB64(b64) {
+    try {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      this.applyState(JSON.parse(new TextDecoder('utf-8').decode(bytes)));
+    } catch (e) { console.error('applyStateB64', e); }
+  }
+};
+
+if (!window.__JUCE__) {
+  window.__JUCE__ = {
+    backend: { emitEvent(e, p) { console.log('[preview]', e, p); } }
+  };
+  hostState.recording_name = 'preview.edf';
+  hostState.status = 'Live Preview - dual panes';
+}
+
+document.getElementById('btnTrain').onclick = () => emitNative('nbqdaTrain', readParamsFromForm());
+document.getElementById('btnPredict').onclick = () => emitNative('nbqdaPredict', readParamsFromForm());
+
+PANES.forEach(side => {
+  document.getElementById('tabSel' + side).onchange = e => {
+    setTabForPane(side, parseInt(e.target.value, 10) || 0);
+    refreshViz();
+  };
+  document.getElementById('featureSelect' + side).onchange = e => {
+    setFeatureIndexForPane(side, parseInt(e.target.value, 10) || 0);
+    refreshViz();
+  };
+  document.getElementById('showEmpirical' + side).onchange = () => refreshViz();
+});
+
+window.addEventListener('resize', () => refreshViz());
+
+buildPaneTabSelects();
+applyUiFromState();
+window.addEventListener('load', () => setTimeout(refreshViz, 50));
+setTimeout(refreshViz, 200);
+</script>
+</body>
+</html>

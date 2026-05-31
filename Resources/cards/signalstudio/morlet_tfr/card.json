@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "signalstudio.morlet_tfr",
+  "display_name": "MorletTfr",
+  "version": "1.0.0",
+  "category": "analysis",
+  "execution": {
+    "kind": "python",
+    "timeout_sec": 600,
+    "entry": "run.py"
+  },
+  "run": {
+    "phase": "reject_chain",
+    "topological": false,
+    "requires_epochs_bundle": true
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": ""
+  },
+  "author": {
+    "name": "Signal Studio",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "builtin"
+  },
+  "legacy": {
+    "filter_type": "MorletTfr",
+    "script": "morlet_tfr_run.py"
+  }
+}

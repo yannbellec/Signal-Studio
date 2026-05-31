@@ -12,5 +12,4 @@ Stats::~Stats()
 
 void Stats::hi()
 {
-    DBG("Hello from Stats!");
 }

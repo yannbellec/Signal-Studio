@@ -2,10 +2,21 @@
 
 #include <juce_core/juce_core.h>
 
-/** Interpréteur Python pour scripts Signal Studio (CSV, XDF, EEGLAB, compute_ica). */
+/** Interpréteur Python unifié pour Signal Studio (import, ICA, events, ICLabel, NB-QDA). */
 namespace SignalStudioPython
 {
-/** Ordre : SIGNALSTUDIO_ICA_PYTHON, SIGNALSTUDIO_PYTHON, marqueur third_party ou bundle,
-    puis Homebrew / CLT. Voir scripts/install_signalstudio_python.sh. */
+/** Ordre : venv bundle Resources/, venv third_party/, SIGNALSTUDIO_PYTHON, SIGNALSTUDIO_ICA_PYTHON, marqueurs. */
 juce::File resolveInterpreter();
+
+/** Vide si aucun interpréteur configuré (pas de repli Homebrew / système). */
+bool hasConfiguredInterpreter();
+
+/** Message utilisateur si resolveInterpreter() est vide. */
+juce::String missingInterpreterHelpText();
+
+/** PYTHONHASHSEED=0 + VIRTUAL_ENV/PATH/PYTHONPATH for bundled venv (call before ChildProcess). */
+void ensureDeterministicPythonHashSeed();
+
+/** Directory containing signalstudio_sdk and legacy *_run.py scripts (bundle Resources/scripts or ./scripts). */
+juce::File resolveScriptsDirectory();
 }

@@ -232,8 +232,7 @@ bool FastIca::runOnRecording (Recording& rec,
     const juce::File pyExe = SignalStudioPython::resolveInterpreter();
     if (! pyExe.existsAsFile())
     {
-        errorMessage = SignalStudioUtf8::str(
-            u8"Interpr\u00e9teur Python introuvable pour l\u2019ICA (d\u00e9finissez SIGNALSTUDIO_ICA_PYTHON ou installez Python 3).");
+        errorMessage = SignalStudioPython::missingInterpreterHelpText();
         return false;
     }
 

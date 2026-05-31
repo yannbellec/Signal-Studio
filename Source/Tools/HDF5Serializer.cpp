@@ -1,9 +1,11 @@
 #include "HDF5Serializer.h"
+#include "../Import/Hdf5AccessLock.h"
 #include <highfive/H5DataSet.hpp>
 #include <highfive/H5DataSpace.hpp>
 
 bool HDF5Serializer::exportRecording(const Recording& rec, const std::string& filePath, bool exportProcessed)
 {
+    const Hdf5AccessLock::ScopedLock hdf5Lock;
     try
     {
         HighFive::File file(filePath, HighFive::File::Overwrite);
@@ -80,6 +82,7 @@ bool HDF5Serializer::exportRecording(const Recording& rec, const std::string& fi
 
 bool HDF5Serializer::importRecording(Recording& rec, const std::string& filePath)
 {
+    const Hdf5AccessLock::ScopedLock hdf5Lock;
     try
     {
         HighFive::File file(filePath, HighFive::File::ReadOnly);
@@ -178,6 +181,40 @@ bool HDF5Serializer::importRecording(Recording& rec, const std::string& filePath
     catch (const std::exception& e)
     {
         DBG("HDF5 import error: " << e.what());
+        return false;
+    }
+}
+
+bool HDF5Serializer::importMarkersOnly(std::vector<Recording::Marker>& markers, const std::string& filePath)
+{
+    const Hdf5AccessLock::ScopedLock hdf5Lock;
+    markers.clear();
+    try
+    {
+        HighFive::File file(filePath, HighFive::File::ReadOnly);
+        if (! file.exist("markers"))
+            return true;
+
+        auto markersGroup = file.getGroup("markers");
+        if (! markersGroup.exist("times"))
+            return true;
+
+        std::vector<double> times;
+        std::vector<std::string> texts;
+        markersGroup.getDataSet("times").read(times);
+        markersGroup.getDataSet("texts").read(texts);
+        for (int i = 0; i < (int) times.size(); ++i)
+        {
+            Recording::Marker m;
+            m.time = times[i];
+            m.text = juce::String (i < (int) texts.size() ? texts[(size_t) i] : "");
+            markers.push_back (m);
+        }
+        return true;
+    }
+    catch (const std::exception& e)
+    {
+        DBG("HDF5 markers import error: " << e.what());
         return false;
     }
 }

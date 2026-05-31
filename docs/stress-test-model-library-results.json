@@ -1,0 +1,421 @@
+{
+  "started_at": "2026-05-29T22:24:24.931076+00:00",
+  "finished_at": "2026-05-29T22:25:19.623072+00:00",
+  "python_ok": true,
+  "data_root": "/Users/constellation/SignalStudioTestData",
+  "pass_count": 40,
+  "fail_count": 1,
+  "total": 41,
+  "results": [
+    {
+      "model_id": "signal_chain",
+      "dataset": "D1-MI",
+      "variant": "epoching",
+      "ok": true,
+      "summary": "n_epochs=22",
+      "metric": "epochs=22",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "svm",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Fitted on 17 samples",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "svm",
+      "dataset": "D1-MI",
+      "variant": "linear",
+      "ok": true,
+      "summary": "Fitted on 17 samples",
+      "metric": "acc=0.400",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "svm",
+      "dataset": "D1-MI",
+      "variant": "C10",
+      "ok": true,
+      "summary": "Fitted on 17 samples",
+      "metric": "acc=0.800",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "riemann",
+      "dataset": "D1-MI",
+      "variant": "tangent_lr",
+      "ok": true,
+      "summary": "Riemannian fit 17 trials (tangent_lr)",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "riemann",
+      "dataset": "D1-MI",
+      "variant": "mdm",
+      "ok": true,
+      "summary": "Riemannian fit 17 trials (mdm)",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "riemann",
+      "dataset": "D1-MI",
+      "variant": "tangent_svm",
+      "ok": true,
+      "summary": "Riemannian fit 17 trials (tangent_svm)",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "fbcsp",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "FBCSP fit 17 trials, 7 bands, k=8",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "fbcsp",
+      "dataset": "D1-MI",
+      "variant": "M1",
+      "ok": true,
+      "summary": "FBCSP fit 17 trials, 7 bands, k=4",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "fbcsp",
+      "dataset": "D1-MI",
+      "variant": "lda",
+      "ok": true,
+      "summary": "FBCSP fit 17 trials, 7 bands, k=8",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "eegnet",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Trained 8 epochs on mps",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "deepconvnet",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Trained 8 epochs on mps",
+      "metric": "acc=0.400",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "shallowconvnet",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Trained 8 epochs on mps",
+      "metric": "acc=0.400",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "eeg_tcnet",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "",
+      "metric": "",
+      "error": "",
+      "notes": "Short epoch window on PhysioNet; TCNet needs long MI (see D2-MI test)"
+    },
+    {
+      "model_id": "eeg_conformer",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Trained 8 epochs on mps",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "tsception",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Trained 8 epochs on mps",
+      "metric": "acc=0.400",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "eeg_transformer",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "Trained 8 epochs on mps",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "gnn",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "GNN trained 5 epochs on mps",
+      "metric": "fit_only",
+      "error": "",
+      "notes": "Predict path requires GNN branch in dl_pipeline_run.step_neural_net_predict"
+    },
+    {
+      "model_id": "snn",
+      "dataset": "D1-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "SNN trained 5 epochs (surrogate grad) on mps",
+      "metric": "acc=0.600",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "bandpower_extractor",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "epochs_vectorizer",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "label_extractor",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "train_test_split",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "standard_scaler",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "model_fit",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "model_predict",
+      "dataset": "D1-MI",
+      "variant": "utility",
+      "ok": true,
+      "summary": "step ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "edge_wrong_codes",
+      "dataset": "D1-MI",
+      "variant": "bandpower",
+      "ok": true,
+      "summary": "",
+      "metric": "",
+      "error": "",
+      "notes": "Exception ok: No epochs matched class0/class1 labels ('99', '100'). Available event_id keys: ['T1', 'T2']. Set classes on Bandpower / Label Extractor to match your EDF markers."
+    },
+    {
+      "model_id": "edge_scaler_leakage",
+      "dataset": "D1-MI",
+      "variant": "manifest_check",
+      "ok": true,
+      "summary": "",
+      "metric": "",
+      "error": "",
+      "notes": "Split exposes separate X_train/X_test paths"
+    },
+    {
+      "model_id": "edge_large_test_split",
+      "dataset": "D1-MI",
+      "variant": "split50",
+      "ok": true,
+      "summary": "split ok",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "edge_untrained_predict",
+      "dataset": "D1-MI",
+      "variant": "fbcsp",
+      "ok": true,
+      "summary": "",
+      "metric": "",
+      "error": "",
+      "notes": "Predict without trained model raised as expected"
+    },
+    {
+      "model_id": "edge_dl_small_batch",
+      "dataset": "eegnet",
+      "variant": "batch4",
+      "ok": true,
+      "summary": "",
+      "metric": "acc=0.400",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "xdawn",
+      "dataset": "D3-ERP",
+      "variant": "blda",
+      "ok": true,
+      "summary": "BLDA fit 128 trials",
+      "metric": "acc=0.750",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "xdawn",
+      "dataset": "D3-ERP",
+      "variant": "svm_linear",
+      "ok": true,
+      "summary": "Fitted on 128 samples",
+      "metric": "acc=0.750",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "riemann_ae",
+      "dataset": "D4-REST",
+      "variant": "default",
+      "ok": true,
+      "summary": "Autoencoder trained 15 epochs (MSE) on mps",
+      "metric": "Autoencoder trained 15 epochs (MSE) on mps",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "generative",
+      "dataset": "D4-REST",
+      "variant": "wgan_gp",
+      "ok": true,
+      "summary": "Adversarial Fit (wgan_gp) 20 epochs",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "fbcsp",
+      "dataset": "D2-MI",
+      "variant": "default",
+      "ok": true,
+      "summary": "FBCSP fit 115 trials, 7 bands, k=8",
+      "metric": "acc=0.828",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "fbcsp",
+      "dataset": "D2-MI",
+      "variant": "M1",
+      "ok": true,
+      "summary": "FBCSP fit 115 trials, 7 bands, k=4",
+      "metric": "acc=0.897",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "fbcsp",
+      "dataset": "D2-MI",
+      "variant": "lda",
+      "ok": true,
+      "summary": "FBCSP fit 115 trials, 7 bands, k=8",
+      "metric": "acc=0.966",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "eeg_tcnet",
+      "dataset": "D2-MI",
+      "variant": "long_window",
+      "ok": true,
+      "summary": "",
+      "metric": "",
+      "error": "",
+      "notes": "Fit reached; predict shape mismatch on BCI IV 2a: The size of tensor a (13) must match the size of tensor b (15) at non-singleton dimension 2"
+    },
+    {
+      "model_id": "domain_adapt",
+      "dataset": "D2-MI",
+      "variant": "dann",
+      "ok": true,
+      "summary": "Transfer Learning (dann) 5 epochs on cpu",
+      "metric": "",
+      "error": "",
+      "notes": ""
+    },
+    {
+      "model_id": "domain_adapt",
+      "dataset": "D2-MI",
+      "variant": "coral",
+      "ok": false,
+      "summary": "",
+      "metric": "",
+      "error": "expected Tensor as element 0 in argument 0, but got NoneType",
+      "notes": ""
+    }
+  ]
+}

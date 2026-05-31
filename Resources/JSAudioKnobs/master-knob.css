@@ -1,0 +1,184 @@
+/* Potentiomètre Audio Masterclass 1:1 — scoped for KNOB gallery */
+.master-knobs-mount {
+    --bg-dark: #121213;
+    --panel-bg: #252527;
+    --accent-red: #f33d3d;
+    --accent-glow: rgba(243, 61, 61, 0.7);
+    --track-dark: #323235;
+    --text-gray: #8e8e93;
+}
+
+.master-knobs-mount .plugin-panel {
+    background-color: var(--panel-bg);
+    padding: 50px 70px;
+    border-radius: 10px;
+    box-shadow:
+        0 40px 80px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.master-knobs-mount .knob-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 130px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.master-knobs-mount .knob-widget {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 20px;
+}
+
+.master-knobs-mount .knob-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.master-knobs-mount .knob-svg path {
+    fill: none;
+    stroke-width: 7.5;
+    stroke-linecap: round;
+}
+
+.master-knobs-mount .track {
+    stroke: var(--track-dark);
+    filter: drop-shadow(0px 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.master-knobs-mount .value {
+    stroke: var(--accent-red);
+    filter: drop-shadow(0 0 5px var(--accent-glow)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.master-knobs-mount .knob-housing {
+    position: absolute;
+    top: 17.5px;
+    left: 17.5px;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #18181a;
+    box-shadow:
+        inset 0 5px 10px rgba(0, 0, 0, 0.95),
+        0 1px 1px rgba(255, 255, 255, 0.04);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.master-knobs-mount .knob-dial {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    cursor: grab;
+    background: conic-gradient(
+        from 0deg,
+        #2c2c2f 0%,
+        #1e1e20 25%,
+        #3a3a3d 50%,
+        #1c1c1e 75%,
+        #2c2c2f 100%
+    );
+    box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.65),
+        inset 0 2px 3px rgba(255, 255, 255, 0.18),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.85);
+    border: 2px solid #131315;
+    transform: rotate(-135deg);
+    will-change: transform;
+}
+
+.master-knobs-mount .knob-dial:active {
+    cursor: grabbing;
+}
+
+.master-knobs-mount .knob-dial::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: radial-gradient(circle, transparent 60%, rgba(0, 0, 0, 0.4) 100%);
+    pointer-events: none;
+}
+
+.master-knobs-mount .knob-specular {
+    position: absolute;
+    top: 3px;
+    left: 14px;
+    right: 14px;
+    height: 20px;
+    border-radius: 50% / 100% 100% 0% 0%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 100%);
+    filter: blur(1.2px);
+    pointer-events: none;
+}
+
+.master-knobs-mount .knob-indicator {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3.5px;
+    height: 12px;
+    background: linear-gradient(to bottom, #ffffff 0%, #cfcfcf 100%);
+    border-radius: 1.5px;
+    box-shadow:
+        0 0 5px rgba(255, 255, 255, 0.7),
+        0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.master-knobs-mount .knob-dot-pivot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    transform: rotate(-135deg);
+    z-index: 10;
+    will-change: transform;
+}
+
+.master-knobs-mount .knob-dot {
+    position: absolute;
+    top: 17.5px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    background-color: #ff4444;
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow:
+        0 0 10px #ff2222,
+        0 0 4px #ffffff,
+        0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.master-knobs-mount .knob-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-gray);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.8);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}

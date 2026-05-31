@@ -20,7 +20,7 @@ mkdir -p "$ROOT/third_party"
 
 if [[ ! -d "$ROOT/third_party/iclabel_pydeps/mne_icalabel" ]]; then
   echo "Installation paquets Python ICLabel (mne-icalabel, onnxruntime)..."
-  bash "$ROOT/scripts/install_iclabel_python_deps.sh"
+  bash "$ROOT/scripts/install_signalstudio_python.sh"
 else
   echo "Paquets Python ICLabel déjà présents : third_party/iclabel_pydeps"
 fi

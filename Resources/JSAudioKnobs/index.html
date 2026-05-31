@@ -68,11 +68,23 @@
 </style>
 <link rel="stylesheet" href="magic-knob.css"/>
 <link rel="stylesheet" href="magic-selector.css"/>
+<link rel="stylesheet" href="ui1-knob.css"/>
+<link rel="stylesheet" href="master-knob.css"/>
+<link rel="stylesheet" href="panorama-knob.css"/>
+<link rel="stylesheet" href="gate-knob.css"/>
+<link rel="stylesheet" href="low-fader-knob.css"/>
+<link rel="stylesheet" href="vst-power-btn.css"/>
 <script src="knobs.js"></script>
+<script src="ui1-knob.js"></script>
+<script src="master-knob.js"></script>
+<script src="panorama-knob.js"></script>
+<script src="gate-knob.js"></script>
+<script src="low-fader-knob.js"></script>
+<script src="vst-power-btn.js"></script>
 </head>
 <body>
 <h1>JSAudioKnobs</h1>
-<p class="sub">Fichiers locaux. Cadrans ~48&nbsp;px à l’écran, sprites 128&nbsp;px (netteté Retina). Glisser verticalement pour la valeur. Identifiants&nbsp;: numéro · id DOM. Entrée 15&nbsp;: cadran CSS «&nbsp;Black Magic&nbsp;» (local). 16–17&nbsp;: menus radiaux (clair / sombre).</p>
+<p class="sub">Fichiers locaux. Cadrans ~48&nbsp;px à l’écran, sprites 128&nbsp;px (netteté Retina). Glisser verticalement pour la valeur. 18–21&nbsp;: UI 1:1, DRIVE, Panorama, GATE. 22&nbsp;: LOW (fader). 23&nbsp;: Power VST 1:1. Nouveaux&nbsp;: coller dans <code>temp/knobs/knob.txt</code>.</p>
 <div class="grid" id="grid"></div>
 <template id="magic-knob-svg-inline">
   <svg class="magic-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -264,6 +276,359 @@
       cell.appendChild(host);
       grid.appendChild(cell);
     });
+  })();
+  (function addUi1KnobPanelCell() {
+    var num = types.length + 3;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.gridColumn = "1 / -1";
+    cell.style.justifySelf = "start";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "Knobs 1:1 UI";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    host.style.minHeight = "auto";
+    host.style.justifyContent = "flex-start";
+    var mount = document.createElement("div");
+    mount.className = "ui1-knobs-mount";
+    mount.id = "ui1-knobs-mount";
+    mount.innerHTML =
+      '<div class="plugin-panel">' +
+      '<div class="knob-container bipolar" data-min="-50" data-max="50" data-value="0">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg" viewBox="0 0 100 100">' +
+      '<path class="track" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      '<path class="value" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      "</svg>" +
+      '<div class="knob-dial"><div class="knob-indicator"></div></div>' +
+      '<div class="knob-dot-pivot"><div class="knob-dot"></div></div>' +
+      "</div>" +
+      '<div class="knob-label">PANORAMA</div></div>' +
+      '<div class="knob-container" data-min="0" data-max="100" data-value="15">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg" viewBox="0 0 100 100">' +
+      '<path class="track" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      '<path class="value" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      "</svg>" +
+      '<div class="knob-dial"><div class="knob-indicator"></div></div>' +
+      '<div class="knob-dot-pivot"><div class="knob-dot"></div></div>' +
+      "</div>" +
+      '<div class="knob-label">AMP ENV</div></div>' +
+      '<div class="knob-container" data-min="0" data-max="100" data-value="85">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg" viewBox="0 0 100 100">' +
+      '<path class="track" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      '<path class="value" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      "</svg>" +
+      '<div class="knob-dial"><div class="knob-indicator"></div></div>' +
+      '<div class="knob-dot-pivot"><div class="knob-dot"></div></div>' +
+      "</div>" +
+      '<div class="knob-label">PITCH ENV</div></div>' +
+      '<div class="knob-container" data-min="0" data-max="100" data-value="65">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg" viewBox="0 0 100 100">' +
+      '<path class="track" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      '<path class="value" d="M 21.715 78.284 A 40 40 0 1 1 78.284 78.284" />' +
+      "</svg>" +
+      '<div class="knob-dial"><div class="knob-indicator"></div></div>' +
+      '<div class="knob-dot-pivot"><div class="knob-dot"></div></div>' +
+      "</div>" +
+      '<div class="knob-label">FILTER ENV</div></div>' +
+      "</div>";
+    host.appendChild(mount);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+    if (typeof window.initUi1Knobs === "function") {
+      window.initUi1Knobs(mount);
+    }
+  })();
+  (function addMasterKnobPanelCell() {
+    var num = types.length + 4;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.gridColumn = "1 / -1";
+    cell.style.justifySelf = "start";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "Masterclass DRIVE";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    host.style.minHeight = "auto";
+    host.style.justifyContent = "flex-start";
+    var mount = document.createElement("div");
+    mount.className = "master-knobs-mount";
+    mount.id = "master-knobs-mount";
+    mount.innerHTML =
+      '<div class="plugin-panel">' +
+      '<div class="knob-container" data-min="0" data-max="100" data-value="75">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg" viewBox="0 0 120 120">' +
+      '<path class="track" d="M 29.92 90.07 A 42.5 42.5 0 1 1 90.07 90.07" />' +
+      '<path class="value" d="M 29.92 90.07 A 42.5 42.5 0 1 1 90.07 90.07" />' +
+      "</svg>" +
+      '<div class="knob-housing">' +
+      '<div class="knob-dial">' +
+      '<div class="knob-specular"></div>' +
+      '<div class="knob-indicator"></div>' +
+      "</div></div>" +
+      '<div class="knob-dot-pivot"><div class="knob-dot"></div></div>' +
+      "</div>" +
+      '<div class="knob-label">DRIVE</div></div>' +
+      "</div>";
+    host.appendChild(mount);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+    if (typeof window.initMasterKnobs === "function") {
+      window.initMasterKnobs(mount);
+    }
+  })();
+  (function addPanoramaKnobPanelCell() {
+    var num = types.length + 5;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.gridColumn = "1 / -1";
+    cell.style.justifySelf = "start";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "Panorama Parfait";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    host.style.minHeight = "auto";
+    host.style.justifyContent = "flex-start";
+    var mount = document.createElement("div");
+    mount.className = "panorama-knobs-mount";
+    mount.id = "panorama-knobs-mount";
+    mount.innerHTML =
+      '<div class="plugin-panel">' +
+      '<div class="knob-container" data-min="-50" data-max="50" data-value="0">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg" viewBox="0 0 120 120">' +
+      '<path class="track" d="M 29.92 90.07 A 42.5 42.5 0 1 1 90.07 90.07" />' +
+      '<path class="value-left" d="M 60 17.5 A 42.5 42.5 0 0 0 29.92 90.07" />' +
+      '<path class="value-right" d="M 60 17.5 A 42.5 42.5 0 0 1 90.07 90.07" />' +
+      "</svg>" +
+      '<div class="knob-housing">' +
+      '<div class="knob-dial">' +
+      '<div class="knob-specular"></div>' +
+      '<div class="knob-indicator"></div>' +
+      "</div></div>" +
+      '<div class="knob-dot-pivot"><div class="knob-dot"></div></div>' +
+      "</div>" +
+      '<div class="knob-label">PANORAMA</div></div>' +
+      "</div>";
+    host.appendChild(mount);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+    if (typeof window.initPanoramaKnobs === "function") {
+      window.initPanoramaKnobs(mount);
+    }
+  })();
+  (function addGateKnobPanelCell() {
+    var num = types.length + 6;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.gridColumn = "1 / -1";
+    cell.style.justifySelf = "start";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "GATE (crans)";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    host.style.minHeight = "auto";
+    host.style.justifyContent = "flex-start";
+    var mount = document.createElement("div");
+    mount.className = "gate-knobs-mount";
+    mount.id = "gate-knobs-mount";
+    mount.innerHTML =
+      '<div class="plugin-panel">' +
+      '<div class="knob-container" data-min="1" data-max="6" data-value="1">' +
+      '<div class="knob-widget">' +
+      '<svg class="knob-svg notch-svg" viewBox="0 0 120 120"></svg>' +
+      '<div class="knob-housing">' +
+      '<div class="knob-dial">' +
+      '<div class="knob-specular"></div>' +
+      '<div class="knob-indicator"></div>' +
+      "</div></div>" +
+      "</div>" +
+      '<div class="knob-label">GATE</div></div>' +
+      "</div>";
+    host.appendChild(mount);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+    if (typeof window.initGateKnobs === "function") {
+      window.initGateKnobs(mount);
+    }
+  })();
+  (function addLowFaderPanelCell() {
+    var num = types.length + 7;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.gridColumn = "1 / -1";
+    cell.style.justifySelf = "start";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "LOW Fader";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    host.style.minHeight = "auto";
+    host.style.justifyContent = "flex-start";
+    var mount = document.createElement("div");
+    mount.className = "low-fader-knobs-mount";
+    mount.id = "low-fader-knobs-mount";
+    mount.innerHTML =
+      '<div class="plugin-panel">' +
+      '<div class="fader-container" data-min="0" data-max="100" data-value="45">' +
+      '<div class="fader-workspace">' +
+      '<div class="ticks-column ticks-left"></div>' +
+      '<div class="fader-track-housing"><div class="fader-neon-progress"></div></div>' +
+      '<div class="fader-cap-3d">' +
+      '<div class="fader-cap-core"><div class="fader-index-line"></div></div>' +
+      "</div>" +
+      '<div class="ticks-column ticks-right"></div>' +
+      "</div>" +
+      '<div class="fader-label">LOW</div></div>' +
+      "</div>";
+    host.appendChild(mount);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+    if (typeof window.initLowFaderKnobs === "function") {
+      window.initLowFaderKnobs(mount);
+    }
+  })();
+  (function addVstPowerButtonCell() {
+    var num = types.length + 8;
+    var id = "knob_" + num;
+    var cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.gridColumn = "1 / -1";
+    cell.style.justifySelf = "start";
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    var spanN = document.createElement("span");
+    spanN.className = "idNum";
+    spanN.textContent = String(num);
+    var sep = document.createElement("span");
+    sep.className = "idSep";
+    sep.textContent = " · ";
+    var spanId = document.createElement("span");
+    spanId.className = "idStr";
+    spanId.textContent = id;
+    meta.appendChild(spanN);
+    meta.appendChild(sep);
+    meta.appendChild(spanId);
+    var typeEl = document.createElement("div");
+    typeEl.className = "type";
+    typeEl.textContent = "Power VST 1:1";
+    var host = document.createElement("div");
+    host.className = "knobHost";
+    host.style.minHeight = "auto";
+    host.style.justifyContent = "flex-start";
+    var mount = document.createElement("div");
+    mount.className = "vst-power-mount";
+    mount.id = "vst-power-mount";
+    mount.innerHTML =
+      '<div class="vst-block">' +
+      '<button type="button" class="vst-power-btn" id="btn-power">' +
+      '<svg class="power-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>' +
+      '<line x1="12" y1="2" x2="12" y2="12"></line>' +
+      "</svg></button>" +
+      '<div class="vst-separator" aria-hidden="true"></div>' +
+      "</div>";
+    host.appendChild(mount);
+    cell.appendChild(meta);
+    cell.appendChild(typeEl);
+    cell.appendChild(host);
+    grid.appendChild(cell);
+    if (typeof window.initVstPowerButton === "function") {
+      window.initVstPowerButton(mount);
+    }
   })();
 })();
 </script>

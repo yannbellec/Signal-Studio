@@ -1,0 +1,191 @@
+/* Master Fader LOW — scoped for KNOB gallery */
+.low-fader-knobs-mount {
+    --bg-dark: #111112;
+    --panel-bg: #1e1e20;
+    --accent-red: #ff3333;
+    --accent-glow: rgba(255, 51, 51, 0.65);
+    --track-dark: #0a0a0b;
+    --text-gray: #7a7a7f;
+    --tick-off: #323235;
+    --tick-on: #b5b5ba;
+    --tick-glow: rgba(255, 255, 255, 0.3);
+}
+
+.low-fader-knobs-mount .plugin-panel {
+    background-color: var(--panel-bg);
+    background-image: radial-gradient(circle at 50% 0%, #28282b 0%, #1a1a1c 100%);
+    padding: 50px 65px;
+    border-radius: 8px;
+    box-shadow:
+        0 50px 100px rgba(0, 0, 0, 0.9),
+        0 15px 30px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.6);
+    border: 1px solid #141415;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.low-fader-knobs-mount .fader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.low-fader-knobs-mount .fader-workspace {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.low-fader-knobs-mount .ticks-column {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 230px;
+    pointer-events: none;
+}
+
+.low-fader-knobs-mount .ticks-left {
+    left: 10px;
+    align-items: flex-end;
+}
+
+.low-fader-knobs-mount .ticks-right {
+    right: 10px;
+    align-items: flex-start;
+}
+
+.low-fader-knobs-mount .tick {
+    width: 4px;
+    height: 4px;
+    background-color: var(--tick-off);
+    border-radius: 50%;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+    transition: background-color 0.05s linear, box-shadow 0.05s linear;
+}
+
+.low-fader-knobs-mount .tick.major {
+    width: 7.5px;
+    height: 7.5px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.low-fader-knobs-mount .ticks-left .tick.major {
+    transform: translateX(1.75px);
+}
+
+.low-fader-knobs-mount .ticks-right .tick.major {
+    transform: translateX(-1.75px);
+}
+
+.low-fader-knobs-mount .tick.active {
+    background-color: var(--tick-on);
+    box-shadow:
+        0 0 4px var(--tick-glow),
+        0 1px 0px rgba(255, 255, 255, 0.2);
+}
+
+.low-fader-knobs-mount .fader-track-housing {
+    position: relative;
+    width: 14px;
+    height: 250px;
+    background-color: var(--track-dark);
+    border-radius: 7px;
+    box-shadow:
+        inset 2px 4px 6px rgba(0, 0, 0, 0.95),
+        inset -1px -1px 2px rgba(255, 255, 255, 0.04),
+        0 1px 1px rgba(255, 255, 255, 0.05);
+    border: 1px solid #161618;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.low-fader-knobs-mount .fader-neon-progress {
+    position: absolute;
+    bottom: 0;
+    width: 4px;
+    height: 0%;
+    background-color: var(--accent-red);
+    background-image: linear-gradient(to right, #ff4d4d, #cc0000);
+    box-shadow:
+        0 0 10px var(--accent-glow),
+        0 0 4px #ff6b6b;
+    border-radius: 0 0 2px 2px;
+}
+
+.low-fader-knobs-mount .fader-cap-3d {
+    position: absolute;
+    bottom: 0%;
+    left: 50%;
+    transform: translate(-50%, 50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: grab;
+    z-index: 10;
+    background:
+        radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.4) 38%, transparent 40%),
+        conic-gradient(from 180deg, #38383c 0%, #1c1c1d 25%, #45454a 50%, #161617 75%, #38383c 100%);
+    box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.85),
+        0 4px 6px rgba(0, 0, 0, 0.5),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.85);
+    border: 1px solid #080809;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: bottom;
+}
+
+.low-fader-knobs-mount .fader-cap-3d:active {
+    cursor: grabbing;
+}
+
+.low-fader-knobs-mount .fader-cap-core {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, #262629 0%, #111112 100%);
+    box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.8),
+        0 1px 1px rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.low-fader-knobs-mount .fader-index-line {
+    width: 2px;
+    height: 14px;
+    background: linear-gradient(to bottom, #ffffff 0%, #dcdcdc 100%);
+    box-shadow:
+        -1px 0px 1px rgba(0, 0, 0, 0.5),
+        1px 0px 1px rgba(0, 0, 0, 0.5),
+        0 0 4px rgba(255, 255, 255, 0.6);
+    border-radius: 1px;
+}
+
+.low-fader-knobs-mount .fader-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-gray);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.9);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}

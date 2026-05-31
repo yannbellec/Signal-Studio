@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "signalstudio.domain_alignment",
+  "display_name": "DlDomainAlignment Monitor",
+  "version": "1.0.0",
+  "category": "monitors",
+  "execution": {
+    "kind": "monitor",
+    "timeout_sec": 600,
+    "entry": "run.py"
+  },
+  "run": {
+    "phase": "monitor_xdawn_erp_tail",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_out": true,
+    "view_in": true
+  },
+  "params": [],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": ""
+  },
+  "author": {
+    "name": "Signal Studio",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "builtin"
+  },
+  "legacy": {
+    "filter_type": "DlDomainAlignmentMonitor",
+    "script": "domain_alignment_run.py"
+  }
+}

@@ -1,0 +1,167 @@
+/* Potentiomètre sélecteur à crans (GATE) — scoped for KNOB gallery */
+.gate-knobs-mount {
+    --bg-dark: #121213;
+    --panel-bg: #252527;
+    --accent-red: #f33d3d;
+    --accent-glow: rgba(243, 61, 61, 0.7);
+    --track-dark: #323235;
+    --text-gray: #8e8e93;
+}
+
+.gate-knobs-mount .plugin-panel {
+    background-color: var(--panel-bg);
+    padding: 50px 70px;
+    border-radius: 10px;
+    box-shadow:
+        0 40px 80px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gate-knobs-mount .knob-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 130px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.gate-knobs-mount .knob-widget {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 20px;
+}
+
+.gate-knobs-mount .knob-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 120px;
+    height: 120px;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.gate-knobs-mount .knob-svg path {
+    fill: none;
+    stroke-width: 7.5;
+    transition: stroke 0.1s ease, filter 0.1s ease;
+}
+
+.gate-knobs-mount .notch-off {
+    stroke: var(--track-dark);
+    filter: drop-shadow(0px 1px 1px rgba(0, 0, 0, 0.4));
+}
+
+.gate-knobs-mount .notch-on {
+    stroke: var(--accent-red);
+    filter: drop-shadow(0 0 5px var(--accent-glow)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.gate-knobs-mount .knob-housing {
+    position: absolute;
+    top: 17.5px;
+    left: 17.5px;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #18181a;
+    box-shadow:
+        inset 0 5px 10px rgba(0, 0, 0, 0.95),
+        0 1px 1px rgba(255, 255, 255, 0.04);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.gate-knobs-mount .knob-dial {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    cursor: grab;
+    background: conic-gradient(
+        from 0deg,
+        #2c2c2f 0%,
+        #18181a 20%,
+        #3a3a3d 45%,
+        #141416 55%,
+        #3f3f42 80%,
+        #2c2c2f 100%
+    );
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.7),
+        inset 0 2px 3px rgba(255, 255, 255, 0.2),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.9);
+    border: 2px solid #111112;
+    transform: rotate(-135deg);
+    will-change: transform;
+}
+
+.gate-knobs-mount .knob-dial:active {
+    cursor: grabbing;
+}
+
+.gate-knobs-mount .knob-dial::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: radial-gradient(circle, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+    pointer-events: none;
+}
+
+.gate-knobs-mount .knob-specular {
+    position: absolute;
+    top: 3px;
+    left: 14px;
+    right: 14px;
+    height: 20px;
+    border-radius: 50% / 100% 100% 0% 0%;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 100%);
+    filter: blur(1px);
+    pointer-events: none;
+}
+
+.gate-knobs-mount .knob-indicator {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3.5px;
+    height: 12px;
+    background: linear-gradient(to bottom, #ffffff 0%, #dcdcdc 100%);
+    border-radius: 1.5px;
+    box-shadow:
+        0 0 5px rgba(255, 255, 255, 0.7),
+        0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.gate-knobs-mount .knob-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-gray);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.gate-knobs-mount .knob-label::before {
+    content: "▼";
+    font-size: 10px;
+    color: var(--accent-red);
+    text-shadow: 0 0 4px var(--accent-glow);
+}

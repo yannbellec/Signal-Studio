@@ -3,6 +3,12 @@
 .cursor/
 .clinerules
 __pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 build/
 
 # Visual Studio builds
@@ -21,7 +27,8 @@ cmake-build-ss/
 *.tlog
 *.exe
 
-# Local data dumps / logs (ne pas versionner)
+# Local scratch / chat dumps (ne pas versionner)
+temp/
 out.json
 raw_chat_data.json
 xdf_loader_error_*.log
@@ -38,3 +45,9 @@ third_party/iclabel_python_executable.txt
 # Venv Signal Studio (scripts/install_signalstudio_python.sh)
 third_party/signalstudio_venv/
 third_party/signalstudio_python_executable.txt
+
+# User cards installées localement (Application Support) — jamais dans le repo
+# ~/Library/Application Support/Signal Studio/cards/user/
+
+# Golden captures locales (normalisation via scripts/compare_builder_run_golden.py)
+tests/golden/builder/*.console.txt

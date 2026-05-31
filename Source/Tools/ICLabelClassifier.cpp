@@ -1,4 +1,5 @@
 #include "ICLabelClassifier.h"
+#include "../SignalStudioPython.h"
 #include "../Utf8Literal.h"
 #include "EegIcaChannelFilter.h"
 #include <cmath>
@@ -25,55 +26,32 @@ namespace
         ScopedTempIclabelDir& operator= (const ScopedTempIclabelDir&) = delete;
     };
 
-    /** Interprète enregistré lors de install_iclabel_python_deps.sh (ABI numpy/scipy). */
-    static juce::File resolveRecordedPythonExecutableFromBundle()
-    {
-#if JUCE_MAC || JUCE_IOS || JUCE_WINDOWS
-        auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
-        const juce::File bundleMarker = exe.getParentDirectory().getParentDirectory()
-            .getChildFile ("Resources/iclabel_python_executable.txt");
-        if (bundleMarker.existsAsFile())
-        {
-            const juce::File p (bundleMarker.loadFileAsString().trim());
-            if (p.existsAsFile())
-                return p;
-        }
-#endif
-        const juce::File devMarker = juce::File::getCurrentWorkingDirectory()
-            .getChildFile ("third_party/iclabel_python_executable.txt");
-        if (devMarker.existsAsFile())
-        {
-            const juce::File p (devMarker.loadFileAsString().trim());
-            if (p.existsAsFile())
-                return p;
-        }
-        return {};
-    }
-
     static juce::File resolvePythonExecutableForIclabel()
     {
         if (const char* env = std::getenv ("SIGNALSTUDIO_ICLABEL_PYTHON"))
         {
             const juce::File f (juce::String::fromUTF8 (env));
-            if (f.existsAsFile()) return f;
+            if (f.existsAsFile())
+                return f;
         }
+        return SignalStudioPython::resolveInterpreter();
+    }
 
-        const juce::File recorded = resolveRecordedPythonExecutableFromBundle();
-        if (recorded.existsAsFile())
-            return recorded;
+    static bool interpreterHasModule (const juce::File& pyExe, const juce::String& moduleName)
+    {
+        if (! pyExe.existsAsFile() || moduleName.isEmpty())
+            return false;
 
-#if JUCE_MAC || JUCE_IOS
-        const juce::File brewArm ("/opt/homebrew/bin/python3");
-        if (brewArm.existsAsFile()) return brewArm;
-        const juce::File brewIntel ("/usr/local/bin/python3");
-        if (brewIntel.existsAsFile()) return brewIntel;
-#endif
-
-#if JUCE_WINDOWS
-        return juce::File ("python");
-#else
-        return juce::File ("/usr/bin/python3");
-#endif
+        juce::ChildProcess proc;
+        juce::StringArray args;
+        args.add (pyExe.getFullPathName());
+        args.add ("-c");
+        args.add ("import " + moduleName);
+        if (! proc.start (args))
+            return false;
+        if (! proc.waitForProcessToFinish (120000))
+            return false;
+        return proc.getExitCode() == 0;
     }
 
     static juce::File resolveIclabelRunScript()
@@ -127,7 +105,7 @@ namespace
         return {};
     }
 
-    /** Dossier pip --target contenant le paquet `mne_icalabel` (voir scripts/install_iclabel_python_deps.sh). */
+    /** Dossier pip --target legacy (`mne_icalabel`) ; préféré : venv unifié (install_signalstudio_python.sh). */
     static juce::File resolveIclabelPyDepsDirectory()
     {
         if (const char* env = std::getenv ("SIGNALSTUDIO_ICLABEL_PYDEPS"))
@@ -171,12 +149,55 @@ namespace
         return {};
     }
 
+    static bool installIclabelPackagesIntoInterpreter (const juce::File& pyExe, juce::String& err)
+    {
+        if (! pyExe.existsAsFile())
+        {
+            err = SignalStudioPython::missingInterpreterHelpText();
+            return false;
+        }
+
+        juce::ChildProcess pip;
+        juce::StringArray args;
+        args.add (pyExe.getFullPathName());
+        args.add ("-m");
+        args.add ("pip");
+        args.add ("install");
+        args.add ("--upgrade");
+        args.add ("mne-icalabel>=0.7");
+        args.add ("onnxruntime>=1.16");
+
+        if (! pip.start (args))
+        {
+            err = SignalStudioUtf8::str(u8"ICLabel : impossible de d\u00e9marrer pip pour installer mne-icalabel.");
+            return false;
+        }
+
+        if (! pip.waitForProcessToFinish (600000))
+        {
+            err = SignalStudioUtf8::str(u8"ICLabel : installation pip interrompue (timeout 10 min).");
+            return false;
+        }
+
+        const juce::String out = pip.readAllProcessOutput();
+        if (! interpreterHasModule (pyExe, "mne_icalabel"))
+        {
+            err = SignalStudioUtf8::str(u8"ICLabel : mne_icalabel toujours absent apr\u00e8s pip install.")
+                  + (out.isNotEmpty() ? juce::String ("\n---\n") + out : juce::String())
+                  + SignalStudioUtf8::str(
+                        u8"\n\nEx\u00e9cutez : bash scripts/install_signalstudio_python.sh");
+            return false;
+        }
+
+        return true;
+    }
+
+    /** Ancien layout pip --target (legacy) ; ignoré si le venv unifié fournit mne_icalabel. */
     static bool installIclabelPyDepsWithPip (const juce::File& pyExe, const juce::File& targetDir, juce::String& err)
     {
         if (! pyExe.existsAsFile())
         {
-            err = SignalStudioUtf8::str(
-                u8"ICLabel : interpr\u00e9teur Python introuvable pour installer mne-icalabel.");
+            err = SignalStudioPython::missingInterpreterHelpText();
             return false;
         }
         if (! targetDir.isDirectory() && ! targetDir.createDirectory())
@@ -566,9 +587,7 @@ bool ICLabelClassifier::classify (Recording& rec, juce::String& errorMessage)
     if (! pyExe.existsAsFile())
     {
         for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
-        errorMessage = SignalStudioUtf8::str(
-            u8"ICLabel : interpr\u00e9teur Python introuvable.\n\n"
-            u8"Installez Python 3 et d\u00e9finissez SIGNALSTUDIO_ICLABEL_PYTHON si besoin.");
+        errorMessage = SignalStudioPython::missingInterpreterHelpText();
         return false;
     }
     if (! script.existsAsFile())
@@ -578,7 +597,7 @@ bool ICLabelClassifier::classify (Recording& rec, juce::String& errorMessage)
             u8"ICLabel : script iclabel_run.py introuvable.\n\n"
             u8"Attendu : Contents/Resources/scripts/iclabel_run.py dans l\u2019app, ou scripts/iclabel_run.py "
             u8"\u00e0 la racine du projet, ou SIGNALSTUDIO_ICLABEL_SCRIPT.\n\n"
-            u8"D\u00e9pendances Python : bash scripts/install_iclabel_python_deps.sh puis recompiler.");
+            u8"D\u00e9pendances Python : bash scripts/install_signalstudio_python.sh puis recompiler.");
         return false;
     }
 
@@ -601,27 +620,31 @@ bool ICLabelClassifier::classify (Recording& rec, juce::String& errorMessage)
         return false;
     }
 
-    juce::File depsDir = resolveIclabelPyDepsDirectory();
-    if (! depsDir.getChildFile ("mne_icalabel").isDirectory())
+    juce::File depsDir;
+    const juce::File legacyDeps = resolveIclabelPyDepsDirectory();
+    if (legacyDeps.getChildFile ("mne_icalabel").isDirectory())
     {
-        const juce::File installTarget = preferredAutoInstallIclabelPyDepsDirectory();
-        juce::Logger::writeToLog ("[ICLabel] Missing mne_icalabel, attempting auto-install to: "
-                                  + installTarget.getFullPathName());
+        depsDir = legacyDeps;
+    }
+    else if (interpreterHasModule (pyExe, "mne_icalabel"))
+    {
+        depsDir = juce::File();
+    }
+    else
+    {
+        juce::Logger::writeToLog ("[ICLabel] mne_icalabel absent — installation dans le venv unifié…");
         juce::String installErr;
-        if (! installIclabelPyDepsWithPip (pyExe, installTarget, installErr))
+        if (! installIclabelPackagesIntoInterpreter (pyExe, installErr))
         {
-            for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
-            errorMessage = installErr
-                           + SignalStudioUtf8::str(
-                                 u8"\n\n"
-                                 u8"Vous pouvez aussi installer manuellement :\n"
-                                 u8"  bash scripts/install_iclabel_python_deps.sh\n"
-                                 u8"puis recompiler l\u2019app.");
-            return false;
-        }
-        depsDir = resolveIclabelPyDepsDirectory();
-        if (! depsDir.getChildFile ("mne_icalabel").isDirectory())
+            const juce::File installTarget = preferredAutoInstallIclabelPyDepsDirectory();
+            if (! installIclabelPyDepsWithPip (pyExe, installTarget, installErr))
+            {
+                for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
+                errorMessage = installErr;
+                return false;
+            }
             depsDir = installTarget;
+        }
     }
 
     juce::ChildProcess proc;
@@ -678,9 +701,8 @@ bool ICLabelClassifier::classify (Recording& rec, juce::String& errorMessage)
             errorMessage += SignalStudioUtf8::str(
                 u8"\n\n"
                 u8"Paquets Python manquants : ex\u00e9cutez \u00e0 la racine du d\u00e9p\u00f4t :\n"
-                u8"  bash scripts/install_iclabel_python_deps.sh\n"
-                u8"puis recompilez l\u2019app (le build copie third_party/iclabel_pydeps dans le bundle). "
-                u8"Vous pouvez aussi d\u00e9finir SIGNALSTUDIO_ICLABEL_PYDEPS vers un dossier pip --target.");
+                u8"  bash scripts/install_signalstudio_python.sh\n"
+                u8"puis recompilez l\u2019app (copie du venv dans le bundle).");
         }
         for (int i = 0; i < K; ++i) rec.icaClassifierLabels[(size_t) i] = "?";
         return false;

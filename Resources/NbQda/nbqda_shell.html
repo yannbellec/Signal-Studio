@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAÏVE BAYES / QDA — shell</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%; height: 100%; overflow: hidden;
+            background: #0a0b0d;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #b0b0b0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .vst-chassis-perfect {
+            width: 100%; height: 100%; position: relative; border-radius: 8px;
+            background: radial-gradient(ellipse farthest-corner at 50% -100%, #363940 0%, #0f1012 100%);
+            border: 1px solid #000;
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6), 0 30px 60px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .vst-chassis-perfect::before {
+            content: ""; position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.08; mix-blend-mode: overlay; pointer-events: none; z-index: 1;
+        }
+        .ui-layer {
+            position: relative; z-index: 2; height: 100%;
+            display: flex; flex-direction: column; padding: 14px 16px 10px;
+            pointer-events: none;
+        }
+        .controls-panel {
+            flex: 0 0 auto;
+            max-height: 32%;
+            pointer-events: auto;
+        }
+        .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .hdr h1 { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: #e8e8e8; font-weight: 600; }
+        .hdr .rec { font-size: 10px; color: #888; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .controls {
+            display: grid; grid-template-columns: 88px 1fr; gap: 6px 10px; align-items: center; font-size: 11px;
+        }
+        .controls label { color: #888; }
+        .controls select, .controls input[type="number"] {
+            background: rgba(0,0,0,0.35); border: 1px solid #2a2a30; color: #ddd;
+            padding: 4px 8px; border-radius: 3px; font-size: 11px; width: 100%;
+        }
+        .btn-row { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+        button {
+            cursor: pointer; border: 1px solid #333; border-radius: 3px;
+            padding: 6px 14px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.06); color: #eee;
+        }
+        button.train { border-color: rgba(57,255,20,0.35); color: #b8ffb0; }
+        button.predict { border-color: rgba(0,217,255,0.35); color: #a8ecff; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .status { grid-column: 1 / -1; font-size: 10px; color: #9a9a9a; min-height: 14px; }
+        .hint { margin-top: auto; font-size: 9px; color: #666; padding-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="vst-chassis-perfect">
+    <div class="ui-layer">
+        <div class="controls-panel">
+        <div class="hdr">
+            <h1>NAÏVE BAYES / QDA</h1>
+            <span class="rec" id="recordingLabel">Recording: —</span>
+        </div>
+        <div class="controls">
+            <label for="modelSel">Model</label>
+            <select id="modelSel">
+                <option value="gnb">Gaussian Naive Bayes (sklearn)</option>
+                <option value="qda">Quadratic Discriminant Analysis (sklearn)</option>
+            </select>
+            <label for="featSel">Features</label>
+            <select id="featSel">
+                <option value="band_power">Band power (MNE / scipy Welch)</option>
+                <option value="channel_rms">Per-channel RMS</option>
+            </select>
+            <label for="labelSel">Labels</label>
+            <select id="labelSel">
+                <option value="time_segments">Time segments (equal blocks)</option>
+                <option value="markers">Event markers</option>
+            </select>
+            <label for="numClasses">Classes</label>
+            <input type="number" id="numClasses" min="2" max="8" value="2">
+            <div class="btn-row">
+                <button type="button" class="train" id="btnTrain">Train</button>
+                <button type="button" class="predict" id="btnPredict" disabled>Classify</button>
+            </div>
+            <div class="status" id="statusLabel">Ready — load a recording, then Train.</div>
+        </div>
+        </div>
+    </div>
+</div>
+<script>
+if (!window.__JUCE__) {
+  window.__nbqdaDevPreview = true;
+  window.__JUCE__ = {
+    backend: {
+      emitEvent(event, payload) {
+        console.log('[Live Preview]', event, payload);
+        const s = window.__nbqdaShell;
+        if (!s) return;
+        if (event === 'nbqdaTrain') {
+          s.applyState({ busy: true, status: 'Training (preview mock)…' });
+          setTimeout(() => s.applyState({
+            busy: false, model_trained: true,
+            status: 'Train OK (mock) — lancer l’app pour le vrai pipeline.'
+          }), 700);
+        } else if (event === 'nbqdaPredict') {
+          s.applyState({ busy: true, status: 'Classifying (preview mock)…' });
+          setTimeout(() => s.applyState({
+            busy: false, status: 'Classify OK (mock).'
+          }), 500);
+        }
+      }
+    }
+  };
+}
+function emitNative(event, payload) {
+  if (window.__JUCE__ && window.__JUCE__.backend && window.__JUCE__.backend.emitEvent)
+    window.__JUCE__.backend.emitEvent(event, payload || {});
+}
+function readParams() {
+  return {
+    model: document.getElementById('modelSel').value,
+    feature_mode: document.getElementById('featSel').value,
+    label_mode: document.getElementById('labelSel').value,
+    num_classes: parseInt(document.getElementById('numClasses').value, 10) || 2,
+    epoch_length_sec: 1.0
+  };
+}
+window.__nbqdaShell = {
+  applyState(s) {
+    if (!s) return;
+    if (s.recording_name !== undefined)
+      document.getElementById('recordingLabel').textContent =
+        s.recording_name ? ('Recording: ' + s.recording_name) : 'Recording: (none)';
+    if (s.status !== undefined)
+      document.getElementById('statusLabel').textContent = s.status || '';
+    document.getElementById('btnTrain').disabled = !!s.busy;
+    document.getElementById('btnPredict').disabled = !!s.busy || !s.model_trained;
+    ['modelSel','featSel','labelSel','numClasses'].forEach(id => {
+      document.getElementById(id).disabled = !!s.busy;
+    });
+    if (s.params) {
+      document.getElementById('modelSel').value = s.params.model || 'gnb';
+      document.getElementById('featSel').value = s.params.feature_mode || 'band_power';
+      document.getElementById('labelSel').value = s.params.label_mode || 'time_segments';
+      document.getElementById('numClasses').value = s.params.num_classes || 2;
+    }
+  },
+  applyStateB64(b64) {
+    try {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      this.applyState(JSON.parse(new TextDecoder('utf-8').decode(bytes)));
+    } catch (e) { console.error(e); }
+  }
+};
+document.getElementById('btnTrain').onclick = () => emitNative('nbqdaTrain', readParams());
+document.getElementById('btnPredict').onclick = () => emitNative('nbqdaPredict', readParams());
+if (window.__nbqdaDevPreview)
+  window.__nbqdaShell.applyState({
+    recording_name: 'preview_recording.edf',
+    status: 'Live Preview — pas connecté à Signal Studio.'
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "signalstudio.epoching",
+  "display_name": "Epoching",
+  "version": "1.0.0",
+  "category": "epoching_reject",
+  "execution": {
+    "kind": "python",
+    "timeout_sec": 600,
+    "entry": "run.py"
+  },
+  "run": {
+    "phase": "reject_chain",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": ""
+  },
+  "author": {
+    "name": "Signal Studio",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "builtin"
+  },
+  "legacy": {
+    "filter_type": "Epoching",
+    "script": "epoching_run.py"
+  },
+  "artifacts": {
+    "emits": [
+      {
+        "kind": "epochs_bundle"
+      }
+    ]
+  }
+}

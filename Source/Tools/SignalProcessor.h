@@ -33,7 +33,16 @@ public:
         Traite un ensemble de canaux (multi‑channel).
         Supporte les tools "globaux" comme RE-REF (re-referencing), en plus des filtres par canal.
     */
-    static void processChannelsInPlace(std::vector<Recording::Channel>& channels, double sampleRate, const std::vector<Recording::ToolInstance>& tools);
+    struct MultichannelContext
+    {
+        const std::vector<Recording::Marker>* markers = nullptr;
+        double totalDurationSec = 0.0;
+    };
+
+    static void processChannelsInPlace(std::vector<Recording::Channel>& channels,
+                                       double sampleRate,
+                                       const std::vector<Recording::ToolInstance>& tools,
+                                       const MultichannelContext* context = nullptr);
 
     /**
         Calcule le spectre FFT d'un signal.
@@ -54,10 +63,26 @@ private:
                                  bool hasB1Solo,
                                  bool hasB2Solo);
 
+    static void applyCommonAverageReferenceInPlace (std::vector<Recording::Channel>& channels,
+                                                    bool includeExcludedChannelsInMean,
+                                                    int minChannelsForMean);
     static void applyReRefInPlace(std::vector<Recording::Channel>& channels, int refChannelIndex);
     static void applyReRefLinkedMastoidsInPlace(std::vector<Recording::Channel>& channels, int ref1Index, int ref2Index);
     static void applyReRefRESTInPlace(std::vector<Recording::Channel>& channels);
     static void applyLaplacianInPlace(std::vector<Recording::Channel>& channels);
+    /** Perrin spherical spline surface Laplacian / CSD (lambda, spline order m, head radius cm). */
+    static void applySphericalSplineCsdInPlace (std::vector<Recording::Channel>& channels,
+                                                float regularizationLambda,
+                                                int splineOrderM,
+                                                float headRadiusCm,
+                                                int legendreTermsOverride = 0);
+    static void applyCspInPlace (std::vector<Recording::Channel>& channels,
+                                 double sampleRate,
+                                 const Recording::ToolInstance& tool,
+                                 const MultichannelContext* context);
+    static void applyIcaInPlace (std::vector<Recording::Channel>& channels,
+                                 double sampleRate,
+                                 const Recording::ToolInstance& tool);
 
     static void performFFT(std::vector<std::complex<float>>& data);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SignalProcessor)

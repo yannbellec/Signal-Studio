@@ -1,0 +1,125 @@
+#include "BuilderForwardModelRenderer.h"
+#include "BuilderMonitorPlotRender.h"
+#include <cmath>
+
+namespace BuilderForwardModelRenderer
+{
+namespace
+{
+bool loadPngIntoImage (const juce::File& png, juce::Image& out, int targetW, int targetH)
+{
+    if (! png.existsAsFile())
+        return false;
+    const auto src = juce::ImageFileFormat::loadFrom (png);
+    if (! src.isValid())
+        return false;
+    out = src.rescaled (juce::jmax (160, targetW), juce::jmax (96, targetH));
+    return out.isValid();
+}
+
+void drawSensorLayout (juce::Graphics& g, const BuilderForwardModelMonitorData& data, juce::Rectangle<int> area)
+{
+    if (data.chPositions.size() < 2)
+        return;
+
+    float xMin = data.chPositions[0].xMm;
+    float xMax = xMin;
+    float yMin = data.chPositions[0].yMm;
+    float yMax = yMin;
+    for (const auto& p : data.chPositions)
+    {
+        xMin = juce::jmin (xMin, p.xMm);
+        xMax = juce::jmax (xMax, p.xMm);
+        yMin = juce::jmin (yMin, p.yMm);
+        yMax = juce::jmax (yMax, p.yMm);
+    }
+    const float pad = juce::jmax (10.0f, (xMax - xMin + yMax - yMin) * 0.08f);
+    xMin -= pad;
+    xMax += pad;
+    yMin -= pad;
+    yMax += pad;
+    if (xMax <= xMin || yMax <= yMin)
+        return;
+
+    g.setColour (juce::Colour (0xff3a4558).withAlpha (0.35f));
+    g.drawEllipse (area.toFloat(), 1.0f);
+
+    for (const auto& p : data.chPositions)
+    {
+        const float nx = (p.xMm - xMin) / (xMax - xMin);
+        const float ny = (p.yMm - yMin) / (yMax - yMin);
+        const float px = area.getX() + nx * (float) area.getWidth();
+        const float py = area.getBottom() - ny * (float) area.getHeight();
+        g.setColour (juce::Colour (0xff5a7ab0));
+        g.fillEllipse (px - 3.0f, py - 3.0f, 6.0f, 6.0f);
+    }
+}
+
+void drawStats (juce::Graphics& g, const BuilderForwardModelMonitorData& data, juce::Rectangle<int> area)
+{
+    g.setColour (juce::Colours::white.withAlpha (0.92f));
+    g.fillRoundedRectangle (area.toFloat(), 6.0f);
+    g.setColour (juce::Colour (0xff2a3548));
+    g.drawRoundedRectangle (area.toFloat(), 6.0f, 1.0f);
+
+    const juce::String mt = data.modelType.equalsIgnoreCase ("sphere") ? "Sphere" : "BEM";
+    juce::StringArray lines;
+    lines.add (data.templateName + " · " + mt + " · " + data.sourceSpacing);
+    lines.add (juce::String (data.nSources) + " sources  ×  " + juce::String (data.nChannels) + " ch");
+    lines.add (juce::String (data.nChannelsPositioned) + " sensors positioned");
+    if (data.precomputedBem)
+        lines.add ("Precomputed fsaverage BEM");
+
+    const float ls = BuilderMonitorPlotRender::layoutScaleForWidth (area.getWidth());
+    g.setColour (juce::Colour (0xff1a2430));
+    g.setFont (juce::Font (juce::FontOptions (13.0f * ls, juce::Font::plain)));
+    int y = area.getY() + 8;
+    for (const auto& line : lines)
+    {
+        g.drawText (line, area.getX() + 10, y, area.getWidth() - 20, (int) (18.0f * ls), juce::Justification::centredLeft);
+        y += (int) (20.0f * ls);
+    }
+}
+} // namespace
+
+bool renderForwardModelSummary (const BuilderForwardModelMonitorData& data,
+                                const juce::File& cachedPng,
+                                const RenderOptions& options,
+                                const int widthPx,
+                                const int heightPx,
+                                juce::Image& outImage)
+{
+    outImage = juce::Image (juce::Image::ARGB, juce::jmax (160, widthPx), juce::jmax (96, heightPx), true);
+    juce::Graphics g (outImage);
+    g.fillAll (juce::Colour (0xff1e2630));
+
+    if (! data.valid)
+        return false;
+
+    auto plotArea = outImage.getBounds().reduced (8);
+    if (options.preferCachedPng && data.plotOk)
+    {
+        juce::Image png;
+        if (loadPngIntoImage (cachedPng, png, plotArea.getWidth(), plotArea.getHeight()))
+        {
+            g.drawImageAt (png, plotArea.getX(), plotArea.getY());
+            if (options.showStatsOverlay)
+            {
+                auto stats = plotArea.removeFromBottom (juce::jmin (100, plotArea.getHeight() / 3));
+                drawStats (g, data, stats.reduced (4, 0));
+            }
+            return true;
+        }
+    }
+
+    auto layoutArea = plotArea;
+    if (options.showStatsOverlay)
+        layoutArea.removeFromBottom (juce::jmin (100, plotArea.getHeight() / 3));
+    drawSensorLayout (g, data, layoutArea.reduced (12));
+
+    if (options.showStatsOverlay)
+        drawStats (g, data, plotArea.removeFromBottom (juce::jmin (100, plotArea.getHeight() / 3)).reduced (4, 0));
+
+    return true;
+}
+} // namespace BuilderForwardModelRenderer

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gaussian Classifier Analysis</title>
+    <script src="chart.umd.min.js"></script>
+    <style>
+        :root {
+            --vst-bg: #1a1a1a;
+            --vst-panel: #242424;
+            --vst-border: #111111;
+            --text-main: #999999;
+            --text-light: #dddddd;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0;
+            background: #121212;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-main);
+            height: 100%;
+        }
+        .vst-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--vst-bg);
+            border: 1px solid var(--vst-border);
+            padding: 10px;
+        }
+        .vst-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #111;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        .vst-title {
+            color: var(--text-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 10px;
+        }
+        .toolbar label { color: #888; }
+        .toolbar select {
+            background: #1e1e1e;
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 3px 6px;
+            font-size: 10px;
+        }
+        .display-area {
+            flex: 1;
+            min-height: 200px;
+            background: var(--vst-panel);
+            border: 1px solid #151515;
+            border-radius: 2px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+            padding: 12px;
+            position: relative;
+        }
+        #gaussianChart { width: 100% !important; height: 100% !important; }
+        .stats-overlay {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            max-height: 70%;
+            overflow-y: auto;
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid #333;
+            padding: 8px 10px;
+            border-radius: 2px;
+            font-family: ui-monospace, monospace;
+            font-size: 10px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .stats-line { margin-bottom: 3px; white-space: nowrap; }
+        .hint {
+            font-size: 9px;
+            color: #666;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        .legend-dash { border-bottom: 2px dashed; display: inline-block; width: 14px; vertical-align: middle; margin-right: 4px; }
+        .legend-solid { border-bottom: 2px solid; display: inline-block; width: 14px; vertical-align: middle; margin-right: 4px; }
+    </style>
+</head>
+<body>
+<div class="vst-container">
+    <div class="vst-header">
+        <div class="vst-title">Gaussian Classifier Analysis</div>
+        <div class="toolbar">
+            <label for="featureSelect">Feature</label>
+            <select id="featureSelect"></select>
+            <label><input type="checkbox" id="showEmpirical" checked> Empirical μ±σ (dashed)</label>
+        </div>
+    </div>
+    <div class="display-area">
+        <div class="stats-overlay" id="statsOverlay">Waiting for sklearn model…</div>
+        <canvas id="gaussianChart"></canvas>
+    </div>
+    <div class="hint">
+        <span class="legend-solid" style="border-color:#2a75ad"></span> sklearn model PDF (GNB: θ, √var — QDA: marginal μ, √Σ<sub>jj</sub>)
+        &nbsp;&nbsp;
+        <span class="legend-dash" style="border-color:#aaa"></span> empirical μ±σ on epochs
+    </div>
+</div>
+<script>
+const __NBQDA_BOOT_B64 = /*__NBQDA_PAYLOAD_B64__*/"";
+const CLASS_COLORS = [
+    { line: '#2a75ad', fill: 'rgba(42, 117, 173, 0.22)' },
+    { line: '#da3e3e', fill: 'rgba(218, 62, 62, 0.22)' },
+    { line: '#3eb489', fill: 'rgba(62, 180, 137, 0.22)' },
+    { line: '#e6a23c', fill: 'rgba(230, 162, 60, 0.22)' },
+    { line: '#9b59b6', fill: 'rgba(155, 89, 182, 0.22)' },
+    { line: '#48dbfb', fill: 'rgba(72, 219, 251, 0.22)' },
+    { line: '#f39c12', fill: 'rgba(243, 156, 18, 0.22)' },
+    { line: '#95a5a6', fill: 'rgba(149, 165, 166, 0.22)' }
+];
+
+let hostPayload = null;
+let gaussianChart = null;
+let featureIndex = 0;
+
+function gaussianPDF(x, mean, std) {
+    const s = Math.max(std, 1e-9);
+    const v = s * s;
+    return (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow(x - mean, 2) / v);
+}
+
+function generateCurves(classes, solid) {
+    if (!classes || classes.length === 0) return { labels: [], series: [] };
+    let minX = Infinity, maxX = -Infinity;
+    classes.forEach(c => {
+        minX = Math.min(minX, c.mean - 4 * c.std);
+        maxX = Math.max(maxX, c.mean + 4 * c.std);
+    });
+    if (!isFinite(minX)) { minX = -1; maxX = 1; }
+    const labels = [];
+    const series = classes.map(() => []);
+    const step = (maxX - minX) / 140;
+    for (let x = minX; x <= maxX; x += step) {
+        labels.push(x.toFixed(3));
+        classes.forEach((c, i) => series[i].push(gaussianPDF(x, c.mean, c.std));
+    }
+    return { labels, series, solid };
+}
+
+function unifiedAxis(classesList) {
+    let minX = Infinity, maxX = -Infinity;
+    classesList.forEach(c => {
+        if (!c) return;
+        minX = Math.min(minX, c.mean - 4 * c.std);
+        maxX = Math.max(maxX, c.mean + 4 * c.std);
+    });
+    if (!isFinite(minX)) { minX = -1; maxX = 1; }
+    const nSteps = 140;
+    const step = (maxX - minX) / nSteps;
+    const labels = [];
+    for (let i = 0; i <= nSteps; i++)
+        labels.push((minX + i * step).toFixed(3));
+    return { labels, minX, step, nSteps };
+}
+
+function pdfSeries(c, minX, step, nSteps) {
+    const data = [];
+    for (let i = 0; i <= nSteps; i++)
+        data.push(gaussianPDF(minX + i * step, c.mean, c.std));
+    return data;
+}
+
+function buildDatasets(feat) {
+    const showEmp = document.getElementById('showEmpirical').checked;
+    const datasets = [];
+    const model = feat.model || [];
+    const empirical = feat.empirical || [];
+    const all = [...model, ...(showEmp ? empirical : [])];
+    const { labels, minX, step, nSteps } = unifiedAxis(all);
+
+    for (let k = 0; k < model.length; k++) {
+        const mc = model[k];
+        if (!mc) continue;
+        const col = CLASS_COLORS[k % CLASS_COLORS.length];
+        datasets.push({
+            label: `Class ${mc.class_id + 1} (model)`,
+            data: pdfSeries(mc, minX, step, nSteps),
+            borderColor: col.line,
+            borderWidth: 2,
+            backgroundColor: col.fill,
+            fill: true,
+            pointRadius: 0,
+            tension: 0.35
+        });
+    }
+    if (showEmp) {
+        for (let k = 0; k < empirical.length; k++) {
+            const ec = empirical[k];
+            if (!ec) continue;
+            const col = CLASS_COLORS[k % CLASS_COLORS.length];
+            datasets.push({
+                label: `Class ${ec.class_id + 1} (empirical)`,
+                data: pdfSeries(ec, minX, step, nSteps),
+                borderColor: col.line,
+                borderWidth: 1.5,
+                backgroundColor: 'transparent',
+                fill: false,
+                pointRadius: 0,
+                tension: 0.35,
+                borderDash: [6, 4]
+            });
+        }
+    }
+    return { labels, datasets };
+}
+
+function updateStats(feat) {
+    const el = document.getElementById('statsOverlay');
+    if (!feat) { el.textContent = 'No data'; return; }
+    let html = `<div style="color:#ccc;margin-bottom:4px">${feat.name}</div>`;
+    const model = feat.model || [];
+    const empirical = feat.empirical || [];
+    for (let k = 0; k < model.length; k++) {
+        const col = CLASS_COLORS[k % CLASS_COLORS.length];
+        const m = model[k];
+        const e = empirical[k];
+        html += `<div class="stats-line"><span style="color:${col.line}">■</span> C${m.class_id + 1} model: ${m.mean.toFixed(3)} ± ${m.std.toFixed(3)}</div>`;
+        if (e) html += `<div class="stats-line" style="padding-left:12px;color:#777">emp: ${e.mean.toFixed(3)} ± ${e.std.toFixed(3)}</div>`;
+    }
+    el.innerHTML = html;
+}
+
+function renderFeature(idx) {
+    if (!hostPayload || !hostPayload.features || !hostPayload.features.length) {
+        document.getElementById('statsOverlay').textContent = 'No gaussian_viz data — train or classify first.';
+        return;
+    }
+    featureIndex = Math.max(0, Math.min(idx, hostPayload.features.length - 1));
+    const feat = hostPayload.features[featureIndex];
+    updateStats(feat);
+    if (typeof Chart === 'undefined') {
+        document.getElementById('statsOverlay').innerHTML =
+            'Chart.js not loaded — rebuild app (Resources/NbQda/chart.umd.min.js).';
+        return;
+    }
+    const { labels, datasets } = buildDatasets(feat);
+    const ctx = document.getElementById('gaussianChart').getContext('2d');
+
+    if (!gaussianChart) {
+        gaussianChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Feature value', color: '#666', font: { size: 10 } },
+                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        ticks: { color: '#666', font: { size: 9 }, maxTicksLimit: 8 }
+                    },
+                    y: {
+                        title: { display: true, text: 'Density', color: '#666', font: { size: 10 } },
+                        grid: { color: 'rgba(255,255,255,0.04)' },
+                        ticks: { color: '#666', font: { size: 9 } }
+                    }
+                }
+            }
+        });
+    } else {
+        gaussianChart.data.labels = labels;
+        gaussianChart.data.datasets = datasets;
+        gaussianChart.update('none');
+    }
+}
+
+function populateFeatureSelect() {
+    const sel = document.getElementById('featureSelect');
+    sel.innerHTML = '';
+    if (!hostPayload || !hostPayload.features) return;
+    hostPayload.features.forEach((f, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = f.name || `Feature ${i + 1}`;
+        sel.appendChild(opt);
+    });
+    sel.value = String(featureIndex);
+}
+
+window.updateFromHost = function(payload) {
+    if (!payload || !payload.features || !payload.features.length) {
+        document.getElementById('statsOverlay').textContent =
+            'Empty gaussian_viz from sklearn — check Train output / Python log.';
+        return;
+    }
+    hostPayload = payload;
+    populateFeatureSelect();
+    renderFeature(0);
+};
+
+document.getElementById('featureSelect').addEventListener('change', e => {
+    renderFeature(parseInt(e.target.value, 10) || 0);
+});
+document.getElementById('showEmpirical').addEventListener('change', () => {
+    renderFeature(featureIndex);
+});
+
+function decodeEmbeddedPayload() {
+    if (!__NBQDA_BOOT_B64 || __NBQDA_BOOT_B64.length < 4) return null;
+    try {
+        const bin = atob(__NBQDA_BOOT_B64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder('utf-8').decode(bytes);
+        return JSON.parse(json);
+    } catch (e) {
+        console.error('NBQDA boot decode failed', e);
+        return null;
+    }
+}
+
+function bootFromEmbeddedPayload() {
+    const payload = decodeEmbeddedPayload();
+    if (payload) updateFromHost(payload);
+}
+
+if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', bootFromEmbeddedPayload);
+else
+    bootFromEmbeddedPayload();
+</script>
+</body>
+</html>

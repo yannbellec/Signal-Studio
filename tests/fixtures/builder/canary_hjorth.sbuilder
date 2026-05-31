@@ -1,0 +1,128 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "canary_hjorth",
+  "description": "Epoching → Hjorth Extractor + Label Extractor → Split → Model Fit (SVM inline) → Model Predict. Tests third-party DATA path without Riemann.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": { "x": 80, "y": 200 }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "inputFromNodeId": 1,
+      "sbuilderPath": "reject/epoching.sbuilder",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "Epoching"
+      },
+      "position": { "x": 280, "y": 200 }
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "Hjorth Extractor",
+      "cardId": "user.hjorth_extractor",
+      "paramsJson": "{\"activity\":true,\"mobility\":true,\"complexity\":true}",
+      "inputFromNodeId": 2,
+      "toolInstance": {
+        "name": "Hjorth Extractor"
+      },
+      "position": { "x": 520, "y": 120 }
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Label Extractor",
+      "builtinId": "LABEL EXTRACTOR",
+      "cardId": "signalstudio.label_extractor",
+      "paramsJson": "{\"classes\":[\"769\",\"770\"],\"cutoff_mode\":\"Drop other\",\"auto_classes_from_file\":false}",
+      "inputFromNodeId": 2,
+      "sbuilderPath": "svm/label-extractor.sbuilder",
+      "toolInstance": {
+        "filterType": "MlLabelExtractor",
+        "name": "Label Extractor",
+        "orderLow": 0
+      },
+      "mlClassLabels": ["769", "770"],
+      "position": { "x": 520, "y": 280 }
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "Train / Test Split",
+      "builtinId": "TRAIN TEST SPLIT",
+      "cardId": "signalstudio.train_test_split",
+      "paramsJson": "{\"test_size\":0.2,\"shuffle\":true}",
+      "mlDataInputFromNodeId": 3,
+      "mlDataInputSourceOutPort": 0,
+      "mlTargetInputFromNodeId": 4,
+      "mlTargetInputSourceOutPort": 0,
+      "sbuilderPath": "svm/train-test-split.sbuilder",
+      "toolInstance": {
+        "filterType": "MlTrainTestSplit",
+        "name": "Train / Test Split"
+      },
+      "mlTestSize": 0.2,
+      "mlShuffle": true,
+      "position": { "x": 760, "y": 200 }
+    },
+    {
+      "id": 6,
+      "kind": "tool",
+      "title": "SVM",
+      "builtinId": "SVM",
+      "cardId": "signalstudio.svm",
+      "sbuilderPath": "svm/svm.sbuilder",
+      "toolInstance": {
+        "filterType": "SvmClassifier",
+        "name": "SVM"
+      },
+      "position": { "x": 760, "y": 360 }
+    },
+    {
+      "id": 7,
+      "kind": "tool",
+      "title": "Model Fit",
+      "builtinId": "MODEL FIT",
+      "cardId": "signalstudio.model_fit",
+      "mlDataInputFromNodeId": 5,
+      "mlDataInputSourceOutPort": 0,
+      "mlTargetInputFromNodeId": 5,
+      "mlTargetInputSourceOutPort": 0,
+      "modelInputFromNodeId": 6,
+      "modelInputSourceOutPort": 0,
+      "sbuilderPath": "svm/model-fit.sbuilder",
+      "toolInstance": {
+        "filterType": "MlModelFit",
+        "name": "Model Fit"
+      },
+      "position": { "x": 1000, "y": 200 }
+    },
+    {
+      "id": 8,
+      "kind": "tool",
+      "title": "Model Predict",
+      "builtinId": "MODEL PREDICT",
+      "cardId": "signalstudio.model_predict",
+      "mlDataInputFromNodeId": 5,
+      "mlDataInputSourceOutPort": 1,
+      "modelInputFromNodeId": 7,
+      "modelInputSourceOutPort": 0,
+      "sbuilderPath": "svm/model-predict.sbuilder",
+      "toolInstance": {
+        "filterType": "MlModelPredict",
+        "name": "Model Predict"
+      },
+      "position": { "x": 1240, "y": 200 }
+    }
+  ]
+}

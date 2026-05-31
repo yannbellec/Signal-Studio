@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "signalstudio.fbcsp",
+  "display_name": "FBCSP",
+  "version": "1.0.0",
+  "category": "machine_learning.spec",
+  "execution": {
+    "kind": "python",
+    "timeout_sec": 600,
+    "entry": "run.py"
+  },
+  "run": {
+    "phase": "model_spec_fbcsp",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_out": true,
+    "model_out": true
+  },
+  "params": [],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": ""
+  },
+  "author": {
+    "name": "Signal Studio",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "builtin"
+  },
+  "legacy": {
+    "filter_type": "FbcspClassifier",
+    "script": "fbcsp_run.py"
+  }
+}

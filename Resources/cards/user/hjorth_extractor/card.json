@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "user.hjorth_extractor",
+  "display_name": "Hjorth Extractor",
+  "version": "1.0.0",
+  "category": "user.features",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "ml_pipeline",
+    "topological": true,
+    "requires_epochs_bundle": true
+  },
+  "ports": {
+    "signal_out": true,
+    "epochs_implicit": true,
+    "data_out": {
+      "enabled": true,
+      "labels": [
+        "DATA"
+      ]
+    }
+  },
+  "params": [
+    {
+      "key": "activity",
+      "label": "Activity",
+      "widget": "bool",
+      "default": true
+    },
+    {
+      "key": "mobility",
+      "label": "Mobility",
+      "widget": "bool",
+      "default": true
+    },
+    {
+      "key": "complexity",
+      "label": "Complexity",
+      "widget": "bool",
+      "default": true
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.hjorth_extractor"
+  },
+  "author": {
+    "name": "Signal Studio Canary",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  },
+  "artifacts": {
+    "emits": [
+      {
+        "kind": "data_matrix",
+        "port": "data_out"
+      }
+    ]
+  }
+}

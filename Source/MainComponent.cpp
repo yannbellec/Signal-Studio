@@ -1,13 +1,202 @@
 #include "MainComponent.h"
+#include "CardRegistry.h"
+#include "CardGraphSync.h"
+#include "CardSettings.h"
+#include "LicenseValidator.h"
+#include "MainComponentFileImport.h"
+#include "BuilderRunGolden.h"
+#include "BuilderWorkflowWiring.h"
+#include "RunScheduler.h"
+#include "RunPhaseOrder.h"
+
+#include <algorithm>
+#include <numeric>
+#include <set>
+#include "BuilderPipelineProcessor.h"
+#include "BuilderTopoRenderer.h"
+#include "BuilderSpectrogramRenderer.h"
+#include "BuilderPsdRenderer.h"
+#include "BuilderGraphPsd.h"
+#include "BuilderErpRenderer.h"
+#include "BuilderGraphErp.h"
+#include "BuilderTrialMapRenderer.h"
+#include "BuilderGraphTrialMap.h"
+#include "BuilderEpochsImageRenderer.h"
+#include "BuilderGraphEpochingMonitor.h"
+#include "BuilderRejectLogRenderer.h"
+#include "BuilderGraphAutoRejectMonitor.h"
+#include "BuilderMneThresholdMonitorRenderer.h"
+#include "BuilderGraphMneThresholdMonitor.h"
+#include "BuilderThresholdMonitorData.h"
+#include "BuilderRejectRunner.h"
+#include "BuilderGraphScatter.h"
+#include "BuilderGraphEvents.h"
+#include "BuilderGraphEventMapper.h"
+#include "BuilderGraphReject.h"
+#include "BuilderGraphAveraging.h"
+#include "BuilderGraphAveragingMonitor.h"
+#include "BuilderGraphChannelMath.h"
+#include "BuilderGraphChannelMathMonitor.h"
+#include "BuilderGraphPsdWelch.h"
+#include "BuilderGraphPsdWelchMonitor.h"
+#include "BuilderPsdWelchRenderer.h"
+#include "BuilderPsdWelchMonitorData.h"
+#include "BuilderGraphMorletTfr.h"
+#include "BuilderGraphMorletTfrMonitor.h"
+#include "BuilderMorletTfrRenderer.h"
+#include "BuilderMorletTfrMonitorData.h"
+#include "BuilderGraphResample.h"
+#include "BuilderGraphResampleMonitor.h"
+#include "BuilderResampleRenderer.h"
+#include "BuilderResampleMonitorData.h"
+#include "BuilderGraphDropChannels.h"
+#include "BuilderGraphDropChannelsMonitor.h"
+#include "BuilderGraphExportData.h"
+#include "BuilderGraphExportMonitor.h"
+#include "BuilderExportRenderer.h"
+#include "BuilderGraphManualInterpolation.h"
+#include "BuilderGraphManualInterpolationMonitor.h"
+#include "BuilderManualInterpolationRenderer.h"
+#include "BuilderGraphBasicStats.h"
+#include "BuilderGraphBasicStatsMonitor.h"
+#include "BuilderBasicStatsReportRenderer.h"
+#include "BuilderGraphFunctionalConnectivity.h"
+#include "BuilderGraphFunctionalConnectivityMonitor.h"
+#include "BuilderFunctionalConnectivityRenderer.h"
+#include "BuilderGraphBaseline.h"
+#include "BuilderGraphBaselineMonitor.h"
+#include "BuilderBaselineRenderer.h"
+#include "BuilderGraphForwardModel.h"
+#include "BuilderGraphForwardModelMonitor.h"
+#include "BuilderForwardModelRenderer.h"
+#include "BuilderGraphSourceEstimate.h"
+#include "BuilderGraphSourceEstimateMonitor.h"
+#include "BuilderSourceEstimateBrainRenderer.h"
+#include "BuilderDropChannelsRenderer.h"
+#include "BuilderDropChannelsMonitorData.h"
+#include "BuilderGraphConcatenate.h"
+#include "BuilderGraphConcatenateMonitor.h"
+#include "BuilderGraphClusterPermutation.h"
+#include "BuilderClusterPermutationErpRenderer.h"
+#include "BuilderConcatenateRenderer.h"
+#include "BuilderConcatenateMonitorData.h"
+#include "BuilderAveragingJointRenderer.h"
+#include "BuilderAveragingMonitorData.h"
+#include "BuilderGraphLatencyShifter.h"
+#include "BuilderGraphBehavioralLinker.h"
+#include "BuilderGraphSvm.h"
+#include "BuilderGraphMl.h"
+#include "BuilderGraphLeakageAuditor.h"
+#include "BuilderMlRunner.h"
+#include "BuilderGraphConfusionMatrixMonitor.h"
+#include "BuilderConfusionMatrixMonitorData.h"
+#include "BuilderConfusionMatrixRenderer.h"
+#include "BuilderConfusionMatrixRunner.h"
+#include "BuilderGraphClassificationReportMonitor.h"
+#include "BuilderClassificationReportMonitorData.h"
+#include "BuilderClassificationReportRenderer.h"
+#include "BuilderClassificationReportRunner.h"
+#include "BuilderGraphRocAucMonitor.h"
+#include "BuilderRocAucMonitorData.h"
+#include "BuilderRocAucRenderer.h"
+#include "BuilderRocAucRunner.h"
+#include "BuilderMlEvaluationRunner.h"
+#include "BuilderGraphMlModelInspector.h"
+#include "BuilderGraphGraphStructureViewer.h"
+#include "BuilderGraphStructureRenderer.h"
+#include "BuilderGraphAutoencoder.h"
+#include "BuilderAutoencoderExporter.h"
+#include "BuilderGraphReconMonitor.h"
+#include "BuilderReconMonitorRenderer.h"
+#include "BuilderGraphLatentExplorer.h"
+#include "BuilderLatentExplorerRenderer.h"
+#include "BuilderGraphSpikeEncoder.h"
+#include "BuilderSpikeEncoderRunner.h"
+#include "BuilderGraphSnn.h"
+#include "BuilderSnnExporter.h"
+#include "BuilderGraphSnnRasterMonitor.h"
+#include "BuilderSnnRasterRenderer.h"
+#include "BuilderGraphDomainSplitter.h"
+#include "BuilderGraphTransferLearning.h"
+#include "BuilderGraphDomainAlignmentMonitor.h"
+#include "BuilderGraphGenerativeArchitecture.h"
+#include "BuilderGraphAdversarialFit.h"
+#include "BuilderGraphSyntheticInjector.h"
+#include "BuilderGraphSyntheticInspector.h"
+#include "BuilderGenerativeExporter.h"
+#include "BuilderAdversarialFitRunner.h"
+#include "BuilderSyntheticInjectorRunner.h"
+#include "BuilderSyntheticInspectorRenderer.h"
+#include "BuilderDomainSplitterRunner.h"
+#include "BuilderTransferLearningExporter.h"
+#include "BuilderDomainAlignmentRenderer.h"
+#include "BuilderMlModelInspectorRenderer.h"
+#include "BuilderMlModelInspectorRunner.h"
+#include "BuilderSvmClassifier.h"
+#include "BuilderGraphDl.h"
+#include "BuilderGraphEegNet.h"
+#include "BuilderGraphEegTransformer.h"
+#include "BuilderGraphFcInspect.h"
+#include "BuilderGraphRiemann.h"
+#include "BuilderGraphRiemannManifold.h"
+#include "BuilderGraphFilterBankExtractor.h"
+#include "BuilderGraphFbcspClassifier.h"
+#include "BuilderGraphFbcspSelectionViewer.h"
+#include "BuilderFilterBankExtractorRunner.h"
+#include "BuilderFbcspClassifier.h"
+#include "BuilderFbcspSelectionRenderer.h"
+#include "BuilderGraphXdawnSpatialFilter.h"
+#include "BuilderGraphXdawnClassifier.h"
+#include "BuilderGraphXdawnErpViewer.h"
+#include "BuilderXdawnSpatialFilterRunner.h"
+#include "BuilderXdawnClassifier.h"
+#include "BuilderXdawnErpViewerRenderer.h"
+#include "BuilderRiemannClassifier.h"
+#include "BuilderRiemannManifoldRenderer.h"
+#include "BuilderDlRunner.h"
+#include "BuilderEegNetExporter.h"
+#include "BuilderGraphDeepConvNet.h"
+#include "BuilderDeepConvNetExporter.h"
+#include "BuilderGraphShallowConvNet.h"
+#include "BuilderShallowConvNetExporter.h"
+#include "BuilderGraphEegTcNet.h"
+#include "BuilderEegTcNetExporter.h"
+#include "BuilderGraphEegConformer.h"
+#include "BuilderEegConformerExporter.h"
+#include "BuilderGraphTSCeption.h"
+#include "BuilderTSCeptionExporter.h"
+#include "BuilderGnnExporter.h"
+#include "BuilderGraphGnn.h"
+#include "BuilderGnnBrainRenderer.h"
+#include "BuilderEegTransformerExporter.h"
+#include "BuilderDlHistoryRenderer.h"
+#include "BuilderDlEvalRenderer.h"
+#include "BuilderDlEvalRunner.h"
+#include "BuilderGraphViewerInspect.h"
+#include "BuilderGraphViewerInspectMonitor.h"
+#include "BuilderToolLibrary.h"
+#include "BuilderDrag.h"
+#include "BuilderLatencyShifterRenderer.h"
+#include "BuilderBehavioralLinkerRenderer.h"
+#include "BuilderMonitorPlotRender.h"
+#include "Tools/LatencyShifter.h"
+#include "Tools/BehavioralLinker.h"
+#include "BuilderEventMapperEditor.h"
+#include "BuilderEventMapperSanityRenderer.h"
+#include "BuilderGraphEventsStem.h"
+#include "Tools/EventMapper.h"
+#include "BuilderEventsStemRenderer.h"
+#include "BuilderScatterRenderer.h"
 #include "Utf8Literal.h"
 #include "DebugLog.h"
 #include "Tools/Recording.h" // Explicitly include Recording.h for struct definition
+#include "Tools/EventsImporter.h"
 #include "Tools/HDF5Serializer.h"
 #include "Tools/PresetManager.h"
 #include "Tools/SignalProcessor.h"
 #include "Tools/ICAWindow.h"
 #include "MontageResolver.h"
-#include "EeglabImporter.h"
+#include "Import/EegImportFacade.h"
 #include "SignalStudioPython.h"
 #include <functional>
 #include <cmath>
@@ -17,9 +206,68 @@
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_core/juce_core.h> // Required for juce::File and juce::FileOutputStream
 
-juce::FileOutputStream* debugLogStream = nullptr;
+std::unique_ptr<juce::FileOutputStream> debugLogStream;
 
-namespace {
+// ── Public accessor implementations ─────────────────────────────────
+BuilderGraph&       MainComponent::getBuilderGraph() noexcept        { return builderGraph_; }
+const BuilderGraph& MainComponent::getBuilderGraph() const noexcept  { return builderGraph_; }
+
+int MainComponent::getRecordingCount() const noexcept { return static_cast<int>(recordings.size()); }
+
+Recording* MainComponent::getRecording (int index) noexcept
+{
+    if (index >= 0 && index < static_cast<int>(recordings.size()))
+        return recordings[static_cast<size_t>(index)].get();
+    return nullptr;
+}
+
+const Recording* MainComponent::getRecording (int index) const noexcept
+{
+    if (index >= 0 && index < static_cast<int>(recordings.size()))
+        return recordings[static_cast<size_t>(index)].get();
+    return nullptr;
+}
+
+namespace
+{
+std::vector<std::vector<Recording::Channel>> buildMonitorStagesForEegChain (
+    const BuilderGraph& graph,
+    const int eegNodeId,
+    const std::vector<Recording::Channel>& originalChannels,
+    const double sampleRate,
+    const std::map<int, std::vector<Recording::Channel>>& rejectSnapshots)
+{
+    std::vector<std::vector<Recording::Channel>> stages;
+    const auto chainIds = graph.getToolChainFromEegNode (eegNodeId);
+    std::vector<Recording::Channel> current = originalChannels;
+    std::vector<Recording::ToolInstance> toolsSoFar;
+
+    for (const int toolId : chainIds)
+    {
+        const auto* n = graph.findNode (toolId);
+        if (n == nullptr || n->bypassed)
+            continue;
+
+        if (BuilderGraphReject::isRejectPipelineToolNode (*n))
+        {
+            const auto it = rejectSnapshots.find (toolId);
+            if (it != rejectSnapshots.end())
+                current = it->second;
+            stages.push_back (current);
+            continue;
+        }
+
+        if (graph.isViewerToolNode (*n))
+            continue;
+
+        toolsSoFar.push_back (n->toolInstance);
+        current = originalChannels;
+        SignalProcessor::processChannelsInPlace (current, sampleRate, toolsSoFar);
+        stages.push_back (current);
+    }
+    return stages;
+}
+
 /** Calcule PSD z-score (μ, σ sur la baseline) et met à jour le content Band B2. Si pas de baseline, vide les données Z. */
 void updateBandB2ZScorePsd(Recording* rec, BandB1Window::ContentComponent* content)
 {
@@ -146,47 +394,6 @@ static int tabLabelTextWidthPx(const juce::Font& font, const juce::String& text)
 
 namespace {
 
-static bool isSupportedSignalDataExtension(const juce::String& extLower)
-{
-    return extLower == ".csv"
-        || extLower == ".xdf"
-        || extLower == ".edf"
-        || extLower == ".bdf"
-        || extLower == ".vhdr"
-        || extLower == ".eeg"
-        || extLower == ".dat"
-        || extLower == ".vmrk"
-        || extLower == ".set"
-        || extLower == ".fdt"
-        || extLower == ".h5"
-        || extLower == ".hdf5";
-}
-
-/** Formats à importer depuis un scan de dossier (sans satellites BrainVision .eeg/.dat/.vmrk — traités plus haut). */
-static bool isAcceptedSignalFileForFolderScan(const juce::String& extLower)
-{
-    return extLower == ".vhdr"
-        || extLower == ".csv"
-        || extLower == ".xdf"
-        || extLower == ".edf"
-        || extLower == ".bdf"
-        || extLower == ".set"
-        || extLower == ".fdt"
-        || extLower == ".h5"
-        || extLower == ".hdf5";
-}
-
-/** Finder / exports BIDS : « fichier.vhdr.txt » donne getFileExtension() == .txt — on ramène au type logique BrainVision. */
-static juce::String normalizeBrainVisionExtensionFromFileName (const juce::File& f, const juce::String& extLower)
-{
-    const juce::String nom = f.getFileName().toLowerCase();
-    if (nom.endsWithIgnoreCase (".vhdr.txt"))
-        return ".vhdr";
-    if (nom.endsWithIgnoreCase (".vmrk.txt"))
-        return ".vmrk";
-    return extLower;
-}
-
 /** MarkerFile= cite « … .vmrk » alors que sur disque le fichier est « … .vmrk.txt » (macOS / export BIDS). */
 static juce::File bvTryVmrkWithDotTxtOnDisk (juce::File vmrk)
 {
@@ -198,27 +405,6 @@ static juce::File bvTryVmrkWithDotTxtOnDisk (juce::File vmrk)
     if (withTxt.existsAsFile())
         return withTxt;
     return vmrk;
-}
-
-/** Défini plus bas dans ce fichier (résolution .vhdr depuis .eeg / .dat / .vmrk). */
-juce::File resolveBrainVisionHeaderFile(const juce::File& selected);
-
-/** Détail des chemins pour les journaux glisser-déposer. */
-static juce::String summarizeFileDropPaths (const juce::StringArray& files)
-{
-    juce::String s;
-    for (int i = 0; i < files.size(); ++i)
-    {
-        const juce::File f (files[i]);
-        s << "\n    [" << i << "] « " << files[i] << " » ";
-        if (f.isDirectory())
-            s << "(dossier)";
-        else if (f.existsAsFile())
-            s << "(fichier ext=\"" << f.getFileExtension() << "\")";
-        else
-            s << "(chemin non résolu ou inexistant)";
-    }
-    return s;
 }
 
 //==============================================================================
@@ -804,7 +990,150 @@ static juce::Point<float> relationFilePointPosition(int index, int total, juce::
     return { cx + r * std::cos(a), cy + r * std::sin(a) };
 }
 
+static void brainVisionImportLog(const juce::String& msg)
+{
+    DBG_TO_FILE("[BrainVision Import] " << msg);
+}
+
+static juce::File findVhdrReferencingDataFile(const juce::File& dataFile)
+{
+    const juce::File dir = dataFile.getParentDirectory();
+    juce::Array<juce::File> candidates;
+    dir.findChildFiles(candidates, juce::File::findFiles, true);
+    brainVisionImportLog("Scan DataFile= (récursif) : dossier=\"" + dir.getFullPathName() + "\" fichiers=" + juce::String(candidates.size()));
+
+    for (int i = 0; i < candidates.size(); ++i)
+    {
+        const juce::File vhdrCand = candidates.getReference(i);
+        if (! vhdrCand.getFileName().endsWithIgnoreCase(".vhdr"))
+            continue;
+        juce::StringArray lines;
+        vhdrCand.readLines(lines);
+        if (lines.isEmpty() && vhdrCand.getSize() > 0)
+        {
+            brainVisionImportLog("Impossible de lire les lignes : " + vhdrCand.getFullPathName());
+            continue;
+        }
+        for (const auto& line : lines)
+        {
+            juce::String l = line.trim();
+            juce::String val;
+            if (! bvParseKeyValueLine (l, "DataFile", val))
+                continue;
+            brainVisionImportLog ("  candidat vhdr=\"" + vhdrCand.getFileName() + "\" DataFile=\"" + val + "\"");
+            if (bvDataFileValueMatches (vhdrCand.getParentDirectory(), dataFile, val))
+                return vhdrCand;
+        }
+    }
+    return {};
+}
+
+static juce::File findVhdrReferencingMarkerFile(const juce::File& vmrkFile)
+{
+    const juce::File dir = vmrkFile.getParentDirectory();
+    juce::Array<juce::File> candidates;
+    dir.findChildFiles(candidates, juce::File::findFiles, true);
+    for (int i = 0; i < candidates.size(); ++i)
+    {
+        const juce::File vhdrCand = candidates.getReference(i);
+        if (! vhdrCand.getFileName().endsWithIgnoreCase(".vhdr"))
+            continue;
+        juce::StringArray lines;
+        vhdrCand.readLines(lines);
+        for (const auto& line : lines)
+        {
+            juce::String l = line.trim();
+            juce::String val;
+            if (! bvParseKeyValueLine (l, "MarkerFile", val))
+                continue;
+            const juce::File resolved = bvResolvePathRelativeToHeader (vhdrCand.getParentDirectory(), val);
+            brainVisionImportLog ("  MarkerFile ligne : vhdr=\"" + vhdrCand.getFileName() + "\" val=\"" + val + "\" resolved=\""
+                                  + resolved.getFullPathName() + "\"");
+            if (resolved.getFullPathName().equalsIgnoreCase (vmrkFile.getFullPathName())
+                || val.trim().equalsIgnoreCase (vmrkFile.getFileName()))
+                return vhdrCand;
+        }
+    }
+    return {};
+}
+
+static juce::File resolveBrainVisionHeaderFileImpl (const juce::File& selected)
+{
+    brainVisionImportLog("--- résolution .vhdr ---");
+    brainVisionImportLog("fichier choisi : " + selected.getFullPathName());
+
+    if (! selected.existsAsFile())
+    {
+        brainVisionImportLog("ECHEC : le fichier n'existe pas ou n'est pas un fichier.");
+        return {};
+    }
+
+    juce::String ext = selected.getFileExtension().toLowerCase();
+    brainVisionImportLog("extension : " + ext);
+
+    if (ext == ".vhdr")
+    {
+        brainVisionImportLog("OK : sélection directe d'un .vhdr");
+        return selected;
+    }
+
+    const juce::File dir = selected.getParentDirectory();
+    const juce::String base = selected.getFileNameWithoutExtension();
+    juce::File vhdrSameBase = dir.getChildFile(base + ".vhdr");
+    brainVisionImportLog("essai même nom de base : " + vhdrSameBase.getFullPathName() + " existe=" + (vhdrSameBase.existsAsFile() ? "oui" : "non"));
+
+    if (vhdrSameBase.existsAsFile())
+    {
+        brainVisionImportLog("OK : .vhdr trouvé avec le même nom de base.");
+        return vhdrSameBase;
+    }
+
+    if (ext == ".eeg" || ext == ".dat")
+    {
+        brainVisionImportLog("recherche par ligne DataFile= dans les .vhdr du dossier...");
+        juce::File byData = findVhdrReferencingDataFile(selected);
+        if (byData.existsAsFile())
+        {
+            brainVisionImportLog("OK : .vhdr trouvé via DataFile= -> " + byData.getFullPathName());
+            return byData;
+        }
+        brainVisionImportLog("ECHEC : aucun .vhdr du dossier ne correspond au fichier données (DataFile= / chemins / noms).");
+        juce::File soleVhdr = bvFindSoleVhdrInDirectory (dir);
+        if (soleVhdr.existsAsFile())
+        {
+            brainVisionImportLog ("HEURISTIQUE : un seul .vhdr dans le dossier — utilisation : " + soleVhdr.getFullPathName());
+            return soleVhdr;
+        }
+    }
+
+    if (ext == ".vmrk")
+    {
+        brainVisionImportLog("recherche par ligne MarkerFile= dans les .vhdr du dossier...");
+        juce::File byMrk = findVhdrReferencingMarkerFile(selected);
+        if (byMrk.existsAsFile())
+        {
+            brainVisionImportLog("OK : .vhdr trouvé via MarkerFile= -> " + byMrk.getFullPathName());
+            return byMrk;
+        }
+        brainVisionImportLog("ECHEC : aucun .vhdr ne référence MarkerFile=\"" + selected.getFileName() + "\".");
+    }
+
+    brainVisionImportLog("ECHEC final : impossible de déterminer le .vhdr pour ce fichier.");
+    bvLogSiblingEegLikeFiles (selected.getParentDirectory(), "après ECHEC résolution .vhdr — voisins BrainVision dans le dossier du fichier choisi");
+    return {};
+}
+
 } // namespace
+
+juce::File resolveBrainVisionHeaderFile (const juce::File& selected)
+{
+    return resolveBrainVisionHeaderFileImpl (selected);
+}
+
+void MainComponent::closeBrainVisionCompanionWindow()
+{
+    brainVisionCompanionWindow_.reset();
+}
 
 //==============================================================================
 MainComponent::ToolItem::ToolItem(const juce::String& name, ToolCategory cat) 
@@ -834,6 +1163,9 @@ void MainComponent::ToolItem::paint(juce::Graphics& g)
         break;
     case ToolCategory::UI:
         accent = juce::Colour(0xfff39c12);
+        break;
+    case ToolCategory::Classifiers:
+        accent = juce::Colour(0xff2ecc71);
         break;
     default:
         break;
@@ -957,6 +1289,7 @@ MainComponent::Toolbox::Toolbox()
     addAndMakeVisible(analyzersSection);
     addAndMakeVisible(cleaningSection);
     addAndMakeVisible(uiSection);
+    addAndMakeVisible(classifiersSection);
     
     // Ajouter les tools à leurs catégories respectives
     filtersSection.addTool(&filterProTool);
@@ -967,6 +1300,7 @@ MainComponent::Toolbox::Toolbox()
     cleaningSection.addTool(&r1RejectTool);
     cleaningSection.addTool(&icaTool);
     visualizersSection.addTool(&map2DTool);
+    visualizersSection.addTool(&topomapTool);
     visualizersSection.addTool(&signalProcessorTool);
     visualizersSection.addTool(&templateTool);
     visualizersSection.addTool(&testTool);
@@ -975,6 +1309,7 @@ MainComponent::Toolbox::Toolbox()
     analyzersSection.addTool(&sensorHealthCheckTool);
     analyzersSection.addTool(&statssTool);
     uiSection.addTool(&knobTool);
+    classifiersSection.addTool(&naiveBayesQdaTool);
 }
 
 void MainComponent::Toolbox::paint(juce::Graphics& g)
@@ -1008,12 +1343,17 @@ void MainComponent::Toolbox::resized()
 
     int h5 = uiSection.getPreferredHeight();
     uiSection.setBounds(area.getX(), area.getY(), area.getWidth(), h5);
+    area.removeFromTop(h5 + sectionGap);
+
+    int h6 = classifiersSection.getPreferredHeight();
+    classifiersSection.setBounds(area.getX(), area.getY(), area.getWidth(), h6);
 
     filtersSection.resized();
     visualizersSection.resized();
     analyzersSection.resized();
     cleaningSection.resized();
     uiSection.resized();
+    classifiersSection.resized();
 }
 
 //==============================================================================
@@ -1383,6 +1723,17 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                     parent.map2DWindows.add(newWindow);
                 };
             }
+            else if (toolInfo.name == "TOPOMAP")
+            {
+                settingsCallback = [this, name = toolInfo.name]() {
+                    Recording* rec = parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr;
+                    auto* newWindow = new TopomapWindow(name, rec);
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() { parent.topomapWindows.removeObject(newWindow); });
+                    };
+                    parent.topomapWindows.add(newWindow);
+                };
+            }
             else if (toolInfo.name == "R1 REJECT")
             {
                 settingsCallback = [this, name = toolInfo.name]() {
@@ -1436,7 +1787,7 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
             else if (toolInfo.name == "STATSS")
             {
                 settingsCallback = [this, name = toolInfo.name, i]() {
-                    auto* newWindow = new StatssWindow(name, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+                    auto* newWindow = new StatsWindow(name, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
 
                     newWindow->onClose = [this, newWindow]() {
                         juce::MessageManager::callAsync([this, newWindow]() {
@@ -1482,6 +1833,18 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                         });
                     };
                     parent.knobWindows.add(newWindow);
+                };
+            }
+            else if (toolInfo.name == NaiveBayesQdaTool::displayName())
+            {
+                settingsCallback = [this, name = toolInfo.name]() {
+                    auto* newWindow = new NaiveBayesQdaWindow(name, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+                    newWindow->onClose = [this, newWindow]() {
+                        juce::MessageManager::callAsync([this, newWindow]() {
+                            parent.naiveBayesQdaWindows.removeObject(newWindow);
+                        });
+                    };
+                    parent.naiveBayesQdaWindows.add(newWindow);
                 };
             }
             else if (toolInfo.name == "Exponent")
@@ -1556,6 +1919,11 @@ void MainComponent::ProcessingStrip::refreshFromCurrentRecording()
                                 for (auto* w : parent.map2DWindows)
                                     if (w != nullptr) w->closeButtonPressed();
                             }
+                            if (removedToolName == "TOPOMAP")
+                            {
+                                for (auto* w : parent.topomapWindows)
+                                    if (w != nullptr) w->closeButtonPressed();
+                            }
                             if (removedToolName == "R1 REJECT")
                             {
                                 for (auto* w : parent.r1RejectWindows)
@@ -1608,6 +1976,7 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "FILTER PRO") initialVal = 50.0;
         else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
         else if (toolName == "2D MAP") initialVal = 1.0;
+        else if (toolName == "TOPOMAP") initialVal = 1.0;
         else if (toolName == "R1 REJECT") initialVal = 1.0;
         else if (toolName == "NEURICA") initialVal = 1.0;
         else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
@@ -1616,6 +1985,7 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         else if (toolName == "Exponent") initialVal = 1.0; // Initial value for Exponent
         else if (toolName == "EEGNET") initialVal = 1.0;
         else if (toolName == "KNOB") initialVal = 1.0;
+        else if (toolName == NaiveBayesQdaTool::displayName()) initialVal = 1.0;
 
         if (toolName == "NOTCH")
         {
@@ -1775,6 +2145,14 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
             };
             parent.map2DWindows.add(newWindow);
         }
+        else if (toolName == "TOPOMAP")
+        {
+            auto* newWindow = new TopomapWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() { parent.topomapWindows.removeObject(newWindow); });
+            };
+            parent.topomapWindows.add(newWindow);
+        }
         else if (toolName == "R1 REJECT")
         {
             auto* newWindow = new R1RejectWindow(toolName, parent.recordings[parent.selectedRecordingIdx].get());
@@ -1881,7 +2259,7 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
         }
         else if (toolName == "STATSS")
         {
-            auto* newWindow = new StatssWindow(toolName, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+            auto* newWindow = new StatsWindow(toolName, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
             
             newWindow->onClose = [this, newWindow]() {
                 juce::MessageManager::callAsync([this, newWindow]() {
@@ -1939,6 +2317,16 @@ void MainComponent::ProcessingStrip::itemDropped(const juce::DragAndDropTarget::
             };
             parent.knobWindows.add(newWindow);
         }
+        else if (toolName == NaiveBayesQdaTool::displayName())
+        {
+            auto* newWindow = new NaiveBayesQdaWindow(toolName, parent.selectedRecordingIdx >= 0 ? parent.recordings[parent.selectedRecordingIdx].get() : nullptr);
+            newWindow->onClose = [this, newWindow]() {
+                juce::MessageManager::callAsync([this, newWindow]() {
+                    parent.naiveBayesQdaWindows.removeObject(newWindow);
+                });
+            };
+            parent.naiveBayesQdaWindows.add(newWindow);
+        }
     }
 }
 
@@ -1953,7 +2341,7 @@ MainComponent::HomeCanvas::HomeCanvas(MainComponent& p)
 
 void MainComponent::HomeCanvas::mouseEnter (const juce::MouseEvent&)
 {
-    parent.lastInteracted2DCanvas_ = this;
+    parent.lastInteracted2DView_ = this;
     parent.noteMainAreaContentFocused (this);
 }
 
@@ -2008,7 +2396,7 @@ void MainComponent::HomeCanvas::clampViewPan()
 
 void MainComponent::HomeCanvas::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w)
 {
-    parent.lastInteracted2DCanvas_ = this;
+    parent.lastInteracted2DView_ = this;
     parent.noteMainAreaContentFocused (this);
     if (e.mods.isShiftDown()) {
         // Maj + molette : déclenche (ne fait pas le déplacement ; c'est le glissement souris qui dirige)
@@ -2332,6 +2720,7 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (cat == "UI")     return juce::Colour(0xfff39c12);   // ambre
             if (cat == "VIZ")    return juce::Colour(0xff48dbfb);   // 2D MAP / visualisation topo
             if (cat == "CLEANING") return juce::Colour(0xff00b8d4);   // turquoise (cleaning)
+            if (cat == "CLASS") return juce::Colour(0xff2ecc71);      // classifiers
             return juce::Colour(0xff6c7a89);  // gris par défaut
         };
 
@@ -2356,9 +2745,10 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (tool.name == "SIGNAL PROCESSOR") return "PROC";
             if (tool.name == "SENSOR HEALTH CHECK") return "CHECK";
             if (tool.name == "STATSS" || tool.name == "Exponent" || tool.name == "EEGNET") return "TOOL";
+            if (tool.name == NaiveBayesQdaTool::displayName()) return "CLASS";
             if (tool.name == "KNOB") return "UI";
             if (tool.name == "R1 REJECT" || tool.name == "NEURICA") return "CLEANING";
-            if (tool.name == "2D MAP") return "VIZ";
+            if (tool.name == "2D MAP" || tool.name == "TOPOMAP") return "VIZ";
             return "FILTER";
         };
         // ---- Lignes de liaison : néon très brillant et bien plus fin ----
@@ -2564,9 +2954,10 @@ void MainComponent::HomeCanvas::CanvasContent::paint(juce::Graphics& g)
             if (tool.name == "SIGNAL PROCESSOR") cat = "PROC";
             else if (tool.name == "SENSOR HEALTH CHECK") cat = "CHECK";
             else if (tool.name == "STATSS" || tool.name == "Exponent" || tool.name == "EEGNET") cat = "TOOL";
+            else if (tool.name == NaiveBayesQdaTool::displayName()) cat = "CLASS";
             else if (tool.name == "KNOB") cat = "UI";
             else if (tool.name == "R1 REJECT" || tool.name == "NEURICA") cat = "CLEANING";
-            else if (tool.name == "2D MAP") cat = "VIZ";
+            else if (tool.name == "2D MAP" || tool.name == "TOPOMAP") cat = "VIZ";
             std::vector<std::pair<juce::String, juce::String>> params;
             if (tool.name == "LOW PASS" || tool.name == "HIGH PASS" || tool.name == "NOTCH" || tool.name.contains("FILTER"))
                 params = { {"Type", tool.name == "FILTER PRO" ? tool.filterType : tool.name}, {"Cutoff", juce::String((int)tool.value) + " Hz"} };
@@ -2679,7 +3070,7 @@ void MainComponent::HomeCanvas::CanvasContent::resized()
 void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent& e)
 {
     MainComponent& mc = canvas.parent;
-    mc.lastInteracted2DCanvas_ = &canvas;
+    mc.lastInteracted2DView_ = &canvas;
     mc.noteMainAreaContentFocused (&canvas);
     const bool isRelationView = (&canvas == &mc.relationCanvas);
     if (isRelationView)
@@ -2717,6 +3108,16 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
             canvas.cancelPanAndFitAnimation();
             isPanning = true;
             isPanningWithToolButton_ = true;
+            lastPanPos = e.getPosition();
+            panVelX_ = 0.0f;
+            panVelY_ = 0.0f;
+        }
+        // Default move tool: click-drag empty canvas pans the 2D view (no Shift / pan button).
+        else if (mc.secondaryToolBar.selectedToolIndex == 0)
+        {
+            canvas.cancelPanAndFitAnimation();
+            isPanning = true;
+            isPanningWithToolButton_ = false;
             lastPanPos = e.getPosition();
             panVelX_ = 0.0f;
             panVelY_ = 0.0f;
@@ -2877,7 +3278,7 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
             auto it = mc.toolPositionsOnCanvas.find({recIdx, i});
             toolPositions.push_back(it != mc.toolPositionsOnCanvas.end() ? it->second : juce::Point<int>(80 + (i + 1) * (cardW + gap), 80));
         }
-        const int portHitRadius = 8;
+        const int portHitRadius = 18;
         auto pt = e.getPosition();
         auto hitPort = [&pt, portHitRadius](int cx, int cy) {
             int dx = pt.x - cx, dy = pt.y - cy;
@@ -2985,6 +3386,14 @@ void MainComponent::HomeCanvas::CanvasContent::mouseDown(const juce::MouseEvent&
         lastPanPos = e.getPosition();
         panVelX_ = 0.0f;
         panVelY_ = 0.0f;
+    } else if (mc.secondaryToolBar.selectedToolIndex == 0) {
+        // Default move tool: click-drag empty canvas pans the 2D view (cards handled above).
+        canvas.cancelPanAndFitAnimation();
+        isPanning = true;
+        isPanningWithToolButton_ = false;
+        lastPanPos = e.getPosition();
+        panVelX_ = 0.0f;
+        panVelY_ = 0.0f;
     }
 }
 
@@ -3057,7 +3466,8 @@ void MainComponent::HomeCanvas::CanvasContent::mouseMove(const juce::MouseEvent&
     MainComponent& mc = canvas.parent;
     if (&canvas == &mc.relationCanvas)
     {
-        if (mc.secondaryToolBar.selectedToolIndex == 1)
+        if (mc.secondaryToolBar.selectedToolIndex == 1
+            || mc.secondaryToolBar.selectedToolIndex == 0)
             setMouseCursor (juce::MouseCursor::DraggingHandCursor);
         else
             setMouseCursor (juce::MouseCursor::NormalCursor);
@@ -3102,8 +3512,8 @@ void MainComponent::HomeCanvas::CanvasContent::mouseMove(const juce::MouseEvent&
             }
         }
     }
-    // Curseur "main" pour pan quand le second bouton (pan 2D) est sélectionné
-    if (panToolSelected) {
+    // Hand cursor for pan: pan tool, or default move tool on empty canvas.
+    if (panToolSelected || canMoveCards) {
         setMouseCursor(juce::MouseCursor::DraggingHandCursor);
         return;
     }
@@ -3119,15 +3529,7 @@ void MainComponent::HomeCanvas::CanvasContent::mouseWheelMove(const juce::MouseE
 bool MainComponent::HomeCanvas::CanvasContent::isInterestedInFileDrag (const juce::StringArray& files)
 {
     DBG_TO_FILE ("[FileDrop] CanvasContent::isInterestedInFileDrag nb=" << files.size());
-    for (int i = 0; i < files.size(); ++i)
-    {
-        const juce::File f (files[i]);
-        if (f.isDirectory())
-            return true;
-        if (isSupportedSignalDataExtension (f.getFileExtension().toLowerCase()))
-            return true;
-    }
-    return false;
+    return isInterestedInEegFileDrag (files);
 }
 
 void MainComponent::HomeCanvas::CanvasContent::filesDropped (const juce::StringArray& files, int, int)
@@ -3173,6 +3575,7 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
     else if (toolName == "FILTER PRO") initialVal = 50.0;
     else if (toolName == "RE-REF") initialVal = -1.0; // -1 = moyenne (CAR)
     else if (toolName == "2D MAP") initialVal = 1.0;
+    else if (toolName == "TOPOMAP") initialVal = 1.0;
     else if (toolName == "R1 REJECT") initialVal = 1.0;
     else if (toolName == "NEURICA") initialVal = 1.0;
     else if (toolName == "SIGNAL PROCESSOR") initialVal = 1.0;
@@ -3181,6 +3584,7 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
     else if (toolName == "Exponent") initialVal = 1.0;
     else if (toolName == "EEGNET") initialVal = 1.0;
     else if (toolName == "KNOB") initialVal = 1.0;
+    else if (toolName == NaiveBayesQdaTool::displayName()) initialVal = 1.0;
 
     if (toolName == "NOTCH") {
         Recording::ToolInstance notchTool;
@@ -3361,6 +3765,12 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.map2DWindows.removeObject(newWindow); });
             };
             mc.map2DWindows.add(newWindow);
+        } else if (name == "TOPOMAP") {
+            auto* newWindow = new TopomapWindow(name, mc.recordings[recIdx].get());
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.topomapWindows.removeObject(newWindow); });
+            };
+            mc.topomapWindows.add(newWindow);
         } else if (name == "R1 REJECT") {
             auto* newWindow = new R1RejectWindow(name, mc.recordings[recIdx].get());
             newWindow->onClose = [&mc, newWindow]() {
@@ -3395,7 +3805,7 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
             };
             mc.sensorHealthCheckWindows.add(newWindow);
         } else if (name == "STATSS") {
-            auto* newWindow = new StatssWindow(name, mc.recordings[recIdx].get());
+            auto* newWindow = new StatsWindow(name, mc.recordings[recIdx].get());
             newWindow->onClose = [&mc, newWindow]() {
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.statssWindows.removeObject(newWindow); });
             };
@@ -3430,6 +3840,12 @@ void MainComponent::HomeCanvas::CanvasContent::itemDropped(const juce::DragAndDr
                 juce::MessageManager::callAsync([&mc, newWindow]() { mc.knobWindows.removeObject(newWindow); });
             };
             mc.knobWindows.add(newWindow);
+        } else if (name == NaiveBayesQdaTool::displayName()) {
+            auto* newWindow = new NaiveBayesQdaWindow(name, mc.recordings[recIdx].get());
+            newWindow->onClose = [&mc, newWindow]() {
+                juce::MessageManager::callAsync([&mc, newWindow]() { mc.naiveBayesQdaWindows.removeObject(newWindow); });
+            };
+            mc.naiveBayesQdaWindows.add(newWindow);
         }
     };
     openToolWindows(toolName);
@@ -3530,7 +3946,8 @@ MainComponent::SideBar::SideBar(MainComponent& p)
     sidebarTabs.setColour (juce::TabbedComponent::backgroundColourId, ModernLookAndFeel::getSidePanelChromeColour());
     sidebarTabs.addTab("FILES", juce::Colours::transparentBlack, &filesViewport, false);
     sidebarTabs.addTab("TOOLS", juce::Colours::transparentBlack, &toolbox, false);
-    sidebarTabs.setTabBarDepth(60);  // Barre FILES/TOOLS x2
+    sidebarTabs.setTabBarDepth (48);
+    sidebarTabs.setColour (juce::TabbedComponent::outlineColourId, juce::Colour (0xff16161a));
     sidebarTabs.setLookAndFeel(&parent.modernLookAndFeel);
     for (int ti = 0; ti < sidebarTabs.getNumTabs(); ++ti)
         if (auto* tabBtn = sidebarTabs.getTabbedButtonBar().getTabButton (ti))
@@ -4036,10 +4453,15 @@ void MainComponent::SideBar::RecordingListPanel::mouseDown(const juce::MouseEven
 
             pendingDragFolderIdx_ = rw.folderId;
             folderDragStarted_ = false;
-            if (rw.folderId < (int) parent.sidebarFolderExpanded_.size())
-                parent.sidebarFolderExpanded_[(size_t) rw.folderId] = ! parent.sidebarFolderExpanded_[(size_t) rw.folderId];
-            syncSizeToContent();
-            repaint();
+
+            const int chevronRight = rw.bounds.getX() + 20;
+            if (e.getPosition().x < chevronRight)
+            {
+                if (rw.folderId < (int) parent.sidebarFolderExpanded_.size())
+                    parent.sidebarFolderExpanded_[(size_t) rw.folderId] = ! parent.sidebarFolderExpanded_[(size_t) rw.folderId];
+                syncSizeToContent();
+                repaint();
+            }
             return;
         }
         if (rw.kind == Row::FileEntry && rw.recordingIndex >= 0)
@@ -4800,7 +5222,12 @@ void MainComponent::EEGVisualizer::paint (juce::Graphics& g)
             float x = vizArea.getX() + 70.0f + (float)(marker.time - visibleStartTime) * timeScale;
             g.setColour (juce::Colours::yellow.withAlpha (0.4f)); g.drawVerticalLine ((int)x, vizArea.getY(), vizArea.getBottom());
             g.setColour (juce::Colours::yellow.withAlpha (0.8f)); g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-            g.drawText (marker.text, (int)x + 3, vizArea.getY() + 5, 100, 15, juce::Justification::topLeft);
+            g.drawText (EventsImporter::sanitizeMarkerText (marker.text),
+                        (int) x + 3,
+                        vizArea.getY() + 5,
+                        100,
+                        15,
+                        juce::Justification::topLeft);
         }
     }
 
@@ -4946,7 +5373,7 @@ MainComponent::MainComponent()
     // Initialize debug log file
     juce::File logFile = juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("signal_studio_debug.log");
     if (logFile.existsAsFile()) logFile.deleteFile(); // Clear previous log
-    debugLogStream = new juce::FileOutputStream(logFile);
+    debugLogStream = std::make_unique<juce::FileOutputStream>(logFile);
     if (debugLogStream != nullptr && debugLogStream->openedOk())
     {
         DBG_TO_FILE("Application started. Log file created.");
@@ -4958,6 +5385,11 @@ MainComponent::MainComponent()
     }
 
     setLookAndFeel (&modernLookAndFeel);
+
+    CardSettings::load();
+    CardSettings::ensureUserCardsDirectory();
+    LicenseValidator::reloadCache();
+    CardRegistry::instance().reload();
     
     visualizer.onStatusUpdate = [this](const juce::String& msg) { updateStatus(msg); };
     visualizer.onParamUpdate = [this](const juce::String& msg) { updateStatus(msg); };
@@ -4970,7 +5402,50 @@ MainComponent::MainComponent()
     addAndMakeVisible (windowControlStrip);
     addAndMakeVisible (secondaryToolBar);
 
-    addAndMakeVisible(sideBar);
+    addAndMakeVisible (sideBar);
+    addAndMakeVisible (builderSideRail);
+    builderSideRail.setVisible (false);
+    addAndMakeVisible (builderSidePanel);
+    builderSidePanel.setVisible (false);
+    addAndMakeVisible (builderNodeInspector_);
+    builderNodeInspector_.setVisible (false);
+    addChildComponent (builderLibraryModal_);
+    builderLibraryModal_.setVisible (false);
+    builderLibraryModal_.onClosed = [this]
+    {
+        resized();
+        layoutBuilderChromeZOrder();
+    };
+    builderLibraryModal_.onModelPlaced = [this] (const juce::String& modelId)
+    {
+        placeBuilderModelFromLibrary (modelId);
+    };
+    builderSideRail.onItemSelected = [this] (const juce::String& itemId)
+    {
+        if (itemId == "workflows" || itemId == "models" || itemId == "datasets")
+        {
+            BuilderLibraryModal::Mode mode = BuilderLibraryModal::Mode::workflows;
+            if (itemId == "models")
+                mode = BuilderLibraryModal::Mode::models;
+            else if (itemId == "datasets")
+                mode = BuilderLibraryModal::Mode::datasets;
+            builderSidePanel.closePanel();
+            if (builderLibraryModal_.isModalOpen() && builderLibraryModal_.getOpenMode() == mode)
+                builderLibraryModal_.closeModal();
+            else
+                builderLibraryModal_.open (mode);
+            resized();
+            layoutBuilderChromeZOrder();
+            return;
+        }
+        if (builderLibraryModal_.isModalOpen())
+            builderLibraryModal_.closeModal();
+        builderSidePanel.togglePanel (itemId);
+        resized();
+    };
+    addChildComponent (builderRailTooltip_);
+    builderRailTooltip_.setInterceptsMouseClicks (false, false);
+    builderRailTooltip_.setVisible (false);
     sideLayoutConstraints.setMinimumWidth(0);
     sideLayoutConstraints.setMaximumWidth(600);
     
@@ -4978,6 +5453,7 @@ MainComponent::MainComponent()
     
     addAndMakeVisible (browserTabs);
     browserTabs.addTab ("HOME", &homeCanvas);
+    browserTabs.addTab ("BUILDER", &builderCanvas);
     browserTabs.addTab ("RELATION", &relationCanvas);
     browserTabs.addTab ("VISUALIZER", &visualizer);
     browserTabs.addTab ("CODE", &tab2);
@@ -4988,7 +5464,13 @@ MainComponent::MainComponent()
         {
             const int si = browserTabs.getSelectedIndex();
             if (si >= 0 && si < n)
+            {
                 noteMainAreaContentFocused (browserTabs.getTabContent (si));
+                if (browserTabs.getTabContent (si) == &builderCanvas)
+                    syncBuilderSecondaryToolToSelection (builderCanvas.getSelectedNodeId());
+                else
+                    scheduleDeferredBackgroundProcessing();
+            }
         }
         auto showsRelation = [&] (int idx) -> bool
         {
@@ -5010,6 +5492,7 @@ MainComponent::MainComponent()
                 }
         if (needRelationTimer)
             relationCanvas.startUiTimer();
+        updateBuilderChromeLayout();
         resized();
         secondaryToolBar.repaint();
     };
@@ -5036,7 +5519,7 @@ MainComponent::MainComponent()
     {
         juce::MessageManager::callAsync([this, defaultEdf]()
         {
-            loadEdfBdfFromPath(defaultEdf);
+            importDataFile (defaultEdf);
         });
     }
 
@@ -5192,19 +5675,17 @@ MainComponent::~MainComponent()
     setLookAndFeel (nullptr);
     threadPool.removeAllJobs(true, 2000);
 
-    // Close and delete debug log stream
     if (debugLogStream != nullptr)
     {
         DBG_TO_FILE("Application shutting down. Closing log file.");
-        delete debugLogStream;
-        debugLogStream = nullptr;
+        debugLogStream.reset();
     }
 }
 
 bool MainComponent::isInterestedInFileDrag (const juce::StringArray& files)
 {
     DBG_TO_FILE ("[FileDrop] MainComponent::isInterestedInFileDrag nb=" << files.size() << summarizeFileDropPaths (files));
-    return files.size() > 0;
+    return isInterestedInEegFileDrag (files);
 }
 
 void MainComponent::fileDragEnter (const juce::StringArray& files, int x, int y)
@@ -5220,6 +5701,17 @@ void MainComponent::fileDragExit (const juce::StringArray& files)
 void MainComponent::filesDropped (const juce::StringArray& files, int x, int y)
 {
     DBG_TO_FILE ("[FileDrop] MainComponent::filesDropped local=(" << x << "," << y << ")" << summarizeFileDropPaths (files));
+
+    if (isBuilderTabActive() && builderCanvas.isShowing())
+    {
+        const juce::Point<int> local = builderCanvas.getLocalPoint (this, juce::Point<int> (x, y));
+        if (builderCanvas.getLocalBounds().contains (local))
+        {
+            builderCanvas.filesDropped (files, local.x, local.y);
+            return;
+        }
+    }
+
     importDroppedPaths (files);
 }
 
@@ -5876,10 +6368,26 @@ void MainComponent::SecondaryToolBar::UndoRedoButton::mouseDown (const juce::Mou
 {
     auto* main = dynamic_cast<MainComponent*>(getParentComponent() != nullptr ? getParentComponent()->getParentComponent() : nullptr);
     if (main == nullptr) return;
-    if (isRedo) {
-        if (main->canRedoCanvas()) main->redoCanvas();
-    } else {
-        if (main->canUndoCanvas()) main->undoCanvas();
+    const bool builderView = main->getActive2DViewport() == Active2DViewport::Builder;
+    if (isRedo)
+    {
+        if (builderView)
+        {
+            if (main->canRedoBuilderCanvas())
+                main->redoBuilderCanvas();
+        }
+        else if (main->canRedoCanvas())
+            main->redoCanvas();
+    }
+    else
+    {
+        if (builderView)
+        {
+            if (main->canUndoBuilderCanvas())
+                main->undoBuilderCanvas();
+        }
+        else if (main->canUndoCanvas())
+            main->undoCanvas();
     }
 }
 
@@ -6054,7 +6562,7 @@ void MainComponent::SecondaryToolBar::paint (juce::Graphics& g)
     const int zLabelX = zoomAreaLeft + zoomButtonWidth + zoomGap;
     const int zInX = zLabelX + zoomLabelWidth + zoomGap;
     auto* main = dynamic_cast<MainComponent*>(getParentComponent());
-    float zoomPct = main ? main->getActiveHomeCanvasForToolBar().getViewZoom() * 100.0f : 100.0f;
+    float zoomPct = main ? main->getActive2DViewZoom() * 100.0f : 100.0f;
 
     auto drawZoomButton = [&](int bx, bool isPlus, bool isHover) {
         auto r = juce::Rectangle<float>((float)bx, (float)top, (float)zoomButtonWidth, (float)toolButtonSize);
@@ -6102,7 +6610,8 @@ void MainComponent::SecondaryToolBar::paint (juce::Graphics& g)
     {
         auto r = juce::Rectangle<float>((float)undoLeft, (float)top, (float)zoomButtonWidth, (float)toolButtonSize);
         bool isHover = (hoverFitUndoRedo == 1);
-        bool canUndo = main && main->canUndoCanvas();
+        const bool builderView = main && main->getActive2DViewport() == Active2DViewport::Builder;
+        bool canUndo = main && (builderView ? main->canUndoBuilderCanvas() : main->canUndoCanvas());
         if (isHover && canUndo) {
             g.setColour (selectedBg.withAlpha (0.5f));
             g.fillRoundedRectangle (r, 4.0f);
@@ -6123,7 +6632,8 @@ void MainComponent::SecondaryToolBar::paint (juce::Graphics& g)
     {
         auto r = juce::Rectangle<float>((float)redoLeft, (float)top, (float)zoomButtonWidth, (float)toolButtonSize);
         bool isHover = (hoverFitUndoRedo == 2);
-        bool canRedo = main && main->canRedoCanvas();
+        const bool builderViewRedo = main && main->getActive2DViewport() == Active2DViewport::Builder;
+        bool canRedo = main && (builderViewRedo ? main->canRedoBuilderCanvas() : main->canRedoCanvas());
         if (isHover && canRedo) {
             g.setColour (selectedBg.withAlpha (0.5f));
             g.fillRoundedRectangle (r, 4.0f);
@@ -6171,11 +6681,27 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
     {
         if (auto* main = dynamic_cast<MainComponent*>(getParentComponent())) {
             if (fitUndoRedoIdx == 0)
-                main->getActiveHomeCanvasForToolBar().fitViewToDefault();
-            else if (fitUndoRedoIdx == 1 && main->canUndoCanvas())
-                main->undoCanvas();
-            else if (fitUndoRedoIdx == 2 && main->canRedoCanvas())
-                main->redoCanvas();
+                main->fitActive2DView();
+            else if (fitUndoRedoIdx == 1)
+            {
+                if (main->getActive2DViewport() == Active2DViewport::Builder)
+                {
+                    if (main->canUndoBuilderCanvas())
+                        main->undoBuilderCanvas();
+                }
+                else if (main->canUndoCanvas())
+                    main->undoCanvas();
+            }
+            else if (fitUndoRedoIdx == 2)
+            {
+                if (main->getActive2DViewport() == Active2DViewport::Builder)
+                {
+                    if (main->canRedoBuilderCanvas())
+                        main->redoBuilderCanvas();
+                }
+                else if (main->canRedoCanvas())
+                    main->redoCanvas();
+            }
         }
         repaint();
         return;
@@ -6184,11 +6710,12 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
     if (zoomIdx >= 0)
     {
         if (auto* main = dynamic_cast<MainComponent*>(getParentComponent())) {
-            auto& hc = main->getActiveHomeCanvasForToolBar();
-            float z = hc.getViewZoom();
-            float factor = main->getZoomButtonFactor();
-            if (zoomIdx == 0) hc.animateZoomTo (z / factor);
-            else hc.animateZoomTo (z * factor);
+            const float z = main->getActive2DViewZoom();
+            const float factor = main->getZoomButtonFactor();
+            if (zoomIdx == 0)
+                main->animateActive2DZoomTo (z / factor);
+            else
+                main->animateActive2DZoomTo (z * factor);
         }
         repaint();
         return;
@@ -6202,7 +6729,9 @@ void MainComponent::SecondaryToolBar::mouseDown (const juce::MouseEvent& e)
         {
             main->homeCanvas.canvasContent.pendingLinkOutputNode_ = -2;
             main->relationCanvas.canvasContent.pendingLinkOutputNode_ = -2;
+            main->builderCanvas.clearTransientInteractionState();
             main->repaintBothHomeCanvases();
+            main->builderCanvas.repaint();
         }
     }
 }
@@ -6228,9 +6757,23 @@ void MainComponent::BrowserStyleTabBar::addTab (const juce::String& name, juce::
     repaint();
 }
 
+bool MainComponent::BrowserStyleTabBar::reopenLastClosedTab()
+{
+    if (closedTabs_.empty())
+        return false;
+    auto tab = closedTabs_.back();
+    closedTabs_.pop_back();
+    addTab (tab.name, tab.content);
+    setSelectedIndex (getNumTabs() - 1);
+    return true;
+}
+
 void MainComponent::BrowserStyleTabBar::removeTab (int index)
 {
     if (index < 0 || index >= getNumTabs() || getNumTabs() <= 1) return;
+    closedTabs_.push_back (tabs_[(size_t) index]);
+    if (closedTabs_.size() > 20)
+        closedTabs_.erase (closedTabs_.begin());
     tabs_.erase (tabs_.begin() + index);
     if (selectedIndex_ >= getNumTabs()) selectedIndex_ = getNumTabs() - 1;
     if (selectedIndex_ < 0) selectedIndex_ = 0;
@@ -7049,12 +7592,74 @@ bool MainComponent::isRelationTabActive() const noexcept
     return isMainAreaShowingComponent (&relationCanvas);
 }
 
+MainComponent::Active2DViewport MainComponent::getActive2DViewport() const noexcept
+{
+    if (browserTabs.isSplitLayout())
+    {
+        if (lastInteracted2DView_ == &builderCanvas)
+            return Active2DViewport::Builder;
+        if (lastInteracted2DView_ == &relationCanvas)
+            return Active2DViewport::Relation;
+        return Active2DViewport::Home;
+    }
+    if (isBuilderTabActive())
+        return Active2DViewport::Builder;
+    if (isRelationTabActive())
+        return Active2DViewport::Relation;
+    return Active2DViewport::Home;
+}
+
+bool MainComponent::isBuilderTabActive() const noexcept
+{
+    return isMainAreaShowingComponent (&builderCanvas);
+}
+
+bool MainComponent::usesBuilderLeftChrome() const noexcept
+{
+    if (browserTabs.getLayoutMode() != MainComponent::BrowserStyleTabBar::LayoutMode::alone)
+        return false;
+    const int i = browserTabs.getSelectedIndex();
+    const int n = browserTabs.getNumTabs();
+    return i >= 0 && i < n && browserTabs.getTabContent (i) == &builderCanvas;
+}
+
+float MainComponent::getActive2DViewZoom() const noexcept
+{
+    switch (getActive2DViewport())
+    {
+        case Active2DViewport::Builder: return builderCanvas.getViewZoom();
+        case Active2DViewport::Relation:  return relationCanvas.getViewZoom();
+        default:                        return homeCanvas.getViewZoom();
+    }
+}
+
+void MainComponent::animateActive2DZoomTo (float targetZoom)
+{
+    switch (getActive2DViewport())
+    {
+        case Active2DViewport::Builder: builderCanvas.animateZoomTo (targetZoom); break;
+        case Active2DViewport::Relation:  relationCanvas.animateZoomTo (targetZoom); break;
+        default:                        homeCanvas.animateZoomTo (targetZoom); break;
+    }
+    secondaryToolBar.repaint();
+}
+
+void MainComponent::fitActive2DView()
+{
+    switch (getActive2DViewport())
+    {
+        case Active2DViewport::Builder: builderCanvas.fitViewToDefault(); break;
+        case Active2DViewport::Relation:  relationCanvas.fitViewToDefault(); break;
+        default:                        homeCanvas.fitViewToDefault(); break;
+    }
+}
+
 MainComponent::HomeCanvas& MainComponent::getActiveHomeCanvasForToolBar() noexcept
 {
     if (browserTabs.isSplitLayout())
     {
-        if (lastInteracted2DCanvas_ == &homeCanvas || lastInteracted2DCanvas_ == &relationCanvas)
-            return *lastInteracted2DCanvas_;
+        if (lastInteracted2DView_ == &homeCanvas || lastInteracted2DView_ == &relationCanvas)
+            return *static_cast<HomeCanvas*> (lastInteracted2DView_);
         return homeCanvas;
     }
     if (isRelationTabActive())
@@ -7066,6 +7671,103 @@ void MainComponent::repaintBothHomeCanvases()
 {
     homeCanvas.repaint();
     relationCanvas.repaint();
+    builderCanvas.repaint();
+}
+
+void MainComponent::updateBuilderChromeLayout()
+{
+    const bool builderChrome = usesBuilderLeftChrome();
+    sideBar.setVisible (! builderChrome);
+    builderSideRail.setVisible (builderChrome);
+    builderSidePanel.setVisible (builderChrome && builderSidePanel.isOpen());
+    builderNodeInspector_.setVisible (builderChrome && builderNodeInspector_.isInspectorOpen());
+    builderRailTooltip_.setVisible (builderChrome);
+    if (! builderChrome)
+    {
+        builderSidePanel.closePanel();
+        builderLibraryModal_.closeModal();
+    }
+    if (builderChrome)
+    {
+        resizableEdge.setVisible (false);
+        sideBarToggleButton.setVisible (false);
+    }
+    else
+    {
+        resizableEdge.setVisible (sideBarOpen && sideBarWidth > 0);
+        sideBarToggleButton.setVisible (true);
+        if (sideBarOpen && sideBarWidth <= 0)
+            sideBarWidth = lastSideBarWidth > 0 ? lastSideBarWidth : 200;
+    }
+    layoutBuilderChromeZOrder();
+}
+
+void MainComponent::layoutBuilderChromeZOrder()
+{
+    browserTabs.toFront (false);
+    if (usesBuilderLeftChrome())
+    {
+        builderSideRail.toFront (false);
+        if (builderSidePanel.isOpen())
+            builderSidePanel.toFront (false);
+        if (builderNodeInspector_.isInspectorOpen())
+            builderNodeInspector_.toFront (false);
+        builderRailTooltip_.toFront (false);
+        if (builderLibraryModal_.isModalOpen())
+            builderLibraryModal_.toFront (false);
+    }
+    else
+    {
+        sideBar.toFront (false);
+        resizableEdge.toFront (false);
+    }
+    secondaryToolBar.toFront (false);
+    inContentMenuBar.toFront (false);
+    windowControlStrip.toFront (false);
+    logoTitleBlock.toFront (false);
+}
+
+//==============================================================================
+MainComponent::BuilderRailTooltipLayer::BuilderRailTooltipLayer (MainComponent& owner)
+    : owner_ (owner)
+{
+    setInterceptsMouseClicks (false, false);
+}
+
+void MainComponent::BuilderRailTooltipLayer::paint (juce::Graphics& g)
+{
+    if (! owner_.isBuilderTabActive())
+        return;
+
+    const auto state = owner_.builderSideRail.getTooltipState();
+    if (! state.active || state.alpha < 0.02f || state.text.isEmpty())
+        return;
+
+    const juce::Font font (juce::FontOptions (12.0f));
+    g.setFont (font);
+    const float textW = font.getStringWidth (state.text);
+    const float padH = 11.0f;
+    const float padV = 5.0f;
+    const float arrowW = 6.0f;
+    const float bubbleH = 26.0f;
+    const float bubbleW = juce::jmin (220.0f, textW + padH * 2.0f);
+
+    const float x0 = state.anchorInParent.x + 5.0f;
+    const float y0 = state.anchorInParent.y - bubbleH * 0.5f;
+    auto body = juce::Rectangle<float> (x0 + arrowW, y0, bubbleW, bubbleH);
+
+    juce::Path bubble;
+    bubble.addRoundedRectangle (body, 5.0f);
+    const float midY = body.getCentreY();
+    bubble.startNewSubPath (x0 + 1.0f, midY);
+    bubble.lineTo (body.getX(), midY - 5.0f);
+    bubble.lineTo (body.getX(), midY + 5.0f);
+    bubble.closeSubPath();
+
+    g.setColour (juce::Colour (0xff4a4d55).withAlpha (state.alpha * 0.98f));
+    g.fillPath (bubble);
+    g.setColour (juce::Colours::white.withAlpha (state.alpha * 0.93f));
+    g.drawText (state.text, body.reduced (padH, padV), juce::Justification::centredLeft, false);
 }
 
 //==============================================================================
@@ -7085,15 +7787,30 @@ void MainComponent::resized()
 
     auto bottomArea = area.removeFromBottom (30);
     
-    // Barre latérale
-    sideBar.setBounds(area.removeFromLeft(sideBarWidth));
-    resizableEdge.setBounds(sideBar.getRight() - 4, area.getY(), 8, area.getHeight());
-    resizableEdge.setVisible(sideBarOpen);
-
-    // Languette (toggle button)
-    int toggleW = 20;
-    int toggleH = 40;
-    sideBarToggleButton.setBounds(sideBar.getRight(), area.getY() + area.getHeight() / 2 - toggleH / 2, toggleW, toggleH);
+    const bool builderChrome = usesBuilderLeftChrome();
+    if (builderChrome)
+    {
+        builderSideRail.setBounds (area.removeFromLeft (BuilderSideRail::preferredWidth));
+        if (builderSidePanel.isOpen())
+            builderSidePanel.setBounds (area.removeFromLeft (BuilderSidePanel::preferredWidth));
+        sideBar.setBounds ({});
+        resizableEdge.setBounds ({});
+        sideBarToggleButton.setVisible (false);
+    }
+    else
+    {
+        builderSidePanel.setBounds ({});
+        builderSideRail.setBounds ({});
+        const int sw = sideBarOpen ? juce::jmax (160, sideBarWidth) : 0;
+        sideBar.setBounds (area.removeFromLeft (sw));
+        sideBar.setVisible (true);
+        resizableEdge.setBounds (sideBar.getRight() - 4, area.getY(), 8, area.getHeight());
+        resizableEdge.setVisible (sideBarOpen && sw > 0);
+        const int toggleW = 20;
+        const int toggleH = 40;
+        sideBarToggleButton.setVisible (true);
+        sideBarToggleButton.setBounds (sideBar.getRight(), area.getY() + area.getHeight() / 2 - toggleH / 2, toggleW, toggleH);
+    }
 
     // Zone centrale : Visualiseur + Bande de traitement
     auto mainArea = area;
@@ -7140,6 +7857,19 @@ void MainComponent::resized()
     
     mainArea.removeFromBottom (1);
 
+    if (builderChrome && builderNodeInspector_.isInspectorOpen())
+    {
+        const int inspectorW = BuilderNodeInfoPanel::preferredWidth;
+        builderNodeInspector_.setBounds (mainArea.removeFromRight (inspectorW));
+        builderNodeInspector_.setVisible (true);
+    }
+    else
+    {
+        builderNodeInspector_.setBounds ({});
+        if (! builderChrome)
+            builderNodeInspector_.setVisible (false);
+    }
+
     if (webUiDevPanelEnabled_)
     {
         webComponent.setVisible(true);
@@ -7154,11 +7884,16 @@ void MainComponent::resized()
     }
 
     browserTabs.setBounds (mainArea);
+    builderRailTooltip_.setBounds (getLocalBounds());
+    builderLibraryModal_.setBounds (getLocalBounds());
+
     if (isMainAreaShowingComponent (&relationCanvas))
         relationCanvas.startUiTimer();
+
+    layoutBuilderChromeZOrder();
 }
 
-juce::StringArray MainComponent::getMenuBarNames() { return { "File", "View", "Visualizer", "Window" }; }
+juce::StringArray MainComponent::getMenuBarNames() { return { "File", "View", "Visualizer", "Builder", "Window" }; }
 
 juce::PopupMenu MainComponent::getMenuForIndex (int i, const juce::String&) 
 { 
@@ -7220,6 +7955,15 @@ juce::PopupMenu MainComponent::getMenuForIndex (int i, const juce::String&)
         if (recordings.empty()) m.addItem (0, "No Recordings Loaded", false);
     }
     else if (i == 3) {
+        m.addItem (5004, "New Card...");
+        m.addItem (5002, "Save Graph...", ! builderGraph_.getNodes().empty());
+        m.addItem (5003, "Open Graph...");
+        m.addSeparator();
+        m.addItem (5001, "Empty");
+    }
+    else if (i == 4) {
+        m.addItem (4010, "Reopen Closed Tab", browserTabs.canReopenClosedTab());
+        m.addSeparator();
         juce::PopupMenu layoutMenu;
         const auto lay = browserTabs.getLayoutMode();
         layoutMenu.addItem (4001, "Alone", true, lay == MainComponent::BrowserStyleTabBar::LayoutMode::alone);
@@ -7263,6 +8007,10 @@ void MainComponent::menuItemSelected (int i, int)
     else if (i >= 200 && i < 200 + (int)recordings.size()) {
         selectRecording(i - 200);
     }
+    else if (i == 4010) {
+        browserTabs.reopenLastClosedTab();
+        resized();
+    }
     else if (i == 4001) {
         browserTabs.setLayoutMode (MainComponent::BrowserStyleTabBar::LayoutMode::alone);
         resized();
@@ -7291,6 +8039,17 @@ void MainComponent::menuItemSelected (int i, int)
             juce::MessageManager::callAsync([this, w]() { preferenceWindows.removeObject(w); });
         };
         preferenceWindows.add(w);
+    }
+    else if (i == 5004)
+        promptNewUserCard();
+    else if (i == 5002)
+        saveBuilderGraphFile();
+    else if (i == 5003)
+        loadBuilderGraphFile();
+    else if (i == 5001) {
+        pushBuilderCanvasStateForUndo();
+        builderGraph_.clearAllNodes();
+        builderCanvas.repaint();
     }
     else if (i == 100) juce::JUCEApplication::getInstance()->systemRequestedQuit();
 }
@@ -7442,6 +8201,200 @@ bool MainComponent::canUndoCanvas() const
 bool MainComponent::canRedoCanvas() const
 {
     return !redoCanvasStack_.empty();
+}
+
+bool MainComponent::builderGraphStateEquals (const BuilderGraphState& a, const BuilderGraphState& b)
+{
+    const auto& na = a.graph.nodes;
+    const auto& nb = b.graph.nodes;
+    if (na.size() != nb.size())
+        return false;
+    for (size_t i = 0; i < na.size(); ++i)
+    {
+        const auto& x = na[i];
+        const auto& y = nb[i];
+        if (x.id != y.id || x.kind != y.kind || x.position != y.position || x.title != y.title
+            || x.recordingIndex != y.recordingIndex || x.builtinId != y.builtinId
+            || x.inputFromNodeId != y.inputFromNodeId || x.secondInputFromNodeId != y.secondInputFromNodeId
+            || x.sbuilderPath != y.sbuilderPath
+            || x.collapsed != y.collapsed)
+            return false;
+        const auto& tx = x.toolInstance;
+        const auto& ty = y.toolInstance;
+        if (tx.name != ty.name || tx.value != ty.value || tx.filterType != ty.filterType
+            || tx.order != ty.order || tx.q != ty.q)
+            return false;
+    }
+    return a.graph.nextNodeId == b.graph.nextNodeId;
+}
+
+void MainComponent::pushBuilderCanvasStateForUndo()
+{
+    BuilderGraphState s;
+    s.graph = builderGraph_.capture();
+    if (! undoBuilderCanvasStack_.empty() && builderGraphStateEquals (s, undoBuilderCanvasStack_.back()))
+        return;
+    if (undoBuilderCanvasStack_.size() >= kMaxUndoSteps)
+        undoBuilderCanvasStack_.erase (undoBuilderCanvasStack_.begin());
+    undoBuilderCanvasStack_.push_back (std::move (s));
+    redoBuilderCanvasStack_.clear();
+    ++builderGraphRevision_;
+}
+
+void MainComponent::undoBuilderCanvas()
+{
+    if (undoBuilderCanvasStack_.empty())
+        return;
+    BuilderGraphState current;
+    current.graph = builderGraph_.capture();
+    redoBuilderCanvasStack_.push_back (std::move (current));
+    builderGraph_.restore (undoBuilderCanvasStack_.back().graph);
+    undoBuilderCanvasStack_.pop_back();
+    builderCanvas.repaint();
+    secondaryToolBar.repaint();
+}
+
+void MainComponent::redoBuilderCanvas()
+{
+    if (redoBuilderCanvasStack_.empty())
+        return;
+    BuilderGraphState current;
+    current.graph = builderGraph_.capture();
+    undoBuilderCanvasStack_.push_back (std::move (current));
+    builderGraph_.restore (redoBuilderCanvasStack_.back().graph);
+    redoBuilderCanvasStack_.pop_back();
+    builderCanvas.repaint();
+    secondaryToolBar.repaint();
+}
+
+bool MainComponent::canUndoBuilderCanvas() const
+{
+    return ! undoBuilderCanvasStack_.empty();
+}
+
+bool MainComponent::canRedoBuilderCanvas() const
+{
+    return ! redoBuilderCanvasStack_.empty();
+}
+
+const std::vector<std::vector<Recording::Channel>>* MainComponent::getBuilderPipelineStages (int recIdx) const
+{
+    if (const auto* result = getBuilderRecordingResult (recIdx))
+        return &result->stages;
+    return nullptr;
+}
+
+const MainComponent::BuilderRecordingResult* MainComponent::getBuilderRecordingResult (int recIdx) const
+{
+    auto it = builderResultsByRec_.find (recIdx);
+    return (it != builderResultsByRec_.end()) ? &it->second : nullptr;
+}
+
+const std::vector<Recording::Channel>* MainComponent::getBuilderOutputChannels (int recIdx) const
+{
+    if (const auto* result = getBuilderRecordingResult (recIdx))
+        return result->outputChannels.empty() ? nullptr : &result->outputChannels;
+    return nullptr;
+}
+
+const std::vector<Recording::Marker>& MainComponent::builderMarkersForRecording (const int recIdx) const
+{
+    static const std::vector<Recording::Marker> kEmpty;
+    if (recIdx < 0 || recIdx >= (int) recordings.size())
+        return kEmpty;
+
+    if (const auto* result = getBuilderRecordingResult (recIdx))
+        if (! result->pipelineMarkers.empty())
+            return result->pipelineMarkers;
+
+    const auto* rec = recordings[(size_t) recIdx].get();
+    return rec != nullptr ? rec->markers : kEmpty;
+}
+
+std::vector<Recording::Marker> MainComponent::builderMarkersUpstreamOfTool (const int toolNodeId) const
+{
+    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (toolNodeId);
+    if (recIdx < 0 || recIdx >= (int) recordings.size())
+        return {};
+
+    const auto* rec = recordings[(size_t) recIdx].get();
+    if (rec == nullptr)
+        return {};
+
+    std::vector<Recording::Marker> markers = rec->markers;
+    const double sampleRate = rec->sampleRate;
+    const double totalDurationSec = rec->totalDuration > 0.0 ? rec->totalDuration
+                                 : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                        ? (double) rec->totalSamples / rec->sampleRate
+                                        : 0.0);
+
+    const int eegId = builderGraph_.findEegNodeIdUpstream (toolNodeId);
+    if (eegId < 0)
+        return markers;
+
+    for (const int nodeId : builderGraph_.getToolChainFromEegNode (eegId))
+    {
+        if (nodeId == toolNodeId)
+            break;
+
+        const auto* n = builderGraph_.findNode (nodeId);
+        if (n == nullptr || n->bypassed)
+            continue;
+
+        if (BuilderGraph::isEventsReadToolNode (*n))
+        {
+            const bool hasForcedPath = n->externalMarkerFilePath.isNotEmpty();
+            const juce::File forcedFile (n->externalMarkerFilePath);
+            if (hasForcedPath && forcedFile.existsAsFile())
+            {
+                auto ev = EventsImporter::importExternalMarkerFile (forcedFile, sampleRate, totalDurationSec);
+                if (ev.ok() && ! ev.markers.empty())
+                    markers = ev.markers;
+            }
+            else if (! hasForcedPath && rec->sourceFilePath.isNotEmpty())
+            {
+                const juce::File src (rec->sourceFilePath);
+                auto ev = EventsImporter::importFromEegCompanionFile (src, sampleRate, totalDurationSec);
+                if (ev.ok() && ! ev.markers.empty())
+                    markers = ev.markers;
+            }
+        }
+        else if (BuilderGraph::isEventMapperToolNode (*n))
+        {
+            const auto rules = EventMapper::parseRulesJson (n->eventMapperRulesJson);
+            markers = EventMapper::applyMapping (
+                markers, rules, n->eventMapperKeepUnmapped, n->eventMapperBrainVisionTrim);
+        }
+        else if (BuilderGraph::isLatencyShifterToolNode (*n))
+        {
+            markers = LatencyShifter::applyShift (
+                markers,
+                BuilderGraphLatencyShifter::targetLabel (*n),
+                BuilderGraphLatencyShifter::offsetMs (*n),
+                sampleRate,
+                totalDurationSec);
+        }
+        else if (BuilderGraph::isBehavioralLinkerToolNode (*n))
+        {
+            const auto cfg = BuilderGraphBehavioralLinker::ruleConfig (*n);
+            auto linked = BehavioralLinker::applySequenceRule (markers, cfg, totalDurationSec);
+            if (linked.ok())
+                markers = std::move (linked.markers);
+        }
+    }
+
+    return markers;
+}
+
+void MainComponent::onRecordingMarkersSourceChanged (const int recordingIndex)
+{
+    builderGraph_.invalidateEventMapperSanityForRecording (recordingIndex);
+
+    if (auto it = builderResultsByRec_.find (recordingIndex); it != builderResultsByRec_.end())
+        it->second.pipelineMarkers.clear();
+
+    refreshBuilderMonitorPlots();
+    builderCanvas.repaint();
 }
 
 int MainComponent::getToolInputSource(int recIdx, int toolIdx) const
@@ -7703,6 +8656,12 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { map2DWindows.removeObject(newWindow); });
         };
         map2DWindows.add(newWindow);
+    } else if (name == "TOPOMAP") {
+        auto* newWindow = new TopomapWindow(name, recordings[recIdx].get());
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { topomapWindows.removeObject(newWindow); });
+        };
+        topomapWindows.add(newWindow);
     } else if (name == "R1 REJECT") {
         auto* newWindow = new R1RejectWindow(name, recordings[recIdx].get());
         newWindow->onClose = [this, newWindow]() {
@@ -7731,7 +8690,7 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
         };
         sensorHealthCheckWindows.add(newWindow);
     } else if (name == "STATSS") {
-        auto* newWindow = new StatssWindow(name, recordings[recIdx].get());
+        auto* newWindow = new StatsWindow(name, recordings[recIdx].get());
         newWindow->onClose = [this, newWindow]() {
             juce::MessageManager::callAsync([this, newWindow]() { statssWindows.removeObject(newWindow); });
         };
@@ -7821,6 +8780,12 @@ void MainComponent::openToolWindowForIndex(int recIdx, int toolIdx)
             juce::MessageManager::callAsync([this, newWindow]() { knobWindows.removeObject(newWindow); });
         };
         knobWindows.add(newWindow);
+    } else if (name == NaiveBayesQdaTool::displayName()) {
+        auto* newWindow = new NaiveBayesQdaWindow(name, recordings[recIdx].get());
+        newWindow->onClose = [this, newWindow]() {
+            juce::MessageManager::callAsync([this, newWindow]() { naiveBayesQdaWindows.removeObject(newWindow); });
+        };
+        naiveBayesQdaWindows.add(newWindow);
     }
 }
 
@@ -7871,10 +8836,10 @@ void MainComponent::selectRecording(int index)
             }
         }
 
-        // Update all open StatssWindows with the new recording
+        // Update all open StatsWindows with the new recording
         for (auto* win : statssWindows)
         {
-            if (auto* content = dynamic_cast<StatssWindow::ContentComponent*>(win->getContentComponent()))
+            if (auto* content = dynamic_cast<StatsWindow::ContentComponent*>(win->getContentComponent()))
             {
                 content->setRecording(&rec);
             }
@@ -7921,14 +8886,8951 @@ void MainComponent::selectRecording(int index)
 void MainComponent::updateVisualizerProcessing()
 {
     repaintBothHomeCanvases();
-    if (selectedRecordingIdx >= 0 && selectedRecordingIdx < (int)recordings.size())
+    if (isBuilderTabActive() || builderProcessingInProgress)
     {
-        runBackgroundProcessing();
+        backgroundProcessingDeferred_ = true;
+        return;
     }
+    if (selectedRecordingIdx >= 0 && selectedRecordingIdx < (int)recordings.size())
+        runBackgroundProcessing();
+}
+
+void MainComponent::scheduleDeferredBackgroundProcessing()
+{
+    if (! backgroundProcessingDeferred_)
+        return;
+    if (isBuilderTabActive() || builderProcessingInProgress || processingInProgress)
+        return;
+
+    backgroundProcessingDeferred_ = false;
+    if (selectedRecordingIdx >= 0 && selectedRecordingIdx < (int) recordings.size())
+        runBackgroundProcessing();
+}
+
+void MainComponent::processBuilderMlMonitorCards()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+    if (! workDir.isDirectory())
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (BuilderGraph::isConfusionMatrixMonitorToolNode (*n)
+                || BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+            {
+                const bool evalOk = BuilderMlEvaluationRunner::ensureEvaluationJson (builderGraph_, *n, workDir);
+                if (evalOk)
+                    appendBuilderConsole ("  " + node.title + ": evaluation OK\n");
+            }
+            else if (BuilderGraph::isClassificationReportMonitorToolNode (*n))
+            {
+                auto r = BuilderClassificationReportRunner::ensureClassificationReportJson (builderGraph_, *n, workDir);
+                if (! r.ok && r.error.isNotEmpty())
+                    appendBuilderConsole ("  " + node.title + ": " + r.error + "\n");
+                else if (r.ok)
+                    appendBuilderConsole ("  " + node.title + ": classification report OK\n");
+            }
+            else if (BuilderGraph::isRocAucMonitorToolNode (*n))
+            {
+                auto r = BuilderRocAucRunner::ensureRocAucJson (builderGraph_, *n, workDir);
+                if (! r.ok && r.error.isNotEmpty())
+                    appendBuilderConsole ("  " + node.title + ": " + r.error + "\n");
+                else if (r.ok)
+                    appendBuilderConsole ("  " + node.title + ": ROC/probability plot OK\n");
+            }
+        }
+    }
+}
+
+void MainComponent::processBuilderViewerInspectMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphViewerInspect::isDualPortInspectMonitor (node))
+            continue;
+        if (BuilderGraphViewerInspect::activeInputMode (node).isEmpty())
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphViewerInspect::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+                appendBuilderConsole ("  " + node.title + ": plot OK\n");
+        }
+    }
+}
+
+namespace
+{
+void repairEegnetDlMlLinks (BuilderGraph& graph);
+void refreshDlMonitorArtifacts (BuilderGraph& graph, int recIdx);
+
+int resolveBuilderPipelineRecordingIndex (const BuilderGraph& graph)
+{
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.bypassed)
+            continue;
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer)
+        {
+            const int r = graph.recordingIndexUpstreamOfTool (n.id);
+            if (r >= 0)
+                return r;
+        }
+    }
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.bypassed)
+            continue;
+        if (BuilderGraphMl::cardKind (n) == BuilderGraphMl::CardKind::trainTestSplit)
+        {
+            const int r = graph.recordingIndexUpstreamOfTool (n.id);
+            if (r >= 0)
+                return r;
+        }
+    }
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.bypassed)
+            continue;
+        if (BuilderGraphReject::isEpochingToolNode (n))
+        {
+            const int r = graph.recordingIndexUpstreamOfTool (n.id);
+            if (r >= 0)
+                return r;
+        }
+    }
+    return graph.getPrimaryRecordingIndex();
+}
+}
+
+void MainComponent::runSchedulerMlDlPipeline()
+{
+    for (std::size_t i = 0; i < RunPhaseOrder::orderedEntryCount(); ++i)
+    {
+        const auto& phase = RunPhaseOrder::orderedEntries()[i];
+
+        if (phase.repairEegnetDlMlLinksBefore)
+            repairEegnetDlMlLinksOnGraph();
+
+        if (phase.consoleHeader != nullptr)
+            appendBuilderConsole (phase.consoleHeader);
+
+#if defined (SIGNALSTUDIO_RUN_PHASE_DEBUG)
+        {
+            auto& reg = CardRegistry::instance();
+            if (! reg.isLoaded())
+                reg.reload();
+
+            juce::StringArray lines;
+            for (const auto& node : builderGraph_.getNodes())
+            {
+                if (node.bypassed)
+                    continue;
+                const CardManifest* manifest = reg.resolveForNode (node);
+                if (manifest == nullptr || ! manifest->isValid())
+                    continue;
+                if (manifest->runPhase != phase.manifestPhase)
+                    continue;
+                lines.add ("  node " + juce::String (node.id) + " card_id=" + manifest->id
+                           + " phase=" + manifest->runPhase);
+            }
+
+            appendBuilderConsole ("[RUN_PHASE] " + phase.manifestPhase + " (" + juce::String (lines.size())
+                                  + " manifest node(s))\n");
+            for (const auto& line : lines)
+                appendBuilderConsole (line + "\n");
+        }
+#endif
+
+        using Id = RunPhaseOrder::Id;
+        switch (phase.id)
+        {
+            case Id::modelSpecSvm:
+                processBuilderSvmCards();
+                break;
+            case Id::modelSpecRiemann:
+                processBuilderRiemannCards();
+                break;
+            case Id::modelSpecFilterBank:
+                processBuilderFilterBankExtractorCards();
+                break;
+            case Id::modelSpecFbcsp:
+                processBuilderFbcspClassifierCards();
+                break;
+            case Id::modelSpecXdawnSpatial:
+                processBuilderXdawnSpatialFilterCards();
+                break;
+            case Id::modelSpecXdawnClassifier:
+                processBuilderXdawnClassifierCards();
+                break;
+            case Id::dlTensorizer:
+                processBuilderDlTensorizerCards();
+                break;
+            case Id::mlPipelinePreDomainSplitter:
+                processBuilderDomainSplitterCards();
+                break;
+            case Id::mlPipelinePreTransferLearning:
+                processBuilderTransferLearningCards();
+                break;
+            case Id::mlPipelinePreGenerative:
+                processBuilderGenerativeArchitectureCards();
+                break;
+            case Id::mlPipelinePreAdversarial:
+                processBuilderAdversarialFitCards();
+                break;
+            case Id::mlPipelinePreSyntheticInjector:
+                processBuilderSyntheticInjectorCards();
+                break;
+            case Id::dlArchitectureAutoencoder:
+                processBuilderAutoencoderCards();
+                break;
+            case Id::dlArchitectureSpikeEncoder:
+                processBuilderSpikeEncoderCards();
+                break;
+            case Id::dlArchitectureSnnBlock:
+                processBuilderSnnCards();
+                processBuilderEegNetCards();
+                break;
+            case Id::dlArchitectureDeepConvNet:
+                processBuilderDeepConvNetCards();
+                break;
+            case Id::dlArchitectureShallowConvNet:
+                processBuilderShallowConvNetCards();
+                break;
+            case Id::dlArchitectureEegTcNet:
+                processBuilderEegTcNetCards();
+                break;
+            case Id::dlArchitectureEegConformer:
+                processBuilderEegConformerCards();
+                break;
+            case Id::dlArchitectureTsceptionGnn:
+                processBuilderTSCeptionCards();
+                processBuilderGnnCards();
+                break;
+            case Id::dlArchitectureEegTransformer:
+                processBuilderEegTransformerCards();
+                break;
+            case Id::mlPipeline:
+                processBuilderMlCardsForRunPhase (RunPhaseOrder::manifestPhase (Id::mlPipeline));
+                break;
+            case Id::dlFit:
+                processBuilderDlCards();
+                refreshDlMonitorArtifactsForPipeline();
+                break;
+            case Id::monitorPreTopo:
+                processBuilderMlMonitorCards();
+                processBuilderDlMonitorCards();
+                break;
+            case Id::monitorTopoPsd:
+                processBuilderViewerInspectMonitors();
+                break;
+            case Id::monitorFc:
+                processBuilderFcInspectMonitors();
+                break;
+            case Id::monitorRiemannManifold:
+                processBuilderRiemannManifoldMonitors();
+                break;
+            case Id::monitorFbcspSelection:
+                processBuilderFbcspSelectionMonitors();
+                break;
+            case Id::monitorXdawnErpTail:
+                processBuilderXdawnErpViewerMonitors();
+                processBuilderGraphStructureViewerMonitors();
+                processBuilderReconMonitorMonitors();
+                processBuilderLatentExplorerMonitors();
+                processBuilderDomainAlignmentMonitors();
+                processBuilderSyntheticInspectorMonitors();
+                processBuilderSnnRasterMonitors();
+                processBuilderMlModelInspectorMonitors();
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+void MainComponent::runBuilderMlPipelineOnWorker()
+{
+    RunScheduler::runMlDlPipeline (*this);
+}
+
+void MainComponent::repairEegnetDlMlLinksOnGraph()
+{
+    repairEegnetDlMlLinks (builderGraph_);
+}
+
+void MainComponent::refreshDlMonitorArtifactsForPipeline()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    refreshDlMonitorArtifacts (builderGraph_, recIdx);
+}
+
+void MainComponent::resetBuilderConsoleForRun()
+{
+    {
+        const juce::ScopedLock sl (builderConsoleLock_);
+        builderConsoleText_ = "=== BUILDER Run "
+                              + juce::Time::getCurrentTime().toString (true, true, true, true)
+                              + " ===\n\n";
+    }
+    openBuilderConsolePanel();
+    flushBuilderConsoleToUi();
+}
+
+void MainComponent::appendBuilderConsole (const juce::String& text)
+{
+    if (text.isEmpty())
+        return;
+    {
+        const juce::ScopedLock sl (builderConsoleLock_);
+        builderConsoleText_ += text;
+    }
+    flushBuilderConsoleToUi();
+}
+
+void MainComponent::flushBuilderConsoleToUi()
+{
+    juce::MessageManager::callAsync ([this]
+    {
+        juce::String copy;
+        {
+            const juce::ScopedLock sl (builderConsoleLock_);
+            copy = builderConsoleText_;
+        }
+        if (usesBuilderLeftChrome())
+        {
+            builderSidePanel.setConsoleLogText (copy);
+            builderSidePanel.openPanel ("console");
+        }
+    });
+}
+
+void MainComponent::openBuilderConsolePanel()
+{
+    if (! usesBuilderLeftChrome())
+        return;
+    builderSideRail.selectItemById ("console");
+    builderSidePanel.openPanel ("console");
+    resized();
+    layoutBuilderChromeZOrder();
+}
+
+namespace
+{
+juce::String builderCardLogTitle (const BuilderGraph::Node& node)
+{
+    if (node.cardId.isNotEmpty())
+    {
+        auto& reg = CardRegistry::instance();
+        if (! reg.isLoaded())
+            reg.reload();
+        if (const auto* manifest = reg.findById (node.cardId))
+            if (manifest->displayName.isNotEmpty())
+                return manifest->displayName;
+    }
+    if (node.toolInstance.name.isNotEmpty())
+        return node.toolInstance.name;
+    if (node.builtinId.isNotEmpty())
+        return node.builtinId;
+    return "node " + juce::String (node.id);
+}
+} // namespace
+
+void MainComponent::logBuilderCardResult (const juce::String& phase,
+                                          const BuilderGraph::Node& node,
+                                          const bool ok,
+                                          const juce::String& message,
+                                          const juce::String& processLog,
+                                          const juce::String& warning)
+{
+    juce::String line = "[" + phase + "] " + builderCardLogTitle (node);
+    if (node.bypassed)
+        line << " (bypassed)";
+    line << "\n";
+    if (ok)
+    {
+        if (warning.trim().isNotEmpty())
+            line << "  WARNING: " + warning + "\n";
+        line << "  OK: " + message + "\n";
+    }
+    else
+        line << "  ERROR: " + message + "\n";
+    if (processLog.trim().isNotEmpty())
+        line << processLog.trim() + "\n";
+    line << "\n";
+    appendBuilderConsole (line);
+}
+
+void MainComponent::finishBuilderPipelineRun (const juce::uint32 generation)
+{
+    if (generation != builderProcessingGeneration_)
+        return;
+
+    appendBuilderConsole ("=== Run finished ===\n");
+
+    {
+        juce::String consoleCopy;
+        {
+            const juce::ScopedLock sl (builderConsoleLock_);
+            consoleCopy = builderConsoleText_;
+        }
+        BuilderRunGolden::dumpConsoleIfRequested (consoleCopy);
+    }
+
+    builderProcessingInProgress = false;
+    builderPipelineStartMs_ = 0;
+    builderPipelineIterations_.store (0);
+    builderCanvas.stopTimer();
+    refreshBuilderMonitorPlots();
+    builderCanvas.syncRunButtonFromPipeline();
+    builderCanvas.repaint();
+
+    if (builderUpdatePending)
+    {
+        builderUpdatePending = false;
+        runBuilderGraphProcessing();
+        return;
+    }
+
+    if (isBuilderTabActive())
+        statusBar.setText ("BUILDER Run - done", juce::dontSendNotification);
+
+    scheduleDeferredBackgroundProcessing();
+}
+
+void MainComponent::refreshBuilderMonitorPlots()
+{
+    builderMonitorPlotByNodeId_.clear();
+}
+
+juce::String MainComponent::formatBuilderCanvasHudLine (const float fps) const
+{
+    double timeSec = 0.0;
+    if (builderProcessingInProgress && builderPipelineStartMs_ != 0)
+        timeSec = (juce::Time::getMillisecondCounter() - builderPipelineStartMs_) / 1000.0;
+
+    const int iterations = builderProcessingInProgress ? builderPipelineIterations_.load() : 0;
+
+    const auto& nodes = builderGraph_.getNodes();
+    const int totalCards = (int) nodes.size();
+
+    const auto visible = builderCanvas.visibleContentBounds();
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    int visibleCards = 0;
+    for (const auto& node : nodes)
+    {
+        const int cardH = BuilderGraph::cardHeightForNode (node, primaryRec);
+        const juce::Rectangle<float> card ((float) node.position.x,
+                                           (float) node.position.y,
+                                           (float) BuilderGraph::cardWidth,
+                                           (float) cardH);
+        if (card.intersects (visible))
+            ++visibleCards;
+    }
+
+    return "T : " + juce::String (timeSec, 2) + "s"
+           + "  I : " + juce::String (iterations)
+           + "  C : " + juce::String (totalCards) + " [" + juce::String (visibleCards) + "]"
+           + "  V : " + juce::String (builderGraphRevision_)
+           + "  FPS : " + juce::String (fps, 2);
+}
+
+bool MainComponent::paintBuilderMonitorPlot (juce::Graphics& g,
+                                             const float viewZoom,
+                                             const BuilderGraph::Node& node,
+                                             juce::Rectangle<float> plotBounds)
+{
+    if (plotBounds.isEmpty())
+        return false;
+
+    const auto plotInner = plotBounds.reduced (2.0f);
+
+    auto drawCachedRaster = [&] (const std::function<bool (juce::Image&)>& build) -> bool
+    {
+        int plotW = 0;
+        int plotH = 0;
+        BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                        plotW, plotH);
+        auto& cached = builderMonitorPlotByNodeId_[node.id];
+        if (! cached.isValid() || cached.getWidth() != plotW || cached.getHeight() != plotH)
+        {
+            juce::Image fresh;
+            if (! build (fresh))
+                return false;
+            cached = std::move (fresh);
+        }
+        BuilderMonitorPlotRender::drawIntoBounds (g, cached, plotBounds);
+        return true;
+    };
+
+    if (BuilderGraph::isEventMapperToolNode (node) && BuilderGraphEventMapper::visualizeOpen (node))
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0 || recIdx >= (int) recordings.size())
+            return false;
+
+        const auto* rec = recordings[(size_t) recIdx].get();
+        if (rec == nullptr)
+            return false;
+
+        std::vector<Recording::Marker> before = BuilderGraphEventMapper::sanityBeforeMarkers (node);
+        if (before.empty())
+            before = rec->markers;
+
+        const auto rules = EventMapper::parseRulesJson (node.eventMapperRulesJson);
+        const std::vector<Recording::Marker> after = EventMapper::applyMapping (
+            before,
+            rules,
+            node.eventMapperKeepUnmapped,
+            node.eventMapperBrainVisionTrim);
+
+        BuilderEventMapperSanityRenderer::paintSanityChart (g,
+                                                            plotInner,
+                                                            EventMapper::histogramFromMarkers (before),
+                                                            EventMapper::histogramFromMarkers (after));
+        return true;
+    }
+
+    if (BuilderGraph::isLatencyShifterToolNode (node) && BuilderGraphLatencyShifter::visualizeOpen (node))
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0 || recIdx >= (int) recordings.size())
+            return false;
+
+        const auto* rec = recordings[(size_t) recIdx].get();
+        if (rec == nullptr)
+            return false;
+
+        const juce::String target = BuilderGraphLatencyShifter::targetLabel (node);
+        const float offsetMs = BuilderGraphLatencyShifter::offsetMs (node);
+        const double durationSec = rec->totalDuration > 0.0 ? rec->totalDuration
+                                 : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                        ? (double) rec->totalSamples / rec->sampleRate
+                                        : 0.0);
+
+        const std::vector<Recording::Marker> before = builderMarkersUpstreamOfTool (node.id);
+        const std::vector<Recording::Marker> after = LatencyShifter::applyShift (
+            before, target, offsetMs, rec->sampleRate, durationSec);
+
+        BuilderLatencyShifterRenderer::paintShiftTimeline (
+            g, plotInner, before, after, target, offsetMs, durationSec);
+        return true;
+    }
+
+    if (BuilderGraph::isBehavioralLinkerToolNode (node) && BuilderGraphBehavioralLinker::visualizeOpen (node))
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0 || recIdx >= (int) recordings.size())
+            return false;
+
+        const auto* rec = recordings[(size_t) recIdx].get();
+        if (rec == nullptr)
+            return false;
+
+        const double durationSec = rec->totalDuration > 0.0 ? rec->totalDuration
+                                 : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                        ? (double) rec->totalSamples / rec->sampleRate
+                                        : 0.0);
+
+        const std::vector<Recording::Marker> before = BuilderGraphBehavioralLinker::sanityBeforeMarkers (node);
+        const std::vector<Recording::Marker> upstream = before.empty()
+                                                            ? builderMarkersUpstreamOfTool (node.id)
+                                                            : before;
+        const auto cfg = BuilderGraphBehavioralLinker::ruleConfig (node);
+        auto linked = BehavioralLinker::applySequenceRule (upstream, cfg, durationSec);
+        const std::vector<Recording::Marker>& after = linked.ok() ? linked.markers : upstream;
+
+        BuilderBehavioralLinkerRenderer::paintRulePreview (
+            g, plotInner, upstream, after, cfg, durationSec);
+        return true;
+    }
+
+    if (BuilderGraphViewerInspect::isDualPortInspectMonitor (node))
+    {
+        const auto mode = BuilderGraphViewerInspect::activeInputMode (node);
+        if (mode != "data" && mode != "model")
+            return false;
+
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+
+        int recIdx = 0;
+        if (live->mlDataInputFromNodeId >= 0)
+            recIdx = builderGraph_.recordingIndexUpstreamOfTool (live->mlDataInputFromNodeId);
+        else if (live->modelInputFromNodeId >= 0)
+            recIdx = builderGraph_.recordingIndexUpstreamOfTool (live->modelInputFromNodeId);
+        if (recIdx < 0)
+            recIdx = 0;
+
+        if (live->viewerInspectLastError.isEmpty() && live->viewerInspectPlotPath.isEmpty())
+            live->viewerInspectLastError = "Run pipeline to generate plot (Python runs off UI thread).";
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            juce::Image src;
+            if (! BuilderGraphViewerInspect::loadCachedPlotIntoImage (*live, src))
+                return false;
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            out = juce::Image (juce::Image::ARGB, plotW, plotH, true);
+            juce::Graphics pg (out);
+            pg.fillAll (juce::Colour (0xff141418));
+            BuilderMonitorPlotRender::drawAspectFitIntoBounds (
+                pg, src, juce::Rectangle<float> (0.0f, 0.0f, (float) plotW, (float) plotH));
+            return true;
+        });
+    }
+
+    if (BuilderGraphRiemannManifold::isRiemannManifoldMonitorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        if (live->viewerInspectLastError.isEmpty() && live->viewerInspectJsonPath.isEmpty())
+            live->viewerInspectLastError = "Run pipeline to generate Riemannian manifold view.";
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            const auto data = BuilderRiemannManifoldRenderer::loadFromJson (
+                BuilderGraphRiemannManifold::monitorJsonFile (*live));
+            if (! data.valid)
+                return false;
+            return BuilderRiemannManifoldRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphFcInspect::isDualPortFcMatrixMonitor (node))
+    {
+        const auto mode = BuilderGraphFcInspect::activeInputMode (node);
+        if (mode != "data" && mode != "model")
+            return false;
+
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+
+        if (live->viewerInspectLastError.isEmpty() && live->viewerInspectPlotPath.isEmpty())
+            live->viewerInspectLastError = "Run pipeline to generate connectivity plot.";
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+
+            const auto jsonFile = BuilderGraphFcInspect::monitorJsonFile (*live);
+            const auto monData = BuilderRejectRunner::loadFunctionalConnectivityMonitor (jsonFile);
+            if (monData.valid && ! monData.matrix.empty())
+            {
+                BuilderFunctionalConnectivityRenderer::RenderOptions opts;
+                opts.viewMode = BuilderGraphFunctionalConnectivity::monitorViewMode (node);
+                opts.colormap = node.toolInstance.zeroPhase ? 0 : 1;
+                opts.preferCachedPng = false;
+                juce::File heatPng = BuilderGraphFcInspect::plotImageFile (*live);
+                return BuilderFunctionalConnectivityRenderer::renderFunctionalConnectivity (
+                    monData, heatPng, {}, opts, plotW, plotH, out);
+            }
+
+            juce::Image src;
+            if (! BuilderGraphFcInspect::loadCachedPlotIntoImage (*live, src))
+                return false;
+            out = juce::Image (juce::Image::ARGB, plotW, plotH, true);
+            juce::Graphics pg (out);
+            pg.fillAll (juce::Colour (0xff0e0e12));
+            BuilderMonitorPlotRender::drawIntoBounds (
+                pg, src, juce::Rectangle<float> (0.0f, 0.0f, (float) plotW, (float) plotH));
+            return true;
+        });
+    }
+
+    const int viewSrcId = builderGraph_.viewSourceNodeIdForMonitor (node);
+
+    if (BuilderGraph::isAutoRejectLogMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphReject::isAutoRejectToolNode (*src))
+            return false;
+        if (src->rejectLogJsonPath.isEmpty())
+            return false;
+
+        const auto log = BuilderRejectRunner::loadRejectLog (juce::File (src->rejectLogJsonPath));
+        if (! log.valid)
+            return false;
+
+        const auto rlOpts = BuilderGraphAutoRejectMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderRejectLogRenderer::renderRejectLogMatrix (log, rlOpts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isAveragingJointMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphAveraging::isAveragingToolNode (*src))
+            return false;
+        if (src->rejectAveragingMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadAveragingMonitor (
+            juce::File (src->rejectAveragingMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File jointPng;
+        if (src->rejectAveragingJointPngPath.isNotEmpty())
+            jointPng = juce::File (src->rejectAveragingJointPngPath);
+        if (! jointPng.existsAsFile() && recIdx >= 0)
+            jointPng = BuilderRejectRunner::averagingJointPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphAveragingMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderAveragingJointRenderer::renderAveragingJointPlot (
+                monData, jointPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isChannelMathJointMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphChannelMath::isChannelMathToolNode (*src))
+            return false;
+        if (src->rejectChannelMathMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadChannelMathMonitor (
+            juce::File (src->rejectChannelMathMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File jointPng;
+        if (src->rejectChannelMathJointPngPath.isNotEmpty())
+            jointPng = juce::File (src->rejectChannelMathJointPngPath);
+        if (! jointPng.existsAsFile() && recIdx >= 0)
+            jointPng = BuilderRejectRunner::channelMathJointPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphChannelMathMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderAveragingJointRenderer::renderAveragingJointPlot (
+                monData, jointPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isPsdWelchPlotMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphPsdWelch::isPsdWelchToolNode (*src))
+            return false;
+        if (src->rejectPsdWelchMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadPsdWelchMonitor (
+            juce::File (src->rejectPsdWelchMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File plotPng;
+        if (src->rejectPsdWelchPlotPngPath.isNotEmpty())
+            plotPng = juce::File (src->rejectPsdWelchPlotPngPath);
+        if (! plotPng.existsAsFile() && recIdx >= 0)
+            plotPng = BuilderRejectRunner::psdWelchPlotPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphPsdWelchMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderPsdWelchRenderer::renderPsdWelchPlot (monData, plotPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isMorletTfrHeatmapMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphMorletTfr::isMorletTfrToolNode (*src))
+            return false;
+        if (src->rejectMorletTfrMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadMorletTfrMonitor (
+            juce::File (src->rejectMorletTfrMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File heatmapPng;
+        if (src->rejectMorletTfrHeatmapPngPath.isNotEmpty())
+            heatmapPng = juce::File (src->rejectMorletTfrHeatmapPngPath);
+        if (! heatmapPng.existsAsFile() && recIdx >= 0)
+            heatmapPng = BuilderRejectRunner::morletTfrHeatmapPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphMorletTfrMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderMorletTfrRenderer::renderMorletTfrHeatmap (monData, heatmapPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isResampleSummaryMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphResample::isResampleToolNode (*src))
+            return false;
+        if (src->rejectResampleMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadResampleMonitor (
+            juce::File (src->rejectResampleMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File summaryPng;
+        if (src->rejectResampleSummaryPngPath.isNotEmpty())
+            summaryPng = juce::File (src->rejectResampleSummaryPngPath);
+        if (! summaryPng.existsAsFile() && recIdx >= 0)
+            summaryPng = BuilderRejectRunner::resampleSummaryPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphResampleMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderResampleRenderer::renderResampleSummary (monData, summaryPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isDropChannelsSummaryMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphDropChannels::isDropChannelsToolNode (*src))
+            return false;
+        if (src->rejectDropChannelsMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadDropChannelsMonitor (
+            juce::File (src->rejectDropChannelsMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File summaryPng;
+        if (src->rejectDropChannelsSummaryPngPath.isNotEmpty())
+            summaryPng = juce::File (src->rejectDropChannelsSummaryPngPath);
+        if (! summaryPng.existsAsFile() && recIdx >= 0)
+            summaryPng = BuilderRejectRunner::dropChannelsSummaryPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphDropChannelsMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderDropChannelsRenderer::renderDropChannelsSummary (monData, summaryPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isExportSummaryMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphExportData::isExportDataToolNode (*src))
+            return false;
+        if (src->rejectExportMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadExportDataMonitor (
+            juce::File (src->rejectExportMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const auto opts = BuilderGraphExportMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderExportRenderer::renderExportSummary (monData, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isBasicStatsReportMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphBasicStats::isBasicStatsTtestToolNode (*src))
+            return false;
+        if (src->rejectBasicStatsMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadBasicStatsMonitor (
+            juce::File (src->rejectBasicStatsMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const auto opts = BuilderGraphBasicStatsMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderBasicStatsReportRenderer::renderBasicStatsReport (monData, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphReconMonitor::isSignalReconstructionMonitorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr || live->mlPredInputFromNodeId < 0 || live->mlTargetInputFromNodeId < 0)
+            return false;
+        const auto jsonFile = BuilderGraphReconMonitor::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderReconMonitorRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderReconMonitorRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphLatentExplorer::isLatentSpaceExplorerToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr || live->modelInputFromNodeId < 0)
+            return false;
+        const auto jsonFile = BuilderGraphLatentExplorer::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderLatentExplorerRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderLatentExplorerRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphDomainAlignmentMonitor::isDomainAlignmentMonitorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        const auto jsonFile = BuilderGraphDomainAlignmentMonitor::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderDomainAlignmentRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderDomainAlignmentRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphFbcspSelectionViewer::isFbcspSelectionViewerToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        if (live->viewerInspectLastError.isEmpty() && live->fbcspSelectionJsonPath.isEmpty())
+            live->viewerInspectLastError = "Run pipeline after Model Fit to generate FBCSP selection view.";
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            const auto data = BuilderFbcspSelectionRenderer::loadFromJson (
+                BuilderGraphFbcspSelectionViewer::monitorJsonFile (*live));
+            if (! data.valid)
+                return false;
+            return BuilderFbcspSelectionRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphXdawnErpViewer::isXdawnErpViewerToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        if (live->viewerInspectLastError.isEmpty() && live->xdawnErpJsonPath.isEmpty())
+            live->viewerInspectLastError = "Run pipeline after xDAWN Spatial Filter for ERP curves.";
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            const auto data = BuilderXdawnErpViewerRenderer::loadFromJson (
+                BuilderGraphXdawnErpViewer::monitorJsonFile (*live));
+            if (! data.valid)
+                return false;
+            return BuilderXdawnErpViewerRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphSyntheticInspector::isSyntheticInspectorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        const auto jsonFile = BuilderGraphSyntheticInspector::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderSyntheticInspectorRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderSyntheticInspectorRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphSnnRasterMonitor::isSnnRasterMonitorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        const auto jsonFile = BuilderGraphSnnRasterMonitor::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderSnnRasterRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderSnnRasterRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphReconMonitor::isSignalReconstructionMonitorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr || live->mlPredInputFromNodeId < 0 || live->mlTargetInputFromNodeId < 0)
+            return false;
+        const auto jsonFile = BuilderGraphReconMonitor::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderReconMonitorRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderReconMonitorRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphLatentExplorer::isLatentSpaceExplorerToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr || live->modelInputFromNodeId < 0)
+            return false;
+        const auto jsonFile = BuilderGraphLatentExplorer::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0, plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto data = BuilderLatentExplorerRenderer::loadFromJson (jsonFile);
+            return data.valid && BuilderLatentExplorerRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphGraphStructureViewer::isGraphStructureViewerToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        if (live->mlGraphInputFromNodeId < 0)
+            return false;
+        if (live->viewerInspectLastError.isEmpty() && live->gnnGraphStructureJsonPath.isEmpty())
+            live->viewerInspectLastError = "Run pipeline to generate graph structure view.";
+
+        const auto jsonFile = BuilderGraphGraphStructureViewer::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+            return false;
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0;
+            int plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            const auto payload = BuilderGraphStructureRenderer::loadFromJson (jsonFile);
+            if (! payload.valid)
+                return false;
+            return BuilderGraphStructureRenderer::render (payload, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraphMlModelInspector::isMlModelInspectorToolNode (node))
+    {
+        auto* live = builderGraph_.findNode (node.id);
+        if (live == nullptr)
+            return false;
+        if (live->modelInputFromNodeId < 0)
+        {
+            g.setFont (juce::FontOptions (12.0f * BuilderMonitorPlotRender::layoutScaleForWidth ((int) plotBounds.getWidth())));
+            g.setColour (juce::Colour (0xffc8c8d0));
+            g.drawText ("Connect MODEL IN (SVM, Riemann, EEGNet, or trained Model Fit).",
+                        plotInner,
+                        juce::Justification::centred,
+                        true);
+            return true;
+        }
+        const auto jsonFile = BuilderGraphMlModelInspector::monitorJsonFile (*live);
+        if (! jsonFile.existsAsFile())
+        {
+            if (live->viewerInspectLastError.isEmpty())
+                live->viewerInspectLastError = "Run pipeline to generate model inspector view.";
+            g.setFont (juce::FontOptions (12.0f * BuilderMonitorPlotRender::layoutScaleForWidth ((int) plotBounds.getWidth())));
+            g.setColour (juce::Colour (0xffc8c8d0));
+            g.drawText (live->viewerInspectLastError.isNotEmpty() ? live->viewerInspectLastError
+                                                                  : "Run pipeline to generate model inspector view.",
+                        plotInner,
+                        juce::Justification::centred,
+                        true);
+            return true;
+        }
+
+        live->viewerInspectLastError.clear();
+        const auto data = BuilderMlModelInspectorRenderer::loadFromJson (jsonFile);
+        if (! data.valid)
+        {
+            g.setFont (juce::FontOptions (12.0f));
+            g.setColour (juce::Colour (0xffc8c8d0));
+            g.drawText (data.error.isNotEmpty() ? data.error : "Inspector JSON invalid.",
+                        plotInner,
+                        juce::Justification::centred,
+                        true);
+            return true;
+        }
+
+        if (data.mode.equalsIgnoreCase ("gnn") && live->gnnPulseAnimation)
+        {
+            int plotW = 0;
+            int plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            juce::Image fresh;
+            const double phase = juce::Time::getMillisecondCounterHiRes() * 0.001 * 0.5;
+            if (! BuilderMlModelInspectorRenderer::render (data, plotW, plotH, fresh, phase, true))
+                return false;
+            BuilderMonitorPlotRender::drawIntoBounds (g, fresh, plotBounds);
+            return true;
+        }
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0;
+            int plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            return BuilderMlModelInspectorRenderer::render (data, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isDlHistoryMonitorToolNode (node))
+    {
+        const auto historyApplicable = [&] () -> bool
+        {
+            if (node.mlHistoryInputFromNodeId < 0)
+                return false;
+            const auto* src = builderGraph_.findNode (node.mlHistoryInputFromNodeId);
+            if (src == nullptr)
+                return false;
+            if (BuilderGraphSvm::isSvmToolNode (*src) || BuilderGraphSvm::isSvmTrainToolNode (*src))
+                return false;
+            if (BuilderGraphRiemann::isRiemannClassifierToolNode (*src))
+                return false;
+            if (BuilderGraphMl::cardKind (*src) == BuilderGraphMl::CardKind::modelFit)
+                return false;
+            return true;
+        };
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0;
+            int plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            if (! historyApplicable())
+                return BuilderDlHistoryRenderer::renderNotApplicable (plotW, plotH, out);
+            if (node.dlHistoryJsonPath.isEmpty())
+                return BuilderDlHistoryRenderer::renderNotApplicable (plotW, plotH, out);
+            const juce::File hist (node.dlHistoryJsonPath);
+            if (! hist.existsAsFile())
+                return BuilderDlHistoryRenderer::renderNotApplicable (plotW, plotH, out);
+            BuilderDlHistoryRenderer::RenderOptions hOpts;
+            hOpts.curveDisplay = node.dlHistCurveDisplay;
+            hOpts.smoothing = node.dlHistSmoothing;
+            hOpts.logScale = node.dlHistLogScale;
+            if (node.mlHistoryInputFromNodeId >= 0)
+            {
+                if (const auto* fitNode = builderGraph_.findNode (node.mlHistoryInputFromNodeId))
+                    hOpts.batchSize = fitNode->dlBatchSize > 0 ? fitNode->dlBatchSize : 32;
+            }
+            return BuilderDlHistoryRenderer::renderHistoryPlot (hist, plotW, plotH, out, hOpts);
+        });
+    }
+
+    if (BuilderGraph::isDlEvalMonitorToolNode (node) || BuilderGraph::isConfusionMatrixMonitorToolNode (node))
+    {
+        if (node.mlPredInputFromNodeId < 0 || node.mlTargetInputFromNodeId < 0)
+            return false;
+
+        juce::File evalJson;
+        if (node.dlEvalMonitorJsonPath.isNotEmpty())
+            evalJson = juce::File (node.dlEvalMonitorJsonPath);
+        else if (node.confusionMatrixMonitorJsonPath.isNotEmpty())
+            evalJson = juce::File (node.confusionMatrixMonitorJsonPath);
+        if (! evalJson.existsAsFile())
+            return false;
+
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0;
+            int plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            BuilderDlEvalRenderer::RenderOptions eOpts;
+            eOpts.showPercent = node.dlEvalShowPercent;
+            eOpts.showF1 = node.dlEvalShowF1;
+            eOpts.showAccuracy = node.dlEvalShowAccuracy;
+            eOpts.showKappa = node.dlEvalShowKappa;
+            return BuilderDlEvalRenderer::renderEvalPanel (evalJson, plotW, plotH, out, eOpts);
+        });
+    }
+
+    if (BuilderGraph::isClassificationReportMonitorToolNode (node))
+    {
+        if (node.mlPredInputFromNodeId < 0 || node.mlTargetInputFromNodeId < 0)
+            return false;
+
+        const auto paintFromJson = [&] (const juce::File& jsonFile) -> bool
+        {
+            const auto monData = BuilderClassificationReportMonitorData::fromJsonFile (jsonFile);
+            if (! monData.valid)
+                return false;
+            return drawCachedRaster ([&] (juce::Image& out) -> bool
+            {
+                int plotW = 0;
+                int plotH = 0;
+                BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(),
+                                                                viewZoom, g, plotW, plotH);
+                return BuilderClassificationReportRenderer::renderClassificationReport (monData, plotW, plotH, out);
+            });
+        };
+
+        if (node.classificationReportMonitorJsonPath.isNotEmpty())
+        {
+            const juce::File cached (node.classificationReportMonitorJsonPath);
+            if (cached.existsAsFile())
+                return paintFromJson (cached);
+        }
+        return false;
+    }
+
+    if (BuilderGraph::isRocAucMonitorToolNode (node))
+    {
+        if (node.mlPredInputFromNodeId < 0 || node.mlTargetInputFromNodeId < 0)
+            return false;
+
+        const auto paintFromJson = [&] (const juce::File& jsonFile) -> bool
+        {
+            const auto monData = BuilderRocAucMonitorData::fromJsonFile (jsonFile);
+            if (! monData.valid)
+                return false;
+            return drawCachedRaster ([&] (juce::Image& out) -> bool
+            {
+                int plotW = 0;
+                int plotH = 0;
+                BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(),
+                                                                viewZoom, g, plotW, plotH);
+                const auto graphRocOpts = BuilderGraphRocAucMonitor::renderOptionsForNode (node);
+                BuilderRocAucRenderer::RenderOptions rocOpts;
+                rocOpts.curveKind = graphRocOpts.curveKind;
+                rocOpts.confidenceBand = graphRocOpts.confidenceBand;
+                return BuilderRocAucRenderer::renderRocPlot (monData, plotW, plotH, out, rocOpts);
+            });
+        };
+
+        if (node.rocAucMonitorJsonPath.isNotEmpty())
+        {
+            const juce::File cached (node.rocAucMonitorJsonPath);
+            if (cached.existsAsFile())
+                return paintFromJson (cached);
+        }
+        return false;
+    }
+
+    if (BuilderGraph::isFunctionalConnectivityMatrixMonitorToolNode (node))
+    {
+        if (BuilderGraphFcInspect::isDualPortFcMatrixMonitor (node)
+            && ! BuilderGraphFcInspect::activeInputMode (node).isEmpty())
+            return false;
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphFunctionalConnectivity::isFunctionalConnectivityToolNode (*src))
+            return false;
+        if (src->rejectFunctionalConnectivityMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadFunctionalConnectivityMonitor (
+            juce::File (src->rejectFunctionalConnectivityMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File heatPng;
+        juce::File chordPng;
+        if (src->rejectFunctionalConnectivityHeatmapPngPath.isNotEmpty())
+            heatPng = juce::File (src->rejectFunctionalConnectivityHeatmapPngPath);
+        if (src->rejectFunctionalConnectivityChordPngPath.isNotEmpty())
+            chordPng = juce::File (src->rejectFunctionalConnectivityChordPngPath);
+        if (! heatPng.existsAsFile() && recIdx >= 0)
+            heatPng = BuilderRejectRunner::functionalConnectivityHeatmapPngInCache (recIdx, viewSrcId);
+        if (! chordPng.existsAsFile() && recIdx >= 0)
+            chordPng = BuilderRejectRunner::functionalConnectivityChordPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphFunctionalConnectivityMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderFunctionalConnectivityRenderer::renderFunctionalConnectivity (
+                monData, heatPng, chordPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isManualInterpolationTopoMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphManualInterpolation::isManualInterpolationToolNode (*src))
+            return false;
+        if (src->rejectManualInterpolationMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadManualInterpolationMonitor (
+            juce::File (src->rejectManualInterpolationMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File topoPng;
+        if (src->rejectManualInterpolationTopoPngPath.isNotEmpty())
+            topoPng = juce::File (src->rejectManualInterpolationTopoPngPath);
+        if (! topoPng.existsAsFile() && recIdx >= 0)
+            topoPng = BuilderRejectRunner::manualInterpolationTopoPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphManualInterpolationMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderManualInterpolationRenderer::renderManualInterpolationTopo (
+                monData, topoPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isBaselineCorrectionSummaryMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphBaseline::isBaselineCorrectionToolNode (*src))
+            return false;
+        if (src->rejectBaselineCorrectionMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadBaselineCorrectionMonitor (
+            juce::File (src->rejectBaselineCorrectionMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File summaryPng;
+        if (src->rejectBaselineCorrectionSummaryPngPath.isNotEmpty())
+            summaryPng = juce::File (src->rejectBaselineCorrectionSummaryPngPath);
+        if (! summaryPng.existsAsFile() && recIdx >= 0)
+            summaryPng = BuilderRejectRunner::baselineCorrectionSummaryPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphBaselineMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderBaselineRenderer::renderBaselineCorrectionSummary (monData, summaryPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isForwardModelSummaryMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphForwardModel::isForwardModelToolNode (*src))
+            return false;
+        if (src->rejectForwardModelMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadForwardModelMonitor (
+            juce::File (src->rejectForwardModelMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File summaryPng;
+        if (src->rejectForwardModelSummaryPngPath.isNotEmpty())
+            summaryPng = juce::File (src->rejectForwardModelSummaryPngPath);
+        if (! summaryPng.existsAsFile() && recIdx >= 0)
+            summaryPng = BuilderRejectRunner::forwardModelSummaryPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphForwardModelMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderForwardModelRenderer::renderForwardModelSummary (monData, summaryPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isGnnBrainMonitorToolNode (node))
+    {
+        if (node.gnnBrainMonitorJsonPath.isEmpty())
+            return false;
+        BuilderGnnBrainRenderer::GnnBrainPayload payload;
+        if (! BuilderGnnBrainRenderer::loadFromJson (juce::File (node.gnnBrainMonitorJsonPath), payload))
+            return false;
+        const double phase = node.gnnPulseAnimation
+                                 ? juce::Time::getMillisecondCounterHiRes() * 0.001 * 0.5
+                                 : 0.0;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            int plotW = 0;
+            int plotH = 0;
+            BuilderMonitorPlotRender::monitorPlotPixelSize (plotInner.getWidth(), plotInner.getHeight(), viewZoom, g,
+                                                            plotW, plotH);
+            return BuilderGnnBrainRenderer::renderGnnBrain (
+                payload, juce::File (node.gnnBrainMonitorPngPath), plotW, plotH, out, phase);
+        });
+    }
+
+    if (BuilderGraph::isSourceEstimateBrainMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphSourceEstimate::isSourceEstimateToolNode (*src))
+            return false;
+        if (src->rejectSourceEstimateMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadSourceEstimateMonitor (
+            juce::File (src->rejectSourceEstimateMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File brainPng;
+        if (src->rejectSourceEstimateBrainPngPath.isNotEmpty())
+            brainPng = juce::File (src->rejectSourceEstimateBrainPngPath);
+        if (! brainPng.existsAsFile() && recIdx >= 0)
+            brainPng = BuilderRejectRunner::sourceEstimateBrainPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphSourceEstimateMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderSourceEstimateBrainRenderer::renderSourceEstimateBrain (monData, brainPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isConcatenateSummaryMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphConcatenate::isConcatenateEpochsToolNode (*src))
+            return false;
+        if (src->rejectConcatenateMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadConcatenateMonitor (
+            juce::File (src->rejectConcatenateMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+        juce::File summaryPng;
+        if (src->rejectConcatenateSummaryPngPath.isNotEmpty())
+            summaryPng = juce::File (src->rejectConcatenateSummaryPngPath);
+        if (! summaryPng.existsAsFile() && recIdx >= 0)
+            summaryPng = BuilderRejectRunner::concatenateSummaryPngInCache (recIdx, viewSrcId);
+
+        const auto opts = BuilderGraphConcatenateMonitor::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderConcatenateRenderer::renderConcatenateSummary (monData, summaryPng, opts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isMneThresholdMonitorToolNode (node))
+    {
+        if (viewSrcId < 0)
+            return false;
+        const auto* src = builderGraph_.findNode (viewSrcId);
+        if (src == nullptr || ! BuilderGraphReject::isMneThresholdRejectToolNode (*src))
+            return false;
+        if (src->rejectThresholdMonitorJsonPath.isEmpty())
+            return false;
+
+        const auto monData = BuilderRejectRunner::loadThresholdMonitor (
+            juce::File (src->rejectThresholdMonitorJsonPath));
+        if (! monData.valid)
+            return false;
+
+        const int eegId = builderGraph_.findEegNodeIdUpstream (viewSrcId);
+        if (eegId < 0)
+            return false;
+        const auto* eegNode = builderGraph_.findNode (eegId);
+        if (eegNode == nullptr || eegNode->recordingIndex < 0)
+            return false;
+        const int recIdx = eegNode->recordingIndex;
+        const auto* result = getBuilderRecordingResult (recIdx);
+        if (result == nullptr || recIdx >= (int) recordings.size())
+            return false;
+        const Recording* rec = recordings[(size_t) recIdx].get();
+        if (rec == nullptr)
+            return false;
+        const auto chain = builderGraph_.getToolChainFromEegNode (eegId);
+        const auto* channels = builderGraph_.channelsAtNodeForViewSource (
+            viewSrcId,
+            chain,
+            result->stages.empty() ? nullptr : &result->stages,
+            &rec->originalChannels);
+        if (channels == nullptr || channels->empty())
+            if (const auto* out = getBuilderOutputChannels (recIdx))
+                channels = out;
+
+        const std::vector<Recording::Channel>* plotChannels = nullptr;
+        if (! rec->originalChannels.empty())
+            plotChannels = &rec->originalChannels;
+        else if (channels != nullptr && ! channels->empty())
+            plotChannels = channels;
+        if (plotChannels == nullptr || plotChannels->empty())
+            return false;
+
+        const auto thOpts = BuilderGraphMneThresholdMonitor::renderOptionsForNode (node, &builderGraph_, monData);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderMneThresholdMonitorRenderer::renderThresholdMonitor (
+                *plotChannels, rec->sampleRate, monData, thOpts, plotW, plotH, out);
+        });
+    }
+
+    if (! BuilderGraph::acceptsViewInput (node) || viewSrcId < 0)
+        return false;
+
+    if (BuilderGraph::isEventsStemMonitorToolNode (node))
+    {
+        const auto* viewSrc = builderGraph_.findNode (viewSrcId);
+        if (viewSrc == nullptr || ! BuilderGraph::isEventsMarkerProviderNode (*viewSrc))
+            return false;
+
+        const int eegId = builderGraph_.findEegNodeIdUpstream (viewSrc->id);
+        if (eegId < 0)
+            return false;
+
+        const auto* eegNode = builderGraph_.findNode (eegId);
+        if (eegNode == nullptr || eegNode->recordingIndex < 0)
+            return false;
+
+        if (eegNode->recordingIndex >= (int) recordings.size())
+            return false;
+
+        const Recording* rec = recordings[(size_t) eegNode->recordingIndex].get();
+        if (rec == nullptr)
+            return false;
+
+        const double durationSec = rec->totalDuration > 0.0 ? rec->totalDuration
+                                   : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                          ? (double) rec->totalSamples / rec->sampleRate
+                                          : 0.0);
+
+        const auto stemOpts = BuilderGraphEventsStem::renderOptionsForNode (node);
+        const auto& stemMarkers = builderMarkersForRecording (eegNode->recordingIndex);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderEventsStemRenderer::renderEventsStemPlot (
+                stemMarkers, durationSec, stemOpts, plotW, plotH, out);
+        });
+    }
+
+    const int eegId = builderGraph_.findEegNodeIdUpstream (viewSrcId);
+    if (eegId < 0)
+        return false;
+
+    const auto* eegNode = builderGraph_.findNode (eegId);
+    if (eegNode == nullptr || eegNode->recordingIndex < 0)
+        return false;
+
+    const int recIdx = eegNode->recordingIndex;
+    const auto* result = getBuilderRecordingResult (recIdx);
+    if (result == nullptr)
+        return false;
+
+    if (recIdx >= (int) recordings.size())
+        return false;
+
+    const Recording* rec = recordings[(size_t) recIdx].get();
+    if (rec == nullptr || rec->originalChannels.empty())
+        return false;
+
+    const auto& viewMarkers = builderMarkersForRecording (recIdx);
+    const auto chain = builderGraph_.getToolChainFromEegNode (eegId);
+    const auto* channels = builderGraph_.channelsAtNodeForViewSource (
+        viewSrcId,
+        chain,
+        result->stages.empty() ? nullptr : &result->stages,
+        &rec->originalChannels);
+
+    if (channels == nullptr || channels->empty())
+        if (const auto* out = getBuilderOutputChannels (recIdx))
+            channels = out;
+
+    if (channels == nullptr || channels->empty())
+        return false;
+
+    if (BuilderGraph::isSpectrogramMonitorToolNode (node))
+    {
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderSpectrogramRenderer::renderErspSpectrogram (
+                *channels, rec->sampleRate, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isPsdMonitorToolNode (node))
+    {
+        if (BuilderGraphViewerInspect::isDualPortInspectMonitor (node))
+            return false;
+        const auto psdOpts = BuilderGraphPsd::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderPsdRenderer::renderPsdPlot (*channels, rec->sampleRate, psdOpts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isErpMonitorToolNode (node))
+    {
+        if (viewSrcId >= 0)
+        {
+            const auto* src = builderGraph_.findNode (viewSrcId);
+            if (src != nullptr && BuilderGraphClusterPermutation::isClusterPermutationToolNode (*src))
+            {
+                juce::File monPath;
+                if (src->rejectClusterPermutationMonitorJsonPath.isNotEmpty())
+                    monPath = juce::File (src->rejectClusterPermutationMonitorJsonPath);
+                if (! monPath.existsAsFile())
+                {
+                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (viewSrcId);
+                    monPath = BuilderRejectRunner::clusterPermutationMonitorInCache (recIdx, viewSrcId);
+                }
+                if (monPath.existsAsFile())
+                {
+                    const auto monData = BuilderRejectRunner::loadClusterPermutationMonitor (monPath);
+                    if (monData.valid())
+                    {
+                        const auto erpOpts = BuilderGraphErp::renderOptionsForNode (node);
+                        return drawCachedRaster ([&] (juce::Image& out) -> bool
+                        {
+                            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (
+                                plotInner.getWidth(), viewZoom, g);
+                            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (
+                                plotInner.getHeight(), viewZoom, g);
+                            return BuilderClusterPermutationErpRenderer::renderMaskedErpPlot (
+                                monData, erpOpts, plotW, plotH, out);
+                        });
+                    }
+                }
+            }
+        }
+
+        const auto erpOpts = BuilderGraphErp::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderErpRenderer::renderErpWaveform (
+                *channels, rec->sampleRate, viewMarkers, erpOpts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isTrialMapMonitorToolNode (node))
+    {
+        const auto tmOpts = BuilderGraphTrialMap::renderOptionsForNode (node);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderTrialMapRenderer::renderTrialHeatmap (
+                *channels, rec->sampleRate, viewMarkers, tmOpts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isEpochingMonitorToolNode (node))
+    {
+        const auto eiOpts = BuilderGraphEpochingMonitor::renderOptionsForNode (node, &builderGraph_);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderEpochsImageRenderer::renderEpochsImage (
+                *channels, rec->sampleRate, viewMarkers, eiOpts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isScatterMonitorToolNode (node))
+    {
+        const auto cspParams = BuilderGraphScatter::cspParamsForMonitor (node, builderGraph_, chain);
+        const auto scatterOpts = BuilderGraphScatter::buildRenderOptions (node, *channels, cspParams);
+        const double durationSec = rec->totalDuration > 0.0
+                                       ? rec->totalDuration
+                                       : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                              ? (double) rec->totalSamples / rec->sampleRate
+                                              : 0.0);
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderScatterRenderer::renderScatterPlot (
+                *channels, rec->sampleRate, viewMarkers, durationSec, scatterOpts, plotW, plotH, out);
+        });
+    }
+
+    if (BuilderGraph::isTopoMonitorToolNode (node))
+    {
+        if (BuilderGraphViewerInspect::isDualPortInspectMonitor (node))
+            return false;
+        return drawCachedRaster ([&] (juce::Image& out) -> bool
+        {
+            const int plotW = BuilderMonitorPlotRender::plotPixelWidth (plotInner.getWidth(), viewZoom, g);
+            const int plotH = BuilderMonitorPlotRender::plotPixelHeight (plotInner.getHeight(), viewZoom, g);
+            return BuilderTopoRenderer::renderSnapshotTopo (*channels, plotW, plotH, out);
+        });
+    }
+
+    return false;
+}
+
+void MainComponent::processBuilderRiemannCards()
+{
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphRiemann::isRiemannClassifierToolNode (node))
+            continue;
+        BuilderRiemannClassifier::Params params;
+        params.algorithm = BuilderGraphRiemann::algorithmLabel (BuilderGraphRiemann::algorithmIndex (node));
+        static const char* kMetricKeys[] = { "riemann", "logeuclid", "kullback" };
+        params.metric = kMetricKeys[juce::jlimit (0, 2, BuilderGraphRiemann::metricIndex (node))];
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (juce::jmax (0, recIdx));
+        const auto spec = BuilderRiemannClassifier::exportUntrainedSpec (params, workDir, node.id);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphRiemann::setModelSpecPath (*n, spec.modelSpecPath);
+                BuilderGraphRiemann::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphRiemann::setRunError (*n, spec.error);
+        }
+    }
+}
+
+void MainComponent::processBuilderFilterBankExtractorCards()
+{
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphFilterBankExtractor::isFilterBankExtractorToolNode (node) || node.bypassed)
+            continue;
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphMl::setRunError (*n, "No EEG recording upstream — connect Epoching on the EEG chain.");
+            continue;
+        }
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderFilterBankExtractorRunner::runExtractor (builderGraph_, *n, recIdx, err);
+            logBuilderCardResult ("Filter Bank", *n, ok, ok ? "Filter bank 4D tensor ready." : err, {});
+            if (ok)
+                BuilderGraphMl::setRunStatus (*n, "Filter bank ready");
+            else
+                BuilderGraphMl::setRunError (*n, err);
+        }
+    }
+}
+
+void MainComponent::processBuilderXdawnSpatialFilterCards()
+{
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphXdawnSpatialFilter::isXdawnSpatialFilterToolNode (node) || node.bypassed)
+            continue;
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphMl::setRunError (*n, "No EEG recording upstream.");
+            continue;
+        }
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderXdawnSpatialFilterRunner::runSpatialFilter (builderGraph_, *n, recIdx, err);
+            logBuilderCardResult ("xDAWN", *n, ok, ok ? "xDAWN spatial filter ready." : err, {});
+            if (ok)
+                BuilderGraphXdawnSpatialFilter::setRunStatus (*n, "xDAWN filter ready");
+            else
+                BuilderGraphXdawnSpatialFilter::setRunError (*n, err);
+        }
+    }
+}
+
+void MainComponent::processBuilderXdawnClassifierCards()
+{
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphXdawnClassifier::isXdawnClassifierToolNode (node) || node.bypassed)
+            continue;
+        BuilderXdawnClassifier::Params params;
+        params.classifier = BuilderGraphXdawnClassifier::classifierKeyForNode (node);
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (juce::jmax (0, recIdx));
+        const auto spec = BuilderXdawnClassifier::exportUntrainedSpec (params, workDir, node.id);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphXdawnClassifier::setModelSpecPath (*n, spec.modelSpecPath);
+                BuilderGraphXdawnClassifier::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphXdawnClassifier::setRunError (*n, spec.error);
+        }
+    }
+}
+
+void MainComponent::processBuilderFbcspClassifierCards()
+{
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphFbcspClassifier::isFbcspClassifierToolNode (node) || node.bypassed)
+            continue;
+        BuilderFbcspClassifier::Params params;
+        params.mComponents = node.fbcspMComponents;
+        params.selectionMethod = BuilderGraphFbcspClassifier::selectionKeyForNode (node);
+        params.kFeatures = node.fbcspFeaturesToKeep;
+        params.finalClassifier = BuilderGraphFbcspClassifier::classifierKeyForNode (node);
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (juce::jmax (0, recIdx));
+        const auto spec = BuilderFbcspClassifier::exportUntrainedSpec (params, workDir, node.id);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphFbcspClassifier::setModelSpecPath (*n, spec.modelSpecPath);
+                BuilderGraphFbcspClassifier::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphFbcspClassifier::setRunError (*n, spec.error);
+        }
+    }
+}
+
+void MainComponent::processBuilderSvmCards()
+{
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (BuilderGraphSvm::isSvmToolNode (node))
+        {
+            BuilderSvmClassifier::Params params;
+            params.kernel = BuilderGraphSvm::kernelLabel (BuilderGraphSvm::kernelIndex (node)).toLowerCase();
+            params.C = BuilderGraphSvm::penaltyC (node);
+            const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (juce::jmax (0, recIdx));
+            const auto spec = BuilderSvmClassifier::exportUntrainedSpec (params, workDir, node.id);
+            if (auto* n = builderGraph_.findNode (node.id))
+            {
+                if (spec.ok)
+                {
+                    BuilderGraphSvm::setModelSpecPath (*n, spec.modelSpecPath);
+                    BuilderGraphSvm::setRunStatus (*n, spec.summary);
+                }
+                else
+                    BuilderGraphSvm::setRunError (*n, spec.error);
+            }
+        }
+        else if (BuilderGraphSvm::isSvmTrainToolNode (node))
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+            {
+                if (node.modelInputFromNodeId < 0)
+                {
+                    BuilderGraphSvm::setRunError (*n, "Connect MODEL IN from SVM card.");
+                    continue;
+                }
+                if (node.inputFromNodeId < 0)
+                {
+                    BuilderGraphSvm::setRunError (*n, "Connect IN to EEG/features upstream.");
+                    continue;
+                }
+                const auto* svmSrc = builderGraph_.findNode (node.modelInputFromNodeId);
+                if (svmSrc == nullptr || ! BuilderGraphSvm::isSvmToolNode (*svmSrc))
+                {
+                    BuilderGraphSvm::setRunError (*n, "MODEL IN must come from SVM card.");
+                    continue;
+                }
+                const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                if (recIdx < 0 || recIdx >= (int) recordings.size())
+                {
+                    BuilderGraphSvm::setRunError (*n, "No recording upstream for SVM Train.");
+                    continue;
+                }
+                auto& rec = *recordings[(size_t) recIdx];
+                BuilderSvmClassifier::Params params;
+                params.kernel = BuilderGraphSvm::kernelLabel (BuilderGraphSvm::kernelIndex (*svmSrc)).toLowerCase();
+                params.C = BuilderGraphSvm::penaltyC (*svmSrc);
+                const auto modelDir = BuilderSvmClassifier::defaultModelDirectory();
+                modelDir.createDirectory();
+                const auto outModel = modelDir.getChildFile ("svm_rec" + juce::String (recIdx)
+                                                               + "_node" + juce::String (node.id) + ".joblib");
+                juce::File specPath (svmSrc->svmModelSpecJsonPath);
+                if (! specPath.existsAsFile())
+                {
+                    const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+                    const auto spec = BuilderSvmClassifier::exportUntrainedSpec (params, workDir, svmSrc->id);
+                    if (! spec.ok)
+                    {
+                        BuilderGraphSvm::setRunError (*n, spec.error);
+                        continue;
+                    }
+                    specPath = spec.modelSpecPath;
+                    if (auto* svmNode = builderGraph_.findNode (svmSrc->id))
+                        BuilderGraphSvm::setModelSpecPath (*svmNode, specPath);
+                }
+                const auto trainResult = BuilderSvmClassifier::train (rec, params, specPath, outModel);
+                if (trainResult.ok)
+                {
+                    BuilderGraphSvm::setTrainedModelPath (*n, trainResult.trainedModelPath);
+                    BuilderGraphSvm::setRunStatus (*n, trainResult.summary);
+                }
+                else
+                    BuilderGraphSvm::setRunError (*n, trainResult.error);
+            }
+        }
+    }
+}
+
+void MainComponent::processBuilderMlCards()
+{
+    processBuilderMlCardsForRunPhase ("ml_pipeline");
+}
+
+void MainComponent::processBuilderMlCardsForRunPhase (const juce::String& runPhase)
+{
+    const auto ordered = BuilderMlRunner::orderedMlNodeIdsForRunPhase (builderGraph_, runPhase);
+    if (ordered.empty())
+        return;
+
+    juce::String prepErr;
+    const auto recordingAt = [this] (const int recIdx) -> const Recording*
+    {
+        if (recIdx < 0 || recIdx >= (int) recordings.size())
+            return nullptr;
+        return recordings[(size_t) recIdx].get();
+    };
+    if (! BuilderMlRunner::ensureEpochsBundlesForMlGraph (builderGraph_, recordingAt, prepErr))
+    {
+        appendBuilderConsole ("ERROR (epochs prep): " + prepErr + "\n\n");
+        for (const auto& node : builderGraph_.getNodes())
+        {
+            if (BuilderGraphMl::isMlPipelineNode (node) && BuilderGraphMl::acceptsEpochsInput (node))
+                if (auto* n = builderGraph_.findNode (node.id))
+                    BuilderGraphMl::setRunError (*n, prepErr);
+        }
+        updateStatus ("BUILDER - " + prepErr);
+        builderCanvas.repaint();
+        return;
+    }
+
+    std::set<int> syncedRec;
+    for (const int nodeId : ordered)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (nodeId);
+        if (recIdx >= 0 && syncedRec.count (recIdx) == 0)
+        {
+            syncedRec.insert (recIdx);
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    for (const int nodeId : ordered)
+    {
+        const auto* node = builderGraph_.findNode (nodeId);
+        if (node == nullptr || node->bypassed)
+            continue;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (nodeId);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (nodeId))
+                BuilderGraphMl::setRunError (*n,
+                    "No EEG recording upstream — place an EEG card and connect Epoching on the EEG chain.");
+            continue;
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+
+        if (BuilderGraphMl::cardKind (*node) == BuilderGraphMl::CardKind::labelExtractor)
+        {
+            if (! BuilderGraphMl::ensureResolvableLabelClassesBeforeRun (builderGraph_, nodeId, workDir))
+            {
+                if (auto* n = builderGraph_.findNode (nodeId))
+                    BuilderGraphMl::setRunError (*n,
+                        "Manual classes not found in pooled epochs_meta — check 769/770 in "
+                        "epochs_meta marker_to_global_code, or enable Auto from file.");
+                continue;
+            }
+        }
+
+        const auto result = BuilderMlRunner::runMlNode (builderGraph_, *node, workDir);
+        logBuilderCardResult ("ML",
+                              *node,
+                              result.ok,
+                              result.ok ? result.summary : result.error,
+                              result.processLog,
+                              result.warning);
+        if (auto* n = builderGraph_.findNode (nodeId))
+        {
+            if (result.ok)
+            {
+                if (BuilderGraphGnn::isGraphAdjacencyBuilderToolNode (*n))
+                    BuilderGraphGnn::setGraphArtifactPath (*n, result.manifestPath);
+                else if (BuilderGraphLeakageAuditor::isLeakageAuditorToolNode (*n))
+                {
+                    BuilderGraphLeakageAuditor::setArtifactPath (*n, result.manifestPath);
+                    const auto nodeWork = BuilderMlRunner::workDirForMlNode (workDir, nodeId);
+                    BuilderGraphLeakageAuditor::applyAuditResult (
+                        *n, juce::JSON::parse (nodeWork.getChildFile ("result.json")));
+                }
+                else
+                    BuilderGraphMl::setArtifactPath (*n, result.manifestPath);
+                const bool skipStatus = BuilderGraphLeakageAuditor::isLeakageAuditorToolNode (*n);
+                if (BuilderGraphMl::isBinaryClassPipelineNode (*n))
+                {
+                    BuilderGraphMl::BinaryClassRunOutcome outcome;
+                    outcome.summary = result.summary;
+                    outcome.warning = result.warning;
+                    outcome.resolvedClass0 = result.resolvedClass0;
+                    outcome.resolvedClass1 = result.resolvedClass1;
+                    outcome.nSamples = result.nSamples;
+                    outcome.nFeatures = result.nFeatures;
+                    BuilderGraphMl::applyBinaryClassRunOutcome (builderGraph_, *n, outcome, skipStatus);
+                }
+                else if (! skipStatus)
+                    BuilderGraphMl::setRunStatus (*n, result.summary, result.nSamples, result.nFeatures);
+                if (result.eventLabels.size() > 0)
+                {
+                    juce::Array<juce::var> arr;
+                    for (const auto& lbl : result.eventLabels)
+                        arr.add (lbl);
+                    n->mlEventLabelsJson = juce::JSON::toString (juce::var (arr), false);
+                }
+            }
+            else
+                BuilderGraphMl::setRunError (*n, result.error);
+        }
+    }
+}
+
+namespace
+{
+struct MlToolFileSpec
+{
+    const char* sbuilderFile;
+    const char* builtinId;
+    const char* filterType;
+    const char* defaultTitle;
+};
+
+bool loadMlToolFromLibrary (BuilderToolLibrary& lib,
+                            const MlToolFileSpec& spec,
+                            juce::File& outFile,
+                            juce::String& outDisplayName,
+                            Recording::ToolInstance& defaults)
+{
+    outDisplayName = spec.defaultTitle;
+    for (const auto& tool : lib.getAllTools())
+    {
+        if (tool.file.getFileName().equalsIgnoreCase (spec.sbuilderFile))
+        {
+            outFile = tool.file;
+            if (tool.displayName.isNotEmpty())
+                outDisplayName = tool.displayName;
+            break;
+        }
+    }
+    defaults.name = spec.builtinId;
+    juce::String builtinId = spec.builtinId;
+    if (outFile.existsAsFile())
+        BuilderDrag::loadToolDefaultsFromSbuilder (outFile, builtinId, outDisplayName, defaults);
+    defaults.filterType = spec.filterType;
+    return true;
+}
+
+int resolveEegNodeIdForMlWorkflow (const BuilderGraph& graph)
+{
+    for (const auto& n : graph.getNodes())
+        if (n.kind == BuilderGraph::NodeKind::dataset)
+            return n.id;
+
+    const int primaryIdx = graph.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0)
+    {
+        const int id = graph.findEegNodeIdForRecording (primaryIdx);
+        if (id >= 0)
+            return id;
+    }
+
+    for (const auto& n : graph.getNodes())
+        if (n.kind == BuilderGraph::NodeKind::eeg)
+            return n.id;
+
+    return -1;
+}
+
+std::vector<int> recordingIndicesFromPipelineRuns (const std::vector<BuilderGraph::ConnectedPipeline>& runs)
+{
+    std::vector<int> ordered;
+    std::set<int> seen;
+    for (const auto& run : runs)
+    {
+        if (run.recordingIndex < 0)
+            continue;
+        if (seen.insert (run.recordingIndex).second)
+            ordered.push_back (run.recordingIndex);
+    }
+    return ordered;
+}
+
+bool mlNodeCoherentWithEpoching (const BuilderGraph& graph,
+                                 const BuilderGraph::Node& node,
+                                 const int epochingId)
+{
+    if (epochingId < 0)
+        return true;
+
+    if (BuilderGraphMl::acceptsEpochsInput (node)
+        || BuilderGraphFilterBankExtractor::acceptsEpochsInput (node)
+        || BuilderGraphXdawnSpatialFilter::acceptsEpochsInput (node))
+    {
+        if (node.mlEpochingSourceNodeId >= 0)
+            return node.mlEpochingSourceNodeId == epochingId;
+        return true;
+    }
+
+    const int resolved = BuilderGraphMl::findEpochingNodeIdForMlNode (graph, node.id);
+    if (resolved < 0)
+        return true;
+    return resolved == epochingId;
+}
+
+int findCoherentEpochingOnPlan (const BuilderGraph& graph, const int eegNodeId)
+{
+    if (eegNodeId < 0)
+        return -1;
+
+    const int inChain = graph.findEpochingNodeIdInEegChain (eegNodeId);
+    if (inChain >= 0)
+        return inChain;
+
+    const auto* eeg = graph.findNode (eegNodeId);
+    if (eeg == nullptr || eeg->recordingIndex < 0)
+        return -1;
+
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.kind != BuilderGraph::NodeKind::tool)
+            continue;
+        if (! BuilderGraphReject::isEpochingToolNode (n))
+            continue;
+        if (n.recordingIndex == eeg->recordingIndex)
+            return n.id;
+    }
+
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.kind != BuilderGraph::NodeKind::tool || ! BuilderGraphMl::acceptsEpochsInput (n))
+            continue;
+        if (n.mlEpochingSourceNodeId < 0)
+            continue;
+        if (const auto* ep = graph.findNode (n.mlEpochingSourceNodeId))
+            if (BuilderGraphReject::isEpochingToolNode (*ep)
+                && (ep->recordingIndex < 0 || ep->recordingIndex == eeg->recordingIndex))
+                return n.mlEpochingSourceNodeId;
+    }
+
+    return -1;
+}
+
+int findCoherentMlCard (const BuilderGraph& graph,
+                        const BuilderGraphMl::CardKind kind,
+                        const int epochingId)
+{
+    int bestId = -1;
+    int bestScore = -1;
+
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.kind != BuilderGraph::NodeKind::tool || n.bypassed)
+            continue;
+        if (BuilderGraphMl::cardKind (n) != kind)
+            continue;
+        if (! mlNodeCoherentWithEpoching (graph, n, epochingId))
+            continue;
+
+        int score = 1;
+        if (epochingId >= 0 && n.mlEpochingSourceNodeId == epochingId)
+            score += 10;
+
+        if (score > bestScore)
+        {
+            bestScore = score;
+            bestId = n.id;
+        }
+    }
+
+    return bestId;
+}
+
+int findCoherentSplit (const BuilderGraph& graph,
+                       const int epochingId,
+                       const int bandpowerId,
+                       const int labelId)
+{
+    int bestId = -1;
+    int bestScore = -1;
+
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.kind != BuilderGraph::NodeKind::tool || n.bypassed)
+            continue;
+        if (BuilderGraphMl::cardKind (n) != BuilderGraphMl::CardKind::trainTestSplit)
+            continue;
+        if (! mlNodeCoherentWithEpoching (graph, n, epochingId))
+            continue;
+
+        if (bandpowerId >= 0 && n.mlDataInputFromNodeId >= 0 && n.mlDataInputFromNodeId != bandpowerId)
+            continue;
+        if (labelId >= 0 && n.mlTargetInputFromNodeId >= 0 && n.mlTargetInputFromNodeId != labelId)
+            continue;
+
+        int score = 1;
+        if (bandpowerId >= 0 && n.mlDataInputFromNodeId == bandpowerId)
+            score += 5;
+        if (labelId >= 0 && n.mlTargetInputFromNodeId == labelId)
+            score += 5;
+        if (epochingId >= 0 && n.mlEpochingSourceNodeId == epochingId)
+            score += 10;
+
+        if (score > bestScore)
+        {
+            bestScore = score;
+            bestId = n.id;
+        }
+    }
+
+    return bestId;
+}
+
+int findCoherentScaler (const BuilderGraph& graph, const int epochingId, const int splitId)
+{
+    int bestId = -1;
+    int bestScore = -1;
+
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.kind != BuilderGraph::NodeKind::tool || n.bypassed)
+            continue;
+        if (BuilderGraphMl::cardKind (n) != BuilderGraphMl::CardKind::standardScaler)
+            continue;
+        if (! mlNodeCoherentWithEpoching (graph, n, epochingId))
+            continue;
+
+        if (splitId >= 0 && n.mlDataInputFromNodeId >= 0 && n.mlDataInputFromNodeId != splitId)
+            continue;
+
+        int score = 1;
+        if (splitId >= 0 && n.mlDataInputFromNodeId == splitId)
+            score += 5;
+        if (epochingId >= 0 && n.mlEpochingSourceNodeId == epochingId)
+            score += 10;
+
+        if (score > bestScore)
+        {
+            bestScore = score;
+            bestId = n.id;
+        }
+    }
+
+    return bestId;
+}
+
+int resolveEpochingForSvmWorkflow (BuilderGraph& graph, BuilderToolLibrary& lib, const int eegNodeId)
+{
+    const int existing = findCoherentEpochingOnPlan (graph, eegNodeId);
+    if (existing >= 0)
+        return existing;
+
+    if (eegNodeId < 0)
+        return -1;
+
+    juce::File file;
+    juce::String title;
+    Recording::ToolInstance defaults;
+    static const MlToolFileSpec kEpochingSpec {
+        "epoching.sbuilder", "EPOCHING", "Epoching", "Epoching"
+    };
+    if (! loadMlToolFromLibrary (lib, kEpochingSpec, file, title, defaults))
+        return -1;
+
+    int attachAfter = eegNodeId;
+    const auto chain = graph.getToolChainFromEegNode (eegNodeId);
+    if (! chain.empty())
+        attachAfter = chain.back();
+
+    const auto* afterNode = graph.findNode (attachAfter);
+    juce::Point pos (120, 80);
+    if (afterNode != nullptr)
+    {
+        pos = afterNode->position;
+        pos.x += BuilderGraph::cardWidth + 120;
+    }
+
+    const int newId = graph.addToolNode (pos, title, kEpochingSpec.builtinId, file.getFullPathName(), defaults, -2);
+    if (newId < 0)
+        return -1;
+
+    graph.setNodeInput (newId, attachAfter);
+    if (auto* ep = graph.findNode (newId))
+        BuilderGraphReject::syncEpochingNodeState (*ep);
+
+    return newId;
+}
+
+void refreshDlMonitorArtifacts (BuilderGraph& graph, const int recIdx)
+{
+    if (recIdx < 0)
+        return;
+
+    const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+    if (! workDir.isDirectory())
+        return;
+
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.bypassed || ! BuilderGraphDl::isDlHistoryMonitorToolNode (n))
+            continue;
+        if (n.mlHistoryInputFromNodeId < 0)
+            continue;
+        const auto hist = workDir.getChildFile ("dl_node_" + juce::String (n.mlHistoryInputFromNodeId))
+                              .getChildFile ("history.json");
+        if (hist.existsAsFile())
+            if (auto* live = graph.findNode (n.id))
+                live->dlHistoryJsonPath = hist.getFullPathName();
+    }
+
+    for (auto& n : graph.getNodes())
+    {
+        if (n.bypassed)
+            continue;
+        if (auto* live = graph.findNode (n.id))
+            if (BuilderGraphDl::isDlEvalMonitorToolNode (*live))
+                BuilderMlEvaluationRunner::ensureEvaluationJson (graph, *live, workDir);
+    }
+}
+
+void repairEegnetDlMlLinks (BuilderGraph& graph)
+{
+    for (const auto& n : graph.getNodes())
+    {
+        if (BuilderGraphMl::cardKind (n) != BuilderGraphMl::CardKind::trainTestSplit || n.bypassed)
+            continue;
+
+        const int epochingId = n.mlEpochingSourceNodeId >= 0
+                                   ? n.mlEpochingSourceNodeId
+                                   : BuilderGraphMl::findEpochingNodeIdForMlNode (graph, n.id);
+        if (epochingId < 0)
+            continue;
+
+        int tensorizerId = -1;
+        int labelId = -1;
+        for (const auto& o : graph.getNodes())
+        {
+            if (o.bypassed)
+                continue;
+            const int ep = o.mlEpochingSourceNodeId >= 0
+                                 ? o.mlEpochingSourceNodeId
+                                 : BuilderGraphMl::findEpochingNodeIdForMlNode (graph, o.id);
+            if (ep != epochingId)
+                continue;
+            if (BuilderGraphDl::cardKind (o) == BuilderGraphDl::CardKind::epochsTensorizer)
+                tensorizerId = o.id;
+            if (BuilderGraphMl::cardKind (o) == BuilderGraphMl::CardKind::labelExtractor)
+                labelId = o.id;
+        }
+
+        if (tensorizerId >= 0 && n.mlDataInputFromNodeId != tensorizerId)
+            graph.setNodeMlDataInput (n.id, tensorizerId, 0);
+        if (labelId >= 0 && n.mlTargetInputFromNodeId != labelId)
+            graph.setNodeMlTargetInput (n.id, labelId, 0);
+    }
+
+    int fitId = -1;
+    int eegnetId = -1;
+    int lossMonId = -1;
+    int predictId = -1;
+    int evalMonId = -1;
+    int splitId = -1;
+    for (const auto& n : graph.getNodes())
+    {
+        if (n.bypassed)
+            continue;
+        if (BuilderGraphEegNet::isEegNetToolNode (n))
+            eegnetId = n.id;
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::neuralNetFit)
+            fitId = n.id;
+        if (BuilderGraphDl::isDlHistoryMonitorToolNode (n))
+            lossMonId = n.id;
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::neuralNetPredict)
+            predictId = n.id;
+        if (BuilderGraphDl::isDlEvalMonitorToolNode (n))
+            evalMonId = n.id;
+        if (BuilderGraphMl::cardKind (n) == BuilderGraphMl::CardKind::trainTestSplit)
+            splitId = n.id;
+    }
+
+    if (fitId >= 0 && eegnetId >= 0 && splitId >= 0 && predictId >= 0)
+        BuilderWorkflowWiring::wireSupervisedSplitPredictChain (graph, fitId, eegnetId, splitId, predictId);
+
+    if (eegnetId >= 0)
+    {
+        for (const auto& n : graph.getNodes())
+        {
+            if (n.bypassed)
+                continue;
+            if (! BuilderGraph::isTopoMonitorToolNode (n) && ! BuilderGraph::isPsdMonitorToolNode (n))
+                continue;
+            if (n.modelInputFromNodeId < 0 && n.mlDataInputFromNodeId < 0)
+                graph.setNodeModelInput (n.id, eegnetId, 0);
+        }
+    }
+
+    if (fitId >= 0 && lossMonId >= 0)
+    {
+        if (const auto* mon = graph.findNode (lossMonId))
+            if (mon->mlHistoryInputFromNodeId != fitId)
+                graph.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    }
+    if (predictId >= 0 && evalMonId >= 0)
+    {
+        if (const auto* mon = graph.findNode (evalMonId))
+        {
+            if (mon->mlPredInputFromNodeId != predictId)
+                graph.setNodeMlPredInput (evalMonId, predictId, 0);
+            if (splitId >= 0 && mon->mlTargetInputFromNodeId != splitId)
+                graph.setNodeMlTargetInput (evalMonId, splitId, 1);
+        }
+    }
+}
+
+void bindMlEpochingSource (BuilderGraph& graph, const int mlNodeId, const int epochingId)
+{
+    if (mlNodeId < 0 || epochingId < 0)
+        return;
+
+    if (auto* n = graph.findNode (mlNodeId))
+        if (BuilderGraphMl::acceptsEpochsInput (*n))
+            graph.setMlEpochingSource (mlNodeId, epochingId);
+}
+} // namespace
+
+void MainComponent::placeBuilderSvmMlWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kTools[] = {
+        { "bandpower-extractor.sbuilder", "BANDPOWER EXTRACTOR", "MlBandpowerExtractor", "Bandpower Extractor" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "standard-scaler.sbuilder", "STANDARD SCALER", "MlStandardScaler", "Standard Scaler" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "svm.sbuilder", "SVM", "SvmClassifier", "SVM (Support Vector Machine)" },
+        { "model-fit.sbuilder", "MODEL FIT", "MlModelFit", "Model Fit" },
+        { "model-predict.sbuilder", "MODEL PREDICT", "MlModelPredict", "Model Predict" },
+    };
+    static const MlToolFileSpec kEvalTools[] = {
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "probability-monitor.sbuilder", "PROBABILITY MONITOR", "MlProbabilityMonitor", "Probability Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector",
+          "Universal Model Inspector" },
+        { "classification-report-monitor.sbuilder", "CLASSIFICATION REPORT", "ClassificationReportMonitor",
+          "Classification Report" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    const int colEval = colLeft + BuilderGraph::cardWidth + kColGap;
+
+    int leftY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int>
+    {
+        return { colLeft, leftY };
+    };
+    auto reserveRight = [&] () -> juce::Point<int>
+    {
+        return { colRight, rightY };
+    };
+    auto advanceLeft = [&] (const int nodeId, const int paramRowsFallback)
+    {
+        leftY += cardHForId (nodeId, paramRowsFallback) + kRowGap;
+    };
+    auto advanceRight = [&] (const int nodeId, const int paramRowsFallback)
+    {
+        rightY += cardHForId (nodeId, paramRowsFallback) + kRowGap;
+    };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos,
+                         std::function<void (Recording::ToolInstance&)> tuneDefaults) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        if (tuneDefaults)
+            tuneDefaults (defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphSvm::isSvmToolNode (*n))
+                BuilderGraphSvm::syncSvmNodeState (*n);
+        }
+        return id;
+    };
+
+    juce::StringArray reusedCards;
+    if (priorEpochingId == epochingId && epochingId >= 0)
+        reusedCards.add ("Epoching");
+
+    auto bumpColumnY = [&] (const int nodeId, int& columnY, const int paramRowsFallback)
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            columnY = juce::jmax (columnY, n->position.y + cardHForId (nodeId, paramRowsFallback) + kRowGap);
+    };
+
+    int bandpowerId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::bandpowerExtractor, epochingId);
+    if (bandpowerId < 0)
+        bandpowerId = placeOne (kTools[0], reserveLeft(), nullptr);
+    else
+        reusedCards.add ("Bandpower");
+    bumpColumnY (bandpowerId, leftY, 1);
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kTools[1], reserveRight(), nullptr);
+    else
+        reusedCards.add ("Label");
+    bumpColumnY (labelId, rightY, 4);
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+        BuilderGraphMl::syncNodeState (*labelNode);
+    if (auto* featNode = builderGraph_.findNode (bandpowerId))
+        BuilderGraphMl::syncNodeState (*featNode);
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, bandpowerId, labelId);
+    if (splitId < 0)
+    {
+        splitId = placeOne (kTools[3], splitPos, [] (Recording::ToolInstance& d)
+        {
+            d.gain = 0.2f;
+        });
+    }
+    else
+        reusedCards.add ("Split");
+
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    bumpColumnY (splitId, leftY, 2);
+    const int splitCardH = cardHForId (splitId, 2);
+
+    int scalerId = findCoherentScaler (builderGraph_, epochingId, splitId);
+    if (scalerId < 0)
+        scalerId = placeOne (kTools[2], reserveLeft(), nullptr);
+    else
+        reusedCards.add ("Scaler");
+    bumpColumnY (scalerId, leftY, 2);
+
+    const int svmId = placeOne (kTools[4], juce::Point<int> (colRight, splitPos.y), [] (Recording::ToolInstance& d)
+    {
+        d.orderLow = 0;
+        d.gain = 1.0f;
+    });
+    rightY = juce::jmax (rightY, splitPos.y + splitCardH + kRowGap);
+    const int fitId = placeOne (kTools[5], reserveLeft(), nullptr);
+    advanceLeft (fitId, 3);
+    const int predictId = placeOne (kTools[6], reserveLeft(), nullptr);
+    advanceLeft (predictId, 2);
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap
+                                                : colEval;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    int monitorX = evalColX;
+    constexpr int kMonitorHBoxGap = 28;
+    int cmId = -1;
+    int reportId = -1;
+    int rocId = -1;
+    int inspectorId = -1;
+    for (const auto& evalSpec : kEvalTools)
+    {
+        const int evalId = placeOne (evalSpec, { monitorX, monitorRowY }, nullptr);
+        monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+        const juce::String evalFile = evalSpec.sbuilderFile;
+        if (evalFile.containsIgnoreCase ("evaluation-monitor")
+            || evalFile.containsIgnoreCase ("confusion-matrix"))
+            cmId = evalId;
+        else if (evalFile.containsIgnoreCase ("probability-monitor")
+                 || evalFile.containsIgnoreCase ("roc-auc"))
+            rocId = evalId;
+        else if (evalFile.containsIgnoreCase ("model-inspector"))
+            inspectorId = evalId;
+        else if (evalFile.containsIgnoreCase ("classification-report"))
+            reportId = evalId;
+        if (auto* n = builderGraph_.findNode (evalId))
+        {
+            if (BuilderGraphConfusionMatrixMonitor::isConfusionMatrixMonitorToolNode (*n))
+                BuilderGraphConfusionMatrixMonitor::syncConfusionMatrixMonitorNodeState (*n);
+            else if (BuilderGraphClassificationReportMonitor::isClassificationReportMonitorToolNode (*n))
+                BuilderGraphClassificationReportMonitor::syncClassificationReportMonitorNodeState (*n);
+            else if (BuilderGraphRocAucMonitor::isRocAucMonitorToolNode (*n))
+                BuilderGraphRocAucMonitor::syncRocAucMonitorNodeState (*n);
+            else if (BuilderGraphMlModelInspector::isMlModelInspectorToolNode (*n))
+                BuilderGraphMlModelInspector::syncMlModelInspectorNodeState (*n);
+        }
+    }
+
+    // ML branch: cyan DATA / magenta TGT / yellow MODEL only (never green IN from Epoching to Split).
+    builderGraph_.clearInput (splitId);
+    builderGraph_.clearInput (bandpowerId);
+    builderGraph_.clearInput (labelId);
+
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, bandpowerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, bandpowerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedScalerSplitPredictChain (
+        builderGraph_, fitId, svmId, splitId, scalerId, predictId, &wiringErrors);
+
+    BuilderWorkflowWiring::wireEvalMonitorsFromSplitTruth (
+        builderGraph_, predictId, splitId, cmId, reportId, rocId);
+
+    if (inspectorId >= 0)
+    {
+        builderGraph_.setNodeModelInput (inspectorId, fitId, 0);
+        builderGraph_.setNodeMlDataInput (inspectorId, splitId, 0);
+    }
+
+    builderCanvas.repaint();
+
+    juce::String msg =
+        "BUILDER - SVM workflow placed: Bandpower + Label -> Split (DATA/TGT) -> Scaler -> Fit <- SVM; "
+        "Predict -> monitors (PRED/TRUTH). ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (! reusedCards.isEmpty())
+        msg += "Reused from plan: " + reusedCards.joinIntoString (", ") + ". ";
+    if (epochingId >= 0 && eegNodeId >= 0)
+    {
+        if (builderGraph_.findEpochingNodeIdInEegChain (eegNodeId) == epochingId)
+            msg += "Uses Epoching on your EEG chain (epochs.fif). Run after Read/events are set.";
+        else
+            msg += "Uses existing Epoching on this recording (epochs.fif). Run after Read/events are set.";
+    }
+    else if (eegNodeId >= 0)
+        msg += "Epoching card added on EEG chain — connect Read/events, then Run.";
+    else
+        msg += "Place an EEG file on the canvas, then Run.";
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    updateStatus (msg);
+}
+
+void MainComponent::placeBuilderRiemannMlWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kTools[] = {
+        { "covariance-estimator.sbuilder", "COVARIANCE ESTIMATOR", "MlCovarianceEstimator", "Covariance Estimator" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "riemannian-classifier.sbuilder", "RIEMANNIAN CLASSIFIER", "RiemannClassifier", "Riemannian Classifier" },
+        { "model-fit.sbuilder", "MODEL FIT", "MlModelFit", "Model Fit" },
+        { "model-predict.sbuilder", "MODEL PREDICT", "MlModelPredict", "Model Predict" },
+    };
+    static const MlToolFileSpec kEvalTools[] = {
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "probability-monitor.sbuilder", "PROBABILITY MONITOR", "MlProbabilityMonitor", "Probability Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector",
+          "Universal Model Inspector" },
+        { "classification-report-monitor.sbuilder", "CLASSIFICATION REPORT", "ClassificationReportMonitor",
+          "Classification Report" },
+        { "riemannian-manifold-viewer.sbuilder", "RIEMANNIAN MANIFOLD VIEWER", "RiemannManifoldMonitor",
+          "Riemannian Manifold Viewer" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    const int colEval = colLeft + BuilderGraph::cardWidth + kColGap;
+
+    int leftY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+    auto advanceLeft = [&] (const int nodeId, const int paramRowsFallback)
+    {
+        leftY += cardHForId (nodeId, paramRowsFallback) + kRowGap;
+    };
+    auto advanceRight = [&] (const int nodeId, const int paramRowsFallback)
+    {
+        rightY += cardHForId (nodeId, paramRowsFallback) + kRowGap;
+    };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos,
+                         std::function<void (Recording::ToolInstance&)> tuneDefaults) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        if (tuneDefaults)
+            tuneDefaults (defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphRiemann::isRiemannClassifierToolNode (*n))
+                BuilderGraphRiemann::syncRiemannNodeState (*n);
+            else if (BuilderGraphRiemannManifold::isRiemannManifoldMonitorToolNode (*n))
+                BuilderGraphRiemannManifold::syncRiemannManifoldNodeState (*n);
+        }
+        return id;
+    };
+
+    juce::StringArray reusedCards;
+    if (priorEpochingId == epochingId && epochingId >= 0)
+        reusedCards.add ("Epoching");
+
+    auto bumpColumnY = [&] (const int nodeId, int& columnY, const int paramRowsFallback)
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            columnY = juce::jmax (columnY, n->position.y + cardHForId (nodeId, paramRowsFallback) + kRowGap);
+    };
+
+    int covId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::covarianceEstimator, epochingId);
+    if (covId < 0)
+        covId = placeOne (kTools[0], reserveLeft(), [] (Recording::ToolInstance& d)
+        {
+            d.orderLow = 1;
+            d.zeroPhase = false;
+        });
+    else
+        reusedCards.add ("Covariance");
+    bumpColumnY (covId, leftY, 2);
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kTools[1], reserveRight(), nullptr);
+    else
+        reusedCards.add ("Label");
+    bumpColumnY (labelId, rightY, 4);
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, covId, labelId);
+    if (splitId < 0)
+    {
+        splitId = placeOne (kTools[2], splitPos, [] (Recording::ToolInstance& d) { d.gain = 0.2f; });
+    }
+    else
+        reusedCards.add ("Split");
+
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    bumpColumnY (splitId, leftY, 2);
+    const int splitCardH = cardHForId (splitId, 2);
+
+    const int riemannId = placeOne (kTools[3], juce::Point<int> (colRight, splitPos.y), [] (Recording::ToolInstance& d)
+    {
+        d.orderLow = 1;
+        d.gain = 0.0f;
+    });
+    if (auto* riemannNode = builderGraph_.findNode (riemannId))
+    {
+        riemannNode->riemannAlgorithm = 1;
+        riemannNode->riemannMetric = 0;
+        BuilderGraphRiemann::syncRiemannNodeState (*riemannNode);
+    }
+    rightY = juce::jmax (rightY, splitPos.y + splitCardH + kRowGap);
+
+    const int fitId = placeOne (kTools[4], reserveLeft(), nullptr);
+    advanceLeft (fitId, 3);
+    const int predictId = placeOne (kTools[5], reserveLeft(), nullptr);
+    advanceLeft (predictId, 2);
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colEval;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    int monitorX = evalColX;
+    constexpr int kMonitorHBoxGap = 28;
+    int cmId = -1;
+    int reportId = -1;
+    int rocId = -1;
+    int inspectorId = -1;
+    int manifoldId = -1;
+    for (const auto& evalSpec : kEvalTools)
+    {
+        const int evalId = placeOne (evalSpec, { monitorX, monitorRowY }, nullptr);
+        monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+        const juce::String evalFile = evalSpec.sbuilderFile;
+        if (evalFile.containsIgnoreCase ("evaluation-monitor")
+            || evalFile.containsIgnoreCase ("confusion-matrix"))
+            cmId = evalId;
+        else if (evalFile.containsIgnoreCase ("probability-monitor")
+                 || evalFile.containsIgnoreCase ("roc-auc"))
+            rocId = evalId;
+        else if (evalFile.containsIgnoreCase ("model-inspector"))
+            inspectorId = evalId;
+        else if (evalFile.containsIgnoreCase ("classification-report"))
+            reportId = evalId;
+        else if (evalFile.containsIgnoreCase ("manifold"))
+            manifoldId = evalId;
+        if (auto* n = builderGraph_.findNode (evalId))
+        {
+            if (BuilderGraphConfusionMatrixMonitor::isConfusionMatrixMonitorToolNode (*n))
+                BuilderGraphConfusionMatrixMonitor::syncConfusionMatrixMonitorNodeState (*n);
+            else if (BuilderGraphClassificationReportMonitor::isClassificationReportMonitorToolNode (*n))
+                BuilderGraphClassificationReportMonitor::syncClassificationReportMonitorNodeState (*n);
+            else if (BuilderGraphRocAucMonitor::isRocAucMonitorToolNode (*n))
+                BuilderGraphRocAucMonitor::syncRocAucMonitorNodeState (*n);
+            else if (BuilderGraphMlModelInspector::isMlModelInspectorToolNode (*n))
+                BuilderGraphMlModelInspector::syncMlModelInspectorNodeState (*n);
+            else if (BuilderGraphGraphStructureViewer::isGraphStructureViewerToolNode (*n))
+                BuilderGraphGraphStructureViewer::syncNodeState (*n);
+            else if (BuilderGraphRiemannManifold::isRiemannManifoldMonitorToolNode (*n))
+                BuilderGraphRiemannManifold::syncRiemannManifoldNodeState (*n);
+        }
+    }
+
+    builderGraph_.clearInput (splitId);
+    builderGraph_.clearInput (covId);
+    builderGraph_.clearInput (labelId);
+
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, covId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, covId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, riemannId, splitId, predictId, &wiringErrors);
+
+    BuilderWorkflowWiring::wireEvalMonitorsFromSplitTruth (
+        builderGraph_, predictId, splitId, cmId, reportId, rocId);
+
+    const int kTruthTestPort = 1;
+    if (manifoldId >= 0)
+    {
+        builderGraph_.setNodeMlDataInput (manifoldId, splitId, 0);
+        builderGraph_.setNodeModelInput (manifoldId, fitId, 0);
+    }
+    if (inspectorId >= 0)
+    {
+        builderGraph_.setNodeModelInput (inspectorId, fitId, 0);
+        builderGraph_.setNodeMlDataInput (inspectorId, splitId, 0);
+    }
+
+    builderCanvas.repaint();
+
+    juce::String msg =
+        "BUILDER - Riemann workflow: Covariance + Label -> Split -> Fit <- Riemannian Classifier; "
+        "Predict -> Evaluation/Probability; Manifold + Model Inspector on fitted model. ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (! reusedCards.isEmpty())
+        msg += "Reused: " + reusedCards.joinIntoString (", ") + ". ";
+    if (epochingId >= 0)
+        msg += "Run after Epoching/events are ready (epochs.fif).";
+    else
+        msg += "Add EEG + Epoching, then Run.";
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+    updateStatus (msg);
+}
+
+void MainComponent::placeBuilderFbcspWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kTools[] = {
+        { "filter-bank-extractor.sbuilder", "FILTER BANK EXTRACTOR", "MlFilterBankExtractor", "Filter Bank Extractor" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "fbcsp-classifier.sbuilder", "FBCSP CLASSIFIER", "FbcspClassifier", "FBCSP Classifier" },
+        { "model-fit.sbuilder", "MODEL FIT", "MlModelFit", "Model Fit" },
+        { "model-predict.sbuilder", "MODEL PREDICT", "MlModelPredict", "Model Predict" },
+    };
+    static const MlToolFileSpec kEvalTools[] = {
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "probability-monitor.sbuilder", "PROBABILITY MONITOR", "MlProbabilityMonitor", "Probability Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+        { "classification-report-monitor.sbuilder", "CLASSIFICATION REPORT", "ClassificationReportMonitor",
+          "Classification Report" },
+        { "fbcsp-selection-viewer.sbuilder", "FBCSP SELECTION VIEWER", "FbcspSelectionViewer",
+          "FBCSP Selection Viewer" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    const int colEval = colLeft + BuilderGraph::cardWidth + kColGap;
+
+    int leftY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+    auto advanceLeft = [&] (const int nodeId, const int paramRowsFallback)
+    {
+        leftY += cardHForId (nodeId, paramRowsFallback) + kRowGap;
+    };
+    auto advanceRight = [&] (const int nodeId, const int paramRowsFallback)
+    {
+        rightY += cardHForId (nodeId, paramRowsFallback) + kRowGap;
+    };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos,
+                         std::function<void (Recording::ToolInstance&)> tuneDefaults) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        if (tuneDefaults)
+            tuneDefaults (defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphFilterBankExtractor::isFilterBankExtractorToolNode (*n))
+                BuilderGraphFilterBankExtractor::syncNodeState (*n);
+            else if (BuilderGraphFbcspClassifier::isFbcspClassifierToolNode (*n))
+                BuilderGraphFbcspClassifier::syncNodeState (*n);
+            else if (BuilderGraphFbcspSelectionViewer::isFbcspSelectionViewerToolNode (*n))
+                BuilderGraphFbcspSelectionViewer::syncNodeState (*n);
+        }
+        return id;
+    };
+
+    juce::StringArray reusedCards;
+    if (priorEpochingId == epochingId && epochingId >= 0)
+        reusedCards.add ("Epoching");
+
+    auto bumpColumnY = [&] (const int nodeId, int& columnY, const int paramRowsFallback)
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            columnY = juce::jmax (columnY, n->position.y + cardHForId (nodeId, paramRowsFallback) + kRowGap);
+    };
+
+    int fbId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    {
+        if (BuilderGraphFilterBankExtractor::isFilterBankExtractorToolNode (n) && ! n.bypassed)
+        {
+            fbId = n.id;
+            break;
+        }
+    }
+    if (fbId < 0)
+        fbId = placeOne (kTools[0], reserveLeft(), nullptr);
+    else
+        reusedCards.add ("Filter Bank");
+    bumpColumnY (fbId, leftY, 3);
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kTools[1], reserveRight(), nullptr);
+    else
+        reusedCards.add ("Label");
+    bumpColumnY (labelId, rightY, 4);
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, fbId, labelId);
+    if (splitId < 0)
+        splitId = placeOne (kTools[2], splitPos, [] (Recording::ToolInstance& d) { d.gain = 0.2f; });
+    else
+        reusedCards.add ("Split");
+
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    bumpColumnY (splitId, leftY, 2);
+    const int splitCardH = cardHForId (splitId, 2);
+
+    const int fbcspId = placeOne (kTools[3], juce::Point<int> (colRight, splitPos.y), nullptr);
+    if (auto* fbcspNode = builderGraph_.findNode (fbcspId))
+        BuilderGraphFbcspClassifier::syncNodeState (*fbcspNode);
+    rightY = juce::jmax (rightY, splitPos.y + splitCardH + kRowGap);
+
+    const int fitId = placeOne (kTools[4], reserveLeft(), nullptr);
+    advanceLeft (fitId, 3);
+    const int predictId = placeOne (kTools[5], reserveLeft(), nullptr);
+    advanceLeft (predictId, 2);
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colEval;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    int monitorX = evalColX;
+    constexpr int kMonitorHBoxGap = 28;
+    int cmId = -1;
+    int reportId = -1;
+    int rocId = -1;
+    int inspectorId = -1;
+    int fbcspViewId = -1;
+    for (const auto& evalSpec : kEvalTools)
+    {
+        const int evalId = placeOne (evalSpec, { monitorX, monitorRowY }, nullptr);
+        monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+        const juce::String evalFile = evalSpec.sbuilderFile;
+        if (evalFile.containsIgnoreCase ("evaluation-monitor")
+            || evalFile.containsIgnoreCase ("confusion-matrix"))
+            cmId = evalId;
+        else if (evalFile.containsIgnoreCase ("probability-monitor")
+                 || evalFile.containsIgnoreCase ("roc-auc"))
+            rocId = evalId;
+        else if (evalFile.containsIgnoreCase ("model-inspector"))
+            inspectorId = evalId;
+        else if (evalFile.containsIgnoreCase ("classification-report"))
+            reportId = evalId;
+        else if (evalFile.containsIgnoreCase ("fbcsp-selection"))
+            fbcspViewId = evalId;
+        if (auto* n = builderGraph_.findNode (evalId))
+        {
+            if (BuilderGraphConfusionMatrixMonitor::isConfusionMatrixMonitorToolNode (*n))
+                BuilderGraphConfusionMatrixMonitor::syncConfusionMatrixMonitorNodeState (*n);
+            else if (BuilderGraphClassificationReportMonitor::isClassificationReportMonitorToolNode (*n))
+                BuilderGraphClassificationReportMonitor::syncClassificationReportMonitorNodeState (*n);
+            else if (BuilderGraphRocAucMonitor::isRocAucMonitorToolNode (*n))
+                BuilderGraphRocAucMonitor::syncRocAucMonitorNodeState (*n);
+            else if (BuilderGraphMlModelInspector::isMlModelInspectorToolNode (*n))
+                BuilderGraphMlModelInspector::syncMlModelInspectorNodeState (*n);
+            else if (BuilderGraphFbcspSelectionViewer::isFbcspSelectionViewerToolNode (*n))
+                BuilderGraphFbcspSelectionViewer::syncNodeState (*n);
+        }
+    }
+
+    builderGraph_.clearInput (splitId);
+    builderGraph_.clearInput (fbId);
+    builderGraph_.clearInput (labelId);
+
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, fbId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, fbId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, fbcspId, splitId, predictId, &wiringErrors);
+
+    BuilderWorkflowWiring::wireEvalMonitorsFromSplitTruth (
+        builderGraph_, predictId, splitId, cmId, reportId, rocId);
+
+    if (inspectorId >= 0)
+    {
+        builderGraph_.setNodeModelInput (inspectorId, fitId, 0);
+        builderGraph_.setNodeMlDataInput (inspectorId, splitId, 0);
+    }
+    if (fbcspViewId >= 0)
+        builderGraph_.setNodeModelInput (fbcspViewId, fitId, 0);
+
+    builderCanvas.repaint();
+
+    juce::String msg =
+        "BUILDER - FBCSP workflow: Filter Bank + Label -> Split -> Fit <- FBCSP Classifier; "
+        "Predict -> Evaluation; FBCSP Selection Viewer on fitted model. ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (! reusedCards.isEmpty())
+        msg += "Reused: " + reusedCards.joinIntoString (", ") + ". ";
+    if (epochingId >= 0)
+        msg += "Run after Epoching/events are ready (epochs.fif).";
+    else
+        msg += "Add EEG + Epoching, then Run.";
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+    updateStatus (msg);
+}
+
+void MainComponent::placeBuilderXdawnWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kTools[] = {
+        { "xdawn-spatial-filter.sbuilder", "XDAWN SPATIAL FILTER", "XdawnSpatialFilter", "xDAWN Spatial Filter" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "epochs-vectorizer.sbuilder", "EPOCHS VECTORIZER", "MlEpochsVectorizer", "Epochs Vectorizer" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "xdawn-classifier.sbuilder", "XDAWN CLASSIFIER", "XdawnClassifier", "xDAWN Classifier" },
+        { "model-fit.sbuilder", "MODEL FIT", "MlModelFit", "Model Fit" },
+        { "model-predict.sbuilder", "MODEL PREDICT", "MlModelPredict", "Model Predict" },
+    };
+    static const MlToolFileSpec kEvalTools[] = {
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "probability-monitor.sbuilder", "PROBABILITY MONITOR", "MlProbabilityMonitor", "Probability Monitor" },
+        { "classification-report-monitor.sbuilder", "CLASSIFICATION REPORT", "ClassificationReportMonitor",
+          "Classification Report" },
+        { "xdawn-erp-viewer.sbuilder", "XDAWN ERP VIEWER", "XdawnErpViewer", "ERP / xDAWN Enhancer Viewer" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+        if (auto* ep = builderGraph_.findNode (epochingId))
+        {
+            ep->rejectEpochTmin = -0.1f;
+            ep->rejectEpochTmax = 0.7f;
+            BuilderGraphReject::syncEpochingNodeState (*ep);
+        }
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colMid = ax + BuilderGraph::cardWidth + kColGap;
+    const int colRight = colMid + BuilderGraph::cardWidth + kColGap;
+
+    int leftY = ay;
+    int midY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveMid = [&] () -> juce::Point<int> { return { colMid, midY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+    auto advanceLeft = [&] (const int nodeId, const int rows)
+    {
+        leftY += cardHForId (nodeId, rows) + kRowGap;
+    };
+    auto advanceMid = [&] (const int nodeId, const int rows)
+    {
+        midY += cardHForId (nodeId, rows) + kRowGap;
+    };
+    auto advanceRight = [&] (const int nodeId, const int rows)
+    {
+        rightY += cardHForId (nodeId, rows) + kRowGap;
+    };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphXdawnSpatialFilter::isXdawnSpatialFilterToolNode (*n))
+                BuilderGraphXdawnSpatialFilter::syncNodeState (*n);
+            else if (BuilderGraphXdawnClassifier::isXdawnClassifierToolNode (*n))
+                BuilderGraphXdawnClassifier::syncNodeState (*n);
+            else if (BuilderGraphXdawnErpViewer::isXdawnErpViewerToolNode (*n))
+                BuilderGraphXdawnErpViewer::syncNodeState (*n);
+        }
+        return id;
+    };
+
+    const int xdawnId = placeOne (kTools[0], reserveLeft());
+    advanceLeft (xdawnId, 2);
+    const int labelId = placeOne (kTools[1], reserveRight());
+    advanceRight (labelId, 4);
+    const int vecId = placeOne (kTools[2], reserveMid());
+    advanceMid (vecId, 1);
+    const int splitId = placeOne (kTools[3], reserveLeft());
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    advanceLeft (splitId, 2);
+    const int clfId = placeOne (kTools[4], reserveRight());
+    advanceRight (clfId, 1);
+    const int fitId = placeOne (kTools[5], reserveLeft());
+    advanceLeft (fitId, 3);
+    const int predictId = placeOne (kTools[6], reserveLeft());
+    advanceLeft (predictId, 2);
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int evalY = predictNode != nullptr ? predictNode->position.y : ay;
+    int monitorX = evalX;
+    int cmId = -1;
+    int rocId = -1;
+    int reportId = -1;
+    int erpViewId = -1;
+    for (const auto& evalSpec : kEvalTools)
+    {
+        const int evalId = placeOne (evalSpec, { monitorX, evalY });
+        monitorX += BuilderGraph::cardWidth + 28;
+        const juce::String evalFile = evalSpec.sbuilderFile;
+        if (evalFile.containsIgnoreCase ("evaluation"))
+            cmId = evalId;
+        else if (evalFile.containsIgnoreCase ("probability"))
+            rocId = evalId;
+        else if (evalFile.containsIgnoreCase ("classification-report"))
+            reportId = evalId;
+        else if (evalFile.containsIgnoreCase ("erp"))
+            erpViewId = evalId;
+        if (auto* n = builderGraph_.findNode (evalId))
+            BuilderGraphXdawnErpViewer::syncNodeState (*n);
+    }
+
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, xdawnId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlTargetInput (xdawnId, labelId, 0);
+    builderGraph_.setNodeMlDataInput (vecId, xdawnId, 0);
+    builderGraph_.setNodeMlDataInput (splitId, vecId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, clfId, splitId, predictId, &wiringErrors);
+
+    if (erpViewId >= 0)
+    {
+        builderGraph_.setNodeModelInput (erpViewId, xdawnId, 0);
+        builderGraph_.setNodeMlDataInput (erpViewId, xdawnId, 0);
+    }
+    BuilderWorkflowWiring::wireEvalMonitorsFromSplitTruth (
+        builderGraph_, predictId, splitId, cmId, reportId, rocId);
+
+    builderCanvas.repaint();
+    juce::String xdawnMsg =
+        "BUILDER - xDAWN P300 workflow: Epoching (-0.1..0.7 s) -> xDAWN + Labels -> Vectorizer -> Split -> "
+        "BLDA/SVM Fit; ERP Viewer on xDAWN MODEL+DATA. Run pipeline after events are ready.";
+    xdawnMsg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    updateStatus (xdawnMsg);
+}
+
+void MainComponent::placeBuilderRiemannAutoencoderWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kAeTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Vectorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "autoencoder-architecture.sbuilder", "AUTOENCODER ARCHITECTURE", "DlAutoencoderArchitecture",
+          "Autoencoder Architecture" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "signal-reconstruction-monitor.sbuilder", "SIGNAL RECONSTRUCTION MONITOR", "SignalReconstructionMonitor",
+          "Signal Reconstruction Monitor" },
+        { "latent-space-explorer.sbuilder", "LATENT SPACE EXPLORER", "LatentSpaceExplorer", "Latent Space Explorer" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphAutoencoder::isAutoencoderArchitectureToolNode (*n))
+                BuilderGraphAutoencoder::syncAutoencoderNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphReconMonitor::isSignalReconstructionMonitorToolNode (*n))
+                BuilderGraphReconMonitor::syncNodeState (*n);
+            else if (BuilderGraphLatentExplorer::isLatentSpaceExplorerToolNode (*n))
+                BuilderGraphLatentExplorer::syncNodeState (*n);
+            else if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+        }
+        return id;
+    };
+
+    auto cardH = [&] (const int id, const int rows) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (id))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (rows, false);
+    };
+
+    const int colA = ax;
+    const int colB = ax + BuilderGraph::cardWidth + kColGap;
+    const int colC = colB + BuilderGraph::cardWidth + kColGap;
+    int y = ay;
+
+    const int tensorizerId = placeOne (kAeTools[0], { colA, y });
+    y += cardH (tensorizerId, 3) + kRowGap;
+    const int labelId = placeOne (kAeTools[1], { colC, ay });
+    const int archId = placeOne (kAeTools[2], { colA, y });
+    y += cardH (archId, 3) + kRowGap;
+    const int fitId = placeOne (kAeTools[3], { colA, y });
+    const int predId = placeOne (kAeTools[4], { colB, ay });
+    const int reconId = placeOne (kAeTools[5], { colC, ay + cardH (predId, 4) + kRowGap });
+    const int latentId = placeOne (kAeTools[6], { colC, ay });
+    const int histId = placeOne (kAeTools[7], { colB, ay + cardH (predId, 4) + kRowGap });
+
+    if (epochingId >= 0)
+    {
+        builderGraph_.setNodeInput (tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+    }
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    builderGraph_.setNodeModelInput (fitId, archId, 0);
+    builderGraph_.setNodeMlDataInput (fitId, tensorizerId, 0);
+
+    builderGraph_.setNodeModelInput (predId, fitId, 0);
+    builderGraph_.setNodeMlDataInput (predId, tensorizerId, 0);
+
+    builderGraph_.setNodeMlPredInput (reconId, predId, 0);
+    builderGraph_.setNodeMlTargetInput (reconId, predId, 0);
+
+    builderGraph_.setNodeModelInput (latentId, fitId, 0);
+    builderGraph_.setNodeMlDataInput (latentId, predId, 0);
+    builderGraph_.setNodeMlTargetInput (latentId, labelId, 0);
+
+    builderGraph_.setNodeMlHistoryInput (histId, fitId, 0);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    builderCanvas.repaint();
+    updateStatus ("BUILDER - Riemann Autoencoder workflow (unsupervised MSE Fit, Reconstruction + Latent viewers)");
+}
+
+void MainComponent::placeBuilderSnnWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kSnnTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "spike-encoder.sbuilder", "SPIKE ENCODER", "DlSpikeEncoder", "Spike Encoder" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "snn-architecture.sbuilder", "SNN ARCHITECTURE", "DlSnnArchitecture", "SNN Architecture" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "snn-raster-monitor.sbuilder", "SNN RASTER MONITOR", "SnnRasterMonitor", "Raster Plot & Membrane Viewer" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphSpikeEncoder::isSpikeEncoderToolNode (*n))
+                BuilderGraphSpikeEncoder::syncSpikeEncoderNodeState (*n);
+            else if (BuilderGraphSnn::isSnnArchitectureToolNode (*n))
+                BuilderGraphSnn::syncSnnNodeState (*n);
+            else if (BuilderGraphSnnRasterMonitor::isSnnRasterMonitorToolNode (*n))
+                BuilderGraphSnnRasterMonitor::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n))
+                BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    auto cardH = [&] (const int id, const int rows) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (id))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (rows, false);
+    };
+
+    const int colA = ax;
+    const int colB = ax + BuilderGraph::cardWidth + kColGap;
+    const int colC = colB + BuilderGraph::cardWidth + kColGap;
+    int y = ay;
+
+    const int tensorizerId = placeOne (kSnnTools[0], { colA, y });
+    y += cardH (tensorizerId, 3) + kRowGap;
+    const int encoderId = placeOne (kSnnTools[1], { colA, y });
+    y += cardH (encoderId, 3) + kRowGap;
+    const int labelId = placeOne (kSnnTools[2], { colC, ay });
+    const int splitId = placeOne (kSnnTools[3], { colC, ay + cardH (labelId, 4) + kRowGap });
+    const int archId = placeOne (kSnnTools[4], { colA, y });
+    const int fitId = placeOne (kSnnTools[5], { colA, y + cardH (archId, 3) + kRowGap });
+    const int predId = placeOne (kSnnTools[6], { colB, ay });
+    const int rasterId = placeOne (kSnnTools[7], { colB, ay + cardH (predId, 4) + kRowGap });
+    const int histId = placeOne (kSnnTools[8], { colC, ay + cardH (labelId, 4) + cardH (splitId, 3) + kRowGap });
+
+    if (epochingId >= 0)
+    {
+        builderGraph_.setNodeInput (tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+
+    builderGraph_.setNodeMlDataInput (encoderId, tensorizerId, 0);
+    builderGraph_.setNodeModelInput (fitId, archId, 0);
+    builderGraph_.setNodeMlSpikesInput (fitId, encoderId, 0);
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    builderGraph_.setNodeMlTargetInput (fitId, splitId, 0);
+
+    builderGraph_.setNodeModelInput (predId, fitId, 0);
+    builderGraph_.setNodeMlSpikesInput (predId, encoderId, 0);
+
+    builderGraph_.setNodeModelInput (rasterId, predId, 0);
+    builderGraph_.setNodeMlSpikesInput (rasterId, predId, 0);
+
+    builderGraph_.setNodeMlHistoryInput (histId, fitId, 0);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    builderCanvas.repaint();
+    updateStatus ("BUILDER - SNN workflow (Spike Encoder -> surrogate-gradient Fit -> Raster/Membrane viewer)");
+}
+
+void MainComponent::placeBuilderDomainAdaptationWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDaTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "domain-splitter.sbuilder", "DOMAIN SPLITTER", "DlDomainSplitter", "Domain Splitter" },
+        { "transfer-learning-architecture.sbuilder", "TRANSFER LEARNING ARCHITECTURE", "DlTransferLearningArchitecture",
+          "Transfer Learning Architecture" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "domain-alignment-monitor.sbuilder", "DOMAIN ALIGNMENT MONITOR", "DlDomainAlignmentMonitor",
+          "Domain Alignment Monitor" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphDomainSplitter::isDomainSplitterToolNode (*n))
+                BuilderGraphDomainSplitter::syncDomainSplitterNodeState (*n);
+            else if (BuilderGraphTransferLearning::isTransferLearningArchitectureToolNode (*n))
+                BuilderGraphTransferLearning::syncTransferLearningNodeState (*n);
+            else if (BuilderGraphDomainAlignmentMonitor::isDomainAlignmentMonitorToolNode (*n))
+                BuilderGraphDomainAlignmentMonitor::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+        }
+        return id;
+    };
+
+    auto cardH = [&] (const int id, const int rows) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (id))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (rows, false);
+    };
+
+    const int colA = ax;
+    const int colB = ax + BuilderGraph::cardWidth + kColGap;
+    const int colC = colB + BuilderGraph::cardWidth + kColGap;
+    int y = ay;
+
+    const int tensorizerId = placeOne (kDaTools[0], { colA, y });
+    y += cardH (tensorizerId, 3) + kRowGap;
+    const int splitterId = placeOne (kDaTools[2], { colA, y });
+    y += cardH (splitterId, 2) + kRowGap;
+    const int archId = placeOne (kDaTools[3], { colA, y });
+    const int fitId = placeOne (kDaTools[4], { colA, y + cardH (archId, 2) + kRowGap });
+    const int labelId = placeOne (kDaTools[1], { colC, ay });
+    const int monitorId = placeOne (kDaTools[5], { colB, ay });
+    const int histId = placeOne (kDaTools[6], { colB, ay + cardH (monitorId, 5) + kRowGap });
+
+    if (epochingId >= 0)
+    {
+        builderGraph_.setNodeInput (tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitterId, epochingId);
+    }
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    builderGraph_.setNodeMlDataInput (splitterId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitterId, labelId, 0);
+
+    builderGraph_.setNodeModelInput (fitId, archId, 0);
+    builderGraph_.setNodeMlDataInput (fitId, splitterId, 0);
+    builderGraph_.setNodeMlDomainTargetDataInput (fitId, splitterId, 1);
+    builderGraph_.setNodeMlTargetInput (fitId, labelId, 0);
+
+    builderGraph_.setNodeModelInput (monitorId, fitId, 0);
+    builderGraph_.setNodeMlDataInput (monitorId, splitterId, 0);
+    builderGraph_.setNodeMlDomainTargetDataInput (monitorId, splitterId, 1);
+
+    builderGraph_.setNodeMlHistoryInput (histId, fitId, 0);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    builderCanvas.repaint();
+    updateStatus ("BUILDER - Domain Adaptation workflow (DANN/CORAL/Procrustes, dual-domain Fit, alignment monitor)");
+}
+
+void MainComponent::placeBuilderGnnWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kGnnTools[] = {
+        { "graph-adjacency-builder.sbuilder", "GRAPH ADJACENCY BUILDER", "MlGraphAdjacencyBuilder", "Graph Adjacency Builder" },
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "gnn-architecture.sbuilder", "GNN ARCHITECTURE", "DlGnnArchitecture", "GNN Architecture" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "graph-structure-viewer.sbuilder", "GRAPH STRUCTURE VIEWER", "GraphStructureViewer", "Graph Structure Viewer" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphGnn::isGraphAdjacencyBuilderToolNode (*n))
+                BuilderGraphGnn::syncGraphAdjacencyBuilderNodeState (*n);
+            else if (BuilderGraphGnn::isGnnArchitectureToolNode (*n))
+                BuilderGraphGnn::syncGnnArchitectureNodeState (*n);
+            else if (BuilderGraphGraphStructureViewer::isGraphStructureViewerToolNode (*n))
+                BuilderGraphGraphStructureViewer::syncNodeState (*n);
+            else if (BuilderGraphMlModelInspector::isMlModelInspectorToolNode (*n))
+                BuilderGraphMlModelInspector::syncMlModelInspectorNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+        }
+        return id;
+    };
+
+    auto cardH = [&] (const int id, const int paramRows) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (id))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRows, false);
+    };
+
+    const int colLeft = ax;
+    const int colMid = ax + BuilderGraph::cardWidth + kColGap;
+    const int colRight = colMid + BuilderGraph::cardWidth + kColGap;
+    const int colFar = colRight + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay;
+
+    const int graphId = placeOne (kGnnTools[0], { colLeft, leftY });
+    leftY += cardH (graphId, 2) + kRowGap;
+
+    const int tensorizerId = placeOne (kGnnTools[1], { colMid, ay });
+    const int labelId = placeOne (kGnnTools[2], { colRight, ay });
+    const int splitId = placeOne (kGnnTools[3], { colFar, ay });
+
+    builderGraph_.setNodeInput (graphId, epochingId);
+    builderGraph_.setNodeInput (tensorizerId, epochingId);
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+    BuilderWorkflowWiring::configureDefaultSplitNode (builderGraph_, splitId);
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+
+    const int archId = placeOne (kGnnTools[4], { colLeft, leftY });
+    const int fitY = leftY;
+    leftY += cardH (archId, 3) + kRowGap;
+    const int fitId = placeOne (kGnnTools[5], { colMid, fitY });
+    const int predId = placeOne (kGnnTools[6], { colRight, fitY });
+
+    builderGraph_.setNodeMlGraphInput (fitId, graphId, 0);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, archId, splitId, predId, &wiringErrors);
+
+    const int graphViewerId = placeOne (kGnnTools[7], { colLeft, leftY });
+    builderGraph_.setNodeMlGraphInput (graphViewerId, graphId, 0);
+    leftY += cardH (graphViewerId, 4) + kRowGap;
+
+    const int inspectorId = placeOne (kGnnTools[8], { colFar, ay });
+    builderGraph_.setNodeModelInput (inspectorId, fitId, 0);
+    builderGraph_.setNodeMlGraphInput (inspectorId, graphId, 0);
+    builderGraph_.setNodeMlDataInput (inspectorId, splitId, 0);
+
+    const int histId = placeOne (kGnnTools[9], { colFar, ay + cardH (inspectorId, 6) + kRowGap });
+    builderGraph_.setNodeMlHistoryInput (histId, fitId, 0);
+
+    const int evalId = placeOne (kGnnTools[10], { colFar, ay + cardH (inspectorId, 6) + cardH (histId, 2) + kRowGap * 2 });
+    builderGraph_.setNodeMlPredInput (evalId, predId, 0);
+    builderGraph_.setNodeMlTargetInput (evalId, splitId, 1);
+
+    builderCanvas.repaint();
+    juce::String gnnMsg =
+        "BUILDER - GNN workflow placed (Graph → Structure Viewer → Fit → Model Inspector XAI)";
+    gnnMsg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    updateStatus (gnnMsg);
+}
+
+void MainComponent::placeBuilderEegnetDlWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "eegnet-architecture.sbuilder", "EEGNET", "DlEegNetArchitecture", "EEGNet (Architecture)" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "probability-monitor.sbuilder", "PROBABILITY MONITOR", "MlProbabilityMonitor", "Probability Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector",
+          "Universal Model Inspector" },
+        { "topo-monitor.sbuilder", "TOPO MONITOR", "TopoMonitor", "Topo Monitor" },
+        { "psd-monitor.sbuilder", "PSD MONITOR", "PsdMonitor", "PSD Monitor" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphEegNet::isEegNetToolNode (*n))
+                BuilderGraphEegNet::syncEegNetNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n))
+                BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+                BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphViewerInspect::isDualPortInspectMonitor (*n))
+                BuilderGraphViewerInspectMonitor::syncInspectMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    {
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer
+            && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId))
+        {
+            tensorizerId = n.id;
+            break;
+        }
+    }
+    if (tensorizerId < 0)
+        tensorizerId = placeOne (kDlTools[0], reserveLeft());
+    leftY += cardHForId (tensorizerId, 1) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kDlTools[1], reserveRight());
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    {
+        BuilderGraphMl::syncNodeState (*labelNode);
+    }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0)
+        splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int eegnetId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (eegnetId, 3) + kRowGap);
+
+    const int inspectColX = colRight + BuilderGraph::cardWidth + kColGap;
+    const int topoMonId = placeOne (kDlTools[8], { inspectColX, splitPos.y });
+    int inspectY = splitPos.y + cardHForId (topoMonId, 0) + kRowGap;
+    const int psdMonId = placeOne (kDlTools[9], { inspectColX, inspectY });
+    inspectY += cardHForId (psdMonId, 0) + kRowGap;
+    rightY = juce::jmax (rightY, inspectY);
+
+    const int fitId = placeOne (kDlTools[4], reserveLeft());
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], reserveLeft());
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int probMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[9], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    repairEegnetDlMlLinks (builderGraph_);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, eegnetId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeMlPredInput (probMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (probMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+    builderGraph_.setNodeModelInput (topoMonId, eegnetId, 0);
+    builderGraph_.setNodeModelInput (psdMonId, eegnetId, 0);
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+
+    juce::String msg =
+        "BUILDER - EEGNet workflow: Tensorizer + Label -> Split -> Fit <- EEGNet; Predict -> DL Evaluation; "
+        "Topo/PSD monitors <- EEGNet (MODEL). ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (epochingId >= 0)
+        msg += "Uses Epoching (epochs.fif). Run after Read/events are set.";
+    else
+        msg += "Place EEG + Epoching, then Run.";
+    updateStatus (msg);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+}
+
+void MainComponent::placeBuilderEegTransformerDlWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    // Same DL cards as EEGNet (08_Deep_Learning/eegnet); only architecture + XAI monitor differ.
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "eeg-transformer-architecture.sbuilder", "EEG TRANSFORMER", "DlEegTransformerArchitecture", "EEG-Transformer" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "probability-monitor.sbuilder", "PROBABILITY MONITOR", "MlProbabilityMonitor", "Probability Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector",
+          "Universal Model Inspector" },
+        { "functional-connectivity-monitor.sbuilder", "FUNCTIONAL CONNECTIVITY MATRIX", "FunctionalConnectivityMonitor", "FC Matrix" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphEegTransformer::isEegTransformerToolNode (*n))
+                BuilderGraphEegTransformer::syncEegTransformerNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n))
+                BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+                BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphFunctionalConnectivityMonitor::isFunctionalConnectivityMatrixMonitorToolNode (*n))
+                BuilderGraphFunctionalConnectivityMonitor::syncFunctionalConnectivityMatrixMonitorNodeState (*n);
+            else if (BuilderGraphRocAucMonitor::isRocAucMonitorToolNode (*n))
+                BuilderGraphRocAucMonitor::syncRocAucMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    {
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer
+            && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId))
+        {
+            tensorizerId = n.id;
+            break;
+        }
+    }
+    if (tensorizerId < 0)
+        tensorizerId = placeOne (kDlTools[0], reserveLeft());
+    if (auto* tensorNode = builderGraph_.findNode (tensorizerId))
+    {
+        tensorNode->dlTensorMode = 1;
+        tensorNode->dlPatchSizeMs = 50.0f;
+        tensorNode->dlPatchOverlapPercent = 25.0f;
+        tensorNode->dlPositionalEncoding = true;
+    }
+    leftY += cardHForId (tensorizerId, 5) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kDlTools[1], reserveRight());
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    {
+        BuilderGraphMl::syncNodeState (*labelNode);
+    }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0)
+        splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int transformerId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (transformerId, 3) + kRowGap);
+
+    const int inspectColX = colRight + BuilderGraph::cardWidth + kColGap;
+    const int fcMonId = placeOne (kDlTools[9], { inspectColX, splitPos.y });
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (fcMonId, 3) + kRowGap);
+
+    const int fitId = placeOne (kDlTools[4], reserveLeft());
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], reserveLeft());
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int probMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[9], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, transformerId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeMlPredInput (probMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (probMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+    builderGraph_.setNodeModelInput (fcMonId, fitId, 0);
+    if (auto* fitNode = builderGraph_.findNode (fitId))
+    {
+        fitNode->dlBatchSize = 32;
+        fitNode->dlMaxEpochs = 150;
+        fitNode->dlLearningRate = 0.0003f;
+        fitNode->dlLrScheduler = 1;
+        fitNode->dlUseAdamW = true;
+    }
+    if (auto* fcNode = builderGraph_.findNode (fcMonId))
+    {
+        fcNode->dlFcAttnLayer = -1;
+        fcNode->dlFcAttnHead = 0;
+        fcNode->dlFcAttnThresholdPct = 15.0f;
+    }
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+
+    juce::String msg =
+        "BUILDER - EEG-Transformer: Tensorizer (Tokens) + Label -> Split -> Fit <- Architecture; "
+        "Loss <- Fit; Predict -> DL Eval + ROC; FC Matrix <- Fit (attention). ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (epochingId >= 0)
+        msg += "Uses Epoching (epochs.fif). Run after Read/events are set.";
+    else
+        msg += "Place EEG + Epoching, then Run.";
+    updateStatus (msg);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+}
+
+void MainComponent::processBuilderAutoencoderCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphAutoencoder::isAutoencoderArchitectureToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphAutoencoder::setRunError (*n, "No EEG recording — place an EEG card and Epoching.");
+            logBuilderCardResult ("Autoencoder", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0;
+        int nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const auto man = juce::JSON::parse (juce::File (n.mlArtifactPath));
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderAutoencoderExporter::Params params;
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.backbone = BuilderGraphAutoencoder::backboneKeyForNode (node);
+        params.latentDim = BuilderGraphAutoencoder::latentDimFromIndex (node.aeLatentDimIndex);
+        params.denoising = node.aeDenoisingMode;
+        params.dropout = 0.25f;
+
+        const auto spec = BuilderAutoencoderExporter::exportUntrainedSpec (params, workDir, node.id);
+        logBuilderCardResult ("Autoencoder", node, spec.ok, spec.ok ? spec.summary : spec.error, {});
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphAutoencoder::setModelExportArtifacts (*n, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphAutoencoder::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphAutoencoder::setRunError (*n, spec.error);
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no Autoencoder Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderDomainSplitterCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphDomainSplitter::isDomainSplitterToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        juce::String err;
+        bool ok = false;
+        if (recIdx >= 0)
+            if (auto* live = builderGraph_.findNode (node.id))
+                ok = BuilderDomainSplitterRunner::runSplitter (builderGraph_, *live, recIdx, err);
+        logBuilderCardResult ("Domain Splitter", node, ok, ok ? "Source/target domains split." : (err.isNotEmpty() ? err : "Failed."), {});
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no Domain Splitter card on canvas)\n");
+}
+
+void MainComponent::processBuilderTransferLearningCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphTransferLearning::isTransferLearningArchitectureToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            logBuilderCardResult ("Transfer Learning", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 32;
+        int nTimes = 256;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const auto man = juce::JSON::parse (juce::File (n.mlArtifactPath));
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", nCh);
+                nTimes = (int) man.getProperty ("n_times", nTimes);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        BuilderTransferLearningExporter::Params params;
+        params.nChannels = nCh;
+        params.nTimes = nTimes;
+        params.alignment = BuilderGraphTransferLearning::alignmentKeyForNode (node);
+        params.backbone = BuilderGraphTransferLearning::backboneKeyForNode (node);
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        const auto spec = BuilderTransferLearningExporter::exportUntrainedSpec (params, workDir, node.id);
+        logBuilderCardResult ("Transfer Learning", node, spec.ok, spec.ok ? spec.summary : spec.error, {});
+        if (auto* live = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphTransferLearning::setModelExportArtifacts (*live, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphTransferLearning::setRunStatus (*live, spec.summary);
+            }
+            else
+                BuilderGraphTransferLearning::setRunError (*live, spec.error);
+        }
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no Transfer Learning Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderDomainAlignmentMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    for (auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphDomainAlignmentMonitor::isDomainAlignmentMonitorToolNode (node) || node.bypassed)
+            continue;
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphDomainAlignmentMonitor::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+                n->viewerInspectLastError = err;
+        }
+    }
+}
+
+void MainComponent::placeBuilderGenerativeWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kGenTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "generative-architecture.sbuilder", "GENERATIVE ARCHITECTURE", "DlGenerativeArchitecture",
+          "Generative Architecture (GAN / Diffusion)" },
+        { "adversarial-fit.sbuilder", "ADVERSARIAL FIT", "DlAdversarialFit", "Adversarial Fit" },
+        { "synthetic-injector.sbuilder", "SYNTHETIC DATA INJECTOR", "DlSyntheticInjector", "Synthetic Data Injector" },
+        { "synthetic-inspector.sbuilder", "SYNTHETIC EEG INSPECTOR", "DlSyntheticEegInspector",
+          "Synthetic EEG Inspector" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphGenerativeArchitecture::isGenerativeArchitectureToolNode (*n))
+                BuilderGraphGenerativeArchitecture::syncGenerativeArchitectureNodeState (*n);
+            else if (BuilderGraphAdversarialFit::isAdversarialFitToolNode (*n))
+                BuilderGraphAdversarialFit::syncAdversarialFitNodeState (*n);
+            else if (BuilderGraphSyntheticInjector::isSyntheticInjectorToolNode (*n))
+                BuilderGraphSyntheticInjector::syncSyntheticInjectorNodeState (*n);
+            else if (BuilderGraphSyntheticInspector::isSyntheticInspectorToolNode (*n))
+                BuilderGraphSyntheticInspector::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+        }
+        return id;
+    };
+
+    auto cardH = [&] (const int id, const int rows) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (id))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (rows, false);
+    };
+
+    const int colA = ax;
+    const int colB = ax + BuilderGraph::cardWidth + kColGap;
+    int y = ay;
+
+    const int tensorizerId = placeOne (kGenTools[0], { colA, y });
+    y += cardH (tensorizerId, 3) + kRowGap;
+    const int archId = placeOne (kGenTools[2], { colA, y });
+    const int fitId = placeOne (kGenTools[3], { colA, y + cardH (archId, 4) + kRowGap });
+    y += cardH (archId, 4) + cardH (fitId, 5) + kRowGap;
+    const int injectorId = placeOne (kGenTools[4], { colA, y });
+    const int labelId = placeOne (kGenTools[1], { colB, ay });
+    const int inspectorId = placeOne (kGenTools[5], { colB, ay + cardH (injectorId, 3) + kRowGap });
+    const int histId = placeOne (kGenTools[6], { colB, ay + cardH (inspectorId, 5) + kRowGap });
+
+    if (epochingId >= 0)
+    {
+        builderGraph_.setNodeInput (tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+    }
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    builderGraph_.setNodeMlDataInput (fitId, tensorizerId, 0);
+    builderGraph_.setNodeModelInput (fitId, archId, 0);
+    builderGraph_.setNodeModelInput (injectorId, fitId, 0);
+    builderGraph_.setNodeMlDataInput (injectorId, tensorizerId, 0);
+    builderGraph_.setNodeMlDataInput (inspectorId, tensorizerId, 0);
+    builderGraph_.setNodeMlSyntheticDataInput (inspectorId, injectorId, 1);
+    builderGraph_.setNodeMlHistoryInput (histId, fitId, 0);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    builderCanvas.repaint();
+    updateStatus ("BUILDER - Generative workflow (WGAN-GP/DDPM, inject, Turing EEG inspector)");
+}
+
+void MainComponent::processBuilderGenerativeArchitectureCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphGenerativeArchitecture::isGenerativeArchitectureToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            logBuilderCardResult ("Generative Architecture", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 32;
+        int nTimes = 256;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const auto man = juce::JSON::parse (juce::File (n.mlArtifactPath));
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", nCh);
+                nTimes = (int) man.getProperty ("n_times", nTimes);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        BuilderGenerativeExporter::Params params;
+        params.nChannels = nCh;
+        params.nTimes = nTimes;
+        params.algorithm = BuilderGraphGenerativeArchitecture::algorithmKeyForNode (node);
+        params.backbone = BuilderGraphGenerativeArchitecture::backboneKeyForNode (node);
+        params.latentDim = BuilderGraphGenerativeArchitecture::latentDimFromIndex (node.genLatentDimIndex);
+        params.conditioning = node.genConditioning;
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        const auto spec = BuilderGenerativeExporter::exportUntrainedSpec (params, workDir, node.id);
+        logBuilderCardResult ("Generative Architecture", node, spec.ok, spec.ok ? spec.summary : spec.error, {});
+        if (auto* live = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphGenerativeArchitecture::setModelExportArtifacts (*live, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphGenerativeArchitecture::setRunStatus (*live, spec.summary);
+            }
+            else
+                BuilderGraphGenerativeArchitecture::setRunError (*live, spec.error);
+        }
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no Generative Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderAdversarialFitCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphAdversarialFit::isAdversarialFitToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        juce::String err;
+        bool ok = false;
+        if (recIdx >= 0)
+            if (auto* live = builderGraph_.findNode (node.id))
+                ok = BuilderAdversarialFitRunner::runFit (builderGraph_, *live, recIdx, err);
+        logBuilderCardResult ("Adversarial Fit", node, ok, ok ? "Generator trained (WGAN-GP / diffusion)." : (err.isNotEmpty() ? err : "Failed."), {});
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no Adversarial Fit card on canvas)\n");
+}
+
+void MainComponent::processBuilderSyntheticInjectorCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphSyntheticInjector::isSyntheticInjectorToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        juce::String err;
+        bool ok = false;
+        if (recIdx >= 0)
+            if (auto* live = builderGraph_.findNode (node.id))
+                ok = BuilderSyntheticInjectorRunner::runInjector (builderGraph_, *live, recIdx, err);
+        logBuilderCardResult ("Synthetic Injector", node, ok, ok ? "Synthetic and augmented manifests ready." : (err.isNotEmpty() ? err : "Failed."), {});
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no Synthetic Data Injector card on canvas)\n");
+}
+
+void MainComponent::processBuilderSyntheticInspectorMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    for (auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphSyntheticInspector::isSyntheticInspectorToolNode (node) || node.bypassed)
+            continue;
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphSyntheticInspector::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+                n->viewerInspectLastError = err;
+        }
+    }
+}
+
+void MainComponent::processBuilderSpikeEncoderCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphSpikeEncoder::isSpikeEncoderToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        juce::String err;
+        bool ok = false;
+        if (recIdx >= 0)
+            if (auto* live = builderGraph_.findNode (node.id))
+                ok = BuilderSpikeEncoderRunner::runEncoder (builderGraph_, *live, recIdx, err);
+        logBuilderCardResult ("Spike Encoder", node, ok, ok ? "Spike train encoded." : (err.isNotEmpty() ? err : "Failed."), {});
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no Spike Encoder card on canvas)\n");
+}
+
+void MainComponent::processBuilderSnnCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphSnn::isSnnArchitectureToolNode (node) || node.bypassed)
+            continue;
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            logBuilderCardResult ("SNN", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 32;
+        int nTimeSteps = 128;
+        float timeStepMs = 1.0f;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (! BuilderGraphSpikeEncoder::isSpikeEncoderToolNode (n) || n.snnSpikesManifestPath.isEmpty())
+                continue;
+            const auto man = juce::JSON::parse (juce::File (n.snnSpikesManifestPath));
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", nCh);
+                nTimeSteps = (int) man.getProperty ("n_time_steps", nTimeSteps);
+                timeStepMs = (float) (double) man.getProperty ("time_step_ms", timeStepMs);
+                break;
+            }
+        }
+
+        BuilderSnnExporter::Params params;
+        params.nChannels = nCh;
+        params.nTimeSteps = nTimeSteps;
+        params.nClasses = 2;
+        params.dynamics = BuilderGraphSnn::dynamicsKeyForNode (node);
+        params.tauMs = BuilderGraphSnn::tauMsFromIndex (node.snnTauIndex);
+        params.timeStepMs = timeStepMs;
+        params.softReset = node.snnSoftReset;
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        const auto spec = BuilderSnnExporter::exportUntrainedSpec (params, workDir, node.id);
+        logBuilderCardResult ("SNN", node, spec.ok, spec.ok ? spec.summary : spec.error, {});
+        if (auto* live = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphSnn::setModelExportArtifacts (*live, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphSnn::setRunStatus (*live, spec.summary);
+            }
+            else
+                BuilderGraphSnn::setRunError (*live, spec.error);
+        }
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no SNN Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderSnnRasterMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    for (auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphSnnRasterMonitor::isSnnRasterMonitorToolNode (node) || node.bypassed)
+            continue;
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphSnnRasterMonitor::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+                n->viewerInspectLastError = err;
+        }
+    }
+}
+
+void MainComponent::processBuilderEegNetCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphEegNet::isEegNetToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphEegNet::setRunError (*n, "No EEG recording — place an EEG card and Epoching.");
+            logBuilderCardResult ("EEGNet", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0;
+        int nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const juce::File manFile (n.mlArtifactPath);
+            const auto man = juce::JSON::parse (manFile);
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderEegNetExporter::Params params;
+        params.F1 = BuilderGraphEegNet::f1 (node);
+        params.D = BuilderGraphEegNet::depthMultiplier (node);
+        params.dropout = BuilderGraphEegNet::dropout (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.nClasses = 2;
+
+        const auto spec = BuilderEegNetExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String eegLog;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("eegnet_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                eegLog = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("EEGNet",
+                              node,
+                              spec.ok,
+                              spec.ok ? spec.summary : spec.error,
+                              eegLog);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphEegNet::setModelExportArtifacts (*n, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphEegNet::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphEegNet::setRunError (*n, spec.error);
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no EEGNet Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderDeepConvNetCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphDeepConvNet::isDeepConvNetToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphDeepConvNet::setRunError (*n, "No EEG recording — place an EEG card and Epoching.");
+            logBuilderCardResult ("DeepConvNet", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0;
+        int nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const juce::File manFile (n.mlArtifactPath);
+            const auto man = juce::JSON::parse (manFile);
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderDeepConvNetExporter::Params params;
+        params.temporalKernel = BuilderGraphDeepConvNet::temporalKernel (node);
+        params.firstFilters = BuilderGraphDeepConvNet::firstFilters (node);
+        params.nDeepBlocks = BuilderGraphDeepConvNet::deepBlocks (node);
+        params.activation = BuilderGraphDeepConvNet::activationName (BuilderGraphDeepConvNet::activationIndex (node)).toLowerCase();
+        params.pooling = BuilderGraphDeepConvNet::poolingIndex (node) == 0 ? "max" : "average";
+        params.dropout = BuilderGraphDeepConvNet::dropout (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.nClasses = 2;
+
+        const auto spec = BuilderDeepConvNetExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String logOutput;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("deepconvnet_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                logOutput = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("DeepConvNet",
+                              node,
+                              spec.ok,
+                              spec.ok ? spec.summary : spec.error,
+                              logOutput);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphDeepConvNet::setModelExportArtifacts (*n, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphDeepConvNet::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphDeepConvNet::setRunError (*n, spec.error);
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no DeepConvNet Architecture card on canvas)\n");
+}
+
+void MainComponent::placeBuilderDeepConvNetWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "deepconvnet-architecture.sbuilder", "DEEPCONVNET", "DlDeepConvNetArchitecture", "DeepConvNet (Architecture)" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+    juce::ignoreUnused (priorEpochingId);
+
+    int ax = 0;
+    int ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay;
+    int rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphDeepConvNet::isDeepConvNetToolNode (*n))
+                BuilderGraphDeepConvNet::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n))
+                BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+                BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphViewerInspect::isDualPortInspectMonitor (*n))
+                BuilderGraphViewerInspectMonitor::syncInspectMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    {
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer
+            && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId))
+        {
+            tensorizerId = n.id;
+            break;
+        }
+    }
+    if (tensorizerId < 0)
+        tensorizerId = placeOne (kDlTools[0], reserveLeft());
+    leftY += cardHForId (tensorizerId, 1) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kDlTools[1], reserveRight());
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    {
+        BuilderGraphMl::syncNodeState (*labelNode);
+    }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0)
+        splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int deepConvNetId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (deepConvNetId, 6) + kRowGap);
+
+    const int fitId = placeOne (kDlTools[4], reserveLeft());
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], reserveLeft());
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    repairEegnetDlMlLinks (builderGraph_);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, deepConvNetId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+
+    juce::String msg =
+        "BUILDER - DeepConvNet workflow: Tensorizer + Label -> Split -> Fit <- DeepConvNet; Predict -> DL Evaluation; "
+        "Inspector <- Model. ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (epochingId >= 0)
+        msg += "Uses Epoching (epochs.fif). Run after Read/events are set.";
+    else
+        msg += "Place EEG + Epoching, then Run.";
+    updateStatus (msg);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+}
+
+void MainComponent::processBuilderShallowConvNetCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphShallowConvNet::isShallowConvNetToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphShallowConvNet::setRunError (*n, "No EEG recording.");
+            logBuilderCardResult ("ShallowConvNet", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0;
+        int nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const juce::File manFile (n.mlArtifactPath);
+            const auto man = juce::JSON::parse (manFile);
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderShallowConvNetExporter::Params params;
+        params.temporalKernel = BuilderGraphShallowConvNet::temporalKernel (node);
+        params.nFilters = BuilderGraphShallowConvNet::nFilters (node);
+        params.poolWindow = BuilderGraphShallowConvNet::poolWindow (node);
+        params.poolStride = 15;
+        params.dropout = BuilderGraphShallowConvNet::dropout (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.nClasses = 2;
+
+        const auto spec = BuilderShallowConvNetExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String logOutput;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("shallowconvnet_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                logOutput = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("ShallowConvNet", node, spec.ok, spec.ok ? spec.summary : spec.error, logOutput);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphShallowConvNet::setModelExportArtifacts (*n, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphShallowConvNet::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphShallowConvNet::setRunError (*n, spec.error);
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no ShallowConvNet Architecture card on canvas)\n");
+}
+
+void MainComponent::placeBuilderShallowConvNetWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "shallowconvnet-architecture.sbuilder", "SHALLOWCONVNET", "DlShallowConvNetArchitecture", "ShallowConvNet (Architecture)" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+    juce::ignoreUnused (priorEpochingId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay, rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphShallowConvNet::isShallowConvNetToolNode (*n))
+                BuilderGraphShallowConvNet::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n))
+                BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+                BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphViewerInspect::isDualPortInspectMonitor (*n))
+                BuilderGraphViewerInspectMonitor::syncInspectMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    {
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer
+            && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId))
+        {
+            tensorizerId = n.id;
+            break;
+        }
+    }
+    if (tensorizerId < 0)
+        tensorizerId = placeOne (kDlTools[0], reserveLeft());
+    leftY += cardHForId (tensorizerId, 1) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kDlTools[1], reserveRight());
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    {
+        BuilderGraphMl::syncNodeState (*labelNode);
+    }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0)
+        splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int shallowId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (shallowId, 4) + kRowGap);
+
+    const int fitId = placeOne (kDlTools[4], reserveLeft());
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], reserveLeft());
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    repairEegnetDlMlLinks (builderGraph_);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, shallowId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+
+    juce::String msg =
+        "BUILDER - ShallowConvNet workflow: Tensorizer + Label -> Split -> Fit <- ShallowConvNet; Predict -> Evaluation; "
+        "Inspector <- Model. ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (epochingId >= 0)
+        msg += "Uses Epoching (epochs.fif). Run after Read/events are set.";
+    else
+        msg += "Place EEG + Epoching, then Run.";
+    updateStatus (msg);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+}
+
+void MainComponent::processBuilderEegTcNetCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphEegTcNet::isEegTcNetToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                n->mlLastSampleCount = -2;
+            logBuilderCardResult ("EEG-TCNet", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0;
+        int nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const juce::File manFile (n.mlArtifactPath);
+            const auto man = juce::JSON::parse (manFile);
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderEegTcNetExporter::Params params;
+        params.f1 = BuilderGraphEegTcNet::spatialFilters (node);
+        params.tcnKernel = BuilderGraphEegTcNet::tcnKernel (node);
+        params.tcnBlocks = BuilderGraphEegTcNet::tcnBlocks (node);
+        params.dilationMult = BuilderGraphEegTcNet::dilationMultValue (node);
+        params.causal = BuilderGraphEegTcNet::causal (node);
+        params.dropout = BuilderGraphEegTcNet::dropout (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.nClasses = 2;
+
+        const auto spec = BuilderEegTcNetExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String logOutput;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("eeg_tcnet_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                logOutput = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("EEG-TCNet", node, spec.ok, spec.ok ? spec.summary : spec.error, logOutput);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                if (spec.modelSpecPath.existsAsFile())
+                    n->eegTcNetModelSpecJsonPath = spec.modelSpecPath.getFullPathName();
+                if (spec.manifestPath.existsAsFile())
+                    n->mlArtifactPath = spec.manifestPath.getFullPathName();
+                n->eegTcNetModelTrained = false;
+                n->mlLastSampleCount = 1;
+            }
+            else
+            {
+                n->mlLastSampleCount = -2;
+            }
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no EEG-TCNet Architecture card on canvas)\n");
+}
+
+void MainComponent::placeBuilderEegTcNetWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "eeg-tcnet-architecture.sbuilder", "EEGTCNET", "DlEegTcNetArchitecture", "EEG-TCNet (Architecture)" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+    juce::ignoreUnused (priorEpochingId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    {
+        ax = epoching->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = epoching->position.y;
+    }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    {
+        ax = eeg->position.x + BuilderGraph::cardWidth + kColGap;
+        ay = eeg->position.y;
+    }
+    else
+    {
+        const auto visible = builderCanvas.visibleContentBounds();
+        ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2;
+        ay = (int) visible.getCentreY() - 280;
+    }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    {
+        if (const auto* n = builderGraph_.findNode (nodeId))
+            return BuilderGraph::cardHeightForNode (*n, primaryRec);
+        return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false);
+    };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay, rightY = ay;
+    auto reserveLeft = [&] () -> juce::Point<int> { return { colLeft, leftY }; };
+    auto reserveRight = [&] () -> juce::Point<int> { return { colRight, rightY }; };
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file;
+        juce::String title;
+        Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n))
+                BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n))
+                BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphEegTcNet::isEegTcNetToolNode (*n))
+                BuilderGraphEegTcNet::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n))
+                BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+                BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphViewerInspect::isDualPortInspectMonitor (*n))
+                BuilderGraphViewerInspectMonitor::syncInspectMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    {
+        if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer
+            && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId))
+        {
+            tensorizerId = n.id;
+            break;
+        }
+    }
+    if (tensorizerId < 0)
+        tensorizerId = placeOne (kDlTools[0], reserveLeft());
+    leftY += cardHForId (tensorizerId, 1) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0)
+        labelId = placeOne (kDlTools[1], reserveRight());
+    if (auto* labelNode = builderGraph_.findNode (labelId))
+    {
+        BuilderGraphMl::syncNodeState (*labelNode);
+    }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = reserveLeft();
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0)
+        splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId))
+    {
+        splitNode->mlTestSize = 0.2f;
+        splitNode->mlShuffle = true;
+        BuilderGraphMl::syncNodeState (*splitNode);
+    }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int tcnetId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (tcnetId, 6) + kRowGap);
+
+    const int fitId = placeOne (kDlTools[4], reserveLeft());
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], reserveLeft());
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    {
+        bindMlEpochingSource (builderGraph_, tensorizerId, epochingId);
+        bindMlEpochingSource (builderGraph_, labelId, epochingId);
+        bindMlEpochingSource (builderGraph_, splitId, epochingId);
+    }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    repairEegnetDlMlLinks (builderGraph_);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, tcnetId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+
+    juce::String msg =
+        "BUILDER - EEG-TCNet workflow: Tensorizer + Label -> Split -> Fit <- TCNet; Predict -> Evaluation; "
+        "Inspector <- Model. ";
+    msg += BuilderWorkflowWiring::formatWiringErrors (wiringErrors);
+    if (epochingId >= 0)
+        msg += "Uses Epoching (epochs.fif). Run after Read/events are set.";
+    else
+        msg += "Place EEG + Epoching, then Run.";
+    updateStatus (msg);
+
+    if (epochingId >= 0)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId);
+        if (recIdx >= 0)
+        {
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            if (BuilderRejectRunner::hasEpochsBundle (workDir))
+                BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+}
+
+void MainComponent::processBuilderEegConformerCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphEegConformer::isEegConformerToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                n->mlLastSampleCount = -2;
+            logBuilderCardResult ("EEG-Conformer", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0, nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const juce::File manFile (n.mlArtifactPath);
+            const auto man = juce::JSON::parse (manFile);
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderEegConformerExporter::Params params;
+        params.temporalKernel = BuilderGraphEegConformer::temporalKernel (node);
+        params.nFilters = BuilderGraphEegConformer::spatialFilters (node);
+        params.embedDim = BuilderGraphEegConformer::embedDim (node);
+        params.nHeads = BuilderGraphEegConformer::heads (node);
+        params.nLayers = BuilderGraphEegConformer::layers (node);
+        params.poolKernel = BuilderGraphEegConformer::poolKernel (node);
+        params.poolStride = BuilderGraphEegConformer::poolStride (node);
+        params.dropout = BuilderGraphEegConformer::dropout (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.nClasses = 2;
+
+        const auto spec = BuilderEegConformerExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String logOutput;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("eeg_conformer_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                logOutput = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("EEG-Conformer", node, spec.ok, spec.ok ? spec.summary : spec.error, logOutput);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                if (spec.modelSpecPath.existsAsFile())
+                    n->eegConformerModelSpecJsonPath = spec.modelSpecPath.getFullPathName();
+                if (spec.manifestPath.existsAsFile())
+                    n->mlArtifactPath = spec.manifestPath.getFullPathName();
+                n->eegConformerModelTrained = false;
+                n->mlLastSampleCount = 1;
+            }
+            else
+                n->mlLastSampleCount = -2;
+        }
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no EEG-Conformer Architecture card on canvas)\n");
+}
+
+void MainComponent::placeBuilderEegConformerWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "eeg-conformer-architecture.sbuilder", "EEGCONFORMER", "DlEegConformerArchitecture", "EEG-Conformer (Architecture)" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+    juce::ignoreUnused (priorEpochingId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    { ax = epoching->position.x + BuilderGraph::cardWidth + kColGap; ay = epoching->position.y; }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    { ax = eeg->position.x + BuilderGraph::cardWidth + kColGap; ay = eeg->position.y; }
+    else
+    { const auto visible = builderCanvas.visibleContentBounds(); ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2; ay = (int) visible.getCentreY() - 280; }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    { if (const auto* n = builderGraph_.findNode (nodeId)) return BuilderGraph::cardHeightForNode (*n, primaryRec); return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false); };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay, rightY = ay;
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file; juce::String title; Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n)) BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n)) BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphEegConformer::isEegConformerToolNode (*n)) BuilderGraphEegConformer::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n)) BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n)) BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphViewerInspect::isDualPortInspectMonitor (*n)) BuilderGraphViewerInspectMonitor::syncInspectMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    { if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId)) { tensorizerId = n.id; break; } }
+    if (tensorizerId < 0) tensorizerId = placeOne (kDlTools[0], { colLeft, leftY });
+    leftY += cardHForId (tensorizerId, 1) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0) labelId = placeOne (kDlTools[1], { colRight, rightY });
+    if (auto* labelNode = builderGraph_.findNode (labelId)) { BuilderGraphMl::syncNodeState (*labelNode); }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = juce::Point<int> { colLeft, leftY };
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0) splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId)) { splitNode->mlTestSize = 0.2f; splitNode->mlShuffle = true; BuilderGraphMl::syncNodeState (*splitNode); }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int conformerId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (conformerId, 6) + kRowGap);
+
+    const int fitId = placeOne (kDlTools[4], { colLeft, leftY });
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], { colLeft, leftY });
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    { bindMlEpochingSource (builderGraph_, tensorizerId, epochingId); bindMlEpochingSource (builderGraph_, labelId, epochingId); bindMlEpochingSource (builderGraph_, splitId, epochingId); }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    repairEegnetDlMlLinks (builderGraph_);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, conformerId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+    updateStatus ("BUILDER - EEG-Conformer workflow placed. CNN+Transformer hybrid. Run after EEG + Epoching."
+                  + BuilderWorkflowWiring::formatWiringErrors (wiringErrors));
+
+    if (epochingId >= 0)
+    { const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId); if (recIdx >= 0) { const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx); if (BuilderRejectRunner::hasEpochsBundle (workDir)) BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir); } }
+}
+
+void MainComponent::processBuilderTSCeptionCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphTSCeption::isTSCeptionToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                n->mlLastSampleCount = -2;
+            logBuilderCardResult ("TSCeption", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0, nTimes = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const juce::File manFile (n.mlArtifactPath);
+            const auto man = juce::JSON::parse (manFile);
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 0);
+                nTimes = (int) man.getProperty ("n_times", 0);
+                if (nCh > 0 && nTimes > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderTSCeptionExporter::Params params;
+        params.nTemporalFilters = BuilderGraphTSCeption::temporalFilters (node);
+        params.asymKernels = BuilderGraphTSCeption::asymKernels (node);
+        params.globalKernels = BuilderGraphTSCeption::globalKernels (node);
+        params.dropout = BuilderGraphTSCeption::dropout (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nTimes = nTimes > 0 ? nTimes : 256;
+        params.nClasses = 2;
+
+        const auto spec = BuilderTSCeptionExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String logOutput;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("tsception_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                logOutput = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("TSCeption", node, spec.ok, spec.ok ? spec.summary : spec.error, logOutput);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                if (spec.modelSpecPath.existsAsFile())
+                    n->tscModelSpecJsonPath = spec.modelSpecPath.getFullPathName();
+                if (spec.manifestPath.existsAsFile())
+                    n->mlArtifactPath = spec.manifestPath.getFullPathName();
+                n->tscModelTrained = false;
+                n->mlLastSampleCount = 1;
+            }
+            else
+                n->mlLastSampleCount = -2;
+        }
+    }
+    if (! ranAny)
+        appendBuilderConsole ("(no TSCeption Architecture card on canvas)\n");
+}
+
+void MainComponent::placeBuilderTSCeptionWorkflowFromLibrary()
+{
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    static const MlToolFileSpec kDlTools[] = {
+        { "epochs-tensorizer.sbuilder", "EPOCHS TENSORIZER", "DlEpochsTensorizer", "Epochs Tensorizer" },
+        { "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor" },
+        { "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split" },
+        { "tsception-architecture.sbuilder", "TSCEPTION", "DlTSCeptionArchitecture", "TSCeption (Architecture)" },
+        { "neural-net-fit.sbuilder", "NEURAL NET FIT", "DlNeuralNetFit", "Neural Net Fit" },
+        { "neural-net-predict.sbuilder", "NEURAL NET PREDICT", "DlNeuralNetPredict", "Neural Net Predict" },
+        { "training-history.sbuilder", "TRAINING HISTORY", "MlTrainingHistoryMonitor", "Training History" },
+        { "evaluation-monitor.sbuilder", "EVALUATION MONITOR", "MlEvaluationMonitor", "Evaluation Monitor" },
+        { "model-inspector.sbuilder", "UNIVERSAL MODEL INSPECTOR", "MlModelInspector", "Universal Model Inspector" },
+    };
+
+    constexpr int kColGap = 120;
+    constexpr int kRowGap = 40;
+
+    const int eegNodeId = resolveEegNodeIdForMlWorkflow (builderGraph_);
+    const int priorEpochingId = findCoherentEpochingOnPlan (builderGraph_, eegNodeId);
+    const int epochingId = resolveEpochingForSvmWorkflow (builderGraph_, lib, eegNodeId);
+    juce::ignoreUnused (priorEpochingId);
+
+    int ax = 0, ay = 0;
+    if (const auto* epoching = builderGraph_.findNode (epochingId))
+    { ax = epoching->position.x + BuilderGraph::cardWidth + kColGap; ay = epoching->position.y; }
+    else if (const auto* eeg = builderGraph_.findNode (eegNodeId))
+    { ax = eeg->position.x + BuilderGraph::cardWidth + kColGap; ay = eeg->position.y; }
+    else
+    { const auto visible = builderCanvas.visibleContentBounds(); ax = (int) visible.getCentreX() - BuilderGraph::cardWidth - kColGap / 2; ay = (int) visible.getCentreY() - 280; }
+
+    const Recording* primaryRec = nullptr;
+    const int primaryIdx = builderGraph_.getPrimaryRecordingIndex();
+    if (primaryIdx >= 0 && primaryIdx < (int) recordings.size())
+        primaryRec = recordings[(size_t) primaryIdx].get();
+
+    auto cardHForId = [&] (const int nodeId, const int paramRowsFallback) -> int
+    { if (const auto* n = builderGraph_.findNode (nodeId)) return BuilderGraph::cardHeightForNode (*n, primaryRec); return BuilderGraph::cardHeightForParamCount (paramRowsFallback, false); };
+
+    const int colLeft = ax;
+    const int colRight = ax + BuilderGraph::cardWidth + kColGap;
+    int leftY = ay, rightY = ay;
+
+    pushBuilderCanvasStateForUndo();
+
+    auto placeOne = [&] (const MlToolFileSpec& spec, juce::Point<int> pos) -> int
+    {
+        juce::File file; juce::String title; Recording::ToolInstance defaults;
+        loadMlToolFromLibrary (lib, spec, file, title, defaults);
+        const int id = builderGraph_.addToolNode (pos, title, spec.builtinId, file.getFullPathName(), defaults, -2);
+        if (auto* n = builderGraph_.findNode (id))
+        {
+            if (BuilderGraphMl::isMlPipelineNode (*n)) BuilderGraphMl::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlPipelineNode (*n)) BuilderGraphDl::syncNodeState (*n);
+            else if (BuilderGraphTSCeption::isTSCeptionToolNode (*n)) BuilderGraphTSCeption::syncNodeState (*n);
+            else if (BuilderGraphDl::isDlHistoryMonitorToolNode (*n)) BuilderGraphDl::syncDlHistoryMonitorNodeState (*n);
+            else if (BuilderGraphDl::isDlEvalMonitorToolNode (*n)) BuilderGraphDl::syncDlEvalMonitorNodeState (*n);
+            else if (BuilderGraphViewerInspect::isDualPortInspectMonitor (*n)) BuilderGraphViewerInspectMonitor::syncInspectMonitorNodeState (*n);
+        }
+        return id;
+    };
+
+    int tensorizerId = -1;
+    for (const auto& n : builderGraph_.getNodes())
+    { if (BuilderGraphDl::cardKind (n) == BuilderGraphDl::CardKind::epochsTensorizer && mlNodeCoherentWithEpoching (builderGraph_, n, epochingId)) { tensorizerId = n.id; break; } }
+    if (tensorizerId < 0) tensorizerId = placeOne (kDlTools[0], { colLeft, leftY });
+    leftY += cardHForId (tensorizerId, 1) + kRowGap;
+
+    int labelId = findCoherentMlCard (builderGraph_, BuilderGraphMl::CardKind::labelExtractor, epochingId);
+    if (labelId < 0) labelId = placeOne (kDlTools[1], { colRight, rightY });
+    if (auto* labelNode = builderGraph_.findNode (labelId)) { BuilderGraphMl::syncNodeState (*labelNode); }
+    rightY += cardHForId (labelId, 4) + kRowGap;
+
+    const auto splitPos = juce::Point<int> { colLeft, leftY };
+    int splitId = findCoherentSplit (builderGraph_, epochingId, tensorizerId, labelId);
+    if (splitId < 0) splitId = placeOne (kDlTools[2], splitPos);
+    if (auto* splitNode = builderGraph_.findNode (splitId)) { splitNode->mlTestSize = 0.2f; splitNode->mlShuffle = true; BuilderGraphMl::syncNodeState (*splitNode); }
+    leftY = juce::jmax (leftY, splitPos.y + cardHForId (splitId, 2) + kRowGap);
+
+    const int tscId = placeOne (kDlTools[3], juce::Point<int> (colRight, splitPos.y));
+    rightY = juce::jmax (rightY, splitPos.y + cardHForId (tscId, 4) + kRowGap);
+
+    const int fitId = placeOne (kDlTools[4], { colLeft, leftY });
+    leftY += cardHForId (fitId, 3) + kRowGap;
+    const int predictId = placeOne (kDlTools[5], { colLeft, leftY });
+    leftY += cardHForId (predictId, 2) + kRowGap;
+
+    const auto* predictNode = builderGraph_.findNode (predictId);
+    const int evalColX = predictNode != nullptr ? predictNode->position.x + BuilderGraph::cardWidth + kColGap : colRight;
+    const int monitorRowY = predictNode != nullptr ? predictNode->position.y : ay;
+    constexpr int kMonitorHBoxGap = 28;
+    int monitorX = evalColX;
+    const int lossMonId = placeOne (kDlTools[6], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int evalMonId = placeOne (kDlTools[7], { monitorX, monitorRowY });
+    monitorX += BuilderGraph::cardWidth + kMonitorHBoxGap;
+    const int inspectorMonId = placeOne (kDlTools[8], { monitorX, monitorRowY });
+
+    builderGraph_.clearInput (splitId);
+    if (epochingId >= 0)
+    { bindMlEpochingSource (builderGraph_, tensorizerId, epochingId); bindMlEpochingSource (builderGraph_, labelId, epochingId); bindMlEpochingSource (builderGraph_, splitId, epochingId); }
+
+    builderGraph_.setNodeMlDataInput (splitId, tensorizerId, 0);
+    builderGraph_.setNodeMlTargetInput (splitId, labelId, 0);
+    repairEegnetDlMlLinks (builderGraph_);
+    juce::StringArray wiringErrors;
+    BuilderWorkflowWiring::wireSupervisedSplitPredictChain (
+        builderGraph_, fitId, tscId, splitId, predictId, &wiringErrors);
+    builderGraph_.setNodeMlHistoryInput (lossMonId, fitId, 0);
+    builderGraph_.setNodeMlPredInput (evalMonId, predictId, 0);
+    builderGraph_.setNodeMlTargetInput (evalMonId, splitId, 1);
+    builderGraph_.setNodeModelInput (inspectorMonId, fitId, 0);
+
+    builderCanvas.repaint();
+    refreshBuilderMonitorPlots();
+    updateStatus ("BUILDER - TSCeption workflow placed. Multi-scale temporal + asymmetric spatial. Run after EEG + Epoching."
+                  + BuilderWorkflowWiring::formatWiringErrors (wiringErrors));
+
+    if (epochingId >= 0)
+    { const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (epochingId); if (recIdx >= 0) { const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx); if (BuilderRejectRunner::hasEpochsBundle (workDir)) BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir); } }
+}
+
+void MainComponent::processBuilderGnnCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphGnn::isGnnArchitectureToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphDl::setRunError (*n, "No EEG recording — place an EEG card and Epoching.");
+            logBuilderCardResult ("GNN", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 32;
+        int nFeat = 1;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const auto man = juce::JSON::parse (juce::File (n.mlArtifactPath));
+            if (man.isObject())
+            {
+                nCh = (int) man.getProperty ("n_channels", 32);
+                nFeat = (int) man.getProperty ("n_times", 1);
+                if (nCh > 0)
+                    break;
+            }
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderGnnExporter::Params params;
+        params.layerType = node.gnnLayerType;
+        params.hiddenLayers = node.gnnHiddenLayers;
+        params.globalPool = node.gnnGlobalPool;
+        params.nChannels = nCh;
+        params.nFeatures = juce::jmax (1, nFeat);
+        params.nClasses = 2;
+        params.learnableAdjacency = node.gnnEdgeMethod == 2;
+
+        const auto spec = BuilderGnnExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String gnnLog;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("gnn_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                gnnLog = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("GNN", node, spec.ok, spec.ok ? spec.summary : spec.error, gnnLog);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphGnn::setGnnModelExportArtifacts (*n, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphDl::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphDl::setRunError (*n, spec.error);
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no GNN Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderEegTransformerCards()
+{
+    bool ranAny = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (! BuilderGraphEegTransformer::isEegTransformerToolNode (node) || node.bypassed)
+            continue;
+
+        ranAny = true;
+        int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+        if (recIdx < 0)
+            recIdx = resolveBuilderPipelineRecordingIndex (builderGraph_);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (node.id))
+                BuilderGraphEegTransformer::setRunError (*n, "No EEG recording — place an EEG card and Epoching.");
+            logBuilderCardResult ("EEG-Transformer", node, false, "No EEG recording.", {});
+            continue;
+        }
+
+        int nCh = 0;
+        int nPatches = 0;
+        int patchLen = 0;
+        for (const auto& n : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::cardKind (n) != BuilderGraphDl::CardKind::epochsTensorizer)
+                continue;
+            if (n.mlArtifactPath.isEmpty())
+                continue;
+            const auto man = juce::JSON::parse (juce::File (n.mlArtifactPath));
+            if (! man.isObject())
+                continue;
+            nCh = (int) man.getProperty ("n_channels", 0);
+            if (juce::String (man.getProperty ("tensor_kind", "")).equalsIgnoreCase ("tensor4d"))
+            {
+                nPatches = (int) man.getProperty ("n_patches", 0);
+                patchLen = (int) man.getProperty ("patch_len", 0);
+            }
+            else
+            {
+                const int nTimes = (int) man.getProperty ("n_times", 0);
+                patchLen = 32;
+                nPatches = nTimes > 0 ? juce::jmax (1, nTimes / patchLen) : 8;
+            }
+            if (nCh > 0 && nPatches > 0 && patchLen > 0)
+                break;
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        BuilderEegTransformerExporter::Params params;
+        params.nHeads = BuilderGraphEegTransformer::numHeads (node);
+        params.nLayers = BuilderGraphEegTransformer::numLayers (node);
+        params.embedDim = BuilderGraphEegTransformer::embedDim (node);
+        params.dropout = BuilderGraphEegTransformer::dropout (node);
+        params.mlpExpansion = BuilderGraphEegTransformer::mlpExpansion (node);
+        params.nChannels = nCh > 0 ? nCh : 32;
+        params.nPatches = nPatches > 0 ? nPatches : 8;
+        params.patchLen = patchLen > 0 ? patchLen : 32;
+        params.nClasses = 2;
+
+        const auto spec = BuilderEegTransformerExporter::exportUntrainedSpec (params, workDir, node.id);
+        juce::String logText;
+        if (! spec.ok)
+        {
+            const auto specDir = workDir.getChildFile ("eeg_transformer_spec_" + juce::String (node.id));
+            const auto outFile = specDir.getChildFile ("process_output.txt");
+            if (outFile.existsAsFile())
+                logText = outFile.loadFileAsString();
+        }
+        logBuilderCardResult ("EEG-Transformer", node, spec.ok, spec.ok ? spec.summary : spec.error, logText);
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (spec.ok)
+            {
+                BuilderGraphEegTransformer::setModelExportArtifacts (*n, spec.modelSpecPath, spec.manifestPath);
+                BuilderGraphEegTransformer::setRunStatus (*n, spec.summary);
+            }
+            else
+                BuilderGraphEegTransformer::setRunError (*n, spec.error);
+        }
+    }
+
+    if (! ranAny)
+        appendBuilderConsole ("(no EEG-Transformer Architecture card on canvas)\n");
+}
+
+void MainComponent::processBuilderRiemannManifoldMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphRiemannManifold::isRiemannManifoldMonitorToolNode (node))
+            continue;
+        if (node.mlDataInputFromNodeId < 0)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphRiemannManifold::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+                appendBuilderConsole ("  " + node.title + ": manifold plot OK\n");
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderXdawnErpViewerMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed || ! BuilderGraphXdawnErpViewer::isXdawnErpViewerToolNode (node))
+            continue;
+        if (node.modelInputFromNodeId < 0 || node.mlDataInputFromNodeId < 0)
+            continue;
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphXdawnErpViewer::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+                appendBuilderConsole ("  " + node.title + ": ERP plot OK\n");
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderFbcspSelectionMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphFbcspSelectionViewer::isFbcspSelectionViewerToolNode (node))
+            continue;
+        if (node.modelInputFromNodeId < 0)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphFbcspSelectionViewer::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+                appendBuilderConsole ("  " + node.title + ": FBCSP selection plot OK\n");
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderReconMonitorMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphReconMonitor::isSignalReconstructionMonitorToolNode (node))
+            continue;
+        if (node.mlPredInputFromNodeId < 0 || node.mlTargetInputFromNodeId < 0)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphReconMonitor::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+            {
+                n->viewerInspectLastError.clear();
+                appendBuilderConsole ("  " + node.title + ": reconstruction plot OK\n");
+            }
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderLatentExplorerMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphLatentExplorer::isLatentSpaceExplorerToolNode (node))
+            continue;
+        if (node.modelInputFromNodeId < 0)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphLatentExplorer::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+            {
+                n->viewerInspectLastError.clear();
+                appendBuilderConsole ("  " + node.title + ": latent space OK\n");
+            }
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderGraphStructureViewerMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphGraphStructureViewer::isGraphStructureViewerToolNode (node))
+            continue;
+        if (node.mlGraphInputFromNodeId < 0)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphGraphStructureViewer::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+            {
+                n->viewerInspectLastError.clear();
+                appendBuilderConsole ("  " + node.title + ": graph structure OK\n");
+            }
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderMlModelInspectorMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphMlModelInspector::isMlModelInspectorToolNode (node))
+            continue;
+        if (node.modelInputFromNodeId < 0)
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphMlModelInspector::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+            {
+                n->viewerInspectLastError.clear();
+                builderMonitorPlotByNodeId_.erase (node.id);
+                appendBuilderConsole ("  " + node.title + ": model inspector OK\n");
+            }
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::processBuilderFcInspectMonitors()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    if (recIdx < 0)
+        return;
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (! BuilderGraphFcInspect::isDualPortFcMatrixMonitor (node))
+            continue;
+        if (BuilderGraphFcInspect::activeInputMode (node).isEmpty())
+            continue;
+
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            juce::String err;
+            const bool ok = BuilderGraphFcInspect::ensurePlotArtifacts (builderGraph_, *n, recIdx, err);
+            if (! ok && err.isNotEmpty())
+            {
+                n->viewerInspectLastError = err;
+                appendBuilderConsole ("  " + node.title + ": " + err + "\n");
+            }
+            else if (ok)
+                appendBuilderConsole ("  " + node.title + ": connectivity plot OK\n");
+        }
+    }
+}
+
+void MainComponent::processBuilderDlTensorizerCards()
+{
+    const auto ordered = BuilderDlRunner::orderedDlNodeIds (builderGraph_);
+    if (ordered.empty())
+        return;
+
+    juce::String prepErr;
+    const auto recordingAt = [this] (const int recIdx) -> const Recording*
+    {
+        if (recIdx < 0 || recIdx >= (int) recordings.size())
+            return nullptr;
+        return recordings[(size_t) recIdx].get();
+    };
+
+    if (! BuilderDlRunner::ensureEpochsBundlesForDlGraph (builderGraph_, recordingAt, prepErr))
+    {
+        appendBuilderConsole ("ERROR (epochs prep): " + prepErr + "\n\n");
+        return;
+    }
+
+    std::set<int> syncedRec;
+    for (const int nodeId : ordered)
+    {
+        const auto* node = builderGraph_.findNode (nodeId);
+        if (node == nullptr || node->bypassed)
+            continue;
+        if (BuilderGraphDl::cardKind (*node) != BuilderGraphDl::CardKind::epochsTensorizer)
+            continue;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (nodeId);
+        if (recIdx >= 0 && syncedRec.count (recIdx) == 0)
+        {
+            syncedRec.insert (recIdx);
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        if (const auto* lab = BuilderGraphMl::findLinkedLabelExtractorForFeatureNode (builderGraph_, nodeId))
+        {
+            if (! BuilderGraphMl::ensureResolvableLabelClassesBeforeRun (builderGraph_, lab->id, workDir))
+            {
+                if (auto* n = builderGraph_.findNode (nodeId))
+                    BuilderGraphDl::setRunError (*n,
+                        "Could not resolve two classes in epochs — import events on Read, then Run.");
+                continue;
+            }
+        }
+
+        const auto result = BuilderDlRunner::runDlNode (builderGraph_, builderGraph_, *node, workDir, nullptr, nullptr);
+        logBuilderCardResult ("DL",
+                              *node,
+                              result.ok,
+                              result.ok ? result.summary : result.error,
+                              result.processLog,
+                              result.warning);
+        if (auto* n = builderGraph_.findNode (nodeId))
+        {
+            if (result.ok)
+            {
+                BuilderGraphDl::setArtifactPath (*n, result.manifestPath);
+                BuilderGraphMl::BinaryClassRunOutcome outcome;
+                outcome.summary = result.summary;
+                outcome.warning = result.warning;
+                outcome.resolvedClass0 = result.resolvedClass0;
+                outcome.resolvedClass1 = result.resolvedClass1;
+                outcome.nSamples = result.nSamples;
+                outcome.nFeatures = result.nFeatures;
+                BuilderGraphMl::applyBinaryClassRunOutcome (builderGraph_, *n, outcome);
+            }
+            else
+                BuilderGraphDl::setRunError (*n, result.error);
+        }
+    }
+}
+
+void MainComponent::processBuilderDlCards()
+{
+    for (const auto& n : builderGraph_.getNodes())
+        if (auto* live = builderGraph_.findNode (n.id))
+            live->dlTrainingStopRequested = false;
+
+    const auto ordered = BuilderDlRunner::orderedDlNodeIds (builderGraph_);
+    if (ordered.empty())
+        return;
+
+    juce::String prepErr;
+    const auto recordingAt = [this] (const int recIdx) -> const Recording*
+    {
+        if (recIdx < 0 || recIdx >= (int) recordings.size())
+            return nullptr;
+        return recordings[(size_t) recIdx].get();
+    };
+
+    if (! BuilderDlRunner::ensureEpochsBundlesForDlGraph (builderGraph_, recordingAt, prepErr))
+    {
+        appendBuilderConsole ("ERROR (epochs prep): " + prepErr + "\n\n");
+        for (const auto& node : builderGraph_.getNodes())
+        {
+            if (BuilderGraphDl::isDlPipelineNode (node) && BuilderGraphDl::acceptsEpochsInput (node))
+                if (auto* n = builderGraph_.findNode (node.id))
+                    BuilderGraphDl::setRunError (*n, prepErr);
+        }
+        updateStatus ("BUILDER - " + prepErr);
+        builderCanvas.repaint();
+        return;
+    }
+
+    std::set<int> syncedRec;
+    for (const int nodeId : ordered)
+    {
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (nodeId);
+        if (recIdx >= 0 && syncedRec.count (recIdx) == 0)
+        {
+            syncedRec.insert (recIdx);
+            const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+            BuilderGraphMl::syncMlNodesFromEpochsBundle (builderGraph_, recIdx, workDir);
+        }
+    }
+
+    for (const int nodeId : ordered)
+    {
+        const auto* node = builderGraph_.findNode (nodeId);
+        if (node == nullptr || node->bypassed)
+            continue;
+        if (! BuilderGraphDl::isDlRunnableStepNode (*node))
+            continue;
+        if (BuilderGraphDl::cardKind (*node) == BuilderGraphDl::CardKind::epochsTensorizer)
+            continue;
+
+        const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (nodeId);
+        if (recIdx < 0)
+        {
+            if (auto* n = builderGraph_.findNode (nodeId))
+                BuilderGraphDl::setRunError (*n, "No EEG recording upstream.");
+            continue;
+        }
+
+        const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+        const auto onHistory = [this]()
+        {
+            juce::MessageManager::callAsync ([this]()
+            {
+                builderCanvas.repaint();
+            });
+        };
+        const auto shouldStop = [this]() -> bool
+        {
+            for (const auto& n : builderGraph_.getNodes())
+                if (n.dlTrainingStopRequested)
+                    return true;
+            return false;
+        };
+
+        const auto result = BuilderDlRunner::runDlNode (
+            builderGraph_, builderGraph_, *node, workDir, onHistory, shouldStop);
+        logBuilderCardResult ("DL",
+                              *node,
+                              result.ok,
+                              result.ok ? result.summary : result.error,
+                              result.processLog);
+
+        if (auto* n = builderGraph_.findNode (nodeId))
+        {
+            if (result.ok)
+            {
+                BuilderGraphDl::setArtifactPath (*n, result.manifestPath);
+                BuilderGraphDl::setRunStatus (*n, result.summary, result.nSamples, result.nFeatures);
+                if (result.historyPath.existsAsFile())
+                    BuilderGraphDl::setHistoryJsonPath (*n, result.historyPath);
+            }
+            else
+                BuilderGraphDl::setRunError (*n, result.error);
+        }
+    }
+}
+
+void MainComponent::processBuilderDlMonitorCards()
+{
+    const int recIdx = juce::jmax (0, builderGraph_.getPrimaryRecordingIndex());
+    const auto workDir = BuilderRejectRunner::createPipelineWorkDir (recIdx);
+    if (! workDir.isDirectory())
+        return;
+
+    const auto python = SignalStudioPython::resolveInterpreter();
+    const auto gnnBrainScript = [&]() -> juce::File
+    {
+        const juce::File fromProject = juce::File::getCurrentWorkingDirectory()
+                                           .getChildFile ("scripts/gnn_brain_monitor_run.py");
+        if (fromProject.existsAsFile())
+            return fromProject;
+        auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+#if JUCE_MAC || JUCE_IOS
+        const juce::File bundled = exe.getParentDirectory().getParentDirectory()
+                                   .getChildFile ("Resources/scripts/gnn_brain_monitor_run.py");
+        if (bundled.existsAsFile())
+            return bundled;
+#endif
+        return {};
+    }();
+
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (node.bypassed)
+            continue;
+        if (auto* n = builderGraph_.findNode (node.id))
+        {
+            if (BuilderGraphDl::isDlEvalMonitorToolNode (*n))
+                BuilderMlEvaluationRunner::ensureEvaluationJson (builderGraph_, *n, workDir);
+
+            if (BuilderGraphGnn::isGnnBrainMonitorToolNode (*n)
+                && n->modelInputFromNodeId >= 0 && n->mlGraphInputFromNodeId >= 0
+                && python.existsAsFile() && gnnBrainScript.existsAsFile())
+            {
+                const auto graphMan = BuilderMlRunner::manifestForNode (builderGraph_, n->mlGraphInputFromNodeId);
+                const auto modelMan = BuilderDlRunner::manifestForNode (builderGraph_, n->modelInputFromNodeId);
+                if (! graphMan.existsAsFile() || ! modelMan.existsAsFile())
+                    continue;
+
+                const auto nodeWork = workDir.getChildFile ("gnn_brain_" + juce::String (n->id));
+                nodeWork.deleteRecursively();
+                nodeWork.createDirectory();
+
+                static const char* kPhases[] = { "Layer 1", "Layer 2", "Pooling" };
+                juce::DynamicObject::Ptr meta (new juce::DynamicObject());
+                juce::DynamicObject::Ptr params (new juce::DynamicObject());
+                params->setProperty ("phase", kPhases[juce::jlimit (0, 2, n->gnnVisualizePhase)]);
+                params->setProperty ("pulse", n->gnnPulseAnimation);
+                meta->setProperty ("params", juce::var (params.get()));
+                meta->setProperty ("upstream_graph_manifest", graphMan.getFullPathName());
+                meta->setProperty ("upstream_model_manifest", modelMan.getFullPathName());
+                nodeWork.getChildFile ("meta.json").replaceWithText (juce::JSON::toString (juce::var (meta.get()), true));
+
+                juce::StringArray args;
+                args.add (python.getFullPathName());
+                args.add (gnnBrainScript.getFullPathName());
+                args.add (nodeWork.getFullPathName());
+                juce::ChildProcess proc;
+                if (proc.start (args) && proc.waitForProcessToFinish (120000) && proc.getExitCode() == 0)
+                {
+                    const auto parsed = juce::JSON::parse (nodeWork.getChildFile ("result.json"));
+                    if (parsed.isObject() && (bool) parsed.getProperty ("ok", false))
+                    {
+                        BuilderGraphGnn::setGnnBrainMonitorArtifacts (
+                            *n,
+                            juce::File (parsed.getProperty ("json_path", "").toString()),
+                            juce::File (parsed.getProperty ("png_path", "").toString()));
+                    }
+                }
+            }
+        }
+    }
+    refreshBuilderMonitorPlots();
+}
+
+void MainComponent::placeBuilderModelFromLibrary (const juce::String& modelId)
+{
+    if (modelId == "svm")
+    {
+        placeBuilderSvmMlWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "riemann")
+    {
+        placeBuilderRiemannMlWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "fbcsp")
+    {
+        placeBuilderFbcspWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "xdawn")
+    {
+        placeBuilderXdawnWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "riemann_ae")
+    {
+        placeBuilderRiemannAutoencoderWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "snn" || modelId == "riemann_snn")
+    {
+        placeBuilderSnnWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "domain_adapt" || modelId == "riemann_da")
+    {
+        placeBuilderDomainAdaptationWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "generative" || modelId == "riemann_gan")
+    {
+        placeBuilderGenerativeWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "eegnet")
+    {
+        placeBuilderEegnetDlWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "deepconvnet")
+    {
+        placeBuilderDeepConvNetWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "shallowconvnet")
+    {
+        placeBuilderShallowConvNetWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "eeg_tcnet")
+    {
+        placeBuilderEegTcNetWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "eeg_conformer")
+    {
+        placeBuilderEegConformerWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "tsception")
+    {
+        placeBuilderTSCeptionWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "eeg_transformer")
+    {
+        placeBuilderEegTransformerDlWorkflowFromLibrary();
+        return;
+    }
+    if (modelId == "gnn")
+    {
+        placeBuilderGnnWorkflowFromLibrary();
+        return;
+    }
+
+    struct ModelPlaceSpec
+    {
+        const char* id;
+        const char* sbuilderFile;
+        const char* builtinId;
+        const char* filterType;
+        const char* defaultTitle;
+        int paramRows;
+    };
+
+    static const ModelPlaceSpec kSpecs[] = {
+        { "svm", "svm.sbuilder", "SVM", "SvmClassifier", "SVM (Support Vector Machine)", 2 },
+        { "epochs_vectorizer", "epochs-vectorizer.sbuilder", "EPOCHS VECTORIZER", "MlEpochsVectorizer", "Epochs Vectorizer", 1 },
+        { "label_extractor", "label-extractor.sbuilder", "LABEL EXTRACTOR", "MlLabelExtractor", "Label Extractor", 4 },
+        { "standard_scaler", "standard-scaler.sbuilder", "STANDARD SCALER", "MlStandardScaler", "Standard Scaler", 1 },
+        { "bandpower_extractor", "bandpower-extractor.sbuilder", "BANDPOWER EXTRACTOR", "MlBandpowerExtractor", "Bandpower Extractor", 1 },
+        { "train_test_split", "train-test-split.sbuilder", "TRAIN TEST SPLIT", "MlTrainTestSplit", "Train / Test Split", 2 },
+        { "leakage_auditor", "leakage-auditor.sbuilder", "LEAKAGE AUDITOR", "MlLeakageAuditor", "Leakage & Integrity Auditor", 12 },
+        { "model_fit", "model-fit.sbuilder", "MODEL FIT", "MlModelFit", "Model Fit", 3 },
+        { "model_predict", "model-predict.sbuilder", "MODEL PREDICT", "MlModelPredict", "Model Predict", 2 },
+    };
+
+    const ModelPlaceSpec* spec = nullptr;
+    for (const auto& s : kSpecs)
+        if (modelId == s.id)
+        {
+            spec = &s;
+            break;
+        }
+    if (spec == nullptr)
+    {
+        updateStatus ("BUILDER - unknown model: " + modelId);
+        return;
+    }
+
+    BuilderToolLibrary lib;
+    lib.setRootDirectory (BuilderToolLibrary::getDefaultRootDirectory());
+    lib.refresh();
+
+    juce::File toolFile;
+    juce::String displayName = spec->defaultTitle;
+    for (const auto& tool : lib.getAllTools())
+    {
+        if (tool.file.getFileName().equalsIgnoreCase (spec->sbuilderFile))
+        {
+            toolFile = tool.file;
+            if (tool.displayName.isNotEmpty())
+                displayName = tool.displayName;
+            break;
+        }
+    }
+
+    Recording::ToolInstance defaults;
+    defaults.name = spec->builtinId;
+    juce::String builtinId = spec->builtinId;
+    if (toolFile.existsAsFile())
+        BuilderDrag::loadToolDefaultsFromSbuilder (toolFile, builtinId, displayName, defaults);
+    defaults.filterType = spec->filterType;
+    if (juce::String (spec->filterType).equalsIgnoreCase ("MlLabelExtractor"))
+        defaults.orderLow = 0;
+    if (modelId == "svm")
+    {
+        defaults.orderLow = 0;
+        defaults.gain = 1.0f;
+    }
+
+    const auto visible = builderCanvas.visibleContentBounds();
+    auto dropPos = juce::Point<int> ((int) visible.getCentreX(), (int) visible.getCentreY());
+    const int dropH = BuilderGraph::cardHeightForParamCount (spec->paramRows, false);
+    dropPos.x -= BuilderGraph::cardWidth / 2;
+    dropPos.y -= dropH / 2;
+
+    pushBuilderCanvasStateForUndo();
+    builderGraph_.addToolNode (dropPos,
+                              displayName,
+                              builtinId,
+                              toolFile.getFullPathName(),
+                              defaults,
+                              -2);
+    builderCanvas.repaint();
+    updateStatus ("BUILDER - placed from Model Library: " + displayName);
+}
+
+void MainComponent::runBuilderPipeline()
+{
+    runBuilderGraphProcessing();
+}
+
+void MainComponent::cancelBuilderPipelineRun()
+{
+    if (! builderProcessingInProgress)
+        return;
+
+    ++builderProcessingGeneration_;
+    threadPool.removeAllJobs (false, 0);
+    builderProcessingInProgress = false;
+    builderUpdatePending = false;
+    backgroundProcessingDeferred_ = false;
+    builderPipelineStartMs_ = 0;
+    builderPipelineIterations_.store (0);
+    builderCanvas.stopTimer();
+    builderCanvas.syncRunButtonFromPipeline();
+    builderCanvas.repaint();
+    statusBar.setText ("BUILDER Run - stopped", juce::dontSendNotification);
+}
+
+void MainComponent::importEventsIntoRecording (Recording& rec, bool replaceAlways)
+{
+    if (rec.sourceFilePath.isEmpty())
+        return;
+
+    const juce::File src (rec.sourceFilePath);
+    if (! src.existsAsFile())
+        return;
+
+    // Markers already loaded by the import bridge (MNE → HDF5). Do not re-read .vmrk / sidecars
+    // unless an explicit replace is requested (e.g. Builder READ EVENTS with replaceAlways).
+    if (! rec.markers.empty() && ! replaceAlways)
+    {
+        if (src.getFileExtension().equalsIgnoreCase (".edf"))
+        {
+            const juce::File sidecar = EventsImporter::physioNetEdfEventSidecarForEdf (src);
+            if (sidecar.existsAsFile())
+            {
+                auto sidecarResult = EventsImporter::importPhysioNetEdfEventMarkers (sidecar);
+                const size_t nRec = rec.markers.size();
+                const size_t nSidecar = sidecarResult.markers.size();
+                if (sidecarResult.ok() && (nSidecar > nRec || (nRec <= 1 && nSidecar > 0)))
+                {
+                    rec.markers = std::move (sidecarResult.markers);
+                    for (int i = 0; i < (int) recordings.size(); ++i)
+                    {
+                        if (recordings[(size_t) i].get() == &rec)
+                        {
+                            onRecordingMarkersSourceChanged (i);
+                            break;
+                        }
+                    }
+                    DBG_TO_FILE ("[EventsImport] upgraded markers from PhysioNet .edf.event ("
+                                 << (int) rec.markers.size() << ") path=\"" << sidecar.getFullPathName() << "\"");
+                    return;
+                }
+            }
+        }
+
+        DBG_TO_FILE ("[EventsImport] skip companion file: recording already has "
+                     << (int) rec.markers.size() << " marker(s) from import bridge; path=\""
+                     << rec.sourceFilePath << "\"");
+        return;
+    }
+
+    const double dur = rec.totalDuration > 0.0 ? rec.totalDuration
+                       : (rec.sampleRate > 0.0 && rec.totalSamples > 0
+                              ? (double) rec.totalSamples / rec.sampleRate
+                              : 0.0);
+
+    auto result = EventsImporter::importFromEegCompanionFile (src, rec.sampleRate, dur);
+    if (! result.ok())
+    {
+        DBG_TO_FILE ("[EventsImport] " << result.error << " path=\"" << rec.sourceFilePath << "\"");
+        return;
+    }
+
+    if (result.markers.empty())
+        return;
+
+    rec.markers = std::move (result.markers);
+
+    for (int i = 0; i < (int) recordings.size(); ++i)
+    {
+        if (recordings[(size_t) i].get() == &rec)
+        {
+            onRecordingMarkersSourceChanged (i);
+            break;
+        }
+    }
+}
+
+void MainComponent::importExternalMarkersForEventsNode (int eventsNodeId)
+{
+    auto* eventsNode = builderGraph_.findNode (eventsNodeId);
+    if (eventsNode == nullptr || ! BuilderGraph::isEventsReadToolNode (*eventsNode))
+        return;
+
+    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (eventsNodeId);
+    if (recIdx < 0 || recIdx >= (int) recordings.size())
+    {
+        updateStatus ("READ EVENTS — connect the card to an EEG file first");
+        return;
+    }
+
+    auto* rec = recordings[(size_t) recIdx].get();
+    if (rec == nullptr)
+        return;
+
+    const juce::String wildcard = EventsImporter::externalMarkerFileChooserWildcard();
+    fileChooser = std::make_unique<juce::FileChooser> (
+        "Import external marker file",
+        juce::File::getSpecialLocation (juce::File::userHomeDirectory),
+        wildcard);
+
+    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                              [this, eventsNodeId, recIdx] (const juce::FileChooser& fc)
+    {
+        const juce::File file = fc.getResult();
+        if (! file.existsAsFile())
+            return;
+
+        auto* rec = recordings[(size_t) recIdx].get();
+        if (rec == nullptr)
+            return;
+
+        const double dur = rec->totalDuration > 0.0 ? rec->totalDuration
+                           : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                  ? (double) rec->totalSamples / rec->sampleRate
+                                  : 0.0);
+
+        auto result = EventsImporter::importExternalMarkerFile (file, rec->sampleRate, dur);
+        if (auto* n = builderGraph_.findNode (eventsNodeId))
+        {
+            if (! result.ok())
+                BuilderGraphEvents::clearImportConfirmation (*n);
+        }
+        if (! result.ok())
+        {
+            juce::AlertWindow::showMessageBoxAsync (
+                juce::AlertWindow::WarningIcon,
+                "Marker import refused",
+                result.error,
+                "OK");
+            updateStatus ("READ EVENTS — import refused: " + result.error);
+            builderCanvas.repaint();
+            return;
+        }
+
+        pushBuilderCanvasStateForUndo();
+        rec->markers = std::move (result.markers);
+        if (auto* n = builderGraph_.findNode (eventsNodeId))
+        {
+            BuilderGraphEvents::externalMarkerPath (*n) = file.getFullPathName();
+            BuilderGraphEvents::setImportSuccess (*n, (int) rec->markers.size());
+        }
+
+        onRecordingMarkersSourceChanged (recIdx);
+
+        if (selectedRecordingIdx == recIdx)
+        {
+            visualizer.loadFromRecording (*rec);
+            visualizer.currentRecording = rec;
+        }
+        updateStatus ("READ EVENTS — imported "
+                      + juce::String ((int) rec->markers.size())
+                      + " marker(s) from "
+                      + file.getFileName());
+    });
+}
+
+void MainComponent::chooseExportDataOutputPath (const int exportNodeId)
+{
+    auto* exportNode = builderGraph_.findNode (exportNodeId);
+    if (exportNode == nullptr || ! BuilderGraphExportData::isExportDataToolNode (*exportNode))
+        return;
+
+    const int fmtIdx = BuilderGraphExportData::formatIndex (*exportNode);
+    const auto ext = BuilderGraphExportData::formatExtension (fmtIdx);
+    juce::String wildcard = "*";
+    if (ext == ".csv")
+        wildcard = "*.csv";
+    else if (ext == ".edf")
+        wildcard = "*.edf";
+    else if (ext == ".set")
+        wildcard = "*.set";
+    else if (ext == ".fif")
+        wildcard = "*.fif";
+
+    juce::File startDir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
+    juce::String defaultName = "export" + ext;
+    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (exportNodeId);
+    if (recIdx >= 0 && recIdx < (int) recordings.size())
+    {
+        if (auto* rec = recordings[(size_t) recIdx].get())
+        {
+            if (rec->fileName.isNotEmpty())
+                defaultName = juce::File (rec->fileName).getFileNameWithoutExtension() + ext;
+            if (rec->sourceFilePath.isNotEmpty())
+                startDir = juce::File (rec->sourceFilePath).getParentDirectory();
+        }
+    }
+
+    const auto existing = BuilderGraphExportData::outputPath (*exportNode);
+    if (existing.isNotEmpty())
+        startDir = juce::File (existing).getParentDirectory();
+
+    fileChooser = std::make_unique<juce::FileChooser> (
+        "Export processed data",
+        startDir.getChildFile (defaultName),
+        wildcard);
+
+    fileChooser->launchAsync (
+        juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles,
+        [this, exportNodeId, ext] (const juce::FileChooser& fc)
+    {
+        auto file = fc.getResult();
+        if (file == juce::File())
+            return;
+        if (file.getFileExtension().isEmpty())
+            file = file.withFileExtension (ext);
+
+        if (auto* n = builderGraph_.findNode (exportNodeId))
+        {
+            BuilderGraphExportData::setOutputPath (*n, file.getFullPathName());
+            builderCanvas.repaint();
+            if (builderNodeInspector_.getDisplayedNodeId() == exportNodeId)
+                builderNodeInspector_.showNode (exportNodeId);
+            updateStatus ("EXPORT DATA — output: " + file.getFileName());
+        }
+    });
+}
+
+void MainComponent::openEventMapperEditorForNode (const int eventMapperNodeId)
+{
+    auto* node = builderGraph_.findNode (eventMapperNodeId);
+    if (node == nullptr || ! BuilderGraph::isEventMapperToolNode (*node))
+        return;
+
+    BuilderEventMapperEditor::showDialog (*node, [this, eventMapperNodeId]
+    {
+        pushBuilderCanvasStateForUndo();
+        refreshBuilderMonitorPlots();
+        builderCanvas.repaint();
+        if (builderNodeInspector_.getDisplayedNodeId() == eventMapperNodeId)
+            builderNodeInspector_.showNode (eventMapperNodeId);
+        updateStatus ("EVENT MAPPER — mapping table updated");
+    });
+}
+
+void MainComponent::openBuilderNodeInspector (int nodeId)
+{
+    if (nodeId < 0)
+        return;
+    builderNodeInspector_.showNode (nodeId);
+    updateBuilderChromeLayout();
+    resized();
+}
+
+void MainComponent::syncBuilderSecondaryToolToSelection (int selectedNodeId)
+{
+    juce::ignoreUnused (selectedNodeId);
+    // Tool stays under user control: move tool (0) drags cards OR pans empty canvas.
+}
+
+void MainComponent::activateBuilderLinkTool()
+{
+    if (! isMainAreaShowingComponent (&builderCanvas))
+        return;
+
+    if (secondaryToolBar.selectedToolIndex == 4)
+        return;
+
+    secondaryToolBar.selectedToolIndex = 4;
+    secondaryToolBar.repaint();
+    builderCanvas.repaint();
+}
+
+void MainComponent::closeBuilderNodeInspector()
+{
+    if (! builderNodeInspector_.isInspectorOpen())
+        return;
+    builderNodeInspector_.clearNode();
+    builderNodeInspector_.setVisible (false);
+    updateBuilderChromeLayout();
+    resized();
+}
+
+void MainComponent::runBuilderGraphProcessing()
+{
+    if (builderProcessingInProgress)
+    {
+        builderUpdatePending = true;
+        return;
+    }
+
+    refreshBuilderDatasetNodes();
+    CardGraphSync::syncAllNodes (builderGraph_);
+    const auto runs = builderGraph_.getConnectedPipelineRuns();
+    if (runs.empty())
+    {
+        statusBar.setText ("BUILDER Run - place an EEG file or Dataset folder on the canvas",
+                           juce::dontSendNotification);
+        builderCanvas.syncRunButtonFromPipeline();
+        return;
+    }
+
+    struct JobRun
+    {
+        enum class ChainKind
+        {
+            readEvents,
+            eventMapper,
+            latencyShifter,
+            behavioralLinker,
+            epoching,
+            autoReject,
+            mneThreshold,
+            averaging,
+            channelMath,
+            psdWelch,
+            morletTfr,
+            resample,
+            dropChannels,
+            baselineCorrection,
+            forwardModel,
+            sourceEstimateLoreta,
+            concatenateEpochs,
+            clusterPermutation,
+            exportData,
+            manualInterpolation,
+            basicStatsTtest,
+            functionalConnectivity,
+            signalTool
+        };
+
+        struct ChainStep
+        {
+            int nodeId = -1;
+            ChainKind kind = ChainKind::signalTool;
+            juce::String externalMarkerFilePath;
+            juce::String eventMapperRulesJson;
+            bool eventMapperKeepUnmapped = true;
+            bool eventMapperBrainVisionTrim = false;
+            juce::String latencyShifterTarget;
+            float latencyShifterOffsetMs = 0.0f;
+            BehavioralLinker::RuleConfig behavioralLinkerConfig;
+            BuilderRejectRunner::ScriptKind rejectScriptKind = BuilderRejectRunner::ScriptKind::epoching;
+            juce::var rejectParamsJson;
+            Recording::ToolInstance tool;
+        };
+
+        int recordingIndex = -1;
+        int eegNodeId = -1;
+        std::vector<ChainStep> chain;
+        std::vector<Recording::ToolInstance> preRejectTools;
+        std::vector<Recording::ToolInstance> postRejectTools;
+        std::vector<Recording::Channel> originalChannels;
+        std::vector<Recording::Marker> markers;
+        double sampleRate = 250.0;
+        double totalDurationSec = 0.0;
+        int psdReferenceChannelIndex = -1;
+        juce::String sourceFilePath;
+    };
+
+    std::vector<JobRun> jobs;
+    jobs.reserve (runs.size());
+    for (const auto& run : runs)
+    {
+        if (run.recordingIndex < 0 || run.recordingIndex >= (int) recordings.size())
+            continue;
+
+        bool hasEventChainWork = false;
+        bool hasRejectChainWork = false;
+        std::vector<Recording::ToolInstance> preRejectTools;
+        std::vector<Recording::ToolInstance> postRejectTools;
+        std::vector<JobRun::ChainStep> chain;
+        int firstRejectChainIndex = -1;
+        for (int chainIdx = 0; chainIdx < (int) run.toolNodeIds.size(); ++chainIdx)
+        {
+            const int nodeId = run.toolNodeIds[(size_t) chainIdx];
+            if (auto* n = builderGraph_.findNode (nodeId))
+            {
+                if (n->bypassed)
+                    continue;
+
+                if (firstRejectChainIndex < 0
+                    && (BuilderGraphReject::isEpochingToolNode (*n)
+                        || BuilderGraphReject::isAutoRejectToolNode (*n)
+                        || BuilderGraphReject::isMneThresholdRejectToolNode (*n)))
+                    firstRejectChainIndex = chainIdx;
+
+                if (BuilderGraphReject::isEpochingToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::epoching;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::epoching;
+                    step.rejectParamsJson = BuilderGraphReject::buildParamsJson (*n);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphReject::isAutoRejectToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::autoReject;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::autoReject;
+                    step.rejectParamsJson = BuilderGraphReject::buildParamsJson (*n);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphReject::isMneThresholdRejectToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::mneThreshold;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::mneThreshold;
+                    step.rejectParamsJson = BuilderGraphReject::buildParamsJson (*n);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphAveraging::isAveragingToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::averaging;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::averaging;
+                    step.rejectParamsJson = BuilderGraphAveraging::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphChannelMath::isChannelMathToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::channelMath;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::channelMath;
+                    step.rejectParamsJson = BuilderGraphChannelMath::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphPsdWelch::isPsdWelchToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::psdWelch;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::psdWelch;
+                    step.rejectParamsJson = BuilderGraphPsdWelch::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphMorletTfr::isMorletTfrToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::morletTfr;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::morletTfr;
+                    step.rejectParamsJson = BuilderGraphMorletTfr::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphFunctionalConnectivity::isFunctionalConnectivityToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::functionalConnectivity;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::functionalConnectivity;
+                    step.rejectParamsJson = BuilderGraphFunctionalConnectivity::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphResample::isResampleToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::resample;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::resample;
+                    step.rejectParamsJson = BuilderGraphResample::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphDropChannels::isDropChannelsToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::dropChannels;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::dropChannels;
+                    step.rejectParamsJson = BuilderGraphDropChannels::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphBaseline::isBaselineCorrectionToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::baselineCorrection;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::baselineCorrection;
+                    step.rejectParamsJson = BuilderGraphBaseline::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphForwardModel::isForwardModelToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::forwardModel;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::forwardModel;
+                    step.rejectParamsJson = BuilderGraphForwardModel::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphSourceEstimate::isSourceEstimateToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::sourceEstimateLoreta;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::sourceEstimateLoreta;
+                    step.rejectParamsJson = BuilderGraphSourceEstimate::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphConcatenate::isConcatenateEpochsToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::concatenateEpochs;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::concatenateEpochs;
+                    step.rejectParamsJson = BuilderGraphConcatenate::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphClusterPermutation::isClusterPermutationToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::clusterPermutation;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::clusterPermutation;
+                    step.rejectParamsJson = BuilderGraphClusterPermutation::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphExportData::isExportDataToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::exportData;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::exportData;
+                    step.rejectParamsJson = BuilderGraphExportData::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphManualInterpolation::isManualInterpolationToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::manualInterpolation;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::manualInterpolation;
+                    step.rejectParamsJson = BuilderGraphManualInterpolation::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphBasicStats::isBasicStatsTtestToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::basicStatsTtest;
+                    step.rejectScriptKind = BuilderRejectRunner::ScriptKind::basicStatsTtest;
+                    step.rejectParamsJson = BuilderGraphBasicStats::buildParamsJson (*n, &builderGraph_);
+                    chain.push_back (step);
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraph::isEventsReadToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::readEvents;
+                    step.externalMarkerFilePath = n->externalMarkerFilePath;
+                    chain.push_back (step);
+                    hasEventChainWork = true;
+                }
+                else if (BuilderGraph::isEventMapperToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::eventMapper;
+                    step.eventMapperRulesJson = n->eventMapperRulesJson;
+                    step.eventMapperKeepUnmapped = n->eventMapperKeepUnmapped;
+                    step.eventMapperBrainVisionTrim = n->eventMapperBrainVisionTrim;
+                    chain.push_back (step);
+                    hasEventChainWork = true;
+                }
+                else if (BuilderGraph::isLatencyShifterToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::latencyShifter;
+                    step.latencyShifterTarget = BuilderGraphLatencyShifter::targetLabel (*n);
+                    step.latencyShifterOffsetMs = BuilderGraphLatencyShifter::offsetMs (*n);
+                    chain.push_back (step);
+                    hasEventChainWork = true;
+                }
+                else if (BuilderGraph::isBehavioralLinkerToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::behavioralLinker;
+                    step.behavioralLinkerConfig = BuilderGraphBehavioralLinker::ruleConfig (*n);
+                    chain.push_back (step);
+                    hasEventChainWork = true;
+                }
+                else if (BuilderGraphSvm::isSvmToolNode (*n) || BuilderGraphSvm::isSvmTrainToolNode (*n))
+                {
+                    hasRejectChainWork = true;
+                }
+                else if (BuilderGraphMl::isMlPipelineNode (*n)
+                         || BuilderGraphDl::isDlPipelineNode (*n)
+                         || BuilderGraphEegNet::isEegNetToolNode (*n)
+                         || BuilderGraphDeepConvNet::isDeepConvNetToolNode (*n)
+                         || BuilderGraphShallowConvNet::isShallowConvNetToolNode (*n)
+                         || BuilderGraphEegTcNet::isEegTcNetToolNode (*n)
+                         || BuilderGraphEegConformer::isEegConformerToolNode (*n)
+                         || BuilderGraphTSCeption::isTSCeptionToolNode (*n)
+                         || BuilderGraphEegTransformer::isEegTransformerToolNode (*n)
+                         || BuilderGraphGnn::isGnnArchitectureToolNode (*n)
+                         || BuilderGraphAutoencoder::isAutoencoderArchitectureToolNode (*n)
+                         || BuilderGraphSnn::isSnnArchitectureToolNode (*n)
+                         || BuilderGraphTransferLearning::isTransferLearningArchitectureToolNode (*n)
+                         || BuilderGraphGenerativeArchitecture::isGenerativeArchitectureToolNode (*n)
+                         || BuilderGraphAdversarialFit::isAdversarialFitToolNode (*n))
+                {
+                    hasRejectChainWork = true;
+                }
+                else if (! BuilderGraph::isViewerToolNode (*n))
+                {
+                    JobRun::ChainStep step;
+                    step.nodeId = nodeId;
+                    step.kind = JobRun::ChainKind::signalTool;
+                    step.tool = n->toolInstance;
+                    chain.push_back (step);
+                    if (firstRejectChainIndex < 0 || chainIdx < firstRejectChainIndex)
+                        preRejectTools.push_back (n->toolInstance);
+                    else
+                        postRejectTools.push_back (n->toolInstance);
+                }
+            }
+        }
+
+        if (preRejectTools.empty() && postRejectTools.empty() && ! hasEventChainWork && ! hasRejectChainWork)
+            continue;
+
+        if (builderGraph_.pipelineHasFrequencyFilterAfterReject (run.eegNodeId))
+            continue;
+
+        const auto* rec = recordings[(size_t) run.recordingIndex].get();
+        if (rec == nullptr || rec->originalChannels.empty())
+            continue;
+
+        JobRun job;
+        job.recordingIndex = run.recordingIndex;
+        job.eegNodeId = run.eegNodeId;
+        job.chain = std::move (chain);
+        job.preRejectTools = std::move (preRejectTools);
+        job.postRejectTools = std::move (postRejectTools);
+        job.originalChannels = rec->originalChannels;
+        job.sampleRate = rec->sampleRate;
+        job.psdReferenceChannelIndex = rec->psdReferenceChannelIndex;
+        job.markers = rec->markers;
+        job.totalDurationSec = rec->totalDuration > 0.0 ? rec->totalDuration
+                                                         : (rec->sampleRate > 0.0 && rec->totalSamples > 0
+                                                                ? (double) rec->totalSamples / rec->sampleRate
+                                                                : 0.0);
+        job.sourceFilePath = rec->sourceFilePath;
+        jobs.push_back (std::move (job));
+    }
+
+    bool anyRejectWorkInJobs = false;
+    for (const auto& job : jobs)
+        for (const auto& step : job.chain)
+            if (step.kind == JobRun::ChainKind::epoching
+                || step.kind == JobRun::ChainKind::autoReject
+                || step.kind == JobRun::ChainKind::mneThreshold
+                || step.kind == JobRun::ChainKind::averaging
+                || step.kind == JobRun::ChainKind::channelMath
+                || step.kind == JobRun::ChainKind::psdWelch
+                || step.kind == JobRun::ChainKind::morletTfr
+                || step.kind == JobRun::ChainKind::functionalConnectivity
+                || step.kind == JobRun::ChainKind::resample
+                || step.kind == JobRun::ChainKind::dropChannels
+                || step.kind == JobRun::ChainKind::baselineCorrection
+                || step.kind == JobRun::ChainKind::forwardModel
+                || step.kind == JobRun::ChainKind::sourceEstimateLoreta
+                || step.kind == JobRun::ChainKind::concatenateEpochs
+                || step.kind == JobRun::ChainKind::clusterPermutation
+                || step.kind == JobRun::ChainKind::basicStatsTtest
+                || step.kind == JobRun::ChainKind::functionalConnectivity)
+            {
+                anyRejectWorkInJobs = true;
+                break;
+            }
+
+    if (anyRejectWorkInJobs)
+    {
+        juce::String missingMod;
+        if (! BuilderRejectRunner::rejectPythonReady (missingMod))
+        {
+            const juce::String help = missingMod == "autoreject"
+                                          ? "BUILDER Run blocked: autoreject not installed. Run: bash scripts/install_signalstudio_python.sh then rebuild."
+                                          : "BUILDER Run blocked: Python reject deps missing (" + missingMod + "). Run: bash scripts/install_signalstudio_python.sh";
+            statusBar.setText (help, juce::dontSendNotification);
+            builderCanvas.syncRunButtonFromPipeline();
+            return;
+        }
+    }
+
+    bool anySvmCards = false;
+    bool anyMlCards = false;
+    bool anyDlCards = false;
+    for (const auto& node : builderGraph_.getNodes())
+    {
+        if (BuilderGraphSvm::isSvmToolNode (node) || BuilderGraphSvm::isSvmTrainToolNode (node))
+            anySvmCards = true;
+        if (BuilderGraphMl::isMlPipelineNode (node))
+            anyMlCards = true;
+        if (BuilderGraphDl::isDlPipelineNode (node) || BuilderGraphEegNet::isEegNetToolNode (node)
+            || BuilderGraphDeepConvNet::isDeepConvNetToolNode (node)
+            || BuilderGraphShallowConvNet::isShallowConvNetToolNode (node)
+            || BuilderGraphEegTcNet::isEegTcNetToolNode (node)
+            || BuilderGraphEegConformer::isEegConformerToolNode (node)
+            || BuilderGraphTSCeption::isTSCeptionToolNode (node)
+            || BuilderGraphEegTransformer::isEegTransformerToolNode (node)
+            || BuilderGraphGnn::isGnnArchitectureToolNode (node)
+            || BuilderGraphAutoencoder::isAutoencoderArchitectureToolNode (node)
+            || BuilderGraphSnn::isSnnArchitectureToolNode (node)
+            || BuilderGraphTransferLearning::isTransferLearningArchitectureToolNode (node)
+            || BuilderGraphGenerativeArchitecture::isGenerativeArchitectureToolNode (node)
+            || BuilderGraphAdversarialFit::isAdversarialFitToolNode (node))
+            anyDlCards = true;
+    }
+
+    if (jobs.empty())
+    {
+        if (anySvmCards || anyMlCards || anyDlCards)
+        {
+            std::set<int> mlRecIndices;
+            for (const auto& node : builderGraph_.getNodes())
+            {
+                if (! BuilderGraphMl::isMlPipelineNode (node) && ! BuilderGraphSvm::isSvmToolNode (node)
+                    && ! BuilderGraphDl::isDlPipelineNode (node) && ! BuilderGraphEegNet::isEegNetToolNode (node)
+                    && ! BuilderGraphDeepConvNet::isDeepConvNetToolNode (node)
+                    && ! BuilderGraphShallowConvNet::isShallowConvNetToolNode (node)
+                    && ! BuilderGraphEegTcNet::isEegTcNetToolNode (node)
+                    && ! BuilderGraphEegConformer::isEegConformerToolNode (node)
+                    && ! BuilderGraphTSCeption::isTSCeptionToolNode (node)
+                    && ! BuilderGraphEegTransformer::isEegTransformerToolNode (node)
+                    && ! BuilderGraphGnn::isGnnArchitectureToolNode (node)
+                    && ! BuilderGraphAutoencoder::isAutoencoderArchitectureToolNode (node)
+                    && ! BuilderGraphSnn::isSnnArchitectureToolNode (node)
+                    && ! BuilderGraphTransferLearning::isTransferLearningArchitectureToolNode (node)
+                    && ! BuilderGraphGenerativeArchitecture::isGenerativeArchitectureToolNode (node)
+                    && ! BuilderGraphAdversarialFit::isAdversarialFitToolNode (node))
+                    continue;
+                const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                if (recIdx >= 0)
+                    mlRecIndices.insert (recIdx);
+            }
+            for (const auto& node : builderGraph_.getNodes())
+            {
+                if (node.kind != BuilderGraph::NodeKind::dataset)
+                    continue;
+                for (const int recIdx : node.datasetRecordingIndices)
+                    if (recIdx >= 0)
+                        mlRecIndices.insert (recIdx);
+            }
+            for (const int recIdx : mlRecIndices)
+            {
+                if (builderGraph_.findPooledDatasetNodeIdForRecordings ({ recIdx }) < 0)
+                    BuilderRejectRunner::resetPipelineWorkDir (recIdx);
+            }
+
+            const auto mlRecList = std::vector<int> (mlRecIndices.begin(), mlRecIndices.end());
+            const auto generation = ++builderProcessingGeneration_;
+            builderProcessingInProgress = true;
+            builderPipelineStartMs_ = juce::Time::getMillisecondCounter();
+            builderPipelineIterations_.store (0);
+            resetBuilderConsoleForRun();
+            statusBar.setText ("BUILDER Run - ML pipeline...", juce::dontSendNotification);
+            builderCanvas.syncRunButtonFromPipeline();
+
+            threadPool.addJob (std::function<juce::ThreadPoolJob::JobStatus()> ([this, generation, mlRecList]()
+            {
+                if (generation != builderProcessingGeneration_)
+                    return juce::ThreadPoolJob::jobHasFinished;
+
+                runBuilderMlAfterSignalChain (mlRecList);
+
+                juce::MessageManager::callAsync ([this, generation]()
+                {
+                    finishBuilderPipelineRun (generation);
+                });
+
+                return juce::ThreadPoolJob::jobHasFinished;
+            }));
+
+            return;
+        }
+
+        bool anyRejectOrderViolation = false;
+        for (const auto& run : runs)
+            if (builderGraph_.pipelineHasFrequencyFilterAfterReject (run.eegNodeId))
+            {
+                anyRejectOrderViolation = true;
+                break;
+            }
+
+        statusBar.setText (
+            anyRejectOrderViolation
+                ? "BUILDER Run blocked: move Notch/Band Pass/High Pass before Epoching and Reject"
+                : "BUILDER Run - connect a tool or Events card to an EEG",
+            juce::dontSendNotification);
+        builderCanvas.syncRunButtonFromPipeline();
+        return;
+    }
+
+    const auto generation = ++builderProcessingGeneration_;
+    const auto bandB2Mode = bandB2ThresholdMode_;
+    builderProcessingInProgress = true;
+    builderUpdatePending = false;
+    builderPipelineStartMs_ = juce::Time::getMillisecondCounter();
+    builderPipelineIterations_.store (0);
+    resetBuilderConsoleForRun();
+    statusBar.setText ("BUILDER Run - processing pipeline...", juce::dontSendNotification);
+    builderCanvas.syncRunButtonFromPipeline();
+
+    const auto mlRecordingIndices = recordingIndicesFromPipelineRuns (runs);
+
+    threadPool.addJob (std::function<juce::ThreadPoolJob::JobStatus()> ([this, jobs, generation, bandB2Mode, mlRecordingIndices]()
+                                                                        -> juce::ThreadPoolJob::JobStatus
+    {
+        std::map<int, BuilderRecordingResult> results;
+        std::map<int, int> readEventsBannerByRec;
+        std::map<int, int> eventMapperBannerByNode;
+        std::map<int, std::vector<Recording::Marker>> eventMapperSanityBeforeByNode;
+        std::map<int, int> latencyShifterBannerByNode;
+        std::map<int, std::vector<Recording::Marker>> latencyShifterSanityBeforeByNode;
+        std::map<int, int> behavioralLinkerBannerByNode;
+        std::map<int, std::vector<Recording::Marker>> behavioralLinkerSanityBeforeByNode;
+        std::map<int, BuilderRejectRunner::RunResult> rejectResultByNode;
+        std::map<int, juce::File> rejectLogPathByNode;
+        std::map<int, juce::File> thresholdMonitorPathByNode;
+        std::map<int, juce::File> averagingMonitorPathByNode;
+        std::map<int, juce::File> channelMathMonitorPathByNode;
+        std::map<int, juce::File> psdWelchMonitorPathByNode;
+        std::map<int, juce::File> morletTfrMonitorPathByNode;
+        std::map<int, juce::File> resampleMonitorPathByNode;
+        std::map<int, juce::File> dropChannelsMonitorPathByNode;
+        std::map<int, juce::File> exportMonitorPathByNode;
+        std::map<int, juce::File> manualInterpolationMonitorPathByNode;
+        std::map<int, juce::File> basicStatsMonitorPathByNode;
+        std::map<int, juce::File> functionalConnectivityMonitorPathByNode;
+        std::map<int, juce::File> baselineCorrectionMonitorPathByNode;
+        std::map<int, juce::File> forwardModelMonitorPathByNode;
+        std::map<int, juce::File> sourceEstimateMonitorPathByNode;
+        std::map<int, juce::File> evokedSnapshotByNodeId;
+        std::map<int, juce::File> concatenateMonitorPathByNode;
+        std::map<int, juce::File> clusterPermutationMonitorPathByNode;
+        std::map<int, juce::File> epochsSnapshotByNodeId;
+
+        auto jobHasDualEpochMergeStep = [] (const JobRun& job)
+        {
+            for (const auto& s : job.chain)
+                if (s.kind == JobRun::ChainKind::concatenateEpochs
+                    || s.kind == JobRun::ChainKind::clusterPermutation
+                    || s.kind == JobRun::ChainKind::basicStatsTtest)
+                    return true;
+            return false;
+        };
+        std::vector<size_t> jobOrder (jobs.size());
+        std::iota (jobOrder.begin(), jobOrder.end(), size_t (0));
+        std::stable_sort (jobOrder.begin(), jobOrder.end(),
+                          [&] (const size_t a, const size_t b)
+                          {
+                              return jobHasDualEpochMergeStep (jobs[a]) < jobHasDualEpochMergeStep (jobs[b]);
+                          });
+
+        for (const size_t jobOrd : jobOrder)
+        {
+            const auto& job = jobs[jobOrd];
+            BuilderRejectRunner::resetPipelineWorkDir (job.recordingIndex);
+            std::vector<Recording::Marker> markersForPipeline = job.markers;
+            std::vector<Recording::Channel> pipelineChannels = job.originalChannels;
+            double pipelineSampleRate = job.sampleRate;
+            bool pipelineChannelsDirty = false;
+            juce::File rejectWorkDir;
+            bool rejectWorkDirReady = false;
+            bool priorEpochingStepInRun = false;
+            std::map<int, std::vector<Recording::Channel>> rejectSnapshots;
+
+            for (const auto& step : job.chain)
+            {
+                if (step.kind == JobRun::ChainKind::readEvents)
+                {
+                    const bool hasForcedPath = step.externalMarkerFilePath.isNotEmpty();
+                    const juce::File forcedFile (step.externalMarkerFilePath);
+                    if (hasForcedPath && forcedFile.existsAsFile())
+                    {
+                        auto ev = EventsImporter::importExternalMarkerFile (
+                            forcedFile, job.sampleRate, job.totalDurationSec);
+                        if (ev.ok() && ! ev.markers.empty())
+                        {
+                            markersForPipeline = ev.markers;
+                            readEventsBannerByRec[job.recordingIndex] = (int) markersForPipeline.size();
+                        }
+                    }
+                    else if (hasForcedPath)
+                    {
+                        if (! markersForPipeline.empty())
+                            readEventsBannerByRec[job.recordingIndex] = (int) markersForPipeline.size();
+                    }
+                    else if (job.sourceFilePath.isNotEmpty())
+                    {
+                        const juce::File src (job.sourceFilePath);
+                        auto ev = EventsImporter::importFromEegCompanionFile (
+                            src, job.sampleRate, job.totalDurationSec);
+                        if (ev.ok() && ! ev.markers.empty())
+                        {
+                            markersForPipeline = ev.markers;
+                            readEventsBannerByRec[job.recordingIndex] = (int) markersForPipeline.size();
+                        }
+                    }
+                    else if (! markersForPipeline.empty())
+                    {
+                        readEventsBannerByRec[job.recordingIndex] = (int) markersForPipeline.size();
+                    }
+                }
+                else if (step.kind == JobRun::ChainKind::eventMapper)
+                {
+                    eventMapperSanityBeforeByNode[step.nodeId] = markersForPipeline;
+                    const auto rules = EventMapper::parseRulesJson (step.eventMapperRulesJson);
+                    markersForPipeline = EventMapper::applyMapping (
+                        markersForPipeline,
+                        rules,
+                        step.eventMapperKeepUnmapped,
+                        step.eventMapperBrainVisionTrim);
+                    eventMapperBannerByNode[step.nodeId] = (int) markersForPipeline.size();
+                }
+                else if (step.kind == JobRun::ChainKind::latencyShifter)
+                {
+                    latencyShifterSanityBeforeByNode[step.nodeId] = markersForPipeline;
+                    const juce::String target = step.latencyShifterTarget.trim().isEmpty()
+                                                    ? "All"
+                                                    : step.latencyShifterTarget.trim();
+                    const int shifted = LatencyShifter::countAffected (markersForPipeline, target);
+                    markersForPipeline = LatencyShifter::applyShift (
+                        markersForPipeline,
+                        target,
+                        step.latencyShifterOffsetMs,
+                        job.sampleRate,
+                        job.totalDurationSec);
+                    latencyShifterBannerByNode[step.nodeId] = shifted;
+                }
+                else if (step.kind == JobRun::ChainKind::behavioralLinker)
+                {
+                    behavioralLinkerSanityBeforeByNode[step.nodeId] = markersForPipeline;
+                    auto linked = BehavioralLinker::applySequenceRule (
+                        markersForPipeline, step.behavioralLinkerConfig, job.totalDurationSec);
+                    if (linked.ok())
+                    {
+                        markersForPipeline = std::move (linked.markers);
+                        behavioralLinkerBannerByNode[step.nodeId] = linked.metaEventsCreated;
+                    }
+                    else
+                        behavioralLinkerBannerByNode[step.nodeId] = 0;
+                }
+            }
+
+            if (! job.preRejectTools.empty())
+            {
+                BuilderPipelineProcessor::Input in;
+                in.originalChannels = job.originalChannels;
+                in.sampleRate = job.sampleRate;
+                in.psdReferenceChannelIndex = job.psdReferenceChannelIndex;
+                in.tools = job.preRejectTools;
+                in.markers = markersForPipeline;
+                in.totalDurationSec = job.totalDurationSec;
+                in.bandB2Mode = bandB2Mode;
+
+                auto out = BuilderPipelineProcessor::process (in);
+                if (! out.outputChannels.empty())
+                {
+                    pipelineChannels = out.outputChannels;
+                    pipelineChannelsDirty = true;
+                }
+            }
+
+            int dualEpochMergeStepIndexInJob = -1;
+            for (int ci = 0; ci < (int) job.chain.size(); ++ci)
+                if (job.chain[(size_t) ci].kind == JobRun::ChainKind::concatenateEpochs
+                    || job.chain[(size_t) ci].kind == JobRun::ChainKind::clusterPermutation
+                    || job.chain[(size_t) ci].kind == JobRun::ChainKind::basicStatsTtest)
+                {
+                    dualEpochMergeStepIndexInJob = ci;
+                    break;
+                }
+            const int dualEpochPassCount = dualEpochMergeStepIndexInJob >= 0 ? 2 : 1;
+
+            for (int dualEpochPass = 0; dualEpochPass < dualEpochPassCount; ++dualEpochPass)
+            for (int chainStepIndex = 0; chainStepIndex < (int) job.chain.size(); ++chainStepIndex)
+            {
+                const auto& step = job.chain[(size_t) chainStepIndex];
+                if (dualEpochPass == 0 && dualEpochMergeStepIndexInJob >= 0
+                    && chainStepIndex >= dualEpochMergeStepIndexInJob)
+                    continue;
+
+                if (step.kind != JobRun::ChainKind::epoching
+                    && step.kind != JobRun::ChainKind::autoReject
+                    && step.kind != JobRun::ChainKind::mneThreshold
+                    && step.kind != JobRun::ChainKind::averaging
+                    && step.kind != JobRun::ChainKind::channelMath
+                    && step.kind != JobRun::ChainKind::psdWelch
+                    && step.kind != JobRun::ChainKind::morletTfr
+                    && step.kind != JobRun::ChainKind::functionalConnectivity
+                    && step.kind != JobRun::ChainKind::resample
+                    && step.kind != JobRun::ChainKind::dropChannels
+                    && step.kind != JobRun::ChainKind::baselineCorrection
+                    && step.kind != JobRun::ChainKind::forwardModel
+                    && step.kind != JobRun::ChainKind::sourceEstimateLoreta
+                    && step.kind != JobRun::ChainKind::concatenateEpochs
+                    && step.kind != JobRun::ChainKind::clusterPermutation
+                    && step.kind != JobRun::ChainKind::basicStatsTtest)
+                    continue;
+
+                builderPipelineIterations_.fetch_add (1);
+
+                const bool rawTarget = step.kind == JobRun::ChainKind::mneThreshold
+                                       && step.rejectParamsJson.getProperty ("target", "epochs")
+                                              .toString()
+                                              .equalsIgnoreCase ("raw");
+                const bool needsFreshWrite = step.kind == JobRun::ChainKind::epoching
+                                             || step.kind == JobRun::ChainKind::resample
+                                             || step.kind == JobRun::ChainKind::dropChannels
+                                             || rawTarget
+                                             || ! rejectWorkDirReady;
+
+                const juce::var rejectParamsToRun = step.rejectParamsJson;
+
+                if (needsFreshWrite)
+                {
+                    if (! rejectWorkDirReady)
+                    {
+                        rejectWorkDir = BuilderRejectRunner::recordingWorkDir (job.recordingIndex);
+                        rejectWorkDirReady = rejectWorkDir.isDirectory();
+                    }
+                    if (! rejectWorkDirReady
+                        || ! BuilderRejectRunner::writeWorkDirFromChannels (
+                               rejectWorkDir,
+                               pipelineChannels,
+                               pipelineSampleRate,
+                               markersForPipeline))
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = "Reject workdir I/O failed (channels or markers).";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                }
+
+                if (BuilderRejectRunner::scriptKindRequiresEpochsBundle (step.rejectScriptKind, rejectParamsToRun)
+                    && rejectWorkDirReady
+                    && ! BuilderRejectRunner::hasEpochsBundle (rejectWorkDir))
+                {
+                    BuilderRejectRunner::RunResult fail;
+                    fail.error = BuilderRejectRunner::missingEpochsUpstreamError();
+                    rejectResultByNode[step.nodeId] = fail;
+                    continue;
+                }
+
+                if (step.kind == JobRun::ChainKind::concatenateEpochs)
+                {
+                    const auto* catNode = builderGraph_.findNode (step.nodeId);
+                    if (catNode == nullptr || catNode->secondInputFromNodeId < 0)
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = "Connect IN A and IN B (Epoching upstream on each).";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                    if (! rejectWorkDirReady || ! BuilderRejectRunner::hasEpochsBundle (rejectWorkDir))
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = "IN A: Epoching required upstream on primary chain.";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                    const int sideId = catNode->secondInputFromNodeId;
+                    juce::File sideEpochs;
+                    const auto snapIt = epochsSnapshotByNodeId.find (sideId);
+                    if (snapIt != epochsSnapshotByNodeId.end())
+                        sideEpochs = snapIt->second;
+                    else
+                    {
+                        const int sideRec = builderGraph_.recordingIndexUpstreamOfTool (sideId);
+                        sideEpochs = BuilderRejectRunner::epochsSnapshotInCache (sideRec, sideId);
+                        if (! sideEpochs.existsAsFile())
+                        {
+                            const auto upstream = builderGraph_.getUpstreamToolChainToNode (sideId);
+                            for (int upId : upstream)
+                            {
+                                const auto upIt = epochsSnapshotByNodeId.find (upId);
+                                if (upIt != epochsSnapshotByNodeId.end() && upIt->second.existsAsFile())
+                                {
+                                    sideEpochs = upIt->second;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    juce::String prepErr;
+                    if (! BuilderRejectRunner::prepareConcatenateEpochInputs (
+                            rejectWorkDir,
+                            rejectWorkDir.getChildFile ("epochs.fif"),
+                            sideEpochs,
+                            prepErr))
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = prepErr.isNotEmpty()
+                                         ? prepErr
+                                         : "IN B: Run Epoching on the IN B branch first (other EEG pipeline).";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                }
+
+                if (step.kind == JobRun::ChainKind::clusterPermutation
+                    || step.kind == JobRun::ChainKind::basicStatsTtest)
+                {
+                    const auto* dualNode = builderGraph_.findNode (step.nodeId);
+                    if (dualNode == nullptr || dualNode->secondInputFromNodeId < 0)
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = "Connect IN A and IN B (Epoching upstream on each condition).";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                    if (! rejectWorkDirReady || ! BuilderRejectRunner::hasEpochsBundle (rejectWorkDir))
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = step.kind == JobRun::ChainKind::basicStatsTtest
+                                         ? "IN A: Epoching required before Basic Stats."
+                                         : "IN A: Epoching required upstream on primary chain.";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                    const int sideId = dualNode->secondInputFromNodeId;
+                    juce::File sideEpochs;
+                    const auto snapIt = epochsSnapshotByNodeId.find (sideId);
+                    if (snapIt != epochsSnapshotByNodeId.end())
+                        sideEpochs = snapIt->second;
+                    else
+                    {
+                        const int sideRec = builderGraph_.recordingIndexUpstreamOfTool (sideId);
+                        sideEpochs = BuilderRejectRunner::epochsSnapshotInCache (sideRec, sideId);
+                        if (! sideEpochs.existsAsFile())
+                        {
+                            const auto upstream = builderGraph_.getUpstreamToolChainToNode (sideId);
+                            for (int upId : upstream)
+                            {
+                                const auto upIt = epochsSnapshotByNodeId.find (upId);
+                                if (upIt != epochsSnapshotByNodeId.end() && upIt->second.existsAsFile())
+                                {
+                                    sideEpochs = upIt->second;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    juce::String prepErr;
+                    if (! BuilderRejectRunner::prepareConcatenateEpochInputs (
+                            rejectWorkDir,
+                            rejectWorkDir.getChildFile ("epochs.fif"),
+                            sideEpochs,
+                            prepErr))
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = prepErr.isNotEmpty()
+                                         ? prepErr
+                                         : "IN B: Run Epoching on the IN B branch first (other EEG pipeline).";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                }
+
+                if (step.kind == JobRun::ChainKind::sourceEstimateLoreta)
+                {
+                    const auto* seNode = builderGraph_.findNode (step.nodeId);
+                    if (seNode == nullptr || seNode->secondInputFromNodeId < 0)
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = "Connect IN A (Evoked) and IN B (Forward Model).";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+
+                    const int evokedId = seNode->inputFromNodeId;
+                    const int forwardId = seNode->secondInputFromNodeId;
+                    juce::File evokedFif;
+                    const auto evIt = evokedSnapshotByNodeId.find (evokedId);
+                    if (evIt != evokedSnapshotByNodeId.end())
+                        evokedFif = evIt->second;
+                    else
+                    {
+                        const int evRec = builderGraph_.recordingIndexUpstreamOfTool (evokedId);
+                        evokedFif = BuilderRejectRunner::evokedSnapshotInCache (evRec, evokedId);
+                    }
+
+                    juce::File forwardFif;
+                    if (const auto* fwdNode = builderGraph_.findNode (forwardId))
+                    {
+                        if (fwdNode->rejectForwardSolutionFifPath.isNotEmpty())
+                            forwardFif = juce::File (fwdNode->rejectForwardSolutionFifPath);
+                    }
+                    if (! forwardFif.existsAsFile())
+                    {
+                        const int fwdRec = builderGraph_.recordingIndexUpstreamOfTool (forwardId);
+                        forwardFif = BuilderRejectRunner::forwardSolutionInCache (fwdRec, forwardId);
+                    }
+
+                    juce::String prepErr;
+                    if (! BuilderRejectRunner::prepareSourceEstimateInputs (
+                            rejectWorkDir, evokedFif, forwardFif, prepErr))
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = prepErr.isNotEmpty() ? prepErr
+                                                          : "IN A/IN B: Run Averaging and Forward Model first.";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                }
+
+                if (step.kind == JobRun::ChainKind::exportData)
+                {
+                    juce::String outPath;
+                    if (auto* exportNode = builderGraph_.findNode (step.nodeId))
+                        outPath = BuilderGraphExportData::outputPath (*exportNode);
+                    if (outPath.isEmpty())
+                    {
+                        BuilderRejectRunner::RunResult fail;
+                        fail.error = "Choose an output file path (Browse) before Run.";
+                        rejectResultByNode[step.nodeId] = fail;
+                        continue;
+                    }
+                }
+
+                const auto* rejectNode = builderGraph_.findNode (step.nodeId);
+                const auto runRes = rejectNode != nullptr
+                                        ? BuilderRejectRunner::runRejectNode (
+                                              builderGraph_, *rejectNode, rejectWorkDir, step.rejectScriptKind, rejectParamsToRun)
+                                        : BuilderRejectRunner::runScript (
+                                              rejectWorkDir, step.rejectScriptKind, rejectParamsToRun);
+                rejectResultByNode[step.nodeId] = runRes;
+
+                if (runRes.ok)
+                {
+                    if (step.kind == JobRun::ChainKind::epoching)
+                    {
+                        priorEpochingStepInRun = true;
+                        BuilderGraphMl::syncMlNodesFromEpochsBundle (
+                            builderGraph_, job.recordingIndex, rejectWorkDir);
+                    }
+
+                    if (step.kind == JobRun::ChainKind::autoReject)
+                    {
+                        const auto logPath = BuilderRejectRunner::persistRejectLog (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (logPath.existsAsFile())
+                            rejectLogPathByNode[step.nodeId] = logPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::mneThreshold)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistThresholdMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            thresholdMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::averaging)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistAveragingMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            averagingMonitorPathByNode[step.nodeId] = monPath;
+                        const auto evSnap = BuilderRejectRunner::persistEvokedSnapshot (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (evSnap.existsAsFile())
+                            evokedSnapshotByNodeId[step.nodeId] = evSnap;
+                    }
+                    if (step.kind == JobRun::ChainKind::channelMath)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistChannelMathMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            channelMathMonitorPathByNode[step.nodeId] = monPath;
+                        const auto evSnap = BuilderRejectRunner::persistEvokedSnapshot (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (evSnap.existsAsFile())
+                            evokedSnapshotByNodeId[step.nodeId] = evSnap;
+                    }
+                    if (step.kind == JobRun::ChainKind::psdWelch)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistPsdWelchMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            psdWelchMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::morletTfr)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistMorletTfrMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            morletTfrMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::functionalConnectivity)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistFunctionalConnectivityMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            functionalConnectivityMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::resample)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistResampleMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            resampleMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::dropChannels)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistDropChannelsMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            dropChannelsMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::baselineCorrection)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistBaselineCorrectionMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            baselineCorrectionMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::forwardModel)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistForwardModelMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            forwardModelMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::sourceEstimateLoreta)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistSourceEstimateMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            sourceEstimateMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::concatenateEpochs)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistConcatenateMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            concatenateMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::clusterPermutation)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistClusterPermutationMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            clusterPermutationMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::exportData)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistExportDataMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            exportMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::manualInterpolation)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistManualInterpolationMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            manualInterpolationMonitorPathByNode[step.nodeId] = monPath;
+                    }
+                    if (step.kind == JobRun::ChainKind::basicStatsTtest)
+                    {
+                        const auto monPath = BuilderRejectRunner::persistBasicStatsMonitor (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (monPath.existsAsFile())
+                            basicStatsMonitorPathByNode[step.nodeId] = monPath;
+                    }
+
+                    if (BuilderRejectRunner::hasEpochsBundle (rejectWorkDir))
+                    {
+                        const auto snap = BuilderRejectRunner::persistEpochsSnapshot (
+                            rejectWorkDir, job.recordingIndex, step.nodeId);
+                        if (snap.existsAsFile())
+                            epochsSnapshotByNodeId[step.nodeId] = snap;
+                    }
+
+                    if (step.kind != JobRun::ChainKind::averaging
+                        && step.kind != JobRun::ChainKind::concatenateEpochs
+                        && step.kind != JobRun::ChainKind::clusterPermutation
+                        && step.kind != JobRun::ChainKind::baselineCorrection
+                        && step.kind != JobRun::ChainKind::forwardModel
+                        && step.kind != JobRun::ChainKind::sourceEstimateLoreta
+                        && step.kind != JobRun::ChainKind::channelMath
+                        && step.kind != JobRun::ChainKind::psdWelch
+                        && step.kind != JobRun::ChainKind::morletTfr
+                        && step.kind != JobRun::ChainKind::functionalConnectivity
+                        && step.kind != JobRun::ChainKind::exportData
+                        && step.kind != JobRun::ChainKind::manualInterpolation
+                        && step.kind != JobRun::ChainKind::basicStatsTtest
+                        && BuilderRejectRunner::readChannelsFromWorkDir (
+                            rejectWorkDir, pipelineChannels, pipelineSampleRate))
+                    {
+                        pipelineChannelsDirty = true;
+                        double newSr = pipelineSampleRate;
+                        if (BuilderRejectRunner::readWorkDirSampleRate (rejectWorkDir, newSr))
+                            pipelineSampleRate = newSr;
+                        if (step.kind == JobRun::ChainKind::epoching
+                            || step.kind == JobRun::ChainKind::autoReject
+                            || step.kind == JobRun::ChainKind::mneThreshold
+                            || step.kind == JobRun::ChainKind::resample
+                            || step.kind == JobRun::ChainKind::dropChannels
+                            || step.kind == JobRun::ChainKind::manualInterpolation)
+                            rejectSnapshots[step.nodeId] = pipelineChannels;
+                    }
+                }
+            }
+
+            if (! job.postRejectTools.empty())
+            {
+                BuilderPipelineProcessor::Input in;
+                in.originalChannels = pipelineChannels;
+                in.sampleRate = pipelineSampleRate;
+                in.psdReferenceChannelIndex = job.psdReferenceChannelIndex;
+                in.tools = job.postRejectTools;
+                in.markers = markersForPipeline;
+                in.totalDurationSec = job.totalDurationSec;
+                in.bandB2Mode = bandB2Mode;
+
+                auto out = BuilderPipelineProcessor::process (in);
+                if (! out.outputChannels.empty())
+                {
+                    pipelineChannels = std::move (out.outputChannels);
+                    pipelineChannelsDirty = true;
+                }
+            }
+
+            if (pipelineChannelsDirty || ! markersForPipeline.empty())
+            {
+                BuilderRecordingResult stored;
+                if (pipelineChannelsDirty)
+                {
+                    stored.outputChannels = pipelineChannels;
+                    if (job.eegNodeId >= 0)
+                    {
+                        stored.stages = buildMonitorStagesForEegChain (
+                            builderGraph_,
+                            job.eegNodeId,
+                            job.originalChannels,
+                            pipelineSampleRate,
+                            rejectSnapshots);
+                    }
+                    if (! job.preRejectTools.empty())
+                    {
+                        BuilderPipelineProcessor::Input stagesIn;
+                        stagesIn.originalChannels = job.originalChannels;
+                        stagesIn.sampleRate = pipelineSampleRate;
+                        stagesIn.psdReferenceChannelIndex = job.psdReferenceChannelIndex;
+                        stagesIn.tools = job.preRejectTools;
+                        stagesIn.markers = markersForPipeline;
+                        stagesIn.totalDurationSec = job.totalDurationSec;
+                        stagesIn.bandB2Mode = bandB2Mode;
+                        auto staged = BuilderPipelineProcessor::process (stagesIn);
+                        stored.fftDataDb = std::move (staged.fftDataDb);
+                        stored.bandB2EpochFlags = std::move (staged.bandB2EpochFlags);
+                    }
+                }
+                stored.pipelineMarkers = markersForPipeline;
+                results[job.recordingIndex] = std::move (stored);
+            }
+        }
+
+        juce::MessageManager::callAsync ([this, results, readEventsBannerByRec,
+                                          eventMapperBannerByNode, eventMapperSanityBeforeByNode,
+                                          latencyShifterBannerByNode, latencyShifterSanityBeforeByNode,
+                                          behavioralLinkerBannerByNode, behavioralLinkerSanityBeforeByNode,
+                                          rejectResultByNode, rejectLogPathByNode,
+                                          thresholdMonitorPathByNode, averagingMonitorPathByNode,
+                                          channelMathMonitorPathByNode,
+                                          psdWelchMonitorPathByNode,
+                                          morletTfrMonitorPathByNode,
+                                          resampleMonitorPathByNode,
+                                          dropChannelsMonitorPathByNode,
+                                          baselineCorrectionMonitorPathByNode,
+                                          forwardModelMonitorPathByNode,
+                                          sourceEstimateMonitorPathByNode,
+                                          concatenateMonitorPathByNode,
+                                          clusterPermutationMonitorPathByNode,
+                                          exportMonitorPathByNode,
+                                          manualInterpolationMonitorPathByNode,
+                                          basicStatsMonitorPathByNode,
+                                          functionalConnectivityMonitorPathByNode,
+                                          generation, mlRecordingIndices]()
+        {
+            if (generation != builderProcessingGeneration_)
+                return;
+
+            for (const auto& node : builderGraph_.getNodes())
+            {
+                if (BuilderGraph::isEventsReadToolNode (node))
+                {
+                    const int upstreamRec = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                    const auto it = readEventsBannerByRec.find (upstreamRec);
+                    if (it != readEventsBannerByRec.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphEvents::setImportSuccess (*n, it->second);
+                }
+                else if (BuilderGraph::isEventMapperToolNode (node))
+                {
+                    const auto beforeIt = eventMapperSanityBeforeByNode.find (node.id);
+                    if (beforeIt != eventMapperSanityBeforeByNode.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphEventMapper::setSanityBeforeMarkers (*n, beforeIt->second);
+
+                    const auto it = eventMapperBannerByNode.find (node.id);
+                    if (it != eventMapperBannerByNode.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphEventMapper::setLastMappedCount (*n, it->second);
+                }
+                else if (BuilderGraph::isLatencyShifterToolNode (node))
+                {
+                    const auto beforeIt = latencyShifterSanityBeforeByNode.find (node.id);
+                    if (beforeIt != latencyShifterSanityBeforeByNode.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphLatencyShifter::setSanityBeforeMarkers (*n, beforeIt->second);
+
+                    const auto it = latencyShifterBannerByNode.find (node.id);
+                    if (it != latencyShifterBannerByNode.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphLatencyShifter::setLastShiftedCount (*n, it->second);
+                }
+                else if (BuilderGraph::isBehavioralLinkerToolNode (node))
+                {
+                    const auto beforeIt = behavioralLinkerSanityBeforeByNode.find (node.id);
+                    if (beforeIt != behavioralLinkerSanityBeforeByNode.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphBehavioralLinker::setSanityBeforeMarkers (*n, beforeIt->second);
+
+                    const auto it = behavioralLinkerBannerByNode.find (node.id);
+                    if (it != behavioralLinkerBannerByNode.end())
+                        if (auto* n = builderGraph_.findNode (node.id))
+                            BuilderGraphBehavioralLinker::setLastCreatedCount (*n, it->second);
+                }
+                else if (BuilderGraphReject::isRejectPipelineToolNode (node))
+                {
+                    const auto it = rejectResultByNode.find (node.id);
+                    if (it == rejectResultByNode.end())
+                        continue;
+                    if (auto* n = builderGraph_.findNode (node.id))
+                    {
+                        if (it->second.ok)
+                        {
+                            if (BuilderGraphAveraging::isAveragingToolNode (*n))
+                            {
+                                BuilderGraphAveraging::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto avgIt = averagingMonitorPathByNode.find (node.id);
+                                if (avgIt != averagingMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::averagingJointPngInCache (recIdx, node.id);
+                                    BuilderGraphAveraging::setAveragingMonitorPath (*n, avgIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphChannelMath::isChannelMathToolNode (*n))
+                            {
+                                BuilderGraphChannelMath::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto cmIt = channelMathMonitorPathByNode.find (node.id);
+                                if (cmIt != channelMathMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::channelMathJointPngInCache (recIdx, node.id);
+                                    BuilderGraphChannelMath::setChannelMathMonitorPath (*n, cmIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphPsdWelch::isPsdWelchToolNode (*n))
+                            {
+                                BuilderGraphPsdWelch::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto pwIt = psdWelchMonitorPathByNode.find (node.id);
+                                if (pwIt != psdWelchMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::psdWelchPlotPngInCache (recIdx, node.id);
+                                    BuilderGraphPsdWelch::setPsdWelchMonitorPath (*n, pwIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphMorletTfr::isMorletTfrToolNode (*n))
+                            {
+                                BuilderGraphMorletTfr::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto mtIt = morletTfrMonitorPathByNode.find (node.id);
+                                if (mtIt != morletTfrMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::morletTfrHeatmapPngInCache (recIdx, node.id);
+                                    BuilderGraphMorletTfr::setMorletTfrMonitorPath (*n, mtIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphFunctionalConnectivity::isFunctionalConnectivityToolNode (*n))
+                            {
+                                BuilderGraphFunctionalConnectivity::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto fcIt = functionalConnectivityMonitorPathByNode.find (node.id);
+                                if (fcIt != functionalConnectivityMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto heat = BuilderRejectRunner::functionalConnectivityHeatmapPngInCache (recIdx, node.id);
+                                    const auto chord = BuilderRejectRunner::functionalConnectivityChordPngInCache (recIdx, node.id);
+                                    BuilderGraphFunctionalConnectivity::setFunctionalConnectivityMonitorPath (
+                                        *n, fcIt->second, heat, chord);
+                                }
+                            }
+                            else if (BuilderGraphResample::isResampleToolNode (*n))
+                            {
+                                BuilderGraphResample::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto rsIt = resampleMonitorPathByNode.find (node.id);
+                                if (rsIt != resampleMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::resampleSummaryPngInCache (recIdx, node.id);
+                                    BuilderGraphResample::setResampleMonitorPath (*n, rsIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphDropChannels::isDropChannelsToolNode (*n))
+                            {
+                                BuilderGraphDropChannels::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto dcIt = dropChannelsMonitorPathByNode.find (node.id);
+                                if (dcIt != dropChannelsMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::dropChannelsSummaryPngInCache (recIdx, node.id);
+                                    BuilderGraphDropChannels::setDropChannelsMonitorPath (*n, dcIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphBaseline::isBaselineCorrectionToolNode (*n))
+                            {
+                                BuilderGraphBaseline::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto blIt = baselineCorrectionMonitorPathByNode.find (node.id);
+                                if (blIt != baselineCorrectionMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::baselineCorrectionSummaryPngInCache (recIdx, node.id);
+                                    BuilderGraphBaseline::setBaselineCorrectionMonitorPath (*n, blIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphForwardModel::isForwardModelToolNode (*n))
+                            {
+                                BuilderGraphForwardModel::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto fmIt = forwardModelMonitorPathByNode.find (node.id);
+                                if (fmIt != forwardModelMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::forwardModelSummaryPngInCache (recIdx, node.id);
+                                    const auto fwd = BuilderRejectRunner::forwardSolutionInCache (recIdx, node.id);
+                                    BuilderGraphForwardModel::setForwardModelMonitorPath (*n, fmIt->second, png, fwd);
+                                }
+                            }
+                            else if (BuilderGraphSourceEstimate::isSourceEstimateToolNode (*n))
+                            {
+                                BuilderGraphSourceEstimate::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto seIt = sourceEstimateMonitorPathByNode.find (node.id);
+                                if (seIt != sourceEstimateMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::sourceEstimateBrainPngInCache (recIdx, node.id);
+                                    const auto stc = BuilderRejectRunner::sourceEstimateStcLhInCache (recIdx, node.id);
+                                    BuilderGraphSourceEstimate::setSourceEstimateMonitorPath (*n, seIt->second, png, stc);
+                                }
+                            }
+                            else if (BuilderGraphConcatenate::isConcatenateEpochsToolNode (*n))
+                            {
+                                BuilderGraphConcatenate::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto catIt = concatenateMonitorPathByNode.find (node.id);
+                                if (catIt != concatenateMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::concatenateSummaryPngInCache (recIdx, node.id);
+                                    BuilderGraphConcatenate::setConcatenateMonitorPath (*n, catIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphClusterPermutation::isClusterPermutationToolNode (*n))
+                            {
+                                BuilderGraphClusterPermutation::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto cpIt = clusterPermutationMonitorPathByNode.find (node.id);
+                                if (cpIt != clusterPermutationMonitorPathByNode.end())
+                                    BuilderGraphClusterPermutation::setClusterPermutationMonitorPath (*n, cpIt->second);
+                            }
+                            else if (BuilderGraphExportData::isExportDataToolNode (*n))
+                            {
+                                juce::String banner = it->second.message;
+                                if (banner.isEmpty())
+                                    banner = "File exported successfully";
+                                BuilderGraphExportData::setRunStatus (*n, banner);
+                                const auto exIt = exportMonitorPathByNode.find (node.id);
+                                if (exIt != exportMonitorPathByNode.end())
+                                    BuilderGraphExportData::setExportMonitorPath (*n, exIt->second);
+                            }
+                            else if (BuilderGraphManualInterpolation::isManualInterpolationToolNode (*n))
+                            {
+                                BuilderGraphManualInterpolation::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto miIt = manualInterpolationMonitorPathByNode.find (node.id);
+                                if (miIt != manualInterpolationMonitorPathByNode.end())
+                                {
+                                    const int recIdx = builderGraph_.recordingIndexUpstreamOfTool (node.id);
+                                    const auto png = BuilderRejectRunner::manualInterpolationTopoPngInCache (recIdx, node.id);
+                                    BuilderGraphManualInterpolation::setManualInterpolationMonitorPath (*n, miIt->second, png);
+                                }
+                            }
+                            else if (BuilderGraphBasicStats::isBasicStatsTtestToolNode (*n))
+                            {
+                                BuilderGraphBasicStats::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto bsIt = basicStatsMonitorPathByNode.find (node.id);
+                                if (bsIt != basicStatsMonitorPathByNode.end())
+                                    BuilderGraphBasicStats::setBasicStatsMonitorPath (*n, bsIt->second);
+                            }
+                            else
+                            {
+                                BuilderGraphReject::setRunStatus (
+                                    *n, it->second.epochsBefore, it->second.epochsAfter, it->second.message);
+                                const auto logIt = rejectLogPathByNode.find (node.id);
+                                if (logIt != rejectLogPathByNode.end())
+                                    BuilderGraphReject::setRejectLogPath (*n, logIt->second);
+                                const auto monIt = thresholdMonitorPathByNode.find (node.id);
+                                if (monIt != thresholdMonitorPathByNode.end())
+                                    BuilderGraphReject::setThresholdMonitorPath (*n, monIt->second);
+                            }
+                        }
+                        else if (BuilderGraphAveraging::isAveragingToolNode (*n))
+                            BuilderGraphAveraging::setRunError (*n, it->second.error);
+                        else if (BuilderGraphChannelMath::isChannelMathToolNode (*n))
+                            BuilderGraphChannelMath::setRunError (*n, it->second.error);
+                        else if (BuilderGraphPsdWelch::isPsdWelchToolNode (*n))
+                            BuilderGraphPsdWelch::setRunError (*n, it->second.error);
+                        else if (BuilderGraphMorletTfr::isMorletTfrToolNode (*n))
+                            BuilderGraphMorletTfr::setRunError (*n, it->second.error);
+                        else if (BuilderGraphFunctionalConnectivity::isFunctionalConnectivityToolNode (*n))
+                            BuilderGraphFunctionalConnectivity::setRunError (*n, it->second.error);
+                        else if (BuilderGraphResample::isResampleToolNode (*n))
+                            BuilderGraphResample::setRunError (*n, it->second.error);
+                        else if (BuilderGraphDropChannels::isDropChannelsToolNode (*n))
+                            BuilderGraphDropChannels::setRunError (*n, it->second.error);
+                        else if (BuilderGraphBaseline::isBaselineCorrectionToolNode (*n))
+                            BuilderGraphBaseline::setRunError (*n, it->second.error);
+                        else if (BuilderGraphForwardModel::isForwardModelToolNode (*n))
+                            BuilderGraphForwardModel::setRunError (*n, it->second.error);
+                        else if (BuilderGraphSourceEstimate::isSourceEstimateToolNode (*n))
+                            BuilderGraphSourceEstimate::setRunError (*n, it->second.error);
+                        else if (BuilderGraphConcatenate::isConcatenateEpochsToolNode (*n))
+                            BuilderGraphConcatenate::setRunError (*n, it->second.error);
+                        else if (BuilderGraphClusterPermutation::isClusterPermutationToolNode (*n))
+                            BuilderGraphClusterPermutation::setRunError (*n, it->second.error);
+                        else if (BuilderGraphExportData::isExportDataToolNode (*n))
+                            BuilderGraphExportData::setRunError (*n, it->second.error);
+                        else if (BuilderGraphManualInterpolation::isManualInterpolationToolNode (*n))
+                            BuilderGraphManualInterpolation::setRunError (*n, it->second.error);
+                        else if (BuilderGraphBasicStats::isBasicStatsTtestToolNode (*n))
+                            BuilderGraphBasicStats::setRunError (*n, it->second.error);
+                        else
+                            BuilderGraphReject::setRunError (*n, it->second.error);
+                    }
+                }
+            }
+
+            for (auto& kv : results)
+            {
+                auto& dest = builderResultsByRec_[kv.first];
+                if (! kv.second.outputChannels.empty())
+                    dest = std::move (kv.second);
+                else
+                    dest.pipelineMarkers = std::move (kv.second.pipelineMarkers);
+            }
+
+            updateDatasetBatchSummariesFromResults();
+
+            if (generation == builderProcessingGeneration_)
+            {
+                appendBuilderConsole ("\n--- ML / DL pipeline (after signal chain) ---\n");
+                runBuilderMlAfterSignalChain (mlRecordingIndices);
+            }
+
+            juce::MessageManager::callAsync ([this, generation]()
+            {
+                finishBuilderPipelineRun (generation);
+            });
+        });
+
+        return juce::ThreadPoolJob::jobHasFinished;
+    }));
 }
 
 void MainComponent::runBackgroundProcessing()
 {
+    if (isBuilderTabActive() || builderProcessingInProgress)
+    {
+        backgroundProcessingDeferred_ = true;
+        return;
+    }
+
     if (processingInProgress)
     {
         updatePending = true;
@@ -7951,25 +17853,28 @@ void MainComponent::runBackgroundProcessing()
 
     auto* recPtr = recordings[selectedRecordingIdx].get();
     int recIdxForStages = selectedRecordingIdx;
-    std::vector<int> order = getEffectiveToolOrder(selectedRecordingIdx);
     std::vector<Recording::ToolInstance> tools;
+    std::vector<int> order = getEffectiveToolOrder (selectedRecordingIdx);
     for (int idx : order)
-        if (idx >= 0 && idx < (int)recPtr->appliedTools.size())
+        if (idx >= 0 && idx < (int) recPtr->appliedTools.size())
         {
-            const auto& t = recPtr->appliedTools[(size_t)idx];
-            const bool visualBypass = [&]() -> bool {
-                auto it = toolVisualBypassByRecAndTool_.find({ selectedRecordingIdx, idx });
+            const auto& t = recPtr->appliedTools[(size_t) idx];
+            const bool visualBypass = [&]() -> bool
+            {
+                auto it = toolVisualBypassByRecAndTool_.find ({ selectedRecordingIdx, idx });
                 return it != toolVisualBypassByRecAndTool_.end() && it->second;
             }();
-            if (visualBypass && t.name.equalsIgnoreCase("RE-REF"))
+            if (visualBypass && t.name.equalsIgnoreCase ("RE-REF"))
                 continue;
-            tools.push_back(t);
+            tools.push_back (t);
         }
     auto sampleRate = recPtr->sampleRate;
     auto originalChannels = recPtr->originalChannels;
     const auto bandB2Mode = bandB2ThresholdMode_;
 
-    threadPool.addJob(std::function<juce::ThreadPoolJob::JobStatus()>([this, recPtr, recIdxForStages, tools, sampleRate, originalChannels, bandB2Mode]() -> juce::ThreadPoolJob::JobStatus
+    threadPool.addJob (std::function<juce::ThreadPoolJob::JobStatus()> ([this, recPtr, recIdxForStages, tools, sampleRate,
+                                                                        originalChannels, bandB2Mode]()
+                                                                        -> juce::ThreadPoolJob::JobStatus
     {
         if (originalChannels.empty()) return juce::ThreadPoolJob::jobHasFinished;
 
@@ -8181,7 +18086,8 @@ void MainComponent::runBackgroundProcessing()
         }
 
         // 4. Mise à jour UI (dont étapes pour les crates)
-        juce::MessageManager::callAsync([this, recPtr, recIdxForStages, processedChannels, avgFilteredSpectrum, stages, bandB2Flags]() 
+        juce::MessageManager::callAsync ([this, recPtr, recIdxForStages, processedChannels, avgFilteredSpectrum, stages,
+                                          bandB2Flags]()
         {
             if (selectedRecordingIdx >= 0 && recordings[selectedRecordingIdx].get() == recPtr)
             {
@@ -8216,2466 +18122,13 @@ void MainComponent::runBackgroundProcessing()
             }
 
             processingInProgress = false;
-            if (updatePending) runBackgroundProcessing();
+            if (updatePending)
+                runBackgroundProcessing();
+            else
+                scheduleDeferredBackgroundProcessing();
         });
 
         return juce::ThreadPoolJob::jobHasFinished;
     }));
-}
-
-void MainComponent::deleteRecording(int index)
-{
-    if (index >= 0 && index < (int)recordings.size()) {
-        bool wasSelected = (index == selectedRecordingIdx);
-        toolInputSourceByRecording_.erase(index);
-        std::map<int, std::vector<int>> newSrc;
-        for (const auto& kv : toolInputSourceByRecording_) {
-            if (kv.first < index) newSrc[kv.first] = kv.second;
-            else if (kv.first > index) newSrc[kv.first - 1] = kv.second;
-        }
-        toolInputSourceByRecording_ = std::move(newSrc);
-        recordings.erase(recordings.begin() + index);
-        
-        if (recordings.empty()) {
-            selectedRecordingIdx = -1;
-            visualizer.clearData();
-            updateStatus("ALL FILES UNLOADED");
-        } else if (wasSelected) {
-            selectRecording(juce::jmax(0, index - 1));
-        } else if (index < selectedRecordingIdx) {
-            selectedRecordingIdx--;
-        }
-        
-        processingStrip.updateFileSelector();
-        processingStrip.refreshFromCurrentRecording();
-        refreshFilesSidebar();
-        repaintBothHomeCanvases();
-        resized();
-    }
-}
-
-void MainComponent::applyRecordingPermutation(const std::vector<int>& perm)
-{
-    const int n = (int) recordings.size();
-    if ((int) perm.size() != n || n == 0)
-        return;
-    std::vector<bool> seen((size_t) n, false);
-    for (int p : perm)
-    {
-        if (p < 0 || p >= n || seen[(size_t) p])
-            return;
-        seen[(size_t) p] = true;
-    }
-
-    std::vector<int> oldToNew(n);
-    for (int ni = 0; ni < n; ++ni)
-        oldToNew[(size_t) perm[(size_t) ni]] = ni;
-
-    std::vector<std::unique_ptr<Recording>> newRecs((size_t) n);
-    for (int ni = 0; ni < n; ++ni)
-        newRecs[(size_t) ni] = std::move(recordings[(size_t) perm[(size_t) ni]]);
-    recordings = std::move(newRecs);
-
-    {
-        std::map<std::pair<int, int>, juce::Point<int>> m;
-        for (auto& kv : toolPositionsOnCanvas)
-            m[{ oldToNew[(size_t) kv.first.first], kv.first.second }] = kv.second;
-        toolPositionsOnCanvas = std::move(m);
-    }
-    {
-        std::map<int, std::vector<int>> m;
-        for (auto& kv : toolInputSourceByRecording_)
-            m[oldToNew[(size_t) kv.first]] = std::move(kv.second);
-        toolInputSourceByRecording_ = std::move(m);
-    }
-    {
-        std::map<std::pair<int, int>, double> m;
-        for (auto& kv : connectionTimeByRecAndTool_)
-            m[{ oldToNew[(size_t) kv.first.first], kv.first.second }] = kv.second;
-        connectionTimeByRecAndTool_ = std::move(m);
-    }
-    {
-        std::map<int, std::vector<std::vector<Recording::Channel>>> m;
-        for (auto& kv : pipelineStagesByRec_)
-            m[oldToNew[(size_t) kv.first]] = std::move(kv.second);
-        pipelineStagesByRec_ = std::move(m);
-    }
-    {
-        std::map<std::pair<int, int>, bool> m;
-        for (auto& kv : toolVisualBypassByRecAndTool_)
-            m[{ oldToNew[(size_t) kv.first.first], kv.first.second }] = kv.second;
-        toolVisualBypassByRecAndTool_ = std::move(m);
-    }
-
-    if (selectedRecordingIdx >= 0 && selectedRecordingIdx < n)
-        selectedRecordingIdx = oldToNew[(size_t) selectedRecordingIdx];
-
-    processingStrip.updateFileSelector();
-    processingStrip.refreshFromCurrentRecording();
-    refreshFilesSidebar();
-    repaintBothHomeCanvases();
-}
-
-void MainComponent::refreshFilesSidebar()
-{
-    sideBar.refreshFileList();
-}
-
-int MainComponent::createSidebarFolderAndGetIndex(const juce::String& name, int parentFolderId)
-{
-    juce::String n = name.trim();
-    if (n.isEmpty())
-        return -1;
-    if (parentFolderId >= (int) sidebarFolderNames_.size())
-        parentFolderId = -1;
-    sidebarFolderNames_.push_back(n);
-    sidebarFolderExpanded_.push_back(true);
-    sidebarFolderParent_.push_back(parentFolderId);
-    return (int) sidebarFolderNames_.size() - 1;
-}
-
-void MainComponent::createSidebarFolder(const juce::String& name, int parentFolderId)
-{
-    if (createSidebarFolderAndGetIndex(name, parentFolderId) >= 0)
-        refreshFilesSidebar();
-}
-
-void MainComponent::renameSidebarFolder(int folderId, const juce::String& newName)
-{
-    if (folderId < 0 || folderId >= (int) sidebarFolderNames_.size())
-        return;
-    const juce::String trimmed = newName.trim();
-    if (trimmed.isEmpty())
-        return;
-    sidebarFolderNames_[(size_t) folderId] = trimmed;
-    refreshFilesSidebar();
-}
-
-void MainComponent::deleteSidebarFolder(int folderId, bool recursive)
-{
-    if (folderId < 0 || folderId >= (int) sidebarFolderNames_.size())
-        return;
-
-    std::vector<bool> toDelete(sidebarFolderNames_.size(), false);
-    toDelete[(size_t) folderId] = true;
-
-    if (recursive)
-    {
-        bool changed = true;
-        while (changed)
-        {
-            changed = false;
-            for (int i = 0; i < (int) sidebarFolderNames_.size(); ++i)
-            {
-                const int p = i < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) i] : -1;
-                if (p >= 0 && p < (int) toDelete.size() && toDelete[(size_t) p] && !toDelete[(size_t) i])
-                {
-                    toDelete[(size_t) i] = true;
-                    changed = true;
-                }
-            }
-        }
-    }
-
-    if (!recursive)
-    {
-        // Reparent direct children to root when only deleting one folder.
-        for (auto& p : sidebarFolderParent_)
-            if (p == folderId)
-                p = -1;
-    }
-
-    std::vector<int> oldToNew(sidebarFolderNames_.size(), -1);
-    std::vector<juce::String> newNames;
-    std::vector<bool> newExpanded;
-    std::vector<int> newParents;
-    for (int old = 0; old < (int) sidebarFolderNames_.size(); ++old)
-    {
-        if (toDelete[(size_t) old])
-            continue;
-        oldToNew[(size_t) old] = (int) newNames.size();
-        newNames.push_back(sidebarFolderNames_[(size_t) old]);
-        newExpanded.push_back(old < (int) sidebarFolderExpanded_.size() ? sidebarFolderExpanded_[(size_t) old] : true);
-        newParents.push_back(old < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) old] : -1);
-    }
-
-    for (auto& p : newParents)
-        p = (p >= 0 && p < (int) oldToNew.size()) ? oldToNew[(size_t) p] : -1;
-
-    for (auto& rec : recordings)
-    {
-        if (rec == nullptr)
-            continue;
-        const int oldIdx = rec->sidebarFolderIndex;
-        rec->sidebarFolderIndex = (oldIdx >= 0 && oldIdx < (int) oldToNew.size()) ? oldToNew[(size_t) oldIdx] : -1;
-    }
-
-    sidebarFolderNames_ = std::move(newNames);
-    sidebarFolderExpanded_ = std::move(newExpanded);
-    sidebarFolderParent_ = std::move(newParents);
-    refreshFilesSidebar();
-}
-
-void MainComponent::moveSidebarFolder(int folderId, int newParentFolderId)
-{
-    if (folderId < 0 || folderId >= (int) sidebarFolderNames_.size())
-        return;
-    if (newParentFolderId < -1 || newParentFolderId >= (int) sidebarFolderNames_.size())
-        return;
-    if (newParentFolderId == folderId)
-        return;
-
-    // Prevent cycles.
-    int p = newParentFolderId;
-    while (p >= 0)
-    {
-        if (p == folderId)
-            return;
-        p = p < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) p] : -1;
-    }
-
-    if (folderId >= (int) sidebarFolderParent_.size())
-        sidebarFolderParent_.resize(sidebarFolderNames_.size(), -1);
-    sidebarFolderParent_[(size_t) folderId] = newParentFolderId;
-    refreshFilesSidebar();
-}
-
-void MainComponent::reorderSidebarFolderSibling(int folderId, int targetSiblingId, bool placeAfter)
-{
-    if (folderId < 0 || targetSiblingId < 0
-        || folderId >= (int) sidebarFolderNames_.size()
-        || targetSiblingId >= (int) sidebarFolderNames_.size()
-        || folderId == targetSiblingId)
-        return;
-
-    const int parentA = folderId < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) folderId] : -1;
-    const int parentB = targetSiblingId < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) targetSiblingId] : -1;
-    if (parentA != parentB)
-        return;
-
-    std::vector<int> order;
-    order.reserve(sidebarFolderNames_.size());
-    for (int i = 0; i < (int) sidebarFolderNames_.size(); ++i)
-        order.push_back(i);
-
-    auto itFrom = std::find(order.begin(), order.end(), folderId);
-    auto itTarget = std::find(order.begin(), order.end(), targetSiblingId);
-    if (itFrom == order.end() || itTarget == order.end())
-        return;
-
-    order.erase(itFrom);
-    itTarget = std::find(order.begin(), order.end(), targetSiblingId);
-    if (itTarget == order.end())
-        return;
-    const int insertPos = (int) std::distance(order.begin(), itTarget) + (placeAfter ? 1 : 0);
-    order.insert(order.begin() + juce::jlimit(0, (int) order.size(), insertPos), folderId);
-
-    std::vector<int> oldToNew(sidebarFolderNames_.size(), -1);
-    for (int newIdx = 0; newIdx < (int) order.size(); ++newIdx)
-        oldToNew[(size_t) order[(size_t) newIdx]] = newIdx;
-
-    std::vector<juce::String> newNames(order.size());
-    std::vector<bool> newExpanded(order.size(), true);
-    std::vector<int> newParents(order.size(), -1);
-    for (int newIdx = 0; newIdx < (int) order.size(); ++newIdx)
-    {
-        const int oldIdx = order[(size_t) newIdx];
-        newNames[(size_t) newIdx] = sidebarFolderNames_[(size_t) oldIdx];
-        newExpanded[(size_t) newIdx] = oldIdx < (int) sidebarFolderExpanded_.size() ? sidebarFolderExpanded_[(size_t) oldIdx] : true;
-        const int oldParent = oldIdx < (int) sidebarFolderParent_.size() ? sidebarFolderParent_[(size_t) oldIdx] : -1;
-        newParents[(size_t) newIdx] = (oldParent >= 0 && oldParent < (int) oldToNew.size()) ? oldToNew[(size_t) oldParent] : -1;
-    }
-
-    for (auto& rec : recordings)
-    {
-        if (rec == nullptr)
-            continue;
-        const int oldIdx = rec->sidebarFolderIndex;
-        rec->sidebarFolderIndex = (oldIdx >= 0 && oldIdx < (int) oldToNew.size()) ? oldToNew[(size_t) oldIdx] : -1;
-    }
-
-    sidebarFolderNames_ = std::move(newNames);
-    sidebarFolderExpanded_ = std::move(newExpanded);
-    sidebarFolderParent_ = std::move(newParents);
-    refreshFilesSidebar();
-}
-
-void MainComponent::importPathIntoSidebarFolder(const juce::File& path, int folderId)
-{
-    DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder folderId=" << folderId << " chemin=\"" << path.getFullPathName()
-                << "\" dossier=" << (path.isDirectory() ? "oui" : "non"));
-    if (folderId < 0)
-    {
-        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder arrêt : folderId invalide");
-        return;
-    }
-    if (path.isDirectory())
-    {
-        juce::Array<juce::File> found;
-        path.findChildFiles (found, juce::File::findFiles, true);
-        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder : " << found.size() << " entrée(s) fichiers brutes dans l’arborescence");
-        std::vector<juce::File> files;
-        for (int i = 0; i < found.size(); ++i)
-        {
-            const juce::File f(found[i]);
-            if (f.existsAsFile() && isSupportedSignalDataExtension(f.getFileExtension().toLowerCase()))
-                files.push_back(f);
-        }
-        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder : " << (int) files.size() << " fichier(s) aux extensions reconnues");
-        std::sort(files.begin(), files.end(), [](const juce::File& a, const juce::File& b) {
-            return a.getFullPathName().compareIgnoreCase(b.getFullPathName()) < 0;
-        });
-        for (const auto& f : files)
-        {
-            const int n0 = (int) recordings.size();
-            importOneDataFileByExtension(f);
-            for (int i = n0; i < (int) recordings.size(); ++i)
-                recordings[(size_t) i]->sidebarFolderIndex = folderId;
-        }
-        refreshFilesSidebar();
-        return;
-    }
-    if (! path.existsAsFile())
-    {
-        DBG_TO_FILE ("[FileDrop] importPathIntoSidebarFolder arrêt : fichier inexistant.");
-        return;
-    }
-    const int n0 = (int) recordings.size();
-    importOneDataFileByExtension(path);
-    for (int i = n0; i < (int) recordings.size(); ++i)
-        recordings[(size_t) i]->sidebarFolderIndex = folderId;
-    refreshFilesSidebar();
-}
-
-void MainComponent::closeBrainVisionCompanionWindow()
-{
-    brainVisionCompanionWindow_.reset();
-}
-
-void MainComponent::importOneDataFileByExtension(const juce::File& file)
-{
-    // juce::File n’expose pas startEntirePackageDiscovery() (hors API JUCE) ; droits sandbox : sélecteur natif / drag-drop.
-    const juce::File logHint = juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("signal_studio_debug.log");
-
-    DBG_TO_FILE("[FileLoad route] ========== importOneDataFileByExtension ==========");
-    DBG_TO_FILE("[FileLoad route] path=\"" << file.getFullPathName() << "\"");
-    DBG_TO_FILE("[FileLoad route] CWD=\"" << juce::File::getCurrentWorkingDirectory().getFullPathName() << "\"");
-    DBG_TO_FILE("[FileDrop] importOneDataFileByExtension entrée : « " << file.getFullPathName() << " »");
-
-    if (! file.exists())
-    {
-        DBG_TO_FILE("[FileLoad route] arrêt : l'élément n'existe pas du tout sur le disque.");
-        DBG_TO_FILE("[FileDrop] arrêt : l'élément n'existe pas du tout sur le disque.");
-        return;
-    }
-
-    if (file.isDirectory())
-    {
-        DBG_TO_FILE("[FileLoad route] ATTENTION : élément dossier (ou package) — délégation au flux import dossier.");
-        juce::StringArray paths;
-        paths.add(file.getFullPathName());
-        importDroppedPaths(paths);
-        return;
-    }
-
-    juce::String ext = file.getFileExtension().toLowerCase();
-    ext = normalizeBrainVisionExtensionFromFileName (file, ext);
-    DBG_TO_FILE("[FileLoad route] extension normalisée (lower) : « " << ext << " » nom sur disque : « " << file.getFileName() << " »");
-    DBG_TO_FILE("[FileDrop] extension détectée : « " << ext << " »");
-
-    if (! isSupportedSignalDataExtension(ext))
-    {
-        DBG_TO_FILE("[FileDrop] arrêt : extension « " << ext << " » non prise en charge (liste : csv, xdf, edf, bdf, vhdr, eeg, dat, vmrk, set, fdt, h5, hdf5).");
-        return;
-    }
-
-    DBG_TO_FILE("[FileLoad route] taille octets=" << file.getSize() << " parent=\"" << file.getParentDirectory().getFullPathName() << "\"");
-
-    if (ext == ".csv")
-        loadCsvFileDirect(file);
-    else if (ext == ".xdf")
-        loadXdfFileFromPath(file);
-    else if (ext == ".edf" || ext == ".bdf")
-        loadEdfBdfFromPath(file);
-    else if (ext == ".vhdr")
-    {
-        DBG_TO_FILE("[FileDrop] chargement direct .vhdr -> loadBrainVisionFromPath");
-        DBG_TO_FILE("[FileLoad route] BrainVision : .vhdr direct — loadBrainVisionFromPath(\"" << file.getFullPathName() << "\")");
-        if (! loadBrainVisionFromPath (file))
-            DBG_TO_FILE("[FileLoad route] loadBrainVisionFromPath a retourné false pour .vhdr direct.");
-    }
-    else if (ext == ".eeg" || ext == ".dat" || ext == ".vmrk")
-    {
-        DBG_TO_FILE("[FileDrop] BrainVision satellite : résolution du .vhdr puis chargement...");
-        DBG_TO_FILE("[FileLoad route] BrainVision satellite : résolution .vhdr depuis \"" << file.getFullPathName() << "\"");
-        juce::File vhdr = resolveBrainVisionHeaderFile(file);
-        DBG_TO_FILE("[FileLoad route] Fichier VHDR résolu : \"" << vhdr.getFullPathName() << "\" existsAsFile=" << (vhdr.existsAsFile() ? "oui" : "non"));
-        if (! vhdr.existsAsFile())
-        {
-            DBG_TO_FILE("[FileLoad route] ERREUR : le .vhdr n'existe pas à cet emplacement après résolution.");
-            DBG_TO_FILE("[FileDrop] ECHEC : aucun .vhdr pour « " << file.getFullPathName()
-                        << " » — voir aussi lignes résolution BrainVision ; journal : " << logHint.getFullPathName());
-            updateStatus("BrainVision : .vhdr introuvable pour ce fichier — voir " + logHint.getFullPathName());
-            return;
-        }
-        DBG_TO_FILE("[FileDrop] .vhdr résolu : « " << vhdr.getFullPathName() << " » -> loadBrainVisionFromPath");
-        if (! loadBrainVisionFromPath (vhdr))
-            DBG_TO_FILE("[FileLoad route] loadBrainVisionFromPath a retourné false après résolution satellite.");
-    }
-    else if (ext == ".set")
-    {
-        DBG_TO_FILE("[FileLoad route] EEGLAB .set -> loadEeglabFromPath");
-        loadEeglabFromPath (file);
-    }
-    else if (ext == ".fdt")
-    {
-        DBG_TO_FILE("[FileLoad route] EEGLAB .fdt -> loadFdtFromPath");
-        loadFdtFromPath (file);
-    }
-    else if (ext == ".h5" || ext == ".hdf5")
-    {
-        DBG_TO_FILE("[FileLoad route] HDF5 -> loadHdf5FromPath");
-        loadHdf5FromPath (file);
-    }
-}
-
-void MainComponent::importDroppedPaths (const juce::StringArray& paths)
-{
-    DBG_TO_FILE ("[FileDrop] importDroppedPaths nb=" << paths.size() << summarizeFileDropPaths (paths));
-    if (paths.isEmpty())
-        return;
-
-    const int countBefore = (int) recordings.size();
-
-    for (int i = 0; i < paths.size(); ++i)
-    {
-        const juce::File f (paths[i]);
-        if (f.isDirectory())
-        {
-            DBG_TO_FILE("[FileDrop] entrée dossier — scan récursif...");
-            loadDataFilesFromDirectory (f, true);
-        }
-        else
-            importOneDataFileByExtension (f);
-    }
-
-    refreshFilesSidebar();
-
-    const int countAfter = (int) recordings.size();
-    const int added = countAfter - countBefore;
-
-    if (added > 0)
-    {
-        selectRecording (countAfter - 1);
-        updateStatus ("IMPORT : " + juce::String (added) + " jeu(x) chargé(s) — "
-                      + recordings[(size_t) (countAfter - 1)]->fileName);
-        if (auto* tl = findParentComponentOfClass<juce::TopLevelWindow>())
-            tl->toFront (true);
-        repaint();
-    }
-}
-
-void MainComponent::tryLoadExternalDataFile(const juce::File& file)
-{
-    juce::StringArray one;
-    one.add (file.getFullPathName());
-    importDroppedPaths (one);
-}
-
-void MainComponent::loadDataFilesFromDirectory(const juce::File& directory, bool recursive)
-{
-    DBG_TO_FILE ("[FileDrop] loadDataFilesFromDirectory dossier=\"" << directory.getFullPathName() << "\" récursif=" << (recursive ? "oui" : "non"));
-    if (! directory.isDirectory())
-    {
-        DBG_TO_FILE ("[FileDrop] loadDataFilesFromDirectory arrêt : ce n'est pas un dossier.");
-        return;
-    }
-
-    juce::Array<juce::File> found;
-    directory.findChildFiles(found, juce::File::findFiles, recursive);
-    DBG_TO_FILE ("[FileDrop] fichiers trouvés (tous types) : " << found.size());
-    std::vector<juce::File> files;
-    files.reserve((size_t) found.size());
-    for (int i = 0; i < found.size(); ++i)
-    {
-        const juce::File f (found[i]);
-        juce::String ext = f.getFileExtension().toLowerCase();
-        ext = normalizeBrainVisionExtensionFromFileName (f, ext);
-
-        // Scan dossier : ne jamais mettre en file d’attente les satellites BrainVision — seul le .vhdr pilote le chargement
-        // (.eeg/.dat/.vmrk sont ouverts par loadBrainVisionFromPath via DataFile=/MarkerFile=). Évite de ne garder qu’un .eeg
-        // et de « perdre » le .vhdr si d’autres fichiers du dossier étaient les seuls formats reconnus avant le .vhdr.
-        if (ext == ".eeg" || ext == ".vmrk" || ext == ".dat")
-        {
-            DBG_TO_FILE ("[FileDrop] scan dossier : ignoré satellite BrainVision « " << f.getFullPathName() << " »");
-            continue;
-        }
-
-        // Liste blanche explicite (le .vhdr doit être accepté ici — seul maître BrainVision pour ce dossier).
-        const bool byExt = isAcceptedSignalFileForFolderScan (ext);
-        const bool byName = f.getFileName().endsWithIgnoreCase (".vhdr")
-                            || f.getFileName().endsWithIgnoreCase (".vhdr.txt");
-        if (! byExt && ! byName)
-        {
-            DBG_TO_FILE ("[FileDrop] scan dossier : extension ignorée pour import dossier « " << f.getFullPathName()
-                         << " » ext=\"" << ext << "\"");
-            continue;
-        }
-
-        files.push_back (f);
-    }
-    DBG_TO_FILE ("[FileDrop] après filtre extensions / satellites BrainVision : " << (int) files.size() << " fichier(s)");
-
-    std::sort(files.begin(), files.end(), [](const juce::File& a, const juce::File& b) {
-        return a.getFullPathName().compareIgnoreCase(b.getFullPathName()) < 0;
-    });
-    for (const auto& f : files)
-        importOneDataFileByExtension(f);
-    refreshFilesSidebar();
-}
-
-float calculateHealthScore(const std::vector<float>& samples)
-{
-    if (samples.empty())
-        return 0.0f;
-
-    // 1. Calculate Mean Impedance (placeholder - usually requires specific hardware data)
-    // For now, we'll use a proxy: high variance/amplitude might imply poor contact (high impedance)
-    float sum = 0.0f;
-    float sumSq = 0.0f;
-    for (float s : samples)
-    {
-        sum += s;
-        sumSq += s * s;
-    }
-    float mean = sum / (float)samples.size();
-    float variance = (sumSq / (float)samples.size()) - (mean * mean);
-    float impedanceProxy = std::sqrt(std::abs(variance)); // Higher variance -> worse impedance
-
-    // 2. Calculate RMS Noise
-    // For simplicity, directly using RMS of the signal as a noise proxy (ideally, band-pass filtered)
-    float rmsNoise = std::sqrt(sumSq / (float)samples.size());
-
-    // 3. Number of Outliers
-    // Using a simple Z-score based outlier detection (e.g., > 3 standard deviations from mean)
-    float stdDev = std::sqrt(std::abs(variance));
-    int outlierCount = 0;
-    const float outlierThresholdStdDev = 3.0f;
-    for (float s : samples)
-    {
-        if (std::abs(s - mean) > outlierThresholdStdDev * stdDev)
-        {
-            outlierCount++;
-        }
-    }
-    float outlierRatio = (float)outlierCount / (float)samples.size();
-
-    // Combine metrics into a 0-100 score
-    // Lower impedanceProxy, lower rmsNoise, lower outlierRatio should result in higher score.
-    // These weights are arbitrary and would need calibration with real data.
-    float impedanceScore = juce::jlimit(0.0f, 100.0f, 100.0f - (impedanceProxy * 5.0f)); // Scale to 0-100, higher proxy means lower score
-    float noiseScore = juce::jlimit(0.0f, 100.0f, 100.0f - (rmsNoise * 2.0f));           // Scale to 0-100
-    float outlierScore = juce::jlimit(0.0f, 100.0f, 100.0f - (outlierRatio * 500.0f));   // Scale to 0-100
-
-    // Combine scores with some weighting
-    float healthScore = (impedanceScore * 0.3f) + (noiseScore * 0.4f) + (outlierScore * 0.3f);
-    return juce::jlimit(0.0f, 100.0f, healthScore);
-}
-
-double MainComponent::getUnitScaleFactorToMicrovolts(const juce::String& unit)
-{
-    juce::String u = unit.trim().toLowerCase();
-    if (u == "v") return 1e6;
-    if (u == "mv") return 1000.0;
-    if (u == "uv" || u == juce::String::fromUTF8("µv") || u.containsChar(0x00B5)) return 1.0;
-    return 1.0;
-}
-
-void MainComponent::normalizeRecordingUnits(Recording& rec, const juce::String& unit)
-{
-    double factor = getUnitScaleFactorToMicrovolts(unit);
-    if (factor == 1.0) return;
-    for (auto& ch : rec.channels)
-        for (float& s : ch.samples) s = (float)((double)s * factor);
-}
-
-void MainComponent::normalizeRecordingUnitsPerChannel(Recording& rec, const std::vector<juce::String>& unitsPerChannel)
-{
-    for (size_t i = 0; i < rec.channels.size() && i < unitsPerChannel.size(); ++i)
-    {
-        double factor = getUnitScaleFactorToMicrovolts(unitsPerChannel[i]);
-        if (factor == 1.0) continue;
-        for (float& s : rec.channels[i].samples) s = (float)((double)s * factor);
-    }
-}
-
-void MainComponent::loadCsvFileDirect(const juce::File& file) {
-    DBG_TO_FILE("[FileLoad CSV] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
-    if (!file.existsAsFile()) {
-        DBG_TO_FILE("[FileLoad CSV] abandon : fichier inexistant.");
-        return;
-    }
-    
-    updateStatus("LOADING CSV...");
-
-    // Fallback C++ loader (ancienne méthode, robuste, sans Python)
-    auto loadCsvFallback = [this, file]() {
-        DBG_TO_FILE("CSV fallback loader: " << file.getFullPathName());
-        updateStatus("LOADING CSV (fallback mode)...");
-
-        juce::FileInputStream stream(file);
-        if (!stream.openedOk()) return;
-
-        auto newRec = std::make_unique<Recording>();
-        newRec->fileName = file.getFileName();
-
-        juce::String headerLine = stream.readNextLine();
-        juce::StringArray headers = juce::StringArray::fromTokens(headerLine, ",;", "");
-        std::vector<int> eegColumnIndices;
-        int markerColumnIndex = -1;
-        int timeColumnIndex = -1;
-        for (int k = 0; k < headers.size(); ++k) {
-            juce::String h = headers[k].trim().toLowerCase();
-            if (h.contains("marker") || h.contains("trigger") || h.contains("event") || h.contains("status")) markerColumnIndex = k;
-            else if (h.contains("time") || h.contains("sec") || h.contains("timestamp")) {
-                if (timeColumnIndex < 0) timeColumnIndex = k;
-            } else {
-                eegColumnIndices.push_back(k);
-                newRec->channels.push_back({headers[k].trim(), {}});
-            }
-        }
-
-        bool sampleRateInferredFromTimestamps = false;
-        int samplesLoaded = 0;
-        float lastMarkerValue = 0.0f;
-        double t0 = 0.0, t1 = 0.0;
-        while (!stream.isExhausted()) {
-            juce::String line = stream.readNextLine();
-            if (line.isEmpty()) continue;
-            juce::StringArray values = juce::StringArray::fromTokens(line, ",;", "");
-            if (values.size() < (int)headers.size()) continue;
-            if (timeColumnIndex >= 0 && timeColumnIndex < values.size()) {
-                double t = values[timeColumnIndex].trim().getDoubleValue();
-                if (samplesLoaded == 0) t0 = t;
-                else if (samplesLoaded == 1) {
-                    t1 = t;
-                    double dt = t1 - t0;
-                    if (dt > 0.0) {
-                        newRec->sampleRate = 1.0 / dt;
-                        sampleRateInferredFromTimestamps = true;
-                    }
-                }
-            }
-            for (int k = 0; k < (int)eegColumnIndices.size(); ++k)
-                newRec->channels[k].samples.push_back(values[eegColumnIndices[k]].trim().getFloatValue());
-
-            if (markerColumnIndex != -1) {
-                float markerVal = values[markerColumnIndex].trim().getFloatValue();
-                if (markerVal != 0.0f && markerVal != lastMarkerValue)
-                    newRec->markers.push_back({ (double)samplesLoaded / newRec->sampleRate, "EVT: " + juce::String(markerVal, 0) });
-                lastMarkerValue = markerVal;
-            }
-            samplesLoaded++;
-        }
-
-        if (samplesLoaded > 0 && !sampleRateInferredFromTimestamps) {
-            auto* aw = new juce::AlertWindow(
-                "Sample rate",
-                "No sampling rate could be detected from the file (no time/timestamp column or invalid timestamps).\nPlease confirm or enter the sample rate (Hz):",
-                juce::AlertWindow::QuestionIcon);
-            aw->addTextEditor("sampleRate", "250", "Sample rate (Hz):");
-            aw->addButton("OK", 1);
-            aw->addButton("Cancel", 0);
-            aw->enterModalState(true, juce::ModalCallbackFunction::create([this, newRec = std::move(newRec), samplesLoaded, aw](int result) mutable {
-                if (result != 1) {
-                    updateStatus("CSV loading cancelled");
-                    return;
-                }
-                double entered = aw->getTextEditorContents("sampleRate").trim().getDoubleValue();
-                if (entered > 0.0) newRec->sampleRate = entered;
-                newRec->totalSamples = samplesLoaded;
-                newRec->totalDuration = (double)samplesLoaded / newRec->sampleRate;
-                for (auto& ch : newRec->channels)
-                    ch.originalName = ch.name;
-                MontageResolver::resolveRecordingPositions(*newRec);
-                newRec->originalChannels = newRec->channels;
-                float totalHealthScore = 0.0f;
-                newRec->electrodeHealthScores.reserve(newRec->channels.size());
-                for (const auto& channel : newRec->channels)
-                {
-                    float score = calculateHealthScore(channel.samples);
-                    newRec->electrodeHealthScores.push_back(score);
-                    totalHealthScore += score;
-                }
-                newRec->globalHealthScore = totalHealthScore / (float)newRec->channels.size();
-                recordings.push_back(std::move(newRec));
-                processingStrip.updateFileSelector();
-                selectRecording((int)recordings.size() - 1);
-                updateStatus("DATASET LOADED");
-                resized();
-            }), true);
-            return;
-        }
-
-        if (samplesLoaded > 0) {
-            newRec->totalSamples = samplesLoaded;
-            newRec->totalDuration = (double)samplesLoaded / newRec->sampleRate;
-            for (auto& ch : newRec->channels)
-                ch.originalName = ch.name;
-            MontageResolver::resolveRecordingPositions(*newRec);
-            newRec->originalChannels = newRec->channels;
-
-            // Calculate health scores
-            float totalHealthScore = 0.0f;
-            newRec->electrodeHealthScores.reserve(newRec->channels.size());
-            for (const auto& channel : newRec->channels)
-            {
-                float score = calculateHealthScore(channel.samples);
-                newRec->electrodeHealthScores.push_back(score);
-                totalHealthScore += score;
-            }
-            newRec->globalHealthScore = totalHealthScore / (float)newRec->channels.size();
-
-            recordings.push_back(std::move(newRec));
-            processingStrip.updateFileSelector();
-            selectRecording((int)recordings.size() - 1);
-            updateStatus("DATASET LOADED");
-            resized();
-        }
-    };
-
-    // Pour l’instant, désactiver complètement le chemin Python et utiliser
-    // systématiquement le loader C++ (plus robuste, pas de crash possible côté Python).
-    loadCsvFallback();
-    return;
-
-    // Use Python script for CSV loading with FOOOF analysis (similar to XDF)
-    juce::File pythonScript = juce::File::getSpecialLocation(juce::File::currentApplicationFile)
-                              .getParentDirectory() // ...\\Debug
-                              .getParentDirectory() // ...\\SignalStudio_artefacts
-                              .getParentDirectory() // ...\\build
-                              .getParentDirectory() // ...\\Signal Studio (project root)
-                              .getChildFile("scripts")
-                              .getChildFile("csv_loader.py");
-    
-    DBG_TO_FILE("DEBUG (C++): Loading CSV with Python script: " << pythonScript.getFullPathName());
-    
-    if (!pythonScript.existsAsFile())
-    {
-        DBG_TO_FILE("WARNING: csv_loader.py not found, using fallback CSV loading");
-        loadCsvFallback();
-        return;
-    }
-    
-    const juce::File pyExe = SignalStudioPython::resolveInterpreter();
-    juce::StringArray pyArgs;
-    pyArgs.add (pyExe.getFullPathName());
-    pyArgs.add ("-u");
-    pyArgs.add (pythonScript.getFullPathName());
-    pyArgs.add (file.getFullPathName());
-    DBG_TO_FILE ("DEBUG (C++): Python CSV args: " << pyArgs.joinIntoString (" | "));
-
-    juce::ChildProcess pythonProcess;
-    if (pythonProcess.start (pyArgs))
-    {
-        juce::String pythonOutput = pythonProcess.readAllProcessOutput();
-        
-        int exitCode = pythonProcess.getExitCode();
-        
-        if (exitCode != 0)
-        {
-            DBG_TO_FILE("ERROR (C++): Python script exited with code: " << exitCode);
-            updateStatus("ERROR: CSV loading failed (exit code: " + juce::String(exitCode) + "), falling back to legacy loader");
-            loadCsvFallback();
-            return;
-        }
-        
-        // Separate debug messages from the actual JSON payload (same as XDF)
-        juce::StringArray pythonOutputLines;
-        pythonOutputLines.addLines(pythonOutput.replace("\r\n", "\n"));
-        juce::String jsonString = "";
-        
-        for (const auto& line : pythonOutputLines)
-        {
-            if (line.startsWith("DEBUG:"))
-            {
-                DBG_TO_FILE("PYTHON DEBUG: " << line);
-            }
-            else if (line.startsWith("ERROR:"))
-            {
-                DBG_TO_FILE("PYTHON ERROR: " << line);
-            }
-            else
-            {
-                jsonString << line << "\n";
-            }
-        }
-        
-        juce::String jsonOutput = jsonString.trim();
-        
-        // Parse JSON (same logic as XDF loading)
-        juce::var parsedJson;
-        juce::Result parseResult = juce::JSON::parse(jsonOutput, parsedJson);
-        
-        if (parseResult.failed())
-        {
-            DBG_TO_FILE("ERROR (C++): Failed to parse JSON output from Python script.");
-            DBG_TO_FILE("Raw JSON string: " << jsonOutput.substring(0, 200));
-            updateStatus("ERROR: Invalid JSON output from Python script, falling back to legacy loader");
-            loadCsvFallback();
-            return;
-        }
-        
-        // Check for error in JSON
-        if (parsedJson.hasProperty("error") && !parsedJson["error"].isVoid())
-        {
-            juce::String errorMsg = parsedJson["error"];
-            DBG_TO_FILE("ERROR (C++): Python script reported error: " << errorMsg);
-            updateStatus("ERROR: " + errorMsg + " (falling back to legacy CSV loader)");
-            loadCsvFallback();
-            return;
-        }
-        
-        // Load data from JSON (reuse XDF loading logic)
-        loadCsvFileFromJson(parsedJson, file.getFileName());
-    }
-    else
-    {
-        DBG_TO_FILE("ERROR (C++): Failed to start Python process");
-        updateStatus("ERROR: Failed to start Python process, falling back to legacy loader");
-        loadCsvFallback();
-    }
-}
-
-void MainComponent::loadCsvFile() { 
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT DATASET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.csv"); 
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) { 
-        auto file = fc.getResult(); 
-        if (file.existsAsFile()) {
-            loadCsvFileDirect(file);
-        } 
-    }); 
-}
-void MainComponent::loadEeglabFromPath(const juce::File& setFile)
-{
-    if (! setFile.existsAsFile())
-        return;
-
-    updateStatus ("LOADING EEGLAB...");
-    DBG_TO_FILE("[EEGLAB] Loading via Python (eeglab_loader.py): " << setFile.getFullPathName());
-
-    juce::var parsedJson;
-    juce::String importerError;
-    if (! EeglabImporter::loadSetFileToJson (setFile, parsedJson, importerError))
-    {
-        updateStatus (importerError.isNotEmpty() ? importerError : "EEGLAB LOAD FAILED");
-        DBG_TO_FILE("[EEGLAB] " << importerError);
-        return;
-    }
-
-    loadCsvFileFromJson (parsedJson, setFile.getFileName(), "EEGLAB Loaded: ");
-}
-
-
-void MainComponent::loadEeglabFile() {
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EEGLAB .SET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.set");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        loadEeglabFromPath(fc.getResult());
-    });
-}
-
-void MainComponent::loadFdtFile()
-{
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EEGLAB FDT", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.fdt");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        const juce::File f = fc.getResult();
-        if (f.existsAsFile())
-            loadFdtFromPath (f);
-    });
-}
-
-void MainComponent::loadFdtFromPath (const juce::File& fdtFile)
-{
-    if (! fdtFile.existsAsFile())
-        return;
-
-    const juce::File setSibling = fdtFile.getSiblingFile (fdtFile.getFileNameWithoutExtension() + ".set");
-    if (setSibling.existsAsFile())
-    {
-        DBG_TO_FILE ("[FDT] Fichier .set voisin — chargement EEGLAB complet : " << setSibling.getFullPathName());
-        loadEeglabFromPath (setSibling);
-        return;
-    }
-
-    const juce::int64 sz = fdtFile.getSize();
-    if (sz < (juce::int64) (sizeof (float) * 32))
-    {
-        updateStatus ("FDT: fichier trop petit.");
-        return;
-    }
-    if (sz % (juce::int64) sizeof (float) != 0)
-    {
-        updateStatus ("FDT: taille non multiple de 4 octets (float32 attendu).");
-        return;
-    }
-    const juce::int64 nFloats64 = sz / (juce::int64) sizeof (float);
-    if (nFloats64 > (juce::int64) 0x7fffffff)
-    {
-        updateStatus ("FDT: fichier trop volumineux.");
-        return;
-    }
-    const int nFloats = (int) nFloats64;
-
-    juce::MessageManager::callAsync ([this, fdtFile, nFloats]()
-    {
-        auto* aw = new juce::AlertWindow (
-            "FDT EEGLAB (sans .set)",
-            "Binaire float32 (EEGLAB), canaux stockés en blocs consécutifs (comme dans ce logiciel pour le .fdt associé au .set).\n"
-            "Sans fichier .set du même nom, indiquez le nombre de canaux et le Hz. "
-            "(nombre total d'échantillons / canaux = points par canal)",
-            juce::AlertWindow::QuestionIcon);
-        aw->addTextEditor ("nbchan", "64", "Nombre de canaux :");
-        aw->addTextEditor ("srate", "250", "Échantillonnage (Hz) :");
-        aw->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-        aw->addButton ("Annuler", 0, juce::KeyPress (juce::KeyPress::escapeKey));
-
-        aw->enterModalState (true, juce::ModalCallbackFunction::create ([this, fdtFile, nFloats, aw](int result) mutable
-        {
-            const int nbchan = aw->getTextEditorContents ("nbchan").trim().getIntValue();
-            const double srate = aw->getTextEditorContents ("srate").trim().getDoubleValue();
-            delete aw;
-
-            if (result != 1)
-            {
-                updateStatus ("FDT : chargement annulé.");
-                return;
-            }
-            if (nbchan < 2 || srate <= 0.0)
-            {
-                updateStatus ("FDT : nombre de canaux ou fréquence invalide.");
-                return;
-            }
-            if (nFloats % nbchan != 0)
-            {
-                updateStatus ("FDT : " + juce::String (nFloats) + " échantillons non divisibles par "
-                              + juce::String (nbchan) + " canaux — vérifiez le nombre de canaux.");
-                return;
-            }
-            const int pnts = nFloats / nbchan;
-
-            updateStatus ("LOADING FDT...");
-
-            auto newRec = std::make_unique<Recording>();
-            newRec->fileName = fdtFile.getFileName();
-            newRec->sampleRate = srate;
-            newRec->totalSamples = pnts;
-            newRec->totalDuration = (double) pnts / srate;
-
-            for (int c = 0; c < nbchan; ++c)
-            {
-                Recording::Channel ch;
-                ch.name = "CH" + juce::String (c + 1);
-                ch.originalName = ch.name;
-                ch.samples.resize ((size_t) pnts);
-                newRec->channels.push_back (std::move (ch));
-            }
-
-            juce::FileInputStream fdtStream (fdtFile);
-            if (! fdtStream.openedOk())
-            {
-                DBG_TO_FILE ("[FDT] impossible d'ouvrir : " << fdtFile.getFullPathName());
-                updateStatus ("FDT READ ERROR");
-                return;
-            }
-            for (int c = 0; c < nbchan; ++c)
-            {
-                const size_t nbytes = (size_t) pnts * sizeof (float);
-                const size_t nread = fdtStream.read (newRec->channels[(size_t) c].samples.data(), nbytes);
-                if (nread != nbytes)
-                {
-                    updateStatus ("FDT : fin de fichier inattendue (canal " + juce::String (c + 1) + ").");
-                    return;
-                }
-            }
-
-            normalizeRecordingUnits (*newRec, "uV");
-            MontageResolver::resolveRecordingPositions (*newRec);
-            newRec->originalChannels = newRec->channels;
-
-            float totalHealthScore = 0.0f;
-            newRec->electrodeHealthScores.reserve (newRec->channels.size());
-            for (const auto& channel : newRec->channels)
-            {
-                const float score = calculateHealthScore (channel.samples);
-                newRec->electrodeHealthScores.push_back (score);
-                totalHealthScore += score;
-            }
-            newRec->globalHealthScore = totalHealthScore / (float) juce::jmax (1, (int) newRec->channels.size());
-
-            recordings.push_back (std::move (newRec));
-            processingStrip.updateFileSelector();
-            selectRecording ((int) recordings.size() - 1);
-
-            if (map2DWindows.size() > 0)
-            {
-                for (auto* w : map2DWindows)
-                    if (w != nullptr && w->isVisible())
-                        w->setRecording (recordings.back().get());
-            }
-            if (r1RejectWindows.size() > 0)
-            {
-                for (auto* w : r1RejectWindows)
-                    if (w != nullptr && w->isVisible())
-                        w->setRecording (recordings.back().get());
-            }
-
-            updateStatus ("FDT LOADED: " + juce::String (nbchan) + " CH × " + juce::String (pnts) + " pts");
-            DBG_TO_FILE ("[FDT] standalone OK nbchan=" << nbchan << " pnts=" << pnts << " srate=" << srate);
-            resized();
-        }), true);
-    });
-}
-
-bool MainComponent::loadBrainVisionFromPath(const juce::File& vhdrFile, int targetSidebarFolderId)
-{
-    DBG_TO_FILE("[BrainVision Import] ---------- loadBrainVisionFromPath ----------");
-    DBG_TO_FILE("[BrainVision Import] vhdr=\"" << vhdrFile.getFullPathName() << "\" targetSidebarFolderId=" << targetSidebarFolderId);
-    DBG_TO_FILE("[BrainVision Import] getCurrentWorkingDirectory()=\"" << juce::File::getCurrentWorkingDirectory().getFullPathName()
-                << "\" (les chemins DataFile=/MarkerFile= relatifs se résoluent depuis le dossier du .vhdr, pas depuis le CWD)");
-
-    if (! vhdrFile.existsAsFile())
-    {
-        DBG_TO_FILE("[BrainVision Import] ECHEC immédiat : .vhdr absent ou pas un fichier.");
-        return false;
-    }
-
-    updateStatus ("LOADING BRAINVISION...");
-
-            juce::File eegFile;
-            juce::File vmrkFile;
-            juce::String dataFileNameFromHeader;
-            juce::String markerFileNameFromHeader;
-
-            int nbchan = 0;
-            double srate = 0;
-            juce::String binaryFormat = "INT_16";
-            juce::String orientation = "MULTIPLEXED";
-            juce::String bvUnit = "uV";
-            struct BvChan { juce::String name; double resolution; };
-            std::vector<BvChan> bvChannels;
-            std::vector<juce::String> channelUnits;
-
-            // 1. Parse .vhdr (DataFile / MarkerFile : espaces autour du « = » possibles — cf. BIDS / BrainVision)
-            juce::StringArray lines;
-            vhdrFile.readLines(lines);
-            bvStripUtf8BomFromLines (lines);
-            DBG_TO_FILE("[BrainVision Import] lignes lues dans .vhdr : " << lines.size());
-            for (auto& line : lines)
-            {
-                juce::String l = line.trim();
-                if (l.isEmpty())
-                    continue;
-                juce::String val;
-                if (bvParseKeyValueLine (l, "DataFile", val))
-                    dataFileNameFromHeader = val;
-                else if (bvParseKeyValueLine (l, "MarkerFile", val))
-                    markerFileNameFromHeader = val;
-            }
-
-            DBG_TO_FILE("[BrainVision Import] entêtes DataFile=\"" << dataFileNameFromHeader << "\" MarkerFile=\"" << markerFileNameFromHeader << "\"");
-
-            const juce::File vhdrDir = vhdrFile.getParentDirectory();
-            DBG_TO_FILE("[BrainVision Import] vhdrDir (référence pour chemins relatifs dans le .vhdr)=\"" << vhdrDir.getFullPathName() << "\"");
-            if (dataFileNameFromHeader.isNotEmpty())
-                eegFile = bvResolvePathRelativeToHeader (vhdrDir, dataFileNameFromHeader);
-            if (markerFileNameFromHeader.isNotEmpty())
-            {
-                juce::String m = markerFileNameFromHeader.trim();
-                if (! m.equalsIgnoreCase ("null") && ! m.equalsIgnoreCase ("none"))
-                    vmrkFile = bvResolvePathRelativeToHeader (vhdrDir, m);
-            }
-            if (! eegFile.existsAsFile()) {
-                eegFile = vhdrFile.withFileExtension(".eeg");
-                if (!eegFile.existsAsFile()) eegFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".eeg");
-                if (!eegFile.existsAsFile()) eegFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".dat");
-            }
-            if (vmrkFile.getFullPathName().isEmpty() || !vmrkFile.existsAsFile()) {
-                vmrkFile = vhdrFile.withFileExtension(".vmrk");
-                if (!vmrkFile.existsAsFile()) vmrkFile = vhdrFile.getSiblingFile(vhdrFile.getFileNameWithoutExtension() + ".vmrk");
-            }
-
-            vmrkFile = bvTryVmrkWithDotTxtOnDisk (vmrkFile);
-
-            if (! eegFile.existsAsFile())
-            {
-                DBG_TO_FILE("[BrainVision Import] le binaire EEG est toujours absent après DataFile=/fallbacks même base — diagnostic casse (macOS/Linux) et voisins :");
-                bvLogSiblingEegLikeFiles (vhdrDir, "dossier du .vhdr");
-            }
-
-            DBG_TO_FILE("[BrainVision Import] fichier données résolu : \"" << eegFile.getFullPathName() << "\" existe=" << (eegFile.existsAsFile() ? "oui" : "non"));
-            DBG_TO_FILE("[BrainVision Import] fichier marqueurs résolu : \"" << vmrkFile.getFullPathName() << "\" existe=" << (vmrkFile.existsAsFile() ? "oui" : "non"));
-
-            for (auto& line : lines)
-            {
-                juce::String l = line.trim();
-                if (l.isEmpty())
-                    continue;
-                juce::String val;
-                if (bvParseKeyValueLine (l, "NumberOfChannels", val))
-                    nbchan = val.getIntValue();
-                else if (bvParseKeyValueLine (l, "SamplingInterval", val))
-                {
-                    const double interval = val.getDoubleValue();
-                    if (interval > 0)
-                        srate = 1000000.0 / interval;
-                }
-                else if (bvParseKeyValueLine (l, "BinaryFormat", val))
-                    binaryFormat = val.trim().toUpperCase();
-                else if (bvParseKeyValueLine (l, "DataOrientation", val))
-                    orientation = val.trim().toUpperCase();
-                else if (l.containsChar ('='))
-                {
-                    const juce::String keyPart = l.substring (0, l.indexOfChar ('=')).trim();
-                    if (keyPart.length() >= 2 && keyPart.substring (0, 2).equalsIgnoreCase ("Ch"))
-                    {
-                        DBG_TO_FILE("[Channel Infos] raw line: " << l);
-                        juce::String info = l.fromFirstOccurrenceOf ("=", false, false);
-                        juce::StringArray tokens = juce::StringArray::fromTokens (info, ",", "");
-                        if (tokens.size() >= 3)
-                        {
-                            DBG_TO_FILE("[Channel Infos] tokens[0] (name): " << tokens[0].trim());
-                            bvChannels.push_back ({ tokens[0].trim(), tokens[2].getDoubleValue() });
-                            if (tokens.size() >= 4)
-                            {
-                                juce::String chUnit = tokens[3].trim().unquoted().trim();
-                                if (chUnit.isNotEmpty())
-                                    channelUnits.push_back (chUnit);
-                            }
-                        }
-                    }
-                }
-            }
-
-            DBG_TO_FILE("[BrainVision Import] après parse : nbchan=" << nbchan << " srateHz=" << srate
-                        << " BinaryFormat=" << binaryFormat << " DataOrientation=" << orientation
-                        << " lignes Ch* parsées=" << (int) bvChannels.size());
-
-            // Use most common unit across channels; fallback to "uV" if none
-            if (!channelUnits.empty()) {
-                std::map<juce::String, int> unitCounts;
-                for (const auto& u : channelUnits) unitCounts[u]++;
-                int maxCount = 0;
-                for (const auto& p : unitCounts) {
-                    if (p.second > maxCount) { maxCount = p.second; bvUnit = p.first; }
-                }
-            }
-
-            DBG_TO_FILE("[BrainVision Import] unité dominante canaux : \"" << bvUnit << "\"");
-
-            if (! (nbchan > 0 && srate > 0 && eegFile.existsAsFile()))
-            {
-                DBG_TO_FILE("[BrainVision Import] ECHEC préconditions chargement : nbchan>0 -> " << (nbchan > 0 ? "oui" : "non")
-                            << " | srate>0 -> " << (srate > 0 ? "oui" : "non")
-                            << " | fichier données existe -> " << (eegFile.existsAsFile() ? "oui" : "non"));
-                if (! eegFile.existsAsFile())
-                    bvLogSiblingEegLikeFiles (vhdrDir, "préconditions échouées — revoir DataFile= vs noms réels sur disque");
-                updateStatus ("BRAINVISION PARSE ERROR");
-                return false;
-            }
-
-            {
-                auto newRec = std::make_unique<Recording>();
-                newRec->fileName = vhdrFile.getFileName();
-                newRec->sampleRate = srate;
-                
-                int64 totalBytes = eegFile.getSize();
-                int bytesPerSample = (binaryFormat == "INT_16") ? 2 : 4;
-                int totalSamples = (int)(totalBytes / (nbchan * bytesPerSample));
-                newRec->totalSamples = totalSamples;
-                newRec->totalDuration = (double)totalSamples / srate;
-
-                DBG_TO_FILE("[BrainVision Import] allocation enregistrement : octets données=" << totalBytes
-                            << " bytes/échantillon/canal=" << bytesPerSample << " totalSamples dérivés=" << totalSamples
-                            << " durée_s=" << newRec->totalDuration);
-
-                for (int c = 0; c < nbchan; ++c) {
-                    juce::String name = (c < (int)bvChannels.size()) ? bvChannels[c].name : "CH" + juce::String(c+1);
-                    newRec->channels.push_back({ name, {} });
-                    newRec->channels[c].samples.resize(totalSamples);
-                }
-                for (auto& ch : newRec->channels)
-                    ch.originalName = ch.name;
-
-                // 2. Load .eeg data
-                juce::FileInputStream eegStream(eegFile);
-                if (eegStream.openedOk()) {
-                    if (orientation == "MULTIPLEXED") {
-                        if (binaryFormat == "INT_16") {
-                            std::vector<int16_t> buffer(nbchan);
-                            for (int s = 0; s < totalSamples; ++s) {
-                                eegStream.read(buffer.data(), nbchan * 2);
-                                for (int c = 0; c < nbchan; ++c) {
-                                    double res = (c < (int)bvChannels.size()) ? bvChannels[c].resolution : 1.0;
-                                    newRec->channels[c].samples[s] = (float)(buffer[c] * res);
-                                }
-                            }
-                        } else if (binaryFormat == "IEEE_FLOAT_32") {
-                            std::vector<float> buffer(nbchan);
-                            for (int s = 0; s < totalSamples; ++s) {
-                                eegStream.read(buffer.data(), nbchan * 4);
-                                for (int c = 0; c < nbchan; ++c) {
-                                    double res = (c < (int)bvChannels.size()) ? bvChannels[c].resolution : 1.0;
-                                    newRec->channels[c].samples[s] = (float)(buffer[c] * res);
-                                }
-                            }
-                        } else if (binaryFormat == "INT_32") {
-                            std::vector<int32_t> buffer(nbchan);
-                            for (int s = 0; s < totalSamples; ++s) {
-                                eegStream.read(buffer.data(), nbchan * 4);
-                                for (int c = 0; c < nbchan; ++c) {
-                                    double res = (c < (int)bvChannels.size()) ? bvChannels[c].resolution : 1.0;
-                                    newRec->channels[c].samples[s] = (float)(buffer[c] * res);
-                                }
-                            }
-                        }
-                    } else {
-                        // VECTORIZED: all ch1, then all ch2...
-                        for (int c = 0; c < nbchan; ++c) {
-                            double res = (c < (int)bvChannels.size()) ? bvChannels[c].resolution : 1.0;
-                            if (binaryFormat == "INT_16") {
-                                std::vector<int16_t> buffer(totalSamples);
-                                eegStream.read(buffer.data(), totalSamples * 2);
-                                for (int s = 0; s < totalSamples; ++s) newRec->channels[c].samples[s] = (float)(buffer[s] * res);
-                            } else if (binaryFormat == "IEEE_FLOAT_32") {
-                                eegStream.read(newRec->channels[c].samples.data(), totalSamples * 4);
-                                if (res != 1.0) for (int s = 0; s < totalSamples; ++s) newRec->channels[c].samples[s] *= (float)res;
-                            } else if (binaryFormat == "INT_32") {
-                                std::vector<int32_t> buffer(totalSamples);
-                                eegStream.read(buffer.data(), totalSamples * 4);
-                                for (int s = 0; s < totalSamples; ++s) newRec->channels[c].samples[s] = (float)(buffer[s] * res);
-                            }
-                        }
-                    }
-
-                    // 3. Load .vmrk markers
-                    if (vmrkFile.existsAsFile()) {
-                        juce::StringArray mLines;
-                        vmrkFile.readLines(mLines);
-                        for (auto& ml : mLines) {
-                            juce::String m = ml.trim();
-                            if (m.startsWithIgnoreCase("Mk")) {
-                                // Mk1=Type,Description,Position,Size,Channel
-                                juce::String info = m.fromFirstOccurrenceOf("=", false, false);
-                                juce::StringArray tokens = juce::StringArray::fromTokens(info, ",", "");
-                                if (tokens.size() >= 3) {
-                                    int pos = tokens[2].getIntValue();
-                                    juce::String desc = tokens[1].trim();
-                                    newRec->markers.push_back({ (double)pos / srate, desc });
-                                }
-                            }
-                        }
-                    }
-                    DBG_TO_FILE("[BrainVision Import] lecture binaire EEG terminée ; marqueurs (.vmrk) parsés=" << newRec->markers.size());
-                    normalizeRecordingUnits(*newRec, bvUnit);
-                    MontageResolver::resolveRecordingPositions(*newRec);
-                    newRec->originalChannels = newRec->channels; // Sauvegarder l'original
-                    if (targetSidebarFolderId >= 0)
-                        newRec->sidebarFolderIndex = targetSidebarFolderId;
-                    recordings.push_back(std::move(newRec));
-                    processingStrip.updateFileSelector();
-                    selectRecording((int)recordings.size() - 1);
-                    DBG_TO_FILE("[BrainVision Import] SUCCÈS : enregistrement ajouté index=" << ((int)recordings.size() - 1));
-                    updateStatus ("BRAINVISION LOADED: " + juce::String(nbchan) + " CH");
-                    resized();
-                    return true;
-                }
-
-                DBG_TO_FILE("[BrainVision Import] ECHEC ouverture flux lecture fichier données : \"" << eegFile.getFullPathName() << "\"");
-                updateStatus ("EEG READ ERROR");
-            }
-    return false;
-}
-
-namespace {
-
-static void brainVisionImportLog(const juce::String& msg)
-{
-    DBG_TO_FILE("[BrainVision Import] " << msg);
-}
-
-/** Repère quel .vhdr déclare DataFile= avec ce nom de fichier (cas où le .eeg n’a pas le même basename que le .vhdr). */
-static juce::File findVhdrReferencingDataFile(const juce::File& dataFile)
-{
-    const juce::File dir = dataFile.getParentDirectory();
-    juce::Array<juce::File> candidates;
-    dir.findChildFiles(candidates, juce::File::findFiles, true);
-    brainVisionImportLog("Scan DataFile= (récursif) : dossier=\"" + dir.getFullPathName() + "\" fichiers=" + juce::String(candidates.size()));
-
-    for (int i = 0; i < candidates.size(); ++i)
-    {
-        const juce::File vhdrCand = candidates.getReference(i);
-        if (! vhdrCand.getFileName().endsWithIgnoreCase(".vhdr"))
-            continue;
-        juce::StringArray lines;
-        vhdrCand.readLines(lines);
-        if (lines.isEmpty() && vhdrCand.getSize() > 0)
-        {
-            brainVisionImportLog("Impossible de lire les lignes : " + vhdrCand.getFullPathName());
-            continue;
-        }
-        for (const auto& line : lines)
-        {
-            juce::String l = line.trim();
-            juce::String val;
-            if (! bvParseKeyValueLine (l, "DataFile", val))
-                continue;
-            brainVisionImportLog ("  candidat vhdr=\"" + vhdrCand.getFileName() + "\" DataFile=\"" + val + "\"");
-            if (bvDataFileValueMatches (dir, dataFile, val))
-                return vhdrCand;
-        }
-    }
-    return {};
-}
-
-/** Repère quel .vhdr déclare MarkerFile= avec ce nom de fichier. */
-static juce::File findVhdrReferencingMarkerFile(const juce::File& vmrkFile)
-{
-    const juce::File dir = vmrkFile.getParentDirectory();
-    const juce::String wantedFileName = vmrkFile.getFileName();
-    juce::Array<juce::File> candidates;
-    dir.findChildFiles(candidates, juce::File::findFiles, true);
-
-    for (int i = 0; i < candidates.size(); ++i)
-    {
-        const juce::File vhdrCand = candidates.getReference(i);
-        if (! vhdrCand.getFileName().endsWithIgnoreCase(".vhdr"))
-            continue;
-        juce::StringArray lines;
-        vhdrCand.readLines(lines);
-        if (lines.isEmpty() && vhdrCand.getSize() > 0)
-            continue;
-        for (const auto& line : lines)
-        {
-            juce::String l = line.trim();
-            juce::String val;
-            if (! bvParseKeyValueLine (l, "MarkerFile", val))
-                continue;
-            if (val.equalsIgnoreCase ("null") || val.equalsIgnoreCase ("none"))
-                continue;
-            const juce::File resolved = bvResolvePathRelativeToHeader (dir, val);
-            brainVisionImportLog ("  MarkerFile ligne : vhdr=\"" + vhdrCand.getFileName() + "\" val=\"" + val + "\" resolved=\""
-                                  + resolved.getFullPathName() + "\" existsAsFile=" + juce::String (resolved.existsAsFile() ? "oui" : "non"));
-            if (resolved.getFullPathName().equalsIgnoreCase (vmrkFile.getFullPathName()))
-                return vhdrCand;
-            const juce::String valName = juce::File (val).getFileName();
-            if (valName.equalsIgnoreCase (wantedFileName))
-                return vhdrCand;
-            const juce::String wantStem = vmrkFile.getFileNameWithoutExtension();
-            const juce::String valStem = juce::File (valName).getFileNameWithoutExtension();
-            if (wantStem.equalsIgnoreCase (valStem))
-                return vhdrCand;
-        }
-    }
-    return {};
-}
-
-juce::File resolveBrainVisionHeaderFile(const juce::File& selected)
-{
-    brainVisionImportLog("--- résolution .vhdr ---");
-    brainVisionImportLog("fichier choisi : " + selected.getFullPathName());
-
-    if (! selected.existsAsFile())
-    {
-        brainVisionImportLog("ECHEC : le fichier n'existe pas ou n'est pas un fichier.");
-        return {};
-    }
-
-    juce::String ext = selected.getFileExtension().toLowerCase();
-    brainVisionImportLog("extension : " + ext);
-
-    if (ext == ".vhdr")
-    {
-        brainVisionImportLog("OK : sélection directe d'un .vhdr");
-        return selected;
-    }
-
-    const juce::File dir = selected.getParentDirectory();
-    const juce::String base = selected.getFileNameWithoutExtension();
-    juce::File vhdrSameBase = dir.getChildFile(base + ".vhdr");
-    brainVisionImportLog("essai même nom de base : " + vhdrSameBase.getFullPathName() + " existe=" + (vhdrSameBase.existsAsFile() ? "oui" : "non"));
-
-    if (vhdrSameBase.existsAsFile())
-    {
-        brainVisionImportLog("OK : .vhdr trouvé avec le même nom de base.");
-        return vhdrSameBase;
-    }
-
-    if (ext == ".eeg" || ext == ".dat")
-    {
-        brainVisionImportLog("recherche par ligne DataFile= dans les .vhdr du dossier...");
-        juce::File byData = findVhdrReferencingDataFile(selected);
-        if (byData.existsAsFile())
-        {
-            brainVisionImportLog("OK : .vhdr trouvé via DataFile= -> " + byData.getFullPathName());
-            return byData;
-        }
-        brainVisionImportLog("ECHEC : aucun .vhdr du dossier ne correspond au fichier données (DataFile= / chemins / noms).");
-        juce::File soleVhdr = bvFindSoleVhdrInDirectory (dir);
-        if (soleVhdr.existsAsFile())
-        {
-            brainVisionImportLog ("HEURISTIQUE : un seul .vhdr dans le dossier — utilisation : " + soleVhdr.getFullPathName());
-            return soleVhdr;
-        }
-    }
-
-    if (ext == ".vmrk")
-    {
-        brainVisionImportLog("recherche par ligne MarkerFile= dans les .vhdr du dossier...");
-        juce::File byMrk = findVhdrReferencingMarkerFile(selected);
-        if (byMrk.existsAsFile())
-        {
-            brainVisionImportLog("OK : .vhdr trouvé via MarkerFile= -> " + byMrk.getFullPathName());
-            return byMrk;
-        }
-        brainVisionImportLog("ECHEC : aucun .vhdr ne référence MarkerFile=\"" + selected.getFileName() + "\".");
-    }
-
-    brainVisionImportLog("ECHEC final : impossible de déterminer le .vhdr pour ce fichier.");
-    bvLogSiblingEegLikeFiles (selected.getParentDirectory(), "après ECHEC résolution .vhdr — voisins BrainVision dans le dossier du fichier choisi");
-    return {};
-}
-} // namespace
-
-void MainComponent::loadBrainVisionFile()
-{
-    const juce::File logPathHint = juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("signal_studio_debug.log");
-
-    DBG_TO_FILE ("[BrainVision Import] loadBrainVisionFile() : sélection d’un dossier (NSOpenPanel) — même flux que glisser-déposer dossier");
-
-    // Pas de masque fichier : choix exclusif du dossier (droits sandbox macOS pour tout le jeu BrainVision dans ce dossier).
-    fileChooser = std::make_unique<juce::FileChooser>(
-        "BRAINVISION — sélectionnez le dossier des fichiers (.vhdr, .eeg…)",
-        juce::File::getSpecialLocation(juce::File::userHomeDirectory),
-        juce::String(),
-        true,
-        false,
-        this);
-    fileChooser->launchAsync(
-        juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
-        [this, logPathHint] (const juce::FileChooser& fc) {
-            brainVisionImportLog("========== Menu Fichier > BrainVision : callback chooser (dossier) ==========");
-            const juce::File selected = fc.getResult();
-            brainVisionImportLog("fc.getResult() : " + selected.getFullPathName());
-
-            if (! selected.exists() || ! selected.isDirectory())
-            {
-                brainVisionImportLog("Arrêt : aucun dossier valide (annulation ou chemin inexistant).");
-                updateStatus("BrainVision : import annulé.");
-                return;
-            }
-
-            juce::StringArray paths;
-            paths.add (selected.getFullPathName());
-            DBG_TO_FILE("[BrainVision Import] importDroppedPaths pour dossier — même logique que drag & drop dossier ; log : "
-                        << logPathHint.getFullPathName());
-            importDroppedPaths (paths);
-        });
-}
-
-void MainComponent::loadEdfBdfFromPath(const juce::File& file)
-{
-    DBG_TO_FILE("[FileLoad EDF/BDF] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
-    if (! file.existsAsFile())
-    {
-        DBG_TO_FILE("[FileLoad EDF/BDF] abandon : fichier inexistant.");
-        updateStatus ("EDF/BDF FILE NOT FOUND");
-        return;
-    }
-    DBG_TO_FILE("[FileLoad EDF/BDF] extension disque=\"" << file.getFileExtension() << "\" taille=" << file.getSize());
-
-    bool isBdf = file.getFileExtension().equalsIgnoreCase(".bdf");
-    updateStatus (isBdf ? "LOADING BDF..." : "LOADING EDF...");
-            
-            juce::FileInputStream stream(file);
-            if (!stream.openedOk()) return;
-
-            auto readFixedString = [&](int len) {
-                std::vector<char> buf(len + 1, 0);
-                stream.read(buf.data(), len);
-                return juce::String(buf.data()).trim();
-            };
-
-            // 1. Read Fixed Header (256 bytes)
-            juce::String version = readFixedString(8);
-            juce::String patientId = readFixedString(80);
-            juce::String recordId = readFixedString(80);
-            juce::String startDate = readFixedString(8);
-            juce::String startTime = readFixedString(8);
-            int headerBytes = readFixedString(8).getIntValue();
-            readFixedString(44); // reserved
-            int numRecords = readFixedString(8).getIntValue();
-            double recordDuration = readFixedString(8).getDoubleValue();
-            int ns = readFixedString(4).getIntValue();
-
-            if (ns <= 0 || ns > 1024) { updateStatus("INVALID NS"); return; }
-
-            // 2. Read Signal Headers (ns * 256 bytes)
-            struct SignalHeader {
-                juce::String label;
-                juce::String transducer;
-                juce::String physDim;
-                double physMin, physMax;
-                double digMin, digMax;
-                double gain, offset; 
-                juce::String prefilter;
-                int nsSamples;
-            };
-            std::vector<SignalHeader> sigs(ns);
-
-            for (int i = 0; i < ns; ++i)
-            {
-                std::vector<char> labelBuf(16, 0);
-                stream.read(labelBuf.data(), 16);
-                sigs[i].label = edfIso8859_1BytesToString (labelBuf.data(), 16);
-            }
-            for (int i = 0; i < ns; ++i) sigs[i].transducer = readFixedString(80);
-            for (int i = 0; i < ns; ++i) sigs[i].physDim = readFixedString(8);
-            for (int i = 0; i < ns; ++i) sigs[i].physMin = readFixedString(8).getDoubleValue();
-            for (int i = 0; i < ns; ++i) sigs[i].physMax = readFixedString(8).getDoubleValue();
-            for (int i = 0; i < ns; ++i) sigs[i].digMin = readFixedString(8).getDoubleValue();
-            for (int i = 0; i < ns; ++i) sigs[i].digMax = readFixedString(8).getDoubleValue();
-            for (int i = 0; i < ns; ++i) sigs[i].prefilter = readFixedString(80);
-            for (int i = 0; i < ns; ++i) sigs[i].nsSamples = readFixedString(8).getIntValue();
-            for (int i = 0; i < ns; ++i) readFixedString(32); // reserved
-
-            // PSG / EDF+ multi-taux : ne pas mélanger longueurs (troncature min = désalignement EEG).
-            // On importe uniquement les canaux dont le nombre d’échantillons / bloc = le maximum
-            // (généralement EEG / haute fréquence) ; les canaux lents (resp, SpO2, position…) sont exclus.
-            int maxNs = 0;
-            for (int i = 0; i < ns; ++i)
-                maxNs = juce::jmax (maxNs, sigs[i].nsSamples);
-
-            if (maxNs <= 0)
-            {
-                updateStatus ("EDF: nombre d’échantillons par enregistrement nul (NS)");
-                return;
-            }
-
-            std::vector<int> edfToRecIndex ((size_t) ns, -1);
-            int nKept = 0;
-            for (int i = 0; i < ns; ++i)
-            {
-                if (sigs[i].nsSamples == maxNs)
-                    edfToRecIndex[(size_t) i] = nKept++;
-            }
-            if (nKept <= 0)
-            {
-                updateStatus ("EDF: aucun canal à fréquence maximale");
-                return;
-            }
-            {
-                int nExcl = ns - nKept;
-                if (nExcl > 0)
-                    DBG_TO_FILE ("[EDF] multi-taux: max " << maxNs << " smpl/bloc, import " << nKept << " canaux, excl. " << nExcl
-                                                          << " canal(aux) bas débit (PSG, etc.)");
-            }
-
-            auto newRec = std::make_unique<Recording>();
-            newRec->fileName = file.getFileName();
-
-            // Gain/offset (tous les canaux, pour le flux de lecture) puis buffers uniquement si importé
-            for (int i = 0; i < ns; ++i)
-            {
-                if (sigs[i].digMax - sigs[i].digMin == 0) sigs[i].gain = 1.0;
-                else sigs[i].gain = (sigs[i].physMax - sigs[i].physMin) / (sigs[i].digMax - sigs[i].digMin);
-                sigs[i].offset = sigs[i].physMin - sigs[i].gain * sigs[i].digMin;
-            }
-            for (int i = 0; i < ns; ++i)
-            {
-                if (edfToRecIndex[(size_t) i] < 0)
-                    continue;
-                Recording::Channel ch;
-                ch.name = sigs[i].label;
-                ch.originalName = sigs[i].label;
-                ch.samples.resize (numRecords * maxNs);
-                newRec->channels.push_back (std::move (ch));
-            }
-
-            if (recordDuration > 0.0)
-            {
-                newRec->sampleRate = (double) maxNs / recordDuration;
-                newRec->totalSamples = numRecords * maxNs;
-                newRec->totalDuration = (double) numRecords * recordDuration;
-            }
-
-            // 3. Read data records: toujours lire toutes les voies (ordre fichier), n’en décoder que nKept.
-            stream.setPosition (headerBytes);
-            for (int r = 0; r < numRecords; ++r)
-            {
-                for (int i = 0; i < ns; ++i)
-                {
-                    const int n = sigs[i].nsSamples;
-                    const int out = edfToRecIndex[(size_t) i];
-                    if (isBdf)
-                    {
-                        std::vector<uint8_t> buf ((size_t) n * 3u);
-                        stream.read (buf.data(), (juce::int64) n * 3);
-                        if (out < 0) continue;
-                        for (int s = 0; s < n; ++s)
-                        {
-                            int32_t val = (buf[(size_t) s * 3] << 8) | (buf[(size_t) s * 3 + 1] << 16) | (buf[(size_t) s * 3 + 2] << 24);
-                            val >>= 8; // 24 → 32 bit sign-extend
-                            newRec->channels[(size_t) out].samples[(size_t) r * (size_t) n + (size_t) s] =
-                                (float) (val * sigs[i].gain + sigs[i].offset);
-                        }
-                    }
-                    else
-                    {
-                        std::vector<int16_t> buf ((size_t) n);
-                        stream.read (buf.data(), (juce::int64) n * 2);
-                        if (out < 0) continue;
-                        for (int s = 0; s < n; ++s)
-                        {
-                            newRec->channels[(size_t) out].samples[(size_t) r * (size_t) n + (size_t) s] =
-                                (float) (buf[(size_t) s] * sigs[i].gain + sigs[i].offset);
-                        }
-                    }
-                }
-            }
-
-            std::vector<juce::String> physDims;
-            physDims.reserve ((size_t) nKept);
-            for (int i = 0; i < ns; ++i)
-            {
-                if (edfToRecIndex[(size_t) i] >= 0) physDims.push_back (sigs[i].physDim);
-            }
-            normalizeRecordingUnitsPerChannel (*newRec, physDims);
-
-            const int bidsRenamed = tryApplyBidsChannelsTsvFromEdfSibling (*newRec, file, ns, edfToRecIndex.data());
-            const int bidsElectrodePos = tryApplyBidsElectrodesTsvFromEegSibling (*newRec, file);
-
-            MontageResolver::resolveRecordingPositions (*newRec);
-
-            newRec->originalChannels = newRec->channels; // Sauvegarder l'original (avec noms BIDS si présents)
-
-            Recording* pushedPtr = nullptr;
-            recordings.push_back(std::move(newRec));
-            pushedPtr = recordings.back().get();
-
-            processingStrip.updateFileSelector();
-            selectRecording((int)recordings.size() - 1);
-
-            if (map2DWindows.size() > 0 && pushedPtr != nullptr)
-            {
-                for (auto* w : map2DWindows)
-                    if (w != nullptr && w->isVisible())
-                        w->setRecording (pushedPtr);
-            }
-            if (r1RejectWindows.size() > 0 && pushedPtr != nullptr)
-            {
-                for (auto* w : r1RejectWindows)
-                    if (w != nullptr && w->isVisible())
-                        w->setRecording(pushedPtr);
-            }
-
-            {
-                juce::String st = juce::String (isBdf ? "BDF" : "EDF") + " LOADED: " + juce::String (nKept) + " CH";
-                if (nKept < ns)
-                    st << " (" << juce::String (ns - nKept) << " canaux bas débit exclus)";
-                if (bidsRenamed > 0)
-                    st << " — BIDS channels.tsv (" << bidsRenamed << " noms)";
-                if (bidsElectrodePos > 0)
-                    st << " — BIDS electrodes.tsv (" << bidsElectrodePos << " positions)";
-                updateStatus (st);
-            }
-            resized();
-}
-
-void MainComponent::loadEdfBdfFile() {
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT EDF/BDF FILE", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.edf;*.bdf");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        loadEdfBdfFromPath(fc.getResult());
-    });
-}
-
-void MainComponent::loadHdf5FromPath(const juce::File& file)
-{
-    DBG_TO_FILE("[FileLoad HDF5] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
-    if (! file.existsAsFile())
-    {
-        DBG_TO_FILE("[FileLoad HDF5] abandon : fichier inexistant.");
-        return;
-    }
-    DBG_TO_FILE("[FileLoad HDF5] taille=" << file.getSize());
-
-    updateStatus("LOADING HDF5...");
-    auto newRec = std::make_unique<Recording>();
-    newRec->fileName = file.getFileName();
-
-    if (HDF5Serializer::importRecording(*newRec, file.getFullPathName().toStdString()))
-    {
-        DBG_TO_FILE("[FileLoad HDF5] importRecording OK : " << file.getFileName());
-        MontageResolver::resolveRecordingPositions(*newRec);
-        newRec->calculateHealthScores();
-        recordings.push_back(std::move(newRec));
-        processingStrip.updateFileSelector();
-        selectRecording((int)recordings.size() - 1);
-        updateStatus("HDF5 LOADED: " + file.getFileName());
-        resized();
-    }
-    else
-    {
-        DBG_TO_FILE("[FileLoad HDF5] importRecording a échoué : " << file.getFullPathName());
-        updateStatus("HDF5 LOAD FAILED");
-    }
-}
-
-void MainComponent::loadHdf5File()
-{
-    fileChooser = std::make_unique<juce::FileChooser>("SELECT HDF5 DATASET",
-        juce::File::getSpecialLocation(juce::File::userHomeDirectory),
-        "*.h5;*.hdf5");
-    fileChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this](const juce::FileChooser& fc) {
-        loadHdf5FromPath(fc.getResult());
-    });
-}
-
-void MainComponent::loadXdfFile()
-{
-    fileChooser = std::make_unique<juce::FileChooser> ("SELECT XDF DATASET", juce::File::getSpecialLocation (juce::File::userHomeDirectory), "*.xdf");
-    fileChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc) {
-        loadXdfFileFromPath(fc.getResult());
-    });
-}
-
-void MainComponent::loadXdfFileFromPath(const juce::File& file)
-{
-    DBG_TO_FILE("[FileLoad XDF] entrée path=\"" << file.getFullPathName() << "\" exists=" << (file.existsAsFile() ? "oui" : "non"));
-    if (! file.existsAsFile())
-    {
-        DBG_TO_FILE("[FileLoad XDF] abandon : fichier inexistant.");
-        return;
-    }
-    DBG_TO_FILE("[FileLoad XDF] taille=" << file.getSize() << " parent=\"" << file.getParentDirectory().getFullPathName() << "\"");
-
-    updateStatus ("LOADING XDF...");
-
-            juce::uint32 startOverallTime = juce::Time::getMillisecondCounter();
-
-            juce::File pythonScript = juce::File::getSpecialLocation(juce::File::currentApplicationFile)
-                                      .getParentDirectory() // ...\\Debug
-                                      .getParentDirectory() // ...\\SignalStudio_artefacts
-                                      .getParentDirectory() // ...\\build
-                                      .getParentDirectory() // ...\\Signal Studio (project root)
-                                      .getChildFile("scripts")
-                                      .getChildFile("xdf_loader.py");
-            DBG_TO_FILE("DEBUG (C++): Current working directory: " << juce::File::getCurrentWorkingDirectory().getFullPathName());
-            DBG_TO_FILE("DEBUG (C++): Expected xdf_loader.py path: " << pythonScript.getFullPathName());
-            if (!pythonScript.existsAsFile())
-            {
-                updateStatus("Error: xdf_loader.py not found!");
-                DBG_TO_FILE("ERROR (C++): xdf_loader.py not found at expected path.");
-                return;
-            }
-
-            const juce::File pyExe = SignalStudioPython::resolveInterpreter();
-            juce::StringArray pyArgs;
-            pyArgs.add (pyExe.getFullPathName());
-            pyArgs.add ("-u");
-            pyArgs.add (pythonScript.getFullPathName());
-            pyArgs.add (file.getFullPathName());
-            DBG_TO_FILE("DEBUG (C++): Python args: " << pyArgs.joinIntoString(" | "));
-
-                juce::uint32 startPythonProcessTime = juce::Time::getMillisecondCounter();
-            juce::ChildProcess pythonProcess;
-            if (pythonProcess.start(pyArgs))
-            {
-                juce::uint32 endPythonProcessTime = juce::Time::getMillisecondCounter();
-                    auto pythonProcessStartDurationMs = static_cast<int> (endPythonProcessTime - startPythonProcessTime);
-                    DBG_TO_FILE(juce::String("DEBUG (C++): Python process start took ")
-                                + juce::String(pythonProcessStartDurationMs)
-                                + " ms.");
-
-                    juce::uint32 startReadOutputTime = juce::Time::getMillisecondCounter();
-                juce::String pythonOutput = pythonProcess.readAllProcessOutput();
-                juce::uint32 endReadOutputTime = juce::Time::getMillisecondCounter();
-                    auto readOutputDurationMs = static_cast<int> (endReadOutputTime - startReadOutputTime);
-                    DBG_TO_FILE(juce::String("DEBUG (C++): Reading Python output took ")
-                                + juce::String(readOutputDurationMs)
-                                + " ms.");
-
-                int exitCode = pythonProcess.getExitCode();
-                DBG_TO_FILE("DEBUG (C++): Python script exited with code: " << exitCode);
-                // DBG_TO_FILE("DEBUG (C++): Python script raw output:\n" << pythonOutput); // REMOVED: This causes crashes with large output.
-
-                // Extract Python error log path first, if available
-                juce::String pythonErrorLogPath = "";
-                int logPathPos = pythonOutput.indexOf("PYTHON_ERROR_LOG_PATH:");
-                if (logPathPos != -1)
-                {
-                    int endOfLinePos = pythonOutput.indexOf(logPathPos, "\n");
-                    if (endOfLinePos == -1) endOfLinePos = pythonOutput.length();
-                    pythonErrorLogPath = pythonOutput.substring(logPathPos + juce::String("PYTHON_ERROR_LOG_PATH: ").length(), endOfLinePos).trim();
-                    DBG_TO_FILE("PYTHON ERROR LOG PATH: " << pythonErrorLogPath);
-                }
-
-                // Separate debug messages from the actual JSON payload
-                juce::StringArray pythonOutputLines;
-                pythonOutputLines.addLines(pythonOutput.replace("\r\n", "\n"));
-                juce::String jsonString = "";
-
-                for (const auto& line : pythonOutputLines)
-                {
-                    if (line.startsWith("DEBUG:"))
-                    {
-                        DBG_TO_FILE("PYTHON DEBUG: " << line);
-                    }
-                    else if (line.startsWith("ERROR:"))
-                    {
-                        DBG_TO_FILE("PYTHON ERROR: " << line);
-                    }
-                    else if (!line.startsWith("PYTHON_ERROR_LOG_PATH:")) // Avoid adding the log path line to JSON
-                    {
-                        jsonString << line << "\n"; // Accumulate non-debug/error lines as JSON
-                    }
-                }
-
-                if (exitCode == 0 && !jsonString.trim().isEmpty())
-                {
-                    // Check for error field from Python script's JSON output (if any)
-                    juce::var preParseCheck = juce::JSON::parse(jsonString); // Quick parse to check for Python-side error field
-                    juce::String pythonErrorJson = preParseCheck.getProperty("error", "").toString();
-                    if (!pythonErrorJson.isEmpty())
-                    {
-                        updateStatus ("Python script reported error: " + pythonErrorJson);
-                        DBG_TO_FILE("ERROR (C++): Python script returned JSON error: " << pythonErrorJson);
-                        return;
-                    }
-
-                    juce::uint32 startJsonParseTime = juce::Time::getMillisecondCounter();
-                    juce::var parsedJson = juce::JSON::parse(jsonString);
-                    juce::uint32 endJsonParseTime = juce::Time::getMillisecondCounter();
-                    auto jsonParseDurationMs = static_cast<int> (endJsonParseTime - startJsonParseTime);
-                    DBG_TO_FILE(juce::String("DEBUG (C++): JSON parsing took ")
-                                + juce::String(jsonParseDurationMs)
-                                + " ms.");
-
-                    if (parsedJson.isObject())
-                    {
-                        auto* eegDataVar = parsedJson.getProperty("eeg_data", juce::var()).getArray();
-                        juce::Array<juce::var>* channelNamesVar = parsedJson.getProperty("channel_names", juce::var()).getArray();
-                        
-                        // Debug: vérifier les noms de canaux
-                        if (channelNamesVar != nullptr)
-                        {
-                            DBG_TO_FILE("DEBUG (C++): channelNamesVar size: " << channelNamesVar->size());
-                            for (int i = 0; i < juce::jmin(5, channelNamesVar->size()); ++i)
-                            {
-                                DBG_TO_FILE("DEBUG (C++): channelNamesVar[" << i << "] = " << channelNamesVar->getUnchecked(i).toString());
-                            }
-                        }
-                        else
-                        {
-                            DBG_TO_FILE("ERROR (C++): channelNamesVar is null!");
-                        }
-                        
-                        juce::var samplingRateVar = parsedJson.getProperty("sampling_rate", juce::var(0.0));
-                        double samplingRate = convertVarToDoubleSafe(samplingRateVar, "Warning: 'sampling_rate' is not a valid number or missing.");
-                        if (samplingRate <= 0)
-                        {
-                            updateStatus("Failed to load XDF: Invalid sampling rate.");
-                            DBG_TO_FILE("ERROR (C++): Invalid sampling rate received from Python script: " << samplingRate);
-                            return;
-                        }
-
-                        juce::Array<juce::var>* timestampsVar = parsedJson.getProperty("timestamps", juce::var()).getArray();
-                        juce::var originalTotalDurationVar = parsedJson.getProperty("original_total_duration", juce::var(0.0));
-                        double originalTotalDuration = convertVarToDoubleSafe(originalTotalDurationVar, "Warning: 'original_total_duration' is not a valid number or missing.");
-
-                        // Extract FOOOF results if available
-                        juce::var fooofResultsVar = parsedJson.getProperty("fooof_quality_analysis", juce::var());
-                        bool hasFOOOFResults = false;
-                        DBG_TO_FILE("DEBUG (C++): Checking for FOOOF results, fooofResultsVar.isObject(): " << (fooofResultsVar.isObject() ? "true" : "false"));
-                        if (fooofResultsVar.isObject())
-                        {
-                            auto* fooofObj = fooofResultsVar.getDynamicObject();
-                            DBG_TO_FILE("DEBUG (C++): fooofObj: " << (fooofObj != nullptr ? "NOT NULL" : "NULL"));
-                            if (fooofObj != nullptr)
-                            {
-                                juce::Array<juce::var>* exponentsArray = fooofObj->getProperty("exponents").getArray();
-                                juce::Array<juce::var>* qualityFlagsArray = fooofObj->getProperty("quality_flags").getArray();
-                                DBG_TO_FILE("DEBUG (C++): exponentsArray: " << (exponentsArray != nullptr ? "NOT NULL" : "NULL") << ", qualityFlagsArray: " << (qualityFlagsArray != nullptr ? "NOT NULL" : "NULL"));
-                                if (exponentsArray != nullptr && qualityFlagsArray != nullptr)
-                                {
-                                    DBG_TO_FILE("DEBUG (C++): exponentsArray->size(): " << exponentsArray->size() << ", qualityFlagsArray->size(): " << qualityFlagsArray->size());
-                                }
-                                if (exponentsArray != nullptr && qualityFlagsArray != nullptr && 
-                                    exponentsArray->size() == qualityFlagsArray->size() && exponentsArray->size() > 0)
-                                {
-                                    hasFOOOFResults = true;
-                                    DBG_TO_FILE("DEBUG (C++): FOOOF results found in JSON: " << exponentsArray->size() << " channels");
-                                }
-                                else
-                                {
-                                    DBG_TO_FILE("DEBUG (C++): FOOOF results validation failed");
-                                }
-                            }
-                        }
-                        else if (fooofResultsVar.isUndefined() || fooofResultsVar.isVoid())
-                        {
-                            DBG_TO_FILE("DEBUG (C++): FOOOF results not found in JSON (undefined/void)");
-                        }
-                        else
-                        {
-                            DBG_TO_FILE("DEBUG (C++): FOOOF results var type: " << (fooofResultsVar.isArray() ? "array" : fooofResultsVar.isString() ? "string" : "other"));
-                        }
-
-                        if (eegDataVar != nullptr && channelNamesVar != nullptr && samplingRate > 0 && timestampsVar != nullptr)
-                        {
-                            juce::uint32 startPopulateRecordingTime = juce::Time::getMillisecondCounter();
-                            auto newRec = std::make_unique<Recording>();
-                            newRec->fileName = file.getFileName();
-                            newRec->sampleRate = samplingRate;
-                            
-                            // eeg_data is channels x samples
-                            int numChannels = eegDataVar->size();
-                            if (numChannels > 0)
-                            {
-                                int numSamples = (*eegDataVar)[0].getArray()->size();
-                                newRec->totalSamples = numSamples;
-                                
-                                newRec->totalDuration = 0.0;
-                                if (timestampsVar->size() > 0) {
-                                    juce::var firstTimestampVar = timestampsVar->getFirst();
-                                    juce::var lastTimestampVar = timestampsVar->getLast();
-                                    if (firstTimestampVar.isDouble() && lastTimestampVar.isDouble()) {
-                                        newRec->totalDuration = convertVarToDoubleSafe(lastTimestampVar, "Warning: 'timestamps' contain non-numeric value, approximating duration.") -
-                                                                convertVarToDoubleSafe(firstTimestampVar, "Warning: 'timestamps' contain non-numeric value, approximating duration.");
-                                    } else {
-                                        newRec->totalDuration = (double)numSamples / samplingRate;
-                                        updateStatus ("Warning: 'timestamps' contain non-numeric value, approximating duration.");
-                                    }
-                                } else {
-                                    newRec->totalDuration = (double)numSamples / samplingRate;
-                                    updateStatus ("Warning: 'timestamps' are empty, approximating duration.");
-                                }
-                                DBG_TO_FILE("DEBUG (C++): numSamples: " << numSamples << ", samplingRate: " << samplingRate << ", calculated totalDuration: " << newRec->totalDuration);
-
-                                for (int k = 0; k < numChannels; ++k)
-                                {
-                                    Recording::Channel newChannel;
-                                    
-                                    // Récupérer le nom du canal de manière sécurisée
-                                    if (channelNamesVar != nullptr && k < channelNamesVar->size())
-                                    {
-                                        juce::var channelNameVar = channelNamesVar->getUnchecked(k);
-                                        newChannel.name = channelNameVar.toString();
-                                        DBG_TO_FILE("DEBUG (C++): Channel " << k << " name: " << newChannel.name);
-                                    }
-                                    else
-                                    {
-                                        // Fallback: générer un nom par défaut
-                                        newChannel.name = "EEG " + juce::String(k + 1);
-                                        DBG_TO_FILE("WARNING (C++): Channel " << k << " has no name, using default: " << newChannel.name);
-                                    }
-                                    
-                                    juce::Array<juce::var>* channelSamplesVar = (*eegDataVar)[k].getArray();
-                                    newChannel.samples.reserve(numSamples); // Pre-allocate memory
-                                    for (int s = 0; s < numSamples; ++s)
-                                    {
-                                        juce::var sampleVar = channelSamplesVar->getUnchecked(s);
-                                        if (sampleVar.isDouble()) {
-                                            newChannel.samples.push_back((float)convertVarToDoubleSafe(sampleVar, "Warning: Non-numeric sample found in EEG data, defaulting to 0.0."));
-                                        } else {
-                                            newChannel.samples.push_back(0.0f); // Default to 0.0 if not a number
-                                            updateStatus ("Warning: Non-numeric sample found in EEG data, defaulting to 0.0.");
-                                        }
-                                    }
-                                    newRec->channels.push_back(newChannel);
-                                }
-
-                                // Optional legacy JSON positions first (preserve BIDS-like sidecars / old loaders).
-                                juce::var channelPositionsVar = parsedJson.getProperty("channel_positions", juce::var());
-                                juce::DynamicObject* channelPositionsObj = channelPositionsVar.isObject() ? channelPositionsVar.getDynamicObject() : nullptr;
-                                for (auto& ch : newRec->channels)
-                                {
-                                    ch.originalName = ch.name;
-                                    if (channelPositionsObj != nullptr)
-                                    {
-                                        juce::var xyVar = channelPositionsObj->getProperty(ch.name);
-                                        juce::Array<juce::var>* xyArr = xyVar.getArray();
-                                        if (xyArr != nullptr && xyArr->size() >= 2)
-                                        {
-                                            double fx = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
-                                            double fy = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
-                                            ch.positionX = (float)fx;
-                                            ch.positionY = (float)fy;
-                                            ch.hasPosition = true;
-                                        }
-                                    }
-                                }
-                                MontageResolver::resolveRecordingPositions(*newRec);
-
-                                if (map2DWindows.size() > 0)
-                                {
-                                    for (auto* w : map2DWindows)
-                                    {
-                                        if (w != nullptr && w->isVisible())
-                                            w->setRecording(newRec.get());
-                                    }
-                                }
-                                if (r1RejectWindows.size() > 0)
-                                {
-                                    for (auto* w : r1RejectWindows)
-                                    {
-                                        if (w != nullptr && w->isVisible())
-                                            w->setRecording(newRec.get());
-                                    }
-                                }
-
-                                juce::String unit = parsedJson.getProperty("unit", juce::var("uV")).toString();
-                                normalizeRecordingUnits(*newRec, unit);
-                                // Populate original channels for processing
-                                newRec->originalChannels = newRec->channels;
-
-                                // Calculate health scores (replicate CSV logic)
-                                float totalHealthScore = 0.0f;
-                                newRec->electrodeHealthScores.reserve(newRec->channels.size()); // Pre-allocate memory
-                                for (const auto& channel : newRec->channels)
-                                {
-                                    float score = calculateHealthScore(channel.samples);
-                                    newRec->electrodeHealthScores.push_back(score);
-                                    totalHealthScore += score;
-                                }
-                                newRec->globalHealthScore = totalHealthScore / (float)newRec->channels.size();
-
-                                // Store FOOOF results if available
-                                if (hasFOOOFResults)
-                                {
-                                    auto* fooofObj = fooofResultsVar.getDynamicObject();
-                                    if (fooofObj != nullptr)
-                                    {
-                                        juce::Array<juce::var>* exponentsArray = fooofObj->getProperty("exponents").getArray();
-                                        juce::Array<juce::var>* qualityFlagsArray = fooofObj->getProperty("quality_flags").getArray();
-                                        juce::Array<juce::var>* rSquaredArray = fooofObj->getProperty("r_squared").getArray();
-                                        juce::Array<juce::var>* fitErrorsArray = fooofObj->getProperty("fit_errors").getArray();
-                                        
-                                        DBG_TO_FILE("DEBUG (C++): FOOOF arrays - exponents: " << (exponentsArray != nullptr ? exponentsArray->size() : 0) 
-                                                   << ", r_squared: " << (rSquaredArray != nullptr ? rSquaredArray->size() : 0));
-                                        
-                                        if (exponentsArray != nullptr && qualityFlagsArray != nullptr)
-                                        {
-                                            newRec->fooofResults.exponents.clear();
-                                            newRec->fooofResults.qualityFlags.clear();
-                                            newRec->fooofResults.rSquared.clear();
-                                            newRec->fooofResults.fitErrors.clear();
-                                            newRec->fooofResults.exponents.reserve(exponentsArray->size());
-                                            newRec->fooofResults.qualityFlags.reserve(qualityFlagsArray->size());
-                                            
-                                            for (int i = 0; i < exponentsArray->size(); ++i)
-                                            {
-                                                float exponent = static_cast<float>(convertVarToDoubleSafe(exponentsArray->getUnchecked(i), "Warning: Invalid FOOOF exponent."));
-                                                bool isGood = qualityFlagsArray->getUnchecked(i);
-                                                newRec->fooofResults.exponents.push_back(exponent);
-                                                newRec->fooofResults.qualityFlags.push_back(isGood);
-                                                
-                                                // Read R² if available
-                                                if (rSquaredArray != nullptr && i < rSquaredArray->size())
-                                                {
-                                                    juce::var rSquaredVar = rSquaredArray->getUnchecked(i);
-                                                    if (!rSquaredVar.isVoid() && (rSquaredVar.isDouble() || rSquaredVar.isInt()))
-                                                    {
-                                                        newRec->fooofResults.rSquared.push_back(static_cast<float>(convertVarToDoubleSafe(rSquaredVar, "Warning: Invalid R² value.")));
-                                                    }
-                                                    else
-                                                    {
-                                                        newRec->fooofResults.rSquared.push_back(-1.0f); // Invalid marker
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    newRec->fooofResults.rSquared.push_back(-1.0f); // Not available
-                                                }
-                                                
-                                                // Read fit error if available
-                                                if (fitErrorsArray != nullptr && i < fitErrorsArray->size())
-                                                {
-                                                    juce::var fitErrorVar = fitErrorsArray->getUnchecked(i);
-                                                    if (!fitErrorVar.isVoid() && (fitErrorVar.isDouble() || fitErrorVar.isInt()))
-                                                    {
-                                                        newRec->fooofResults.fitErrors.push_back(static_cast<float>(convertVarToDoubleSafe(fitErrorVar, "Warning: Invalid fit error value.")));
-                                                    }
-                                                    else
-                                                    {
-                                                        newRec->fooofResults.fitErrors.push_back(-1.0f); // Invalid marker
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    newRec->fooofResults.fitErrors.push_back(-1.0f); // Not available
-                                                }
-                                            }
-                                            
-                                            newRec->fooofResults.available = true;
-                                            DBG_TO_FILE("DEBUG (C++): Stored FOOOF results: " << newRec->fooofResults.exponents.size() << " channels, R² available: " << (newRec->fooofResults.rSquared.size() > 0 ? "yes" : "no"));
-                                        }
-                                    }
-                                }
-
-                                recordings.push_back(std::move(newRec));
-                                processingStrip.updateFileSelector();
-                                selectRecording((int)recordings.size() - 1);
-                                updateStatus ("XDF Loaded: " + file.getFileName());
-                            }
-                            else
-                            {
-                                updateStatus ("Failed to load XDF: No channels found.");
-                                DBG_TO_FILE("ERROR (C++): Failed to load XDF: No channels found in JSON.");
-                            }
-                            juce::uint32 endPopulateRecordingTime = juce::Time::getMillisecondCounter();
-                            auto populateRecordingDurationMs = static_cast<int> (endPopulateRecordingTime - startPopulateRecordingTime);
-                            DBG_TO_FILE(juce::String("DEBUG (C++): Populating Recording object took ")
-                                        + juce::String(populateRecordingDurationMs)
-                                        + " ms.");
-                        }
-                        else
-                        {
-                            updateStatus ("Failed to parse XDF data: Missing or malformed JSON fields.");
-                            DBG_TO_FILE("ERROR (C++): Failed to parse XDF data: Missing or malformed JSON fields from Python output.");
-                        }
-                    }
-                    else
-                    {
-                        updateStatus ("Failed to parse XDF data: Invalid JSON output from Python script. Output: " + jsonString.substring(0, juce::jmin(jsonString.length(), 500)) + "..."); // Log truncated output
-                        DBG_TO_FILE("ERROR (C++): Failed to parse XDF data: Invalid JSON output from Python script. Raw JSON string:\n" << jsonString);
-                    }
-                }
-                else
-                {
-                    updateStatus ("Python script failed or returned empty JSON. Check log.");
-                    DBG_TO_FILE("ERROR (C++): Python script failed or returned empty JSON. Exit code: " << exitCode << ". All non-debug/error output:\n" << jsonString);
-                }
-            }
-            else
-            {
-                updateStatus ("Failed to start Python script.");
-                DBG_TO_FILE("ERROR (C++): Failed to start Python script. Args: " << pyArgs.joinIntoString(" "));
-            }
-            juce::uint32 endOverallTime = juce::Time::getMillisecondCounter();
-            auto overallDurationMs = static_cast<int> (endOverallTime - startOverallTime);
-            DBG_TO_FILE(juce::String("DEBUG (C++): Overall loadXdfFileFromPath execution took ")
-                        + juce::String(overallDurationMs)
-                        + " ms.");
-}
-
-void MainComponent::loadCsvFileFromJson(const juce::var& parsedJson, const juce::String& fileName, const juce::String& loadedStatusPrefix)
-{
-    auto* eegDataVar = parsedJson.getProperty("eeg_data", juce::var()).getArray();
-    juce::Array<juce::var>* channelNamesVar = parsedJson.getProperty("channel_names", juce::var()).getArray();
-    juce::var samplingRateVar = parsedJson.getProperty("sampling_rate", juce::var(0.0));
-    double samplingRate = convertVarToDoubleSafe(samplingRateVar, "Warning: 'sampling_rate' is not a valid number or missing.");
-    if (samplingRate <= 0) { updateStatus("Failed to load CSV: Invalid sampling rate."); return; }
-    juce::Array<juce::var>* timestampsVar = parsedJson.getProperty("timestamps", juce::var()).getArray();
-    juce::var originalTotalDurationVar = parsedJson.getProperty("original_total_duration", juce::var(0.0));
-    double originalTotalDuration = convertVarToDoubleSafe(originalTotalDurationVar, "Warning: 'original_total_duration' is not a valid number or missing.");
-    juce::var fooofResultsVar = parsedJson.getProperty("fooof_quality_analysis", juce::var());
-    bool hasFOOOFResults = false;
-    if (fooofResultsVar.isObject()) {
-        auto* fooofObj = fooofResultsVar.getDynamicObject();
-        if (fooofObj != nullptr) {
-            juce::Array<juce::var>* exponentsArray = fooofObj->getProperty("exponents").getArray();
-            juce::Array<juce::var>* qualityFlagsArray = fooofObj->getProperty("quality_flags").getArray();
-            if (exponentsArray != nullptr && qualityFlagsArray != nullptr && exponentsArray->size() == qualityFlagsArray->size() && exponentsArray->size() > 0) {
-                hasFOOOFResults = true;
-            }
-        }
-    }
-    if (eegDataVar != nullptr && channelNamesVar != nullptr && samplingRate > 0 && timestampsVar != nullptr) {
-        auto newRec = std::make_unique<Recording>();
-        newRec->fileName = fileName;
-        newRec->sampleRate = samplingRate;
-        int numChannels = eegDataVar->size();
-        if (numChannels > 0) {
-            // Get number of samples from first channel, with safety check
-            juce::var firstChannelVar = eegDataVar->getUnchecked(0);
-            juce::Array<juce::var>* firstChannelArray = firstChannelVar.getArray();
-            if (firstChannelArray == nullptr) {
-                updateStatus("Failed to load CSV: Invalid data structure (first channel is not an array).");
-                return;
-            }
-            int numSamples = firstChannelArray->size();
-            if (numSamples == 0) {
-                updateStatus("Failed to load CSV: No samples found.");
-                return;
-            }
-            newRec->totalSamples = numSamples;
-            newRec->totalDuration = originalTotalDuration > 0 ? originalTotalDuration : (double)numSamples / samplingRate;
-            for (int k = 0; k < numChannels; ++k) {
-                Recording::Channel newChannel;
-                if (channelNamesVar != nullptr && k < channelNamesVar->size()) {
-                    newChannel.name = channelNamesVar->getUnchecked(k).toString();
-                } else {
-                    newChannel.name = "EEG " + juce::String(k + 1);
-                }
-                juce::var channelVar = eegDataVar->getUnchecked(k);
-                juce::Array<juce::var>* channelSamplesVar = channelVar.getArray();
-                if (channelSamplesVar == nullptr) {
-                    DBG_TO_FILE("WARNING (C++): Channel " << k << " is not an array, skipping");
-                    continue;
-                }
-                if (channelSamplesVar->size() != numSamples) {
-                    DBG_TO_FILE("WARNING (C++): Channel " << k << " has " << channelSamplesVar->size() << " samples, expected " << numSamples);
-                }
-                int actualSamples = juce::jmin(numSamples, channelSamplesVar->size());
-                newChannel.samples.reserve(actualSamples);
-                for (int s = 0; s < actualSamples; ++s) {
-                    juce::var sampleVar = channelSamplesVar->getUnchecked(s);
-                    newChannel.samples.push_back(sampleVar.isDouble() ? (float)convertVarToDoubleSafe(sampleVar, "") : 0.0f);
-                }
-                // Fill remaining samples with zeros if channel has fewer samples
-                for (int s = actualSamples; s < numSamples; ++s) {
-                    newChannel.samples.push_back(0.0f);
-                }
-                newRec->channels.push_back(newChannel);
-            }
-
-            juce::var channelPositionsVar = parsedJson.getProperty("channel_positions", juce::var());
-            juce::DynamicObject* channelPositionsObj = channelPositionsVar.isObject() ? channelPositionsVar.getDynamicObject() : nullptr;
-            for (auto& ch : newRec->channels)
-            {
-                ch.originalName = ch.name;
-                if (channelPositionsObj != nullptr)
-                {
-                    juce::var xyVar = channelPositionsObj->getProperty(ch.name);
-                    juce::Array<juce::var>* xyArr = xyVar.getArray();
-                    if (xyArr != nullptr && xyArr->size() >= 2)
-                    {
-                        double fx = convertVarToDoubleSafe(xyArr->getUnchecked(0), "");
-                        double fy = convertVarToDoubleSafe(xyArr->getUnchecked(1), "");
-                        ch.positionX = (float)fx;
-                        ch.positionY = (float)fy;
-                        ch.hasPosition = true;
-                    }
-                }
-            }
-            MontageResolver::resolveRecordingPositions(*newRec);
-
-            if (map2DWindows.size() > 0)
-            {
-                for (auto* w : map2DWindows)
-                {
-                    if (w != nullptr && w->isVisible())
-                        w->setRecording(newRec.get());
-                }
-            }
-            if (r1RejectWindows.size() > 0)
-            {
-                for (auto* w : r1RejectWindows)
-                {
-                    if (w != nullptr && w->isVisible())
-                        w->setRecording(newRec.get());
-                }
-            }
-
-            juce::String unit = parsedJson.getProperty("unit", juce::var("uV")).toString();
-            normalizeRecordingUnits(*newRec, unit);
-            newRec->originalChannels = newRec->channels;
-            float totalHealthScore = 0.0f;
-            newRec->electrodeHealthScores.reserve(newRec->channels.size());
-            for (const auto& channel : newRec->channels) {
-                float score = calculateHealthScore(channel.samples);
-                newRec->electrodeHealthScores.push_back(score);
-                totalHealthScore += score;
-            }
-            newRec->globalHealthScore = totalHealthScore / (float)newRec->channels.size();
-            if (hasFOOOFResults) {
-                auto* fooofObj = fooofResultsVar.getDynamicObject();
-                if (fooofObj != nullptr) {
-                    juce::Array<juce::var>* exponentsArray = fooofObj->getProperty("exponents").getArray();
-                    juce::Array<juce::var>* qualityFlagsArray = fooofObj->getProperty("quality_flags").getArray();
-                    juce::Array<juce::var>* rSquaredArray = fooofObj->getProperty("r_squared").getArray();
-                    juce::Array<juce::var>* fitErrorsArray = fooofObj->getProperty("fit_errors").getArray();
-                    if (exponentsArray != nullptr && qualityFlagsArray != nullptr) {
-                        newRec->fooofResults.exponents.clear();
-                        newRec->fooofResults.qualityFlags.clear();
-                        newRec->fooofResults.rSquared.clear();
-                        newRec->fooofResults.fitErrors.clear();
-                        newRec->fooofResults.exponents.reserve(exponentsArray->size());
-                        newRec->fooofResults.qualityFlags.reserve(qualityFlagsArray->size());
-                        for (int i = 0; i < exponentsArray->size(); ++i) {
-                            newRec->fooofResults.exponents.push_back(static_cast<float>(convertVarToDoubleSafe(exponentsArray->getUnchecked(i), "")));
-                            newRec->fooofResults.qualityFlags.push_back(qualityFlagsArray->getUnchecked(i));
-                            if (rSquaredArray != nullptr && i < rSquaredArray->size()) {
-                                juce::var rSquaredVar = rSquaredArray->getUnchecked(i);
-                                newRec->fooofResults.rSquared.push_back((!rSquaredVar.isVoid() && (rSquaredVar.isDouble() || rSquaredVar.isInt())) ? static_cast<float>(convertVarToDoubleSafe(rSquaredVar, "")) : -1.0f);
-                            } else {
-                                newRec->fooofResults.rSquared.push_back(-1.0f);
-                            }
-                            if (fitErrorsArray != nullptr && i < fitErrorsArray->size()) {
-                                juce::var fitErrorVar = fitErrorsArray->getUnchecked(i);
-                                newRec->fooofResults.fitErrors.push_back((!fitErrorVar.isVoid() && (fitErrorVar.isDouble() || fitErrorVar.isInt())) ? static_cast<float>(convertVarToDoubleSafe(fitErrorVar, "")) : -1.0f);
-                            } else {
-                                newRec->fooofResults.fitErrors.push_back(-1.0f);
-                            }
-                        }
-                        newRec->fooofResults.available = true;
-                    }
-                }
-            }
-            recordings.push_back(std::move(newRec));
-            processingStrip.updateFileSelector();
-            selectRecording((int)recordings.size() - 1);
-            updateStatus(loadedStatusPrefix.isNotEmpty() ? (loadedStatusPrefix + fileName) : (juce::String("CSV Loaded: ") + fileName));
-            resized();
-        } else {
-            updateStatus("Failed to load CSV: No channels found.");
-        }
-    } else {
-        updateStatus("Failed to load CSV: Invalid data structure.");
-    }
-}
-
-void MainComponent::exportProcessedFile()
-{
-    if (selectedRecordingIdx < 0 || selectedRecordingIdx >= (int)recordings.size()) return;
-
-    auto& rec = *recordings[selectedRecordingIdx];
-    
-    fileChooser = std::make_unique<juce::FileChooser>("EXPORT PROCESSED DATA", 
-        juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("processed_" + rec.fileName), 
-        "*.csv");
-
-    fileChooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles, [this, &rec](const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (file.existsAsFile()) file.deleteFile();
-
-        std::unique_ptr<juce::FileOutputStream> outputStream = file.createOutputStream();
-        if (outputStream == nullptr) return;
-
-        updateStatus("EXPORTING...");
-
-        // 1. Header
-        juce::String header = "Time";
-        for (const auto& channel : rec.channels) header << "," << channel.name;
-                outputStream->writeText(header + "\n", false, false, nullptr);
-
-        // 2. Data
-        // On suppose que tous les canaux ont la même taille et que le sampleRate est global
-        if (!rec.channels.empty()) {
-            int numSamples = (int)rec.channels[0].samples.size();
-            double samplePeriod = 1.0 / rec.sampleRate;
-
-            for (int s = 0; s < numSamples; ++s) {
-                juce::String line = juce::String(s * samplePeriod, 6); // Timestamp
-                for (const auto& channel : rec.channels) {
-                    line << "," << juce::String(channel.samples[s], 6);
-                }
-                outputStream->writeText(line + "\n", false, false, nullptr);
-            }
-        }
-
-        outputStream->flush();
-        updateStatus("DATA EXPORTED: " + file.getFileName());
-    });
-}
-
-void MainComponent::exportHdf5File(bool exportProcessed)
-{
-    if (selectedRecordingIdx < 0 || selectedRecordingIdx >= (int)recordings.size()) return;
-
-    auto& rec = *recordings[selectedRecordingIdx];
-    juce::String defaultName = rec.fileName.upToLastOccurrenceOf(".", false, false) + (exportProcessed ? "_processed.h5" : ".h5");
-
-    fileChooser = std::make_unique<juce::FileChooser>(exportProcessed ? "EXPORT HDF5 (PROCESSED)" : "EXPORT HDF5",
-        juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile(defaultName),
-        "*.h5;*.hdf5");
-
-    fileChooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles, [this, &rec, exportProcessed](const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (file == juce::File()) return;
-
-        juce::File saveFile = file.getFileExtension().isEmpty() ? file.withFileExtension(".h5") : file;
-        updateStatus("EXPORTING HDF5...");
-
-        if (HDF5Serializer::exportRecording(rec, saveFile.getFullPathName().toStdString(), exportProcessed))
-            updateStatus("HDF5 EXPORTED: " + saveFile.getFileName());
-        else
-            updateStatus("HDF5 EXPORT FAILED");
-    });
-}
-
-void MainComponent::savePresetFile()
-{
-    if (selectedRecordingIdx < 0 || selectedRecordingIdx >= (int)recordings.size()) return;
-    auto& rec = *recordings[selectedRecordingIdx];
-    const int cardW = 168;
-    std::vector<juce::Point<int>> positions;
-    positions.reserve(rec.appliedTools.size());
-    for (int i = 0; i < (int)rec.appliedTools.size(); ++i)
-    {
-        auto it = toolPositionsOnCanvas.find({selectedRecordingIdx, i});
-        if (it != toolPositionsOnCanvas.end())
-            positions.push_back(it->second);
-        else
-            positions.push_back(juce::Point<int>(80 + i * (cardW + 16), 80));
-    }
-    fileChooser = std::make_unique<juce::FileChooser>("SAVE PRESET",
-        juce::File::getSpecialLocation(juce::File::userHomeDirectory),
-        "*.json");
-    fileChooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles, [this, &rec, positions](const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (file == juce::File()) return;
-        juce::File saveFile = file.getFileExtension().isEmpty() ? file.withFileExtension(".json") : file;
-        if (PresetManager::savePreset(rec.appliedTools, positions, saveFile.getFullPathName().toStdString()))
-            updateStatus("PRESET SAVED: " + saveFile.getFileName());
-        else
-            updateStatus("PRESET SAVE FAILED");
-    });
-}
-
-void MainComponent::loadPresetFile()
-{
-    if (selectedRecordingIdx < 0 || selectedRecordingIdx >= (int)recordings.size()) return;
-    auto* rec = recordings[selectedRecordingIdx].get();
-    int recIdx = selectedRecordingIdx;
-    fileChooser = std::make_unique<juce::FileChooser>("LOAD PRESET",
-        juce::File::getSpecialLocation(juce::File::userHomeDirectory),
-        "*.json");
-    fileChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this, rec, recIdx](const juce::FileChooser& fc) {
-        auto file = fc.getResult();
-        if (!file.existsAsFile()) return;
-        std::vector<juce::Point<int>> positions;
-        if (PresetManager::loadPreset(rec->appliedTools, positions, file.getFullPathName().toStdString()))
-        {
-            for (int i = 0; i < (int)positions.size() && i < (int)rec->appliedTools.size(); ++i)
-                toolPositionsOnCanvas[{recIdx, i}] = positions[i];
-            for (int i = (int)rec->appliedTools.size(); ; ++i)
-            {
-                auto it = toolPositionsOnCanvas.find({recIdx, i});
-                if (it == toolPositionsOnCanvas.end()) break;
-                toolPositionsOnCanvas.erase(it);
-            }
-            processingStrip.refreshFromCurrentRecording();
-            updateVisualizerProcessing();
-            updateStatus("PRESET LOADED: " + file.getFileName());
-        }
-        else
-            updateStatus("PRESET LOAD FAILED");
-    });
-}
-
-void MainComponent::updateStatus(const juce::String& text)
-{
-    statusBar.setText(text, juce::dontSendNotification);
-}
-
-double MainComponent::convertVarToDoubleSafe(const juce::var& var, const juce::String& warningMessage)
-{
-    if (var.isDouble())
-    {
-        return static_cast<double>(var); // Use static_cast as a direct conversion attempt
-    }
-    updateStatus(warningMessage);
-    return 0.0;
 }
 

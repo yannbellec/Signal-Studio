@@ -8,6 +8,8 @@
 */
 struct Recording {
     juce::String fileName;
+    /** Full path of the imported source file (for event re-import). */
+    juce::String sourceFilePath;
     
     struct Channel {
         juce::String name;
@@ -102,6 +104,8 @@ struct Recording {
         // BAND B1 (et bandes) : plage de fréquences (Hz)
         float freqLow = 0.0f;
         float freqHigh = 0.0f;
+        /** POLY BAND PASS (BUILDER): ten floats "f0l,f0h,...,f4h" per EEG band. Empty = canonical defaults. */
+        juce::String polyBandFreqCsv;
         // BAND B1 : type de filtre global — "BUT" (Butterworth), "BES" (Bessel), "CHE" (Chebyshev)
         juce::String filterDesign = "BUT";
         // BAND B1 : état "solo" (bande seule audible/visible)
@@ -120,6 +124,23 @@ struct Recording {
     // État UI persistant du tool Kestrel (JSON), stocké hors appliedTools
     // pour éviter les mutations structurelles concurrentes de la liste d'outils.
     juce::String kestrelUiStateJson;
+
+    /** Modèle sklearn (joblib) entraîné par NAÏVE BAYES / QDA — chemin persistant sous Application Support. */
+    juce::String nbQdaModelPath;
+    /** Dernière visualisation gaussienne (JSON gaussian_viz) pour réaffichage à l’ouverture de la fenêtre. */
+    juce::String nbQdaGaussianVizJson;
+    /** Scatter 2D + ellipses de covariance (JSON covariance_scatter_viz). */
+    juce::String nbQdaScatterVizJson;
+    /** Matrice de confusion (JSON confusion_matrix_viz). */
+    juce::String nbQdaConfusionVizJson;
+    /** Courbes ROC + AUC OvR (JSON roc_curve_viz). */
+    juce::String nbQdaRocVizJson;
+    /** Log-probabilités par trial (JSON log_proba_trials_viz). */
+    juce::String nbQdaLogProbaVizJson;
+    /** Importance features / variance ratio (JSON feature_importance_viz). */
+    juce::String nbQdaFeatureImportanceVizJson;
+    /** Calibration / reliability diagram (JSON calibration_viz). */
+    juce::String nbQdaCalibrationVizJson;
 
     /** Mode global de traitement quand la puissance d'une époque dépasse le threshold d'une bande B2. */
     enum class BandB2ThresholdMode { FlagOnly, Reject, Interpolate };

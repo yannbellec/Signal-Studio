@@ -43,9 +43,8 @@ void drawSignalStudioSideBarTabImpl (juce::TabBarButton& button, juce::Graphics&
     auto area = button.getLocalBounds().toFloat();
     const bool isSelected = button.isFrontTab();
     const juce::Colour selectedBg (0xff2a2d36);
-    // Aligne le ratio d'espace avec les icones de la barre horizontale du dessus.
-    constexpr float iconBox = 34.0f;
-    constexpr float corner = 5.0f;
+    constexpr float iconBox = 26.0f;
+    constexpr float corner = 4.0f;
     auto iconBounds = juce::Rectangle<float> (area.getCentreX() - iconBox * 0.5f, area.getCentreY() - iconBox * 0.5f,
                                                 iconBox, iconBox);
     const bool hover = isMouseOver && !isSelected;
@@ -63,9 +62,9 @@ void drawSignalStudioSideBarTabImpl (juce::TabBarButton& button, juce::Graphics&
         g.drawRoundedRectangle (iconBounds.reduced (0.5f), corner, 1.0f);
     }
 
-    const juce::Colour iconColour = juce::Colours::white.withAlpha (isSelected ? 0.92f : 0.45f);
-    auto inner = iconBounds.reduced (iconBox * 0.18f);
-    const float stroke = 1.65f;
+    const juce::Colour iconColour = juce::Colours::white.withAlpha (isSelected ? 1.0f : 0.72f);
+    auto inner = iconBounds.reduced (iconBox * 0.20f);
+    const float stroke = 1.85f;
     if (button.getIndex() == 0)
         drawSideBarFolderGlyph (g, inner, iconColour, stroke);
     else

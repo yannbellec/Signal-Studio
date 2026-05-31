@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "user.example.echo",
+  "display_name": "Example Echo Card",
+  "version": "0.1.0",
+  "category": "user.examples",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 120
+  },
+  "run": {
+    "phase": "monitor",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ui": {
+    "kind": "webview",
+    "entry": "panel.html",
+    "bridge_version": 1,
+    "params_binding": "by_key",
+    "panel_height_px": 120
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.example.echo"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  },
+  "ports": {},
+  "params": [
+    {
+      "key": "message",
+      "label": "Message",
+      "widget": "text",
+      "default": "Hello from third-party card"
+    }
+  ]
+}
