@@ -489,12 +489,12 @@
 
 <script src="gpu-io.min.js"></script>
 <script>
-/* ============ Fluid Simulation — gpu-io — mobile-aware — 60fps ============ */
+/* ============ Fluid Simulation — gpu-io (Amanda Ghassaei) — trail=0 — 60fps ============ */
 (function() {
   const heroEl = document.querySelector('.hero');
   if (!heroEl) return;
 
-  // ── LEVEL 2: CSS fallback — fires if WebGL fails entirely ──────────────────
+  // ── CSS fallback — fires if WebGL fails or on mobile ─────────────────────
   function applyCSSFallback() {
     const canvas = document.getElementById('fluidCanvas');
     if (canvas) canvas.style.display = 'none';
@@ -503,149 +503,120 @@
 
   if (typeof GPUIO === 'undefined') { applyCSSFallback(); return; }
 
+  // ── Mobile: skip WebGL entirely, CSS hero instead ────────────────────────
+  const IS_MOBILE = /Mobi|Android|iPhone|iPad|iPod|Touch/i.test(navigator.userAgent)
+                 || window.innerWidth < 768
+                 || ('ontouchstart' in window && window.innerWidth < 1024)
+                 || window.matchMedia('(pointer: coarse)').matches
+                 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (IS_MOBILE) { applyCSSFallback(); return; }
+
   const { GPUComposer, GPUProgram, GPULayer, SHORT, INT, FLOAT, HALF_FLOAT, REPEAT, NEAREST, LINEAR,
           WEBGL1, WEBGL2, GLSL1, GLSL3, isWebGL2Supported } = GPUIO;
 
-  // ── Mobile: skip WebGL entirely, use CSS background ───────────────────────
-  const IS_MOBILE = /Mobi|Android|iPhone|iPad|iPod|Touch/i.test(navigator.userAgent)
-                 || window.innerWidth < 768
-                 || ('ontouchstart' in window && window.innerWidth < 1024);
-  if (IS_MOBILE) { applyCSSFallback(); return; }
-
-  // ── ANGLE/D3D detection ───────────────────────────────────────────────────
+  // ── ANGLE/D3D detection (Edge, Chrome on Windows use ANGLE which translates
+  //    WebGL→D3D — FLOAT textures + LINEAR filter are non-native and slow on that path)
   function detectANGLE() {
     try {
-      const tc = document.createElement('canvas');
-      const gl = tc.getContext('webgl2') || tc.getContext('webgl');
+      const testCanvas = document.createElement('canvas');
+      const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
       if (!gl) return false;
       const dbg = gl.getExtension('WEBGL_debug_renderer_info');
       if (!dbg) return false;
-      const r = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL).toUpperCase();
-      return r.includes('ANGLE') || r.includes('D3D') || r.includes('DIRECT3D');
+      const renderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL).toUpperCase();
+      return renderer.includes('ANGLE') || renderer.includes('D3D') || renderer.includes('DIRECT3D');
     } catch(e) { return false; }
   }
-  const IS_ANGLE = !IS_MOBILE && detectANGLE();
+  const IS_ANGLE = detectANGLE();
 
-  // ── LEVEL 3: HALF_FLOAT + LINEAR extension probe ──────────────────────────
-  // Mobile WebGL1 needs OES_texture_half_float_linear for LINEAR filter on HALF_FLOAT.
-  // Without it, texture writes silently produce NaN → pixels flicker/disappear.
-  function probeHalfFloatLinear() {
-    try {
-      const tc = document.createElement('canvas');
-      const gl2 = tc.getContext('webgl2');
-      if (gl2) return true; // WebGL2 always supports it natively
-      const gl1 = tc.getContext('webgl');
-      if (!gl1) return false;
-      return !!(gl1.getExtension('OES_texture_half_float') &&
-                gl1.getExtension('OES_texture_half_float_linear'));
-    } catch(e) { return false; }
-  }
-  const CAN_HALF_FLOAT_LINEAR = probeHalfFloatLinear();
-
-  // ── Adaptive quality settings ─────────────────────────────────────────────
-  const PARTICLE_DENSITY      = IS_MOBILE ? 0.04  : IS_ANGLE ? 0.065 : 0.1;
-  const MAX_NUM_PARTICLES     = IS_MOBILE ? 12000 : IS_ANGLE ? 55000 : 100000;
-  const PARTICLE_LIFETIME     = 1000;
-  const NUM_JACOBI_STEPS      = IS_MOBILE ? 1     : IS_ANGLE ? 2     : 3;
-  const PRESSURE_CALC_ALPHA   = -1;
-  const PRESSURE_CALC_BETA    = 0.25;
-  const NUM_RENDER_STEPS      = IS_MOBILE ? 1     : 3;
-  const VELOCITY_SCALE_FACTOR = IS_MOBILE ? 16    : IS_ANGLE ? 12    : 8;
-  const MAX_VELOCITY          = 30;
-  const TOUCH_FORCE_SCALE     = IS_MOBILE ? 3     : 2;  // stronger touch on mobile
+  // Trail=0: particles are rendered with NO trail (instant fade)
+  const TRAIL_LENGTH = 0;
+  // B: reduce density + particle cap on ANGLE — fewer GPU draw calls
+  const PARTICLE_DENSITY    = IS_ANGLE ? 0.065 : 0.1;
+  const MAX_NUM_PARTICLES   = IS_ANGLE ? 55000 : 100000;
+  const PARTICLE_LIFETIME   = 1000;
+  const NUM_JACOBI_STEPS    = IS_ANGLE ? 2 : 3;   // one less pressure iteration on ANGLE
+  const PRESSURE_CALC_ALPHA = -1;
+  const PRESSURE_CALC_BETA  = 0.25;
+  const NUM_RENDER_STEPS    = 3;
+  // B: coarser velocity grid on ANGLE — smaller textures = fewer texel fetches
+  const VELOCITY_SCALE_FACTOR = IS_ANGLE ? 12 : 8;
+  const MAX_VELOCITY        = 30;
+  const TOUCH_FORCE_SCALE   = 2;
   const POSITION_NUM_COMPONENTS = 4;
 
-  // LEVEL 3: SIM_FLOAT = HALF_FLOAT everywhere (D3D/Metal native).
-  // SIM_FILTER = LINEAR only if extension confirmed; else NEAREST (always safe).
-  const SIM_FLOAT  = HALF_FLOAT;
-  const POS_FLOAT  = FLOAT;  // particle positions need full precision
-  const SIM_FILTER = CAN_HALF_FLOAT_LINEAR ? LINEAR : NEAREST;
+  // C: use HALF_FLOAT for simulation textures — natively supported by D3D/Metal,
+  //    avoids the ANGLE fallback shader path that FLOAT requires.
+  //    Particle *positions* stay FLOAT — they need full precision to avoid jitter.
+  const SIM_FLOAT = HALF_FLOAT;   // velocity, divergence, pressure, trails
+  const POS_FLOAT = FLOAT;        // particle positions — precision-sensitive
 
-  // Mobile: trail texture at 1/2 resolution = 4x less GPU memory pressure.
-  const TRAIL_SCALE = IS_MOBILE ? 2 : 1;
-
+  // Create canvas and attach to hero-bg
   const canvas = document.getElementById('fluidCanvas');
   canvas.style.position = 'absolute';
   canvas.style.inset = '0';
   canvas.style.width = '100%';
   canvas.style.height = '100%';
-  canvas.width  = window.innerWidth;
+  // Set actual pixel dimensions immediately (avoids browser upscale blur)
+  canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
   function calcNumParticles(w, h) {
     return Math.min(Math.ceil(w * h * PARTICLE_DENSITY), MAX_NUM_PARTICLES);
   }
 
-  // LEVEL 2: On mobile prefer WebGL2 (iOS 15+, Android Chrome 75+ support it).
-  // On ANGLE prefer WebGL1 (more mature D3D11 path).
+  // B: on ANGLE, prefer WEBGL1 — D3D11 path is more mature than D3D12
   const useWebGL2 = isWebGL2Supported() && !IS_ANGLE;
   const contextID   = useWebGL2 ? WEBGL2 : WEBGL1;
   const glslVersion = useWebGL2 ? GLSL3  : GLSL1;
 
-  let composer;
-  try {
-    composer = new GPUComposer({
-      canvas, contextID, glslVersion,
-      contextAttributes: {
-        powerPreference: 'high-performance',
-        antialias: false,
-        alpha: false,
-        depth: false,
-        stencil: false,
-        preserveDrawingBuffer: false,
-      },
-    });
-  } catch(e) {
-    // LEVEL 2 fallback: WebGL context creation failed (common on iOS low-power mode,
-    // some Android WebView, or hardware without GPU)
-    applyCSSFallback();
-    return;
-  }
+  const composer = new GPUComposer({
+    canvas, contextID, glslVersion,
+    contextAttributes: {
+      powerPreference: 'high-performance',
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: false,
+    },
+  });
 
   let width = canvas.clientWidth || window.innerWidth;
   let height = canvas.clientHeight || window.innerHeight;
   let NUM_PARTICLES = calcNumParticles(width, height);
 
-  let velocityState, divergenceState, pressureState,
-      particlePositionState, particleInitialState, particleAgeState, trailState;
-
-  try {
-    velocityState = new GPULayer(composer, {
-      name: 'velocity',
-      dimensions: [Math.ceil(width / VELOCITY_SCALE_FACTOR), Math.ceil(height / VELOCITY_SCALE_FACTOR)],
-      type: SIM_FLOAT, filter: SIM_FILTER, numComponents: 2, wrapX: REPEAT, wrapY: REPEAT, numBuffers: 2,
-    });
-    divergenceState = new GPULayer(composer, {
-      name: 'divergence',
-      dimensions: [velocityState.width, velocityState.height],
-      type: SIM_FLOAT, filter: NEAREST, numComponents: 1, wrapX: REPEAT, wrapY: REPEAT,
-    });
-    pressureState = new GPULayer(composer, {
-      name: 'pressure',
-      dimensions: [velocityState.width, velocityState.height],
-      type: SIM_FLOAT, filter: NEAREST, numComponents: 1, wrapX: REPEAT, wrapY: REPEAT, numBuffers: 2,
-    });
-    particlePositionState = new GPULayer(composer, {
-      name: 'position', dimensions: NUM_PARTICLES,
-      type: POS_FLOAT, numComponents: POSITION_NUM_COMPONENTS, numBuffers: 2,
-    });
-    particleInitialState = new GPULayer(composer, {
-      name: 'initialPosition', dimensions: NUM_PARTICLES,
-      type: POS_FLOAT, numComponents: POSITION_NUM_COMPONENTS, numBuffers: 1,
-    });
-    particleAgeState = new GPULayer(composer, {
-      name: 'age', dimensions: NUM_PARTICLES,
-      type: SHORT, numComponents: 1, numBuffers: 2,
-    });
-    trailState = new GPULayer(composer, {
-      name: 'trails', dimensions: [Math.ceil(width / TRAIL_SCALE), Math.ceil(height / TRAIL_SCALE)],
-      type: SIM_FLOAT, filter: NEAREST, numComponents: 1, numBuffers: 2,
-    });
-  } catch(e) {
-    // LEVEL 3 fallback: texture type not supported even after probing
-    applyCSSFallback();
-    return;
-  }
+  const velocityState = new GPULayer(composer, {
+    name: 'velocity',
+    dimensions: [Math.ceil(width / VELOCITY_SCALE_FACTOR), Math.ceil(height / VELOCITY_SCALE_FACTOR)],
+    type: SIM_FLOAT, filter: LINEAR, numComponents: 2, wrapX: REPEAT, wrapY: REPEAT, numBuffers: 2,
+  });
+  const divergenceState = new GPULayer(composer, {
+    name: 'divergence',
+    dimensions: [velocityState.width, velocityState.height],
+    type: SIM_FLOAT, filter: NEAREST, numComponents: 1, wrapX: REPEAT, wrapY: REPEAT,
+  });
+  const pressureState = new GPULayer(composer, {
+    name: 'pressure',
+    dimensions: [velocityState.width, velocityState.height],
+    type: SIM_FLOAT, filter: NEAREST, numComponents: 1, wrapX: REPEAT, wrapY: REPEAT, numBuffers: 2,
+  });
+  const particlePositionState = new GPULayer(composer, {
+    name: 'position', dimensions: NUM_PARTICLES,
+    type: POS_FLOAT, numComponents: POSITION_NUM_COMPONENTS, numBuffers: 2,
+  });
+  const particleInitialState = new GPULayer(composer, {
+    name: 'initialPosition', dimensions: NUM_PARTICLES,
+    type: POS_FLOAT, numComponents: POSITION_NUM_COMPONENTS, numBuffers: 1,
+  });
+  const particleAgeState = new GPULayer(composer, {
+    name: 'age', dimensions: NUM_PARTICLES,
+    type: SHORT, numComponents: 1, numBuffers: 2,
+  });
+  const trailState = new GPULayer(composer, {
+    name: 'trails', dimensions: [width, height],
+    type: SIM_FLOAT, filter: NEAREST, numComponents: 1, numBuffers: 2,
+  });
 
   const advection = new GPUProgram(composer, {
     name: 'advection',
@@ -804,6 +775,8 @@
     ],
   });
 
+  // trail=0: u_increment = -1/TRAIL_LENGTH. With TRAIL_LENGTH=0 we use a very large negative
+  // value so the trail buffer is cleared to 0 every frame (instant fade = no trail)
   const fadeTrails = new GPUProgram(composer, {
     name: 'fadeTrails',
     fragmentShader: `
@@ -816,10 +789,11 @@
     }`,
     uniforms: [
       { name: 'u_image', value: 0, type: INT },
-      { name: 'u_increment', value: -1.0, type: FLOAT },
+      { name: 'u_increment', value: -1.0, type: FLOAT },  // trail=0: clear each frame
     ],
   });
 
+  // Original colours from the repo: background #faebd7 (antiquewhite), particles dark navy
   const renderTrails = new GPUProgram(composer, {
     name: 'renderTrails',
     fragmentShader: `
@@ -870,16 +844,16 @@
   }
 
   function onResize() {
-    width  = window.innerWidth;
+    width = window.innerWidth;
     height = window.innerHeight;
-    canvas.width  = width;
+    canvas.width = width;
     canvas.height = height;
     composer.resize([width, height]);
     const vDim = [Math.ceil(width / VELOCITY_SCALE_FACTOR), Math.ceil(height / VELOCITY_SCALE_FACTOR)];
     velocityState.resize(vDim);
     divergenceState.resize(vDim);
     pressureState.resize(vDim);
-    trailState.resize([Math.ceil(width / TRAIL_SCALE), Math.ceil(height / TRAIL_SCALE)]);
+    trailState.resize([width, height]);
     advection.setUniform('u_dimensions', [width, height]);
     advectParticles.setUniform('u_dimensions', [width, height]);
     const vPx = [1 / vDim[0], 1 / vDim[1]];
@@ -892,12 +866,15 @@
   window.addEventListener('resize', onResize);
 
   function loop() {
+    // Navier-Stokes
     composer.step({ program: advection, input: [velocityState, velocityState], output: velocityState });
     composer.step({ program: divergence2D, input: velocityState, output: divergenceState });
     for (let i = 0; i < NUM_JACOBI_STEPS; i++) {
       composer.step({ program: jacobi, input: [pressureState, divergenceState], output: pressureState });
     }
     composer.step({ program: gradientSubtraction, input: [pressureState, velocityState], output: velocityState });
+
+    // Particles
     composer.step({ program: ageParticles, input: particleAgeState, output: particleAgeState });
     composer.step({ program: fadeTrails, input: trailState, output: trailState });
     for (let i = 0; i < NUM_RENDER_STEPS; i++) {
@@ -917,14 +894,18 @@
     composer.step({ program: renderTrails, input: trailState });
   }
 
-  // Pointer + touch interaction
+  // Pointer interaction — listen on hero, map coords to canvas
   const activeTouches = {};
-  function applyForce(x, y, id, dx, dy) {
+  function onPointerMove(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX;
+    const y = e.clientY;
+    const id = e.pointerId;
     if (activeTouches[id] === undefined) {
       activeTouches[id] = { current: [x, y] };
       return;
     }
-    activeTouches[id].last    = activeTouches[id].current;
+    activeTouches[id].last = activeTouches[id].current;
     activeTouches[id].current = [x, y];
     const { current, last } = activeTouches[id];
     if (current[0] === last[0] && current[1] === last[1]) return;
@@ -934,77 +915,38 @@
       input: velocityState,
       output: velocityState,
       position1: [current[0], canvas.clientHeight - current[1]],
-      position2: [last[0],    canvas.clientHeight - last[1]],
-      thickness: IS_MOBILE ? 45 : 30,
+      position2: [last[0], canvas.clientHeight - last[1]],
+      thickness: 30,
       endCaps: true,
     });
   }
-  function onPointerMove(e) { applyForce(e.clientX, e.clientY, e.pointerId); }
   function onPointerStop(e) { delete activeTouches[e.pointerId]; }
 
-  heroEl.addEventListener('pointermove',  onPointerMove);
-  heroEl.addEventListener('pointerup',    onPointerStop);
-  heroEl.addEventListener('pointerout',   onPointerStop);
-  heroEl.addEventListener('pointercancel',onPointerStop);
+  heroEl.addEventListener('pointermove', onPointerMove);
+  heroEl.addEventListener('pointerup', onPointerStop);
+  heroEl.addEventListener('pointerout', onPointerStop);
+  heroEl.addEventListener('pointercancel', onPointerStop);
 
+  // Pause when off-screen — IntersectionObserver is zero-cost when not firing
   let heroVisible = true;
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }, { threshold: 0 }).observe(heroEl);
   }
 
-  // ── Context loss handler ───────────────────────────────────────────────────
-  // On mobile, GPU memory pressure causes webglcontextlost. Rather than render
-  // garbage pixels during the context-lost period, switch to CSS fallback.
-  canvas.addEventListener('webglcontextlost', function(e) {
-    e.preventDefault(); // required to allow restore attempt
-    if (IS_MOBILE) {
-      // Mobile GPUs that lose context under this load shouldn't retry — go CSS.
-      applyCSSFallback();
-    }
-    // On desktop just pause; the browser will fire webglcontextrestored.
-    heroVisible = false;
-  }, false);
-
-  canvas.addEventListener('webglcontextrestored', function() {
-    if (!IS_MOBILE) heroVisible = true; // resume on desktop only
-  }, false);
-
-  // ── FPS watchdog ──────────────────────────────────────────────────────────
-  // If the device can't sustain 20fps for 2+ seconds, drop to CSS fallback.
-  // Only active on mobile — desktop perf issues are handled differently.
-  let fpsWatchdogActive = IS_MOBILE;
-  let lastFrameTime = performance.now();
-  let slowFrameCount = 0;
-  const SLOW_FRAME_THRESHOLD_MS = 50;  // < 20fps
-  const SLOW_FRAME_LIMIT = 40;         // ~2s at expected 20fps
-
+  // Core render loop — requestAnimationFrame runs at native display rate (60/120fps)
+  // No composer.tick() — it calls gl.flush() internally which causes a CPU sync stall.
+  // We run the simulation steps directly, letting the driver batch GPU commands optimally.
+  let rafId;
   function tick() {
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
     if (!heroVisible) return;
-
-    if (fpsWatchdogActive) {
-      const now = performance.now();
-      const delta = now - lastFrameTime;
-      lastFrameTime = now;
-      if (delta > SLOW_FRAME_THRESHOLD_MS) {
-        slowFrameCount++;
-        if (slowFrameCount >= SLOW_FRAME_LIMIT) {
-          fpsWatchdogActive = false;
-          applyCSSFallback();
-          return;
-        }
-      } else {
-        // Reset on any good frame to avoid triggering on a single GC pause
-        slowFrameCount = Math.max(0, slowFrameCount - 2);
-      }
-    }
-
     loop();
   }
   tick();
 })();
 </script>
 
+<script>
 /* ============ Prefers reduced motion ============ */
 const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
