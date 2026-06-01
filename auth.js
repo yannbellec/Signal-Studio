@@ -31,7 +31,7 @@
         e.preventDefault();
         e.stopPropagation();
 
-        if (window.Clerk && window.Clerk.openSignIn) {
+        if (window.Clerk && window.Clerk.loaded) {
           window.Clerk.openSignIn({
             afterSignInUrl: window.location.href,
             afterSignUpUrl: '/profile.html',
@@ -44,7 +44,7 @@
         var attempts = 0;
         var poll = setInterval(function () {
           attempts++;
-          if (window.Clerk && window.Clerk.openSignIn) {
+          if (window.Clerk && window.Clerk.loaded) {
             clearInterval(poll);
             overlay.remove();
             window.Clerk.openSignIn({
