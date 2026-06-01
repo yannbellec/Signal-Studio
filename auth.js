@@ -74,9 +74,9 @@
   /* ── Load Clerk SDK and init ─────────────────────────────── */
   function initClerk() {
     if (!window.Clerk) return;
-    // Key already comes from the <script data-clerk-publishable-key>.
-    // Passing it again to .load() can load core without UI components.
-    window.Clerk.load()
+    // Clerk v6: must pass the UI bundle ctor so prebuilt components (openSignIn) work.
+    // window.__internal_ClerkUICtor is provided by the @clerk/ui script loaded in <head>.
+    window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } })
       .then(function () {
         updateNav(window.Clerk.user);
         window.Clerk.addListener(function (res) { updateNav(res.user); });
