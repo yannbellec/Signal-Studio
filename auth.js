@@ -74,13 +74,16 @@
   /* ── Load Clerk SDK and init ─────────────────────────────── */
   function initClerk() {
     if (!window.Clerk) return;
-    window.Clerk.load({ publishableKey: PK })
+    // Key already comes from the <script data-clerk-publishable-key>.
+    // Passing it again to .load() can load core without UI components.
+    window.Clerk.load()
       .then(function () {
         updateNav(window.Clerk.user);
         window.Clerk.addListener(function (res) { updateNav(res.user); });
       })
       .catch(function (err) {
         console.error('[Auth] Clerk.load error:', err);
+        showOverlay('❌ ' + (err && err.message ? err.message : err), true);
       });
   }
 
