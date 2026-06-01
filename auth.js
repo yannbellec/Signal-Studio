@@ -1,182 +1,158 @@
 /* ============================================================
-   Signal Studio — sign-in modal
-   Self-contained: injects modal markup on load, wires up
-   open/close handlers, exposes a focus-trap-friendly dialog.
-   Provider buttons fire console events; wire to OAuth flows
-   server-side as needed.
+   Signal Studio — Clerk Auth (vanilla JS, no framework)
    ============================================================ */
 (function () {
   'use strict';
 
-  // Order: academic-first, dev-next, universal, ML, community, social
-  var PROVIDERS = [
-    {
-      id: 'orcid',
-      label: 'ORCID',
-      icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.37 4.38c.526 0 .947.432.947.947 0 .525-.421.947-.947.947-.526 0-.947-.422-.947-.947 0-.516.421-.947.947-.947zm-.722 3.04h1.444v10.04H6.648V7.42zm3.563 0h3.9c3.71 0 5.343 2.653 5.343 5.025 0 2.578-2.015 5.025-5.325 5.025h-3.918V7.42zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>'
-    },
-    {
-      id: 'github',
-      label: 'GitHub',
-      icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.305-5.467-1.334-5.467-5.932 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
-    },
-    {
-      id: 'google',
-      label: 'Google',
-      icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.19-1.79 4.13-1.14 1.15-2.93 2.4-6.05 2.4-4.83 0-8.6-3.89-8.6-8.72s3.77-8.72 8.6-8.72c2.6 0 4.5 1.03 5.91 2.35l2.31-2.31C18.75 1.44 16.13 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.27-1.17 8.37-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05h-12.96z"/></svg>'
-    },
-    {
-      id: 'huggingface',
-      label: 'Hugging Face',
-      icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="9" cy="11" r="1.3" fill="#1a1a1a"/><circle cx="15" cy="11" r="1.3" fill="#1a1a1a"/><path d="M8 14.5c.8 1.8 2.3 2.8 4 2.8s3.2-1 4-2.8" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
-    },
-    {
-      id: 'discord',
-      label: 'Discord',
-      icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.445.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.156-1.085-2.156-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.955 2.418-2.157 2.418zm7.974 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>'
-    },
-    {
-      id: 'x',
-      label: 'X',
-      icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+  var PK = 'pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ';
+
+  /* ── Inject Clerk SDK the correct way for vanilla JS ─────
+     Clerk vanilla requires the script tag with data-clerk-publishable-key
+     AND window.addEventListener('load', ...) — NOT script.onload        */
+  var s = document.createElement('script');
+  s.src = 'https://cdn.clerk.com/npm/@clerk/clerk-js@latest/dist/clerk.browser.js';
+  s.setAttribute('data-clerk-publishable-key', PK);
+  s.crossOrigin = 'anonymous';
+  document.head.appendChild(s);
+
+  s.addEventListener('load', function () {
+    var clerk = new window.Clerk(PK);
+    clerk.load().then(function () {
+
+      /* ── Wire all sign-in buttons ────────────────────────── */
+      document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          clerk.openSignIn({
+            afterSignInUrl:  window.location.href,
+            afterSignUpUrl:  '/profile.html',
+          });
+        });
+      });
+
+      /* ── Reflect auth state in nav ───────────────────────── */
+      updateNav(clerk.user, clerk);
+
+      clerk.addListener(function (res) {
+        updateNav(res.user, clerk);
+      });
+
+      /* ── Public API for profile.html ─────────────────────── */
+      window.ClerkInstance = clerk;
+
+    }).catch(function (err) {
+      console.error('[Signal Studio] Clerk load error', err);
+    });
+  });
+
+  s.addEventListener('error', function () {
+    console.warn('[Signal Studio] Clerk SDK failed to load');
+  });
+
+  /* ─────────────────────────────────────────────────────────
+     NAV WIDGET
+  ───────────────────────────────────────────────────────── */
+  function updateNav(user, clerk) {
+    document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
+      var navRight = btn.closest('.nav-right') || btn.parentElement;
+      if (!navRight) return;
+      var old = navRight.querySelector('.ss-user-widget');
+      if (old) old.remove();
+
+      if (user) {
+        btn.style.display = 'none';
+        var widget = buildUserWidget(user, clerk);
+        navRight.insertBefore(widget, btn.nextSibling);
+      } else {
+        btn.style.display = '';
+      }
+    });
+  }
+
+  var PROVIDER_ICONS = {
+    google:      '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.68 8.18c0-.57-.05-1.11-.14-1.64H8v3.1h4.3a3.68 3.68 0 0 1-1.6 2.42v2h2.58c1.52-1.4 2.4-3.46 2.4-5.88z" fill="#4285F4"/><path d="M8 16c2.16 0 3.97-.72 5.3-1.94l-2.59-2a4.77 4.77 0 0 1-7.1-2.5H1v2.07A8 8 0 0 0 8 16z" fill="#34A853"/><path d="M3.61 9.57A4.8 4.8 0 0 1 3.36 8c0-.55.1-1.08.25-1.57V4.36H1A8 8 0 0 0 0 8c0 1.29.31 2.51.86 3.57l2.75-1.43-.0-.57z" fill="#FBBC05"/><path d="M8 3.18c1.22 0 2.31.42 3.17 1.24l2.38-2.38A8 8 0 0 0 1 4.36L3.61 6.43A4.77 4.77 0 0 1 8 3.18z" fill="#EA4335"/></svg>',
+    github:      '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 .86A7.14 7.14 0 0 0 5.74 14.8c.36.07.49-.16.49-.35v-1.2c-2 .43-2.41-.97-2.41-.97-.33-.83-.8-1.04-.8-1.04-.65-.45.05-.44.05-.44.72.05 1.1.74 1.1.74.64 1.1 1.68.78 2.09.6.07-.47.25-.79.46-.97-1.59-.18-3.26-.8-3.26-3.54 0-.78.28-1.42.74-1.92-.07-.18-.32-.91.07-1.9 0 0 .6-.19 1.98.74a6.8 6.8 0 0 1 3.6 0c1.38-.93 1.98-.74 1.98-.74.39.99.14 1.72.07 1.9.46.5.74 1.14.74 1.92 0 2.75-1.68 3.36-3.27 3.53.26.22.49.66.49 1.34v1.98c0 .19.13.42.5.35A7.14 7.14 0 0 0 8 .86"/></svg>',
+    hugging_face:'<svg viewBox="0 0 16 16"><text y="13" font-size="12">🤗</text></svg>',
+    discord:     '<svg viewBox="0 0 16 16" fill="#5865F2"><path d="M13.54 2.9A13.23 13.23 0 0 0 10.28 2a.05.05 0 0 0-.05.02c-.14.25-.3.58-.4.84a12.22 12.22 0 0 0-3.66 0 8.43 8.43 0 0 0-.41-.84.05.05 0 0 0-.05-.02c-1.15.2-2.26.55-3.26 1.01a.04.04 0 0 0-.02.02C.36 6.03-.22 9.07.07 12.07a.05.05 0 0 0 .02.04 13.3 13.3 0 0 0 4 2.02.05.05 0 0 0 .06-.02c.31-.42.58-.87.82-1.33a.05.05 0 0 0-.03-.07 8.74 8.74 0 0 1-1.25-.6.05.05 0 0 1 0-.08l.25-.2a.05.05 0 0 1 .05 0c2.62 1.2 5.46 1.2 8.05 0a.05.05 0 0 1 .05.01l.25.2a.05.05 0 0 1 0 .07c-.4.23-.81.44-1.25.6a.05.05 0 0 0-.03.07c.25.46.52.9.82 1.33.01.02.03.03.06.02a13.26 13.26 0 0 0 4.01-2.02.05.05 0 0 0 .02-.04c.33-3.46-.56-6.47-2.37-9.14a.04.04 0 0 0-.02-.03z"/></svg>',
+    x_twitter:   '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.16 1.5h2.2L9.54 7.18l5.7 7.32h-4.1l-3.47-4.55L3.6 14.5H1.4l5.13-5.97L1.17 1.5H5.4l3.14 4.15zm-.77 11.49h1.22L5.27 2.74H3.96z"/></svg>',
+    orcid:       '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#A6CE39"/><path d="M5.15 3.2c.35 0 .63.28.63.63s-.28.63-.63.63-.63-.28-.63-.63.28-.63.63-.63zm-.48 2.03h.96v6.69h-.96V5.23zm2.37 0h2.6c2.47 0 3.56 1.77 3.56 3.35 0 1.72-1.34 3.35-3.55 3.35H7.04V5.23zm.96.87v4.96h1.53c2.18 0 2.68-1.66 2.68-2.48 0-1.34-.86-2.48-2.73-2.48H7.04z" fill="white"/></svg>',
+  };
+
+  function buildUserWidget(user, clerk) {
+    var name   = user.firstName || user.username || (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress.split('@')[0]) || 'Account';
+    var avatar = user.imageUrl;
+    var email  = (user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) || '';
+
+    var w = document.createElement('div');
+    w.className = 'ss-user-widget';
+
+    // Provider chips HTML
+    var providersHtml = '';
+    if (user.externalAccounts && user.externalAccounts.length) {
+      user.externalAccounts.forEach(function (acc) {
+        var key = acc.provider;
+        var icon = PROVIDER_ICONS[key] || '';
+        var label = key.replace('oauth_','').replace('_',' ');
+        label = label.charAt(0).toUpperCase() + label.slice(1);
+        providersHtml += '<span class="ss-menu-chip">' + icon + label + '</span>';
+      });
     }
-  ];
 
-  var lastFocused = null;
-  var modal = null;
-
-  function buildModal() {
-    if (modal) return modal;
-    modal = document.createElement('div');
-    modal.className = 'auth-modal';
-    modal.id = 'authModal';
-    modal.setAttribute('aria-hidden', 'true');
-
-    var providersHtml = PROVIDERS.map(function (p) {
-      return '' +
-        '<button class="auth-provider" data-provider="' + p.id + '" type="button">' +
-          '<span class="auth-icon auth-icon-' + p.id + '">' + p.icon + '</span>' +
-          '<span class="auth-label">Continue with ' + p.label + '</span>' +
-          '<span class="auth-chevron" aria-hidden="true">' +
-            '<svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-          '</span>' +
-        '</button>';
-    }).join('');
-
-    modal.innerHTML =
-      '<div class="auth-backdrop" data-close></div>' +
-      '<div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">' +
-        '<button class="auth-close" data-close aria-label="Close dialog" type="button">' +
-          '<svg viewBox="0 0 16 16" fill="none">' +
-            '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
-          '</svg>' +
-        '</button>' +
-        '<div class="auth-header">' +
-          '<img src="logo.png" alt="" class="auth-logo">' +
-          '<h3 id="authTitle">Sign in to Signal Studio</h3>' +
-          '<p>Publish workflows, sync your work, contribute to the library.</p>' +
+    w.innerHTML =
+      '<button class="ss-avatar-btn" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">' +
+        (avatar
+          ? '<img src="' + avatar + '" alt="" class="ss-avatar-img">'
+          : '<span class="ss-avatar-fallback">' + name.charAt(0).toUpperCase() + '</span>') +
+      '</button>' +
+      '<div class="ss-user-menu" role="menu" aria-hidden="true">' +
+        '<div class="ss-user-menu-header">' +
+          (avatar ? '<img src="' + avatar + '" alt="" class="ss-menu-avatar">' : '') +
+          '<div class="ss-menu-info">' +
+            '<span class="ss-menu-name">' + name + '</span>' +
+            (email ? '<span class="ss-menu-email">' + email + '</span>' : '') +
+          '</div>' +
         '</div>' +
-        '<div class="auth-providers">' + providersHtml + '</div>' +
-        '<div class="auth-footer">' +
-          '<p>No account needed to use Signal Studio — it runs entirely on your machine. Sign in only to publish or sync.</p>' +
-          '<p class="auth-terms">By continuing you agree to our <a href="#">terms</a> and <a href="#">privacy</a>.</p>' +
+        (providersHtml ? '<div class="ss-menu-providers">' + providersHtml + '</div>' : '') +
+        '<div class="ss-user-menu-body">' +
+          '<a href="profile.html" class="ss-menu-item">' +
+            '<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>' +
+            'My profile' +
+          '</a>' +
+          '<a href="workflows.html" class="ss-menu-item">' +
+            '<svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.3"/></svg>' +
+            'My workflows' +
+          '</a>' +
+          '<a href="extensions.html" class="ss-menu-item">' +
+            '<svg viewBox="0 0 16 16" fill="none"><path d="M6 2h4v2.5a2 2 0 0 1 2 2V8H9.5a2 2 0 0 0-4 0H3V6.5a2 2 0 0 1 2-2V2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M3 9.5h2.5a2 2 0 0 0 4 0H13V12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>' +
+            'My extensions' +
+          '</a>' +
+        '</div>' +
+        '<div class="ss-user-menu-footer">' +
+          '<button class="ss-menu-item ss-menu-signout">' +
+            '<svg viewBox="0 0 16 16" fill="none"><path d="M10.5 5.5L13 8l-2.5 2.5M13 8H6m0-4.5H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 12.5h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            'Sign out' +
+          '</button>' +
         '</div>' +
       '</div>';
 
-    document.body.appendChild(modal);
-    return modal;
-  }
+    // Events
+    var btn  = w.querySelector('.ss-avatar-btn');
+    var menu = w.querySelector('.ss-user-menu');
+    var out  = w.querySelector('.ss-menu-signout');
 
-  function open() {
-    var m = buildModal();
-    lastFocused = document.activeElement;
-    m.classList.add('open');
-    m.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(function () {
-      var first = m.querySelector('.auth-provider');
-      if (first) first.focus();
+    function close() { menu.classList.remove('open'); btn.setAttribute('aria-expanded','false'); menu.setAttribute('aria-hidden','true'); }
+    function open()  { menu.classList.add('open');    btn.setAttribute('aria-expanded','true');  menu.setAttribute('aria-hidden','false'); }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.classList.contains('open') ? close() : open();
     });
+    document.addEventListener('click', function (e) { if (!w.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    out.addEventListener('click', function () { clerk.signOut(); });
+
+    return w;
   }
 
-  function close() {
-    if (!modal) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (lastFocused && typeof lastFocused.focus === 'function') {
-      lastFocused.focus();
-    }
-  }
-
-  function trapFocus(e) {
-    if (!modal || !modal.classList.contains('open')) return;
-    if (e.key !== 'Tab') return;
-    var focusables = modal.querySelectorAll(
-      '.auth-provider, .auth-close, .auth-footer a'
-    );
-    if (!focusables.length) return;
-    var first = focusables[0];
-    var last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  function setup() {
-    buildModal();
-
-    // Open triggers
-    document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        open();
-      });
-    });
-
-    // Close triggers (backdrop + X button)
-    modal.addEventListener('click', function (e) {
-      if (e.target.closest('[data-close]')) close();
-    });
-
-    // ESC + Tab focus trap
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal.classList.contains('open')) close();
-      trapFocus(e);
-    });
-
-    // Provider clicks → placeholder (wire to OAuth flow in production)
-    modal.querySelectorAll('.auth-provider').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var provider = btn.dataset.provider;
-        // In production:
-        //   window.location.href = '/auth/' + provider;
-        // For now: log + close.
-        console.log('[Signal Studio] sign-in →', provider);
-        // Visual feedback while the real redirect would happen
-        btn.style.opacity = '0.6';
-        btn.disabled = true;
-        var label = btn.querySelector('.auth-label');
-        if (label) label.textContent = 'Redirecting to ' + provider + '…';
-        setTimeout(function () {
-          btn.style.opacity = '';
-          btn.disabled = false;
-          if (label) label.textContent = 'Continue with ' + PROVIDERS.find(function (p) { return p.id === provider; }).label;
-        }, 1500);
-      });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setup);
-  } else {
-    setup();
-  }
-
-  // Expose minimal API for programmatic use
-  window.SignalStudioAuth = { open: open, close: close };
 })();
