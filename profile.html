@@ -97,19 +97,19 @@
         <div class="profile-stats-row">
           <div class="profile-stat">
             <span class="profile-stat-num" id="statWorkflows">0</span>
-            <span class="profile-stat-label">Workflows</span>
+            <span class="profile-stat-label">Posts</span>
           </div>
           <div class="profile-stat">
             <span class="profile-stat-num" id="statExtensions">0</span>
-            <span class="profile-stat-label">Extensions</span>
+            <span class="profile-stat-label">Replies</span>
           </div>
           <div class="profile-stat">
             <span class="profile-stat-num" id="statStars">0</span>
-            <span class="profile-stat-label">Stars received</span>
+            <span class="profile-stat-label">Votes received</span>
           </div>
           <div class="profile-stat">
             <span class="profile-stat-num" id="statForks">0</span>
-            <span class="profile-stat-label">Forks</span>
+            <span class="profile-stat-label">Member</span>
           </div>
         </div>
       </div>
@@ -267,6 +267,41 @@
     });
   });
 
+})();
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var SB_URL='https://rzhvbfkppvzynfescydf.supabase.co';
+  var SB_KEY='sb_publishable_TDYeMnmMYKvHPgZxpKODjA_VtRV_xZV';
+  var sb=window.supabase.createClient(SB_URL,SB_KEY,{accessToken:function(){return (window.Clerk&&window.Clerk.session)?window.Clerk.session.getToken():Promise.resolve(null);}});
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function load(uid){
+    sb.from('posts').select('*').eq('author_id',uid).then(function(res){
+      var posts=res.data||[];
+      var votes=posts.reduce(function(a,p){return a+(p.vote_count||0);},0);
+      var pe=document.getElementById('statWorkflows'); if(pe)pe.textContent=posts.length;
+      var ve=document.getElementById('statStars'); if(ve)ve.textContent=votes;
+      // my posts list into the "Saved workflows" card body
+      var host=document.querySelector('.profile-body');
+      if(host){
+        var card=document.createElement('section'); card.className='profile-card';
+        card.innerHTML='<h3 class="profile-card-title">My forum posts</h3>'+
+          (posts.length?posts.map(function(p){return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(p.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(p.vote_count||0)+' votes · '+esc(p.category||'general')+'</span></div>';}).join(''):'<div style="opacity:.5">No posts yet. <a href="forum.html">Go to the forum</a>.</div>');
+        host.insertBefore(card,host.firstChild);
+      }
+    });
+    sb.from('replies').select('id',{count:'exact'}).eq('author_id',uid).then(function(res){
+      var re=document.getElementById('statExtensions'); if(re)re.textContent=(res.count!=null?res.count:(res.data||[]).length);
+    });
+  }
+  function wait(){
+    if(window.Clerk&&window.Clerk.loaded&&window.Clerk.user){ load(window.Clerk.user.id); }
+    else setTimeout(wait,150);
+  }
+  wait();
 })();
 </script>
 
