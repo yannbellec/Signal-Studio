@@ -142,7 +142,15 @@
   // ---- Supabase config ----
   var SUPABASE_URL  = 'https://rzhvbfkppvzynfescydf.supabase.co';
   var SUPABASE_KEY  = 'sb_publishable_TDYeMnmMYKvHPgZxpKODjA_VtRV_xZV';
-  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Supabase client that injects the Clerk session token on every request,
+  // so RLS policies can read auth.jwt()->>'sub' (the Clerk user id).
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    accessToken: function () {
+      return (window.Clerk && window.Clerk.session)
+        ? window.Clerk.session.getToken()
+        : Promise.resolve(null);
+    }
+  });
 
   // ---- State ----
   var currentUser = null;     // set by Clerk
@@ -380,13 +388,9 @@
     }
   }
 
-  // adjust denormalized vote_count then refresh
+  // recompute the denormalized vote_count via the secure DB function
   function adjustCount(postId, delta) {
-    sb.from('posts').select('vote_count').eq('id',postId).single().then(function(res){
-      if (res.error){ return; }
-      var n = (res.data.vote_count||0) + delta;
-      sb.from('posts').update({ vote_count:n }).eq('id',postId).then(function(){ loadPosts(); });
-    });
+    sb.rpc('recount_votes', { p_id: postId }).then(function(){ loadPosts(); });
   }
 
   // ---- Boot ----
