@@ -21,7 +21,7 @@
   type="text/javascript"></script>
 <style>
   /* ===== Forum-specific styles (scoped, complements styles.css) ===== */
-  .forum-wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 120px; }
+  .forum-wrap { max-width: 820px; margin: 0 auto; padding: 120px 20px 120px; }
   .forum-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom: 28px; flex-wrap:wrap; }
   .forum-head h1 { margin:0; font-size: 2rem; }
   .forum-head p { margin:.3rem 0 0; opacity:.7; font-size:.95rem; }
@@ -54,6 +54,20 @@
   .post-kind-tag { display:inline-block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:999px; background:rgba(0,0,0,.06); margin-left:8px; vertical-align:middle; }
   .forum-empty, .forum-loading { text-align:center; opacity:.6; padding:50px 0; }
   .forum-error { background:#fdeaea; color:#c0392b; border-radius:10px; padding:12px 14px; font-size:.9rem; margin-bottom:16px; }
+  /* replies */
+  .post-actions { margin-top:10px; }
+  .replies-toggle { cursor:pointer; border:none; background:none; font:inherit; font-size:.82rem; opacity:.65; padding:0; text-decoration:underline; }
+  .replies-box { margin-top:12px; padding-left:14px; border-left:2px solid var(--border,#e3ded2); display:none; }
+  .replies-box.open { display:block; }
+  .reply { padding:8px 0; border-bottom:1px solid rgba(0,0,0,.05); }
+  .reply:last-child { border-bottom:none; }
+  .reply-byline { display:flex; align-items:center; gap:7px; font-size:.75rem; opacity:.6; margin-bottom:3px; }
+  .reply-byline img { width:17px; height:17px; border-radius:50%; }
+  .reply-body { font-size:.88rem; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; }
+  .reply-form { margin-top:10px; display:flex; gap:8px; }
+  .reply-form input { flex:1; font:inherit; border:1px solid var(--border,#ddd); border-radius:8px; padding:7px 10px; background:#fff; }
+  .reply-form button { font:inherit; cursor:pointer; border:none; background:var(--ink,#0d0d0c); color:#fff; border-radius:8px; padding:7px 14px; font-size:.85rem; }
+  .reply-gate { margin-top:10px; font-size:.8rem; opacity:.6; }
 </style>
 </head>
 <body>
@@ -225,12 +239,90 @@
           '<div class="post-title">'+esc(p.title)+tag+'</div>'+
           '<div class="post-body">'+esc(p.body)+'</div>'+
           pipe+
+          '<div class="post-actions">'+
+            '<button class="replies-toggle" data-id="'+p.id+'">💬 Replies</button>'+
+          '</div>'+
+          '<div class="replies-box" id="replies-'+p.id+'"></div>'+
         '</div>'+
       '</div>';
     }).join('');
     // wire vote buttons
     listEl.querySelectorAll('.vote-btn').forEach(function(b){
       b.addEventListener('click', function(){ toggleVote(parseInt(this.getAttribute('data-id'),10)); });
+    });
+    // wire reply toggles
+    listEl.querySelectorAll('.replies-toggle').forEach(function(b){
+      b.addEventListener('click', function(){ toggleReplies(parseInt(this.getAttribute('data-id'),10)); });
+    });
+  }
+
+  // ---- Replies ----
+  var openReplies = {};   // post_id -> true when expanded
+
+  function toggleReplies(postId) {
+    var box = document.getElementById('replies-'+postId);
+    if (!box) return;
+    if (openReplies[postId]) {
+      box.classList.remove('open'); openReplies[postId] = false; return;
+    }
+    openReplies[postId] = true;
+    box.classList.add('open');
+    box.innerHTML = '<div style="font-size:.8rem;opacity:.5;padding:6px 0;">Loading…</div>';
+    sb.from('replies').select('*').eq('post_id', postId).order('created_at',{ascending:true})
+      .then(function(res){
+        if (res.error){ box.innerHTML = '<div class="forum-error">'+esc(res.error.message)+'</div>'; return; }
+        renderReplies(postId, res.data || []);
+      });
+  }
+
+  function renderReplies(postId, replies) {
+    var box = document.getElementById('replies-'+postId);
+    if (!box) return;
+    var html = replies.map(function(r){
+      var av = r.author_img ? '<img src="'+esc(r.author_img)+'" alt="">' : '';
+      return '<div class="reply">'+
+        '<div class="reply-byline">'+av+'<span>'+esc(r.author_name)+'</span> · <span>'+timeAgo(r.created_at)+'</span></div>'+
+        '<div class="reply-body">'+esc(r.body)+'</div>'+
+      '</div>';
+    }).join('') || '<div style="font-size:.82rem;opacity:.5;padding:6px 0;">No replies yet.</div>';
+
+    if (currentUser) {
+      html += '<div class="reply-form">'+
+        '<input type="text" id="replyinput-'+postId+'" placeholder="Write a reply…" />'+
+        '<button data-id="'+postId+'">Reply</button>'+
+      '</div>';
+    } else {
+      html += '<div class="reply-gate">Sign in to reply.</div>';
+    }
+    box.innerHTML = html;
+
+    var btn = box.querySelector('.reply-form button');
+    if (btn) {
+      btn.addEventListener('click', function(){ submitReply(postId); });
+      var inp = box.querySelector('.reply-form input');
+      inp.addEventListener('keydown', function(e){ if (e.key==='Enter') submitReply(postId); });
+    }
+  }
+
+  function submitReply(postId) {
+    if (!currentUser) { showError('Sign in to reply.'); return; }
+    var inp = document.getElementById('replyinput-'+postId);
+    var body = inp.value.trim();
+    if (!body) return;
+    inp.disabled = true;
+    sb.from('replies').insert({
+      post_id: postId,
+      author_id: currentUser.id,
+      author_name: currentUser.name,
+      author_img: currentUser.img,
+      body: body
+    }).then(function(res){
+      inp.disabled = false;
+      if (res.error){ showError('Could not reply: ' + res.error.message); return; }
+      inp.value = '';
+      // reload this thread
+      sb.from('replies').select('*').eq('post_id', postId).order('created_at',{ascending:true})
+        .then(function(r2){ renderReplies(postId, r2.data || []); });
     });
   }
 
