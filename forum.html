@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signal Studio — Forum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script
+  defer
+  crossorigin="anonymous"
+  src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js"
+  type="text/javascript"></script>
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ"
+  src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  type="text/javascript"></script>
+<style>
+  /* ===== Forum-specific styles (scoped, complements styles.css) ===== */
+  .forum-wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 120px; }
+  .forum-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom: 28px; flex-wrap:wrap; }
+  .forum-head h1 { margin:0; font-size: 2rem; }
+  .forum-head p { margin:.3rem 0 0; opacity:.7; font-size:.95rem; }
+  .forum-sort { display:flex; gap:8px; }
+  .forum-sort button { font:inherit; cursor:pointer; border:1px solid var(--border,#ddd); background:transparent; border-radius:999px; padding:6px 14px; font-size:.85rem; opacity:.7; }
+  .forum-sort button.active { opacity:1; font-weight:600; background:var(--ink,#0d0d0c); color:#fff; border-color:var(--ink,#0d0d0c); }
+
+  .composer { border:1px solid var(--border,#e3ded2); border-radius:16px; padding:18px; margin-bottom:28px; background:rgba(255,255,255,.5); }
+  .composer textarea, .composer input[type=text] {
+    width:100%; box-sizing:border-box; font:inherit; border:1px solid var(--border,#ddd);
+    border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fff;
+  }
+  .composer textarea { min-height:90px; resize:vertical; }
+  .composer-row { display:flex; align-items:center; gap:12px; justify-content:space-between; flex-wrap:wrap; }
+  .composer-kind { display:flex; gap:6px; }
+  .composer-kind label { font-size:.82rem; display:flex; align-items:center; gap:5px; cursor:pointer; opacity:.8; }
+  .composer-gate { text-align:center; padding:22px; opacity:.8; font-size:.95rem; }
+
+  .post { border:1px solid var(--border,#e3ded2); border-radius:16px; padding:18px; margin-bottom:14px; background:rgba(255,255,255,.4); display:flex; gap:14px; }
+  .post-vote { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:44px; }
+  .post-vote button { cursor:pointer; border:1px solid var(--border,#ddd); background:#fff; border-radius:8px; width:34px; height:30px; font-size:1rem; line-height:1; }
+  .post-vote button.voted { background:var(--ink,#0d0d0c); color:#fff; border-color:var(--ink,#0d0d0c); }
+  .post-vote .count { font-weight:600; font-size:.95rem; }
+  .post-main { flex:1; min-width:0; }
+  .post-byline { display:flex; align-items:center; gap:8px; font-size:.8rem; opacity:.65; margin-bottom:6px; }
+  .post-byline img { width:20px; height:20px; border-radius:50%; }
+  .post-title { font-weight:600; font-size:1.05rem; margin:0 0 4px; }
+  .post-body { font-size:.93rem; line-height:1.5; white-space:pre-wrap; word-wrap:break-word; }
+  .post-pipeline { margin-top:10px; font-family:'Geist Mono',monospace; font-size:.82rem; background:rgba(0,0,0,.04); border-radius:8px; padding:10px 12px; white-space:pre-wrap; }
+  .post-kind-tag { display:inline-block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:999px; background:rgba(0,0,0,.06); margin-left:8px; vertical-align:middle; }
+  .forum-empty, .forum-loading { text-align:center; opacity:.6; padding:50px 0; }
+  .forum-error { background:#fdeaea; color:#c0392b; border-radius:10px; padding:12px 14px; font-size:.9rem; margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<!-- ====================== NAV ====================== -->
+<nav class="topnav scrolled">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <img class="brand-img" src="logo.png" alt="Signal Studio" />
+      <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="software.html">Software</a></li>
+      <li><a href="workflows.html">Workflows</a></li>
+      <li><a href="extensions.html">Extensions</a></li>
+      <li><a href="forum.html" class="active">Forum</a></li>
+      <li><a href="#docs">Docs</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="icon-link" title="GitHub" href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
+      </a>
+      <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
+      <a class="btn btn-primary" href="download.html">Download</a>
+    </div>
+  </div>
+</nav>
+
+<main class="forum-wrap">
+  <div class="forum-head">
+    <div>
+      <h1>Community Forum</h1>
+      <p>Share pipelines, ask questions, post results. Anyone can read — sign in to post.</p>
+    </div>
+    <div class="forum-sort">
+      <button id="sortNew" class="active">Newest</button>
+      <button id="sortTop">Top</button>
+    </div>
+  </div>
+
+  <!-- Composer (swapped between gate / form by JS) -->
+  <div class="composer" id="composer">
+    <div class="composer-gate" id="composerGate">
+      <p>Sign in to start a discussion or share a pipeline.</p>
+      <button class="btn btn-primary" data-open-auth>Sign in</button>
+    </div>
+    <div id="composerForm" style="display:none">
+      <input type="text" id="newTitle" placeholder="Title — what's this about?" maxlength="160" />
+      <textarea id="newBody" placeholder="Write your message… (Markdown not rendered yet)"></textarea>
+      <div class="composer-kind">
+        <label><input type="radio" name="kind" value="message" checked /> Message</label>
+        <label><input type="radio" name="kind" value="pipeline" /> Pipeline</label>
+      </div>
+      <textarea id="newPipeline" placeholder="Pipeline details / link / JSON (optional)" style="display:none; margin-top:10px;"></textarea>
+      <div class="composer-row" style="margin-top:10px;">
+        <span style="font-size:.78rem; opacity:.6;" id="composerWho"></span>
+        <button class="btn btn-primary" id="submitPost">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="forumError" class="forum-error" style="display:none"></div>
+  <div id="forumList"><div class="forum-loading">Loading posts…</div></div>
+</main>
+
+<!-- ====================== SUPABASE + FORUM LOGIC ====================== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---- Supabase config ----
+  var SUPABASE_URL  = 'https://rzhvbfkppvzynfescydf.supabase.co';
+  var SUPABASE_KEY  = 'sb_publishable_TDYeMnmMYKvHPgZxpKODjA_VtRV_xZV';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ---- State ----
+  var currentUser = null;     // set by Clerk
+  var sortMode = 'new';       // 'new' | 'top'
+  var myVotes = {};           // post_id -> true if current user voted
+
+  var listEl   = document.getElementById('forumList');
+  var errEl    = document.getElementById('forumError');
+  var gateEl   = document.getElementById('composerGate');
+  var formEl   = document.getElementById('composerForm');
+  var whoEl    = document.getElementById('composerWho');
+
+  function showError(msg) { errEl.textContent = msg; errEl.style.display = ''; }
+  function clearError()   { errEl.style.display = 'none'; }
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function timeAgo(iso){
+    var d = (Date.now() - new Date(iso).getTime())/1000;
+    if (d<60) return 'just now';
+    if (d<3600) return Math.floor(d/60)+'m ago';
+    if (d<86400) return Math.floor(d/3600)+'h ago';
+    return Math.floor(d/86400)+'d ago';
+  }
+
+  // ---- Clerk wiring (identity only) ----
+  function waitForClerk() {
+    if (window.Clerk && window.Clerk.loaded) {
+      onClerk();
+      window.Clerk.addListener(function(){ onClerk(); });
+    } else { setTimeout(waitForClerk, 100); }
+  }
+  function onClerk() {
+    var u = window.Clerk.user;
+    if (u) {
+      currentUser = {
+        id: u.id,
+        name: u.firstName || u.username || (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress.split('@')[0]) || 'User',
+        img: u.imageUrl || null
+      };
+      gateEl.style.display = 'none';
+      formEl.style.display = '';
+      whoEl.textContent = 'Posting as ' + currentUser.name;
+      loadMyVotes();
+    } else {
+      currentUser = null;
+      gateEl.style.display = '';
+      formEl.style.display = 'none';
+    }
+  }
+
+  // ---- Pipeline field toggle ----
+  document.querySelectorAll('input[name=kind]').forEach(function(r){
+    r.addEventListener('change', function(){
+      document.getElementById('newPipeline').style.display =
+        (document.querySelector('input[name=kind]:checked').value === 'pipeline') ? '' : 'none';
+    });
+  });
+
+  // ---- Sorting ----
+  document.getElementById('sortNew').addEventListener('click', function(){
+    sortMode='new'; this.classList.add('active'); document.getElementById('sortTop').classList.remove('active'); loadPosts();
+  });
+  document.getElementById('sortTop').addEventListener('click', function(){
+    sortMode='top'; this.classList.add('active'); document.getElementById('sortNew').classList.remove('active'); loadPosts();
+  });
+
+  // ---- Load posts ----
+  function loadPosts() {
+    clearError();
+    listEl.innerHTML = '<div class="forum-loading">Loading posts…</div>';
+    var q = sb.from('posts').select('*');
+    q = (sortMode==='top') ? q.order('vote_count',{ascending:false}).order('created_at',{ascending:false})
+                           : q.order('created_at',{ascending:false});
+    q.limit(100).then(function(res){
+      if (res.error) { showError('Could not load posts: ' + res.error.message); listEl.innerHTML=''; return; }
+      renderPosts(res.data || []);
+    });
+  }
+
+  function renderPosts(posts) {
+    if (!posts.length) { listEl.innerHTML = '<div class="forum-empty">No posts yet. Be the first.</div>'; return; }
+    listEl.innerHTML = posts.map(function(p){
+      var voted = myVotes[p.id] ? ' voted' : '';
+      var avatar = p.author_img ? '<img src="'+esc(p.author_img)+'" alt="">' : '';
+      var pipe = (p.kind==='pipeline' && p.pipeline) ? '<div class="post-pipeline">'+esc(p.pipeline)+'</div>' : '';
+      var tag = (p.kind==='pipeline') ? '<span class="post-kind-tag">pipeline</span>' : '';
+      return ''+
+      '<div class="post" data-id="'+p.id+'">'+
+        '<div class="post-vote">'+
+          '<button class="vote-btn'+voted+'" data-id="'+p.id+'" aria-label="Upvote">▲</button>'+
+          '<span class="count">'+(p.vote_count||0)+'</span>'+
+        '</div>'+
+        '<div class="post-main">'+
+          '<div class="post-byline">'+avatar+'<span>'+esc(p.author_name)+'</span> · <span>'+timeAgo(p.created_at)+'</span></div>'+
+          '<div class="post-title">'+esc(p.title)+tag+'</div>'+
+          '<div class="post-body">'+esc(p.body)+'</div>'+
+          pipe+
+        '</div>'+
+      '</div>';
+    }).join('');
+    // wire vote buttons
+    listEl.querySelectorAll('.vote-btn').forEach(function(b){
+      b.addEventListener('click', function(){ toggleVote(parseInt(this.getAttribute('data-id'),10)); });
+    });
+  }
+
+  // ---- Create post ----
+  document.getElementById('submitPost').addEventListener('click', function(){
+    if (!currentUser) { showError('Please sign in first.'); return; }
+    var title = document.getElementById('newTitle').value.trim();
+    var body  = document.getElementById('newBody').value.trim();
+    var kind  = document.querySelector('input[name=kind]:checked').value;
+    var pipeline = document.getElementById('newPipeline').value.trim();
+    if (!title) { showError('Give your post a title.'); return; }
+    clearError();
+    this.disabled = true; var btn = this;
+    sb.from('posts').insert({
+      author_id: currentUser.id,
+      author_name: currentUser.name,
+      author_img: currentUser.img,
+      title: title, body: body, kind: kind,
+      pipeline: (kind==='pipeline' ? pipeline : null)
+    }).then(function(res){
+      btn.disabled = false;
+      if (res.error) { showError('Could not post: ' + res.error.message); return; }
+      document.getElementById('newTitle').value='';
+      document.getElementById('newBody').value='';
+      document.getElementById('newPipeline').value='';
+      loadPosts();
+    });
+  });
+
+  // ---- Votes ----
+  function loadMyVotes() {
+    if (!currentUser) return;
+    sb.from('votes').select('post_id').eq('author_id', currentUser.id).then(function(res){
+      myVotes = {};
+      (res.data||[]).forEach(function(v){ myVotes[v.post_id]=true; });
+      loadPosts();
+    });
+  }
+
+  function toggleVote(postId) {
+    if (!currentUser) { showError('Sign in to vote.'); return; }
+    var hasVoted = !!myVotes[postId];
+    if (hasVoted) {
+      sb.from('votes').delete().eq('post_id',postId).eq('author_id',currentUser.id).then(function(res){
+        if (res.error){ showError(res.error.message); return; }
+        delete myVotes[postId];
+        adjustCount(postId, -1);
+      });
+    } else {
+      sb.from('votes').insert({ post_id:postId, author_id:currentUser.id }).then(function(res){
+        if (res.error){ showError(res.error.message); return; }
+        myVotes[postId]=true;
+        adjustCount(postId, +1);
+      });
+    }
+  }
+
+  // adjust denormalized vote_count then refresh
+  function adjustCount(postId, delta) {
+    sb.from('posts').select('vote_count').eq('id',postId).single().then(function(res){
+      if (res.error){ return; }
+      var n = (res.data.vote_count||0) + delta;
+      sb.from('posts').update({ vote_count:n }).eq('id',postId).then(function(){ loadPosts(); });
+    });
+  }
+
+  // ---- Boot ----
+  loadPosts();      // public — runs immediately, no auth needed
+  waitForClerk();   // identity for posting/voting
+})();
+</script>
+
+<script src="auth.js"></script>
+</body>
+</html>
