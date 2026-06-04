@@ -126,7 +126,7 @@
       <li><a href="instruments.html">Instruments</a></li>
       <li><a href="extensions.html">Extensions</a></li>
       <li><a href="forum.html" class="active">Forum</a></li>
-      <li><a href="#docs">Docs</a></li>
+      <li><a href="docs.html">Docs</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
@@ -439,7 +439,7 @@
   function openProfile(authorId,name,img){
     var ov=document.getElementById('ppOverlay'); var card=document.getElementById('ppCard');
     ov.classList.add('open');
-    card.innerHTML='<button class="pp-close" id="ppClose">✕</button><div class="pp-head">'+(img?'<img src="'+esc(img)+'">':'')+'<div><strong>'+esc(name)+'</strong></div></div><div id="ppPosts" style="opacity:.6">Loading…</div>';
+    card.innerHTML='<button class="pp-close" id="ppClose">✕</button><div class="pp-head">'+(img?'<img src="'+esc(img)+'">':'')+'<div><strong>'+esc(name)+'</strong></div></div><div id="ppPosts" style="opacity:.6">Loading…</div><div id="ppSkins"></div>';
     document.getElementById('ppClose').onclick=function(){ ov.classList.remove('open'); };
     ov.onclick=function(e){ if(e.target===ov) ov.classList.remove('open'); };
     sb.from('posts').select('*').eq('author_id',authorId).order('created_at',{ascending:false}).limit(50).then(function(res){
@@ -449,6 +449,13 @@
       box.style.opacity='1';
       box.innerHTML='<div style="font-size:.8rem;opacity:.6;margin-bottom:10px;">'+rows.length+' post'+(rows.length!==1?'s':'')+'</div>'+
         (rows.map(function(p){ return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(p.title)+'</strong><div style="font-size:.85rem;opacity:.7;margin-top:3px">'+md(p.body).slice(0,200)+'</div></div>'; }).join('')||'<div style="opacity:.5">No posts.</div>');
+    });
+    // also show this user's published skins
+    sb.from('instruments').select('id,title,style_tag,downloads').eq('author_id',authorId).order('created_at',{ascending:false}).limit(50).then(function(res){
+      var box=document.getElementById('ppSkins'); if(!box||res.error) return;
+      var sk=res.data||[]; if(!sk.length) return;
+      box.innerHTML='<div style="font-size:.8rem;opacity:.6;margin:18px 0 10px;border-top:1px solid rgba(0,0,0,.08);padding-top:14px;">'+sk.length+' skin'+(sk.length!==1?'s':'')+' on <a href="instruments.html">Instruments</a></div>'+
+        sk.map(function(s){ return '<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(s.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(s.downloads||0)+' downloads · '+esc(s.style_tag||'vst3')+'</span></div>'; }).join('');
     });
   }
 
