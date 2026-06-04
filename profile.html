@@ -35,7 +35,7 @@
       <li><a href="instruments.html">Instruments</a></li>
       <li><a href="extensions.html">Extensions</a></li>
       <li><a href="forum.html">Community</a></li>
-      <li><a href="#docs">Docs</a></li>
+      <li><a href="docs.html">Docs</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
@@ -110,7 +110,7 @@
           </div>
           <div class="profile-stat">
             <span class="profile-stat-num" id="statForks">0</span>
-            <span class="profile-stat-label">Member</span>
+            <span class="profile-stat-label">Skins uploaded</span>
           </div>
         </div>
       </div>
@@ -296,6 +296,38 @@
     });
     sb.from('replies').select('id',{count:'exact'}).eq('author_id',uid).then(function(res){
       var re=document.getElementById('statExtensions'); if(re)re.textContent=(res.count!=null?res.count:(res.data||[]).length);
+    });
+
+    // ---- Instruments: skins uploaded by this user ----
+    sb.from('instruments').select('*').eq('author_id',uid).order('created_at',{ascending:false}).then(function(res){
+      var skins=res.data||[];
+      var fe=document.getElementById('statForks'); if(fe)fe.textContent=skins.length;
+      var host=document.querySelector('.profile-body');
+      if(host){
+        var card=document.createElement('section'); card.className='profile-card';
+        card.innerHTML='<h3 class="profile-card-title">My skins</h3>'+
+          (skins.length?skins.map(function(s){return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(s.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(s.downloads||0)+' downloads · '+esc(s.style_tag||'vst3')+'</span></div>';}).join(''):'<div style="opacity:.5">No skins uploaded yet. <a href="instruments.html">Upload one</a>.</div>');
+        host.appendChild(card);
+      }
+    });
+
+    // ---- Instruments: this user's download history (private to them) ----
+    sb.from('instrument_events').select('*').eq('user_id',uid).eq('kind','download').order('created_at',{ascending:false}).limit(50).then(function(res){
+      if(res.error) return; // RLS: only the owner/admin can read
+      var evs=res.data||[];
+      var host=document.querySelector('.profile-body');
+      if(host && evs.length){
+        // resolve instrument titles
+        var ids=evs.map(function(e){return e.instrument_id;}).filter(Boolean);
+        sb.from('instruments').select('id,title,style_tag').in('id',ids.length?ids:[-1]).then(function(r2){
+          var map={}; (r2.data||[]).forEach(function(i){map[i.id]=i;});
+          var card=document.createElement('section'); card.className='profile-card';
+          card.innerHTML='<h3 class="profile-card-title">My downloads</h3>'+
+            evs.map(function(e){var i=map[e.instrument_id]; var name=i?esc(i.title):'(removed skin)'; var d=new Date(e.created_at).toLocaleDateString();
+              return '<div style="padding:9px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:.9rem"><strong>'+name+'</strong> <span style="opacity:.5;font-size:.8rem">· '+d+'</span></div>';}).join('');
+          host.appendChild(card);
+        });
+      }
     });
   }
   function wait(){
