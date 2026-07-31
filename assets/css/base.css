@@ -1,5 +1,5 @@
 /* ==========================================================
-   base.css — Layout global + typographie
+   base.css - Layout global + typographie
    ========================================================== */
 /* ============ LAYOUT ============ */
 .container { max-width: 1280px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
@@ -21,10 +21,18 @@ section { position: relative; z-index: 2; }
 }
 .eyebrow::before {
   content: '';
-  width: 6px; height: 6px;
-  background: var(--blue);
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--blue-soft);
+  width: 22px;
+  height: 9px;
+  flex: none;
+  /* Graduation d'instrument : ligne de base + traits de mesure.
+     Emprunte au graticule d'un oscilloscope plutot qu'a un voyant. */
+  border-bottom: 1px solid currentColor;
+  background-image: repeating-linear-gradient(
+    90deg, currentColor 0 1px, transparent 1px 5px);
+  background-size: 100% 4px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  opacity: 0.62;
 }
 .eyebrow-line {
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
@@ -33,7 +41,7 @@ section { position: relative; z-index: 2; }
 }
 .eyebrow-line::before, .eyebrow-line::after {
   content: ''; flex: 1; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--line-2), transparent);
+  background: var(--line-2);
   max-width: 80px;
 }
 

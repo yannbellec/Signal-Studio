@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Signal Studio — Forum</title>
+<title>Signal Studio: Forum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
@@ -150,7 +150,7 @@
     <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px;">
       <div>
         <h1>Community Forum</h1>
-        <p>Share pipelines, ask questions, post results. Anyone can read — sign in to post.</p>
+        <p>Share pipelines, ask questions, post results. Anyone can read: sign in to post.</p>
       </div>
       <div class="notif-wrap" id="notifWrap" style="display:none">
         <button class="notif-bell" id="notifBell">🔔<span class="notif-badge" id="notifBadge" style="display:none">0</span></button>
@@ -165,7 +165,7 @@
       <button class="btn btn-primary" data-open-auth>Sign in</button>
     </div>
     <div id="composerForm" style="display:none">
-      <input type="text" id="newTitle" placeholder="Title — what's this about?" maxlength="160" />
+      <input type="text" id="newTitle" placeholder="Title: what's this about?" maxlength="160" />
       <textarea id="newBody" placeholder="Write your message…"></textarea>
       <div class="composer-row">
         <div class="composer-kind">
@@ -256,7 +256,7 @@
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     // italic *x*
     s = s.replace(/(^|[^*])\*([^*]+)\*([^*]|$)/g, '$1<em>$2</em>$3');
-    // links [t](url)  — only http/https
+    // links [t](url) : only http/https
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     // newlines
     s = s.replace(/\n/g, '<br>');
@@ -359,7 +359,7 @@
   }
 
   function friendlyErr(msg){
-    if(msg && msg.indexOf('RATE_LIMIT')>=0) return 'You\'re posting too fast — wait a few seconds.';
+    if(msg && msg.indexOf('RATE_LIMIT')>=0) return 'You\'re posting too fast: wait a few seconds.';
     return msg;
   }
 
