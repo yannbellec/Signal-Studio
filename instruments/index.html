@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Signal Studio — Instruments</title>
+<title>Signal Studio: Instruments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
 <script defer crossorigin="anonymous" src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ" src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 <style>
-  /* ===== Instruments — VST3 rack aesthetic, on the cream Signal Studio canvas ===== */
+  /* ===== Instruments: VST3 rack aesthetic, on the cream Signal Studio canvas ===== */
   .inst-hero { position:relative; padding:150px 0 60px; overflow:hidden; }
   .inst-hero-bg {
     position:absolute; inset:0; z-index:0; opacity:.5;
@@ -46,7 +46,7 @@
   /* grid */
   .inst-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px; padding-bottom:120px; }
 
-  /* THE RACK CARD — VST3 hardware feel */
+  /* THE RACK CARD: VST3 hardware feel */
   .skin {
     position:relative; border-radius:16px; overflow:hidden; isolation:isolate;
     background:
@@ -57,17 +57,17 @@
   }
   .skin:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 30px 60px -26px rgba(0,0,0,.8); }
   /* brushed-metal sheen sweep */
-  .skin::after {
+  .skin:after {
     content:''; position:absolute; inset:0; z-index:4; pointer-events:none;
     background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 47%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.07) 53%, transparent 70%);
     transform: translateX(-120%); transition: transform .7s ease;
   }
-  .skin:hover::after { transform: translateX(120%); }
+  .skin:hover:after { transform: translateX(120%); }
   /* corner screws */
   .skin .screw { position:absolute; width:9px; height:9px; border-radius:50%; z-index:5;
     background: radial-gradient(circle at 35% 30%, #6b7280, #1b1e24 70%);
     box-shadow: 0 1px 1px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4); }
-  .skin .screw::before { content:''; position:absolute; inset:2px; border-top:1px solid rgba(0,0,0,.55); transform:rotate(40deg); }
+  .skin .screw:before { content:''; position:absolute; inset:2px; border-top:1px solid rgba(0,0,0,.55); transform:rotate(40deg); }
   .skin .screw.tl{ top:10px; left:10px } .skin .screw.tr{ top:10px; right:10px }
   .skin .screw.bl{ bottom:10px; left:10px } .skin .screw.br{ bottom:10px; right:10px }
 
@@ -83,9 +83,9 @@
   .knob { width:46px; height:46px; border-radius:50%; position:relative;
     background: conic-gradient(from 220deg, #2a2f38, #4b5563 50%, #2a2f38);
     box-shadow: 0 2px 6px rgba(0,0,0,.5), 0 0 0 1px #1118 inset; }
-  .knob::after { content:''; position:absolute; top:6px; left:50%; width:2px; height:13px; background:var(--blue); transform:translateX(-50%); border-radius:2px; box-shadow:0 0 6px var(--blue); }
-  .knob:nth-child(2)::after { transform:translateX(-50%) rotate(40deg); transform-origin:50% 110%; }
-  .knob:nth-child(3)::after { transform:translateX(-50%) rotate(-35deg); transform-origin:50% 110%; }
+  .knob:after { content:''; position:absolute; top:6px; left:50%; width:2px; height:13px; background:var(--blue); transform:translateX(-50%); border-radius:2px; box-shadow:0 0 6px var(--blue); }
+  .knob:nth-child(2):after { transform:translateX(-50%) rotate(40deg); transform-origin:50% 110%; }
+  .knob:nth-child(3):after { transform:translateX(-50%) rotate(-35deg); transform-origin:50% 110%; }
   .meter { display:flex; gap:3px; align-items:flex-end; height:46px; }
   .meter i { width:4px; background:#2a2f38; border-radius:1px; }
   .meter i.on { background:linear-gradient(180deg,var(--blue),#3b82f6); box-shadow:0 0 5px rgba(59,130,246,.6); }
@@ -157,11 +157,11 @@
   <div class="container">
     <div class="eyebrow">CARD SKINS · VST3-STYLE FACEPLATES</div>
     <h1>Dress your nodes like <em>studio hardware.</em></h1>
-    <p>Drop-in skins that turn Signal Studio's EEG processing cards into rack-mounted instruments — knobs, meters, brushed faceplates. Browse, download, and ship your own.</p>
+    <p>Drop-in skins that turn Signal Studio's EEG processing cards into rack-mounted instruments: knobs, meters, brushed faceplates. Browse, download, and ship your own.</p>
     <div class="inst-stats">
-      <div class="inst-stat"><div class="n" id="statCount">—</div><div class="l">Skins</div></div>
-      <div class="inst-stat"><div class="n" id="statDl">—</div><div class="l">Downloads</div></div>
-      <div class="inst-stat"><div class="n" id="statMakers">—</div><div class="l">Makers</div></div>
+      <div class="inst-stat"><div class="n" id="statCount">, </div><div class="l">Skins</div></div>
+      <div class="inst-stat"><div class="n" id="statDl">, </div><div class="l">Downloads</div></div>
+      <div class="inst-stat"><div class="n" id="statMakers">, </div><div class="l">Makers</div></div>
     </div>
   </div>
 </section>
@@ -389,12 +389,12 @@
   document.getElementById('fileRow').addEventListener('click',function(){ document.getElementById('fFile').click(); });
   document.getElementById('fPreview').addEventListener('change',function(){
     previewFile=this.files[0]||null;
-    document.getElementById('previewName').textContent=previewFile?(' — '+previewFile.name):'';
+    document.getElementById('previewName').textContent=previewFile?(': '+previewFile.name):'';
     document.getElementById('previewRow').classList.toggle('has',!!previewFile);
   });
   document.getElementById('fFile').addEventListener('change',function(){
     skinFile=this.files[0]||null;
-    document.getElementById('fileName').textContent=skinFile?(' — '+skinFile.name):'';
+    document.getElementById('fileName').textContent=skinFile?(': '+skinFile.name):'';
     document.getElementById('fileRow').classList.toggle('has',!!skinFile);
   });
 

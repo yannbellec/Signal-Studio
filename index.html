@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Signal Studio — The visual workspace for neural data</title>
+<title>Signal Studio: The visual workspace for neural data</title>
 <meta name="description" content="A node-based, open-source workspace for EEG and neural data. Built for researchers, by researchers." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,47 +58,47 @@
 <!-- ====================== HERO ====================== -->
 <section class="hero">
   <div class="hero-bg">
-    <!-- Interactive fluid simulation — WebGL Navier-Stokes, trail=0 -->
+    <!-- Interactive fluid simulation: WebGL Navier-Stokes, trail=0 -->
     <canvas class="hero-fluid" id="fluidCanvas" aria-hidden="true"></canvas>
     <div class="hero-video-slot"></div>
     <!-- Subtle animated EEG signal traces (canvas) -->
     <canvas class="hero-signal-canvas" id="signalCanvas"></canvas>
-    <div class="hero-grid"></div>
-    <!-- Cursor-follow soft blue glow -->
-    <div class="hero-cursor-glow" id="heroGlow"></div>
-    <div class="hero-fade-bottom"></div>
+    <div class="hero-grid"></div>    <div class="hero-fade-bottom"></div>
   </div>
 
   <div class="hero-content">
-    <div class="hero-badge animate-fade-rise">
-      <span class="pill">NEW</span>
-      <a href="/changelog/">0.9 — Workflow templates &amp; macro mapping <svg viewBox="0 0 12 12" fill="none" style="width:11px;height:11px"><path d="M3 6h6m0 0L6.5 3.5M9 6l-2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="signal-chain animate-fade-rise" aria-label="Signal chain: raw, filter, epochs, model, report">
+      <span class="chain-stage">raw</span>
+      <span class="chain-stage">filter</span>
+      <span class="chain-stage">epochs</span>
+      <span class="chain-stage">model</span>
+      <span class="chain-stage">report</span>
     </div>
 
     <h1 class="animate-fade-rise-delay">
-      <span class="hero-line-1">Research should&nbsp;be</span>
-      <span class="rotating-list" aria-label="intuitive, accessible, inspiring, explainable">
-        <span class="word">intuitive.</span>
-      </span>
+      <span class="hero-line-1">Build EEG pipelines</span>
+      <span class="hero-line-2">you can <em class="serif-italic">see</em>.</span>
     </h1>
 
     <p class="hero-sub animate-fade-rise-delay-2">
-      Signal Studio is the visual workspace for neural data — node-based pipelines, real-time waveforms, sharable workflows. The full power of MNE and EEGLAB, with the interface you've always wished they had.
+      Wire filters, decomposition and models on a canvas, inspect every
+      intermediate result, and hand the whole pipeline to a colleague as one
+      file. Built on the same methods as MNE and EEGLAB.
     </p>
 
     <div class="hero-cta-row animate-fade-rise-delay-3">
       <a class="liquid-glass hero-cta-glass" href="/download/">
-        Download — free &amp; open source
+        Download for your OS
       </a>
-      <a class="hero-cta-ghost" href="/software/">
-        See it in action
+      <a class="hero-cta-ghost" href="/docs/">
+        Read the docs
       </a>
     </div>
 
     <div class="hero-meta animate-fade-rise-delay-4">
       <span>Open source &amp; free forever</span>
       <span>macOS · Windows · Linux</span>
-      <span>v0.9 — May 2026</span>
+      <span>v0.9.2</span>
     </div>
   </div>
 </section>
@@ -109,7 +109,7 @@
     <div class="section-head">
       <div class="section-head-left">
         <div class="eyebrow"><span class="eyebrow-line"></span>CURRENT RELEASE</div>
-        <h2>Version 0.9.2 — get the build for your machine.</h2>
+        <h2>Version 0.9.2: get the build for your machine.</h2>
       </div>
       <a class="btn btn-secondary btn-mono" href="/changelog/">Full changelog</a>
     </div>
@@ -126,7 +126,7 @@
         <h3>macOS</h3>
         <div class="ver">v0.9.2 · Universal · 184 MB</div>
         <p>Notarized universal build for Apple Silicon and Intel. Drag it into
-           Applications and open — no command line needed.</p>
+           Applications and open. No command line needed.</p>
         <a class="btn btn-primary" href="/download/">Get the .dmg</a>
         <div class="req">MACOS 12.0 + · 8 GB RAM RECOMMENDED</div>
       </div>
@@ -199,7 +199,7 @@
     <div class="section-head reveal">
       <div class="eyebrow" style="margin-left:auto;margin-right:auto">THE WORKSPACE</div>
       <h2>Every signal, every step, <span class="serif-italic" style="color:var(--blue)">visible</span>.</h2>
-      <p>Connect models, filters, and analyses on an infinite canvas. Inspect every intermediate result. Tweak one knob, see the impact downstream — live.</p>
+      <p>Connect models, filters, and analyses on an infinite canvas. Inspect every intermediate result. Tweak one knob, see the impact downstream, live.</p>
     </div>
 
     <div class="software-preview-wrap reveal">
@@ -219,7 +219,7 @@
       <div class="app-frame">
         <div class="app-titlebar">
           <div class="app-dots"><i></i><i></i><i></i></div>
-          <div class="app-title-text"><b>signal studio</b> — preprocessing_pipeline_v3.sigs · 64ch · 1024Hz</div>
+          <div class="app-title-text"><b>signal studio</b> · preprocessing_pipeline_v3.sigs · 64ch · 1024Hz</div>
         </div>
         <div class="app-media-slot">
           <div class="app-media-label">
@@ -233,19 +233,19 @@
     <!-- Feature pair 1: Node editor -->
     <div class="feature-pair reveal">
       <div class="feature-pair-text">
-        <div class="eyebrow">01 — NODES</div>
+        <div class="eyebrow">NODES</div>
         <h3>Full control with nodes. App Mode when you don't need it.</h3>
-        <p>Every model, every filter, every transform is a node. Connect them on an infinite canvas where every intermediate state is inspectable. New users start in App Mode — a clean, parameter-only view that hides the graph until you're ready.</p>
+        <p>Every model, every filter, every transform is a node. Connect them on an infinite canvas where every intermediate state is inspectable. New users start in App Mode: a clean, parameter-only view that hides the graph until you're ready.</p>
         <ul>
           <li>Infinite zoomable canvas with snap-to-grid</li>
-          <li>Live preview on every edge — no re-run cycles</li>
-          <li>Reroute, group, comment — like a real DAW</li>
+          <li>Live preview on every edge. No re-run cycles</li>
+          <li>Reroute, group, comment: like a real DAW</li>
           <li>One-click flip between App Mode and Graph Mode</li>
         </ul>
       </div>
       <div class="feature-media">
         <div class="feature-media-inner">
-          <div class="app-media-label">NODE EDITOR<small>screenshot / video — 4:3</small></div>
+          <div class="app-media-label">NODE EDITOR<small>screenshot / video: 4:3</small></div>
         </div>
       </div>
     </div>
@@ -253,19 +253,19 @@
     <!-- Feature pair 2: Workflows / templates -->
     <div class="feature-pair reverse reveal">
       <div class="feature-pair-text">
-        <div class="eyebrow">02 — WORKFLOWS</div>
+        <div class="eyebrow">WORKFLOWS</div>
         <h3>Start from a published pipeline. Share yours back.</h3>
-        <p>Every workflow is a file. Drag one in, run it on your data, fork it, publish your version. The community library covers ERP analysis, ICA decomposition, microstates, sleep staging, source localization — kept up to date by the people doing the research.</p>
+        <p>Every workflow is a file. Drag one in, run it on your data, fork it, publish your version. The community library covers ERP analysis, ICA decomposition, microstates, sleep staging, source localization: kept up to date by the people doing the research.</p>
         <ul>
-          <li>One-click fork — credits the original author</li>
-          <li>Versioned, like git — diff your changes</li>
+          <li>One-click fork: credits the original author</li>
+          <li>Versioned, like git: diff your changes</li>
           <li>BIDS-compatible export for paper supplements</li>
           <li>Private workspaces for unpublished work</li>
         </ul>
       </div>
       <div class="feature-media">
         <div class="feature-media-inner">
-          <div class="app-media-label">WORKFLOW LIBRARY<small>screenshot / video — 4:3</small></div>
+          <div class="app-media-label">WORKFLOW LIBRARY<small>screenshot / video: 4:3</small></div>
         </div>
       </div>
     </div>
@@ -273,19 +273,19 @@
     <!-- Feature pair 3: Visualizations -->
     <div class="feature-pair reveal">
       <div class="feature-pair-text">
-        <div class="eyebrow">03 — VISUALIZATION</div>
+        <div class="eyebrow">VISUALIZATION</div>
         <h3>Eight tabs. Every view you actually need.</h3>
-        <p>Raw waveforms, spectrograms, topographies, ICA components, ERP overlays, source maps, connectivity matrices, statistical reports — each one is a tab away, all driven by the same node graph. Switch themes for poster prep, lab demos, or late-night sessions.</p>
+        <p>Raw waveforms, spectrograms, topographies, ICA components, ERP overlays, source maps, connectivity matrices, statistical reports. Each one is a tab away, all driven by the same node graph. Switch themes for poster prep, lab demos, or late-night sessions.</p>
         <ul>
           <li>GPU-accelerated waveform rendering (60fps on 256ch)</li>
           <li>Synchronized scrubbing across all views</li>
           <li>Export-ready figures at any DPI</li>
-          <li>4 built-in themes — including a high-contrast print mode</li>
+          <li>4 built-in themes: including a high-contrast print mode</li>
         </ul>
       </div>
       <div class="feature-media">
         <div class="feature-media-inner">
-          <div class="app-media-label">VISUALIZATION TABS<small>screenshot / video — 4:3</small></div>
+          <div class="app-media-label">VISUALIZATION TABS<small>screenshot / video: 4:3</small></div>
         </div>
       </div>
     </div>
@@ -310,7 +310,7 @@
         <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
         <div class="wf-body">
           <div class="wf-tags"><span class="wf-tag">ERP</span><span class="wf-tag">CLEAN</span></div>
-          <h4>ERP CORE — minimal preprocessing</h4>
+          <h4>ERP CORE: minimal preprocessing</h4>
           <p>Reference workflow for event-related potentials. Re-referencing, baseline correction, ICA, epoching, averaging.</p>
           <div class="wf-meta">
             <div class="wf-meta-left">
@@ -328,7 +328,7 @@
         <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
         <div class="wf-body">
           <div class="wf-tags"><span class="wf-tag">SLEEP</span><span class="wf-tag">CLASSIF</span></div>
-          <h4>Sleep staging — YASA + custom epochs</h4>
+          <h4>Sleep staging: YASA + custom epochs</h4>
           <p>Automated sleep staging pipeline with custom epoch overrides and quality flagging for human review.</p>
           <div class="wf-meta">
             <div class="wf-meta-left">
@@ -346,7 +346,7 @@
         <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
         <div class="wf-body">
           <div class="wf-tags"><span class="wf-tag">SOURCE</span><span class="wf-tag">MNE</span></div>
-          <h4>Source localization — eLORETA</h4>
+          <h4>Source localization: eLORETA</h4>
           <p>Forward model from individual MRI, noise covariance estimation, eLORETA inverse solution with bootstrap.</p>
           <div class="wf-meta">
             <div class="wf-meta-left">
@@ -370,7 +370,7 @@
       <div>
         <div class="dev-band-eyebrow">FOR DEVELOPERS &amp; PI HACKERS</div>
         <h2>A node is just a Python function.</h2>
-        <p>Wrap any function with <code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:13px">@node</code> and it becomes a draggable block — typed inputs, typed outputs, full UI. Publish to the registry with one command. No build system. No yaml hell.</p>
+        <p>Wrap any function with <code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:13px">@node</code> and it becomes a draggable block: typed inputs, typed outputs, full UI. Publish to the registry with one command. No build system. No yaml hell.</p>
         <div class="dev-cta-row">
           <a class="dev-btn-primary" href="/extensions/">Read the SDK guide</a>
           <a class="dev-btn-ghost" href="#" data-todo="repo-url"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg> Star on GitHub</a>
@@ -385,7 +385,7 @@
           </div>
           <span class="code-head-right">PYTHON</span>
         </div>
-<pre class="code-body" style="margin:0"><span class="c-c"># Drop this in ~/.signal-studio/nodes/ — it shows up in the palette.</span>
+<pre class="code-body" style="margin:0"><span class="c-c"># Drop this in ~/.signal-studio/nodes/. It shows up in the palette.</span>
 <span class="c-key">from</span> signal_studio <span class="c-key">import</span> node, Signal
 <span class="c-key">from</span> scipy.signal <span class="c-key">import</span> butter, filtfilt
 
@@ -409,12 +409,12 @@
     <div class="section-head reveal">
       <div class="eyebrow" style="margin-left:auto;margin-right:auto">WHY SIGNAL STUDIO</div>
       <h2>The interface neuroscience <span class="serif-italic" style="color:var(--blue)">deserves</span>.</h2>
-      <p>Traditional EEG tools were built for the 1990s. Signal Studio is built for how you actually think — visually, iteratively, in conversation with the data.</p>
+      <p>Traditional EEG tools were built for the 1990s. Signal Studio is built for how you actually think: visually, iteratively, in conversation with the data.</p>
     </div>
 
     <div class="pillars-grid reveal">
       <div class="pillar">
-        <div class="pillar-num">01 / FOR EVERYONE</div>
+        <div class="pillar-num">FOR EVERYONE</div>
         <div class="pillar-icon">
           <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </div>
@@ -422,15 +422,15 @@
         <p>App Mode hides the graph until you need it. Drop in a file, pick a template, hit run. No scripts, no Matlab license, no rage-quitting.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">02 / OPEN</div>
+        <div class="pillar-num">OPEN</div>
         <div class="pillar-icon">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L4 6 v6 c0 5 3.5 8 8 10 4.5-2 8-5 8-10 V6 z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
         <h3>Free, forever. Open source.</h3>
-        <p>No tiers. No paywalls. No "enterprise" footnotes. The whole stack lives on GitHub under MIT — fork it, audit it, ship it.</p>
+        <p>No tiers. No paywalls. No "enterprise" footnotes. The whole stack lives on GitHub under MIT: fork it, audit it, ship it.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">03 / EXTENSIBLE</div>
+        <div class="pillar-num">EXTENSIBLE</div>
         <div class="pillar-icon">
           <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg>
         </div>
@@ -438,47 +438,13 @@
         <p>Write a Python node in under 20 lines. Publish it to the hub. Your lab's preprocessing pipeline becomes everyone's. Reproducibility, by default.</p>
       </div>
       <div class="pillar">
-        <div class="pillar-num">04 / MODERN</div>
+        <div class="pillar-num">MODERN</div>
         <div class="pillar-icon">
           <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 h3 l2-5 3 11 3-7 2 4 h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <h3>UX from this decade.</h3>
-        <p>Built like a pro audio plugin — macro knobs, animated meters, eight visualization tabs, full theming. EEG analysis that doesn't feel like punishment.</p>
+        <p>Built like a pro audio plugin: macro knobs, animated meters, eight visualization tabs, full theming. EEG analysis that doesn't feel like punishment.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ====================== INSTITUTIONS TICKER ====================== -->
-<section class="ticker-section">
-  <p class="ticker-label">Used in labs &amp; classrooms at</p>
-  <div class="ticker">
-    <div class="ticker-track">
-      <div class="inst-slot">UNIV / 01</div>
-      <div class="inst-slot">UNIV / 02</div>
-      <div class="inst-slot">UNIV / 03</div>
-      <div class="inst-slot">LAB / 04</div>
-      <div class="inst-slot">UNIV / 05</div>
-      <div class="inst-slot">LAB / 06</div>
-      <div class="inst-slot">UNIV / 07</div>
-      <div class="inst-slot">INST / 08</div>
-      <div class="inst-slot">UNIV / 09</div>
-      <div class="inst-slot">LAB / 10</div>
-      <div class="inst-slot">UNIV / 11</div>
-      <div class="inst-slot">INST / 12</div>
-      <!-- duplicate for seamless scroll -->
-      <div class="inst-slot">UNIV / 01</div>
-      <div class="inst-slot">UNIV / 02</div>
-      <div class="inst-slot">UNIV / 03</div>
-      <div class="inst-slot">LAB / 04</div>
-      <div class="inst-slot">UNIV / 05</div>
-      <div class="inst-slot">LAB / 06</div>
-      <div class="inst-slot">UNIV / 07</div>
-      <div class="inst-slot">INST / 08</div>
-      <div class="inst-slot">UNIV / 09</div>
-      <div class="inst-slot">LAB / 10</div>
-      <div class="inst-slot">UNIV / 11</div>
-      <div class="inst-slot">INST / 12</div>
     </div>
   </div>
 </section>
@@ -524,7 +490,7 @@
       <blockquote>
         "I spent three years writing the same preprocessing script for every new dataset. Signal Studio exists because nobody else's PhD should look like that."
       </blockquote>
-      <cite>— FOUNDING NOTE · 2025</cite>
+      <cite>,  FOUNDING NOTE · 2025</cite>
     </div>
   </div>
 </section>
@@ -550,7 +516,7 @@
     <div class="footer-top">
       <div class="footer-brand">
         <h4>Research should be intuitive, accessible, inspiring, explainable.</h4>
-        <p class="small">© 2026 SIGNAL STUDIO — MIT LICENSED</p>
+        <p class="small">© 2026 SIGNAL STUDIO: MIT LICENSED</p>
       </div>
       <div class="footer-col">
         <h5>Software</h5>
@@ -599,12 +565,12 @@
 
 <script src="/assets/js/vendor/gpu-io.min.js"></script>
 <script>
-/* ============ Fluid Simulation — gpu-io (Amanda Ghassaei) — trail=0 — 60fps ============ */
+/* ============ Fluid Simulation (gpu-io (Amanda Ghassaei)) trail=0: 60fps ============ */
 (function() {
   const heroEl = document.querySelector('.hero');
   if (!heroEl) return;
 
-  // ── CSS fallback — fires if WebGL fails or on mobile ─────────────────────
+  // ── CSS fallback: fires if WebGL fails or on mobile ─────────────────────
   function applyCSSFallback() {
     const canvas = document.getElementById('fluidCanvas');
     if (canvas) canvas.style.display = 'none';
@@ -625,7 +591,7 @@
           WEBGL1, WEBGL2, GLSL1, GLSL3, isWebGL2Supported } = GPUIO;
 
   // ── ANGLE/D3D detection (Edge, Chrome on Windows use ANGLE which translates
-  //    WebGL→D3D — FLOAT textures + LINEAR filter are non-native and slow on that path)
+  //    WebGL→D3D: FLOAT textures + LINEAR filter are non-native and slow on that path)
   function detectANGLE() {
     try {
       const testCanvas = document.createElement('canvas');
@@ -641,7 +607,7 @@
 
   // Trail=0: particles are rendered with NO trail (instant fade)
   const TRAIL_LENGTH = 0;
-  // B: reduce density + particle cap on ANGLE — fewer GPU draw calls
+  // B: reduce density + particle cap on ANGLE: fewer GPU draw calls
   const PARTICLE_DENSITY    = IS_ANGLE ? 0.065 : 0.1;
   const MAX_NUM_PARTICLES   = IS_ANGLE ? 55000 : 100000;
   const PARTICLE_LIFETIME   = 1000;
@@ -649,17 +615,16 @@
   const PRESSURE_CALC_ALPHA = -1;
   const PRESSURE_CALC_BETA  = 0.25;
   const NUM_RENDER_STEPS    = 3;
-  // B: coarser velocity grid on ANGLE — smaller textures = fewer texel fetches
+  // B: coarser velocity grid on ANGLE: smaller textures = fewer texel fetches
   const VELOCITY_SCALE_FACTOR = IS_ANGLE ? 12 : 8;
   const MAX_VELOCITY        = 30;
   const TOUCH_FORCE_SCALE   = 2;
   const POSITION_NUM_COMPONENTS = 4;
 
-  // C: use HALF_FLOAT for simulation textures — natively supported by D3D/Metal,
+  // C: use HALF_FLOAT for simulation textures: natively supported by D3D/Metal,
   //    avoids the ANGLE fallback shader path that FLOAT requires.
-  //    Particle *positions* stay FLOAT — they need full precision to avoid jitter.
-  const SIM_FLOAT = HALF_FLOAT;   // velocity, divergence, pressure, trails
-  const POS_FLOAT = FLOAT;        // particle positions — precision-sensitive
+  //    Particle *positions* stay FLOAT. They need full precision to avoid jitter. Const SIM_FLOAT = HALF_FLOAT;   // velocity, divergence, pressure, trails
+  const POS_FLOAT = FLOAT;        // particle positions: precision-sensitive
 
   // Create canvas and attach to hero-bg
   const canvas = document.getElementById('fluidCanvas');
@@ -675,7 +640,7 @@
     return Math.min(Math.ceil(w * h * PARTICLE_DENSITY), MAX_NUM_PARTICLES);
   }
 
-  // B: on ANGLE, prefer WEBGL1 — D3D11 path is more mature than D3D12
+  // B: on ANGLE, prefer WEBGL1: D3D11 path is more mature than D3D12
   const useWebGL2 = isWebGL2Supported() && !IS_ANGLE;
   const contextID   = useWebGL2 ? WEBGL2 : WEBGL1;
   const glslVersion = useWebGL2 ? GLSL3  : GLSL1;
@@ -1004,7 +969,7 @@
     composer.step({ program: renderTrails, input: trailState });
   }
 
-  // Pointer interaction — listen on hero, map coords to canvas
+  // Pointer interaction: listen on hero, map coords to canvas
   const activeTouches = {};
   function onPointerMove(e) {
     const rect = canvas.getBoundingClientRect();
@@ -1037,16 +1002,15 @@
   heroEl.addEventListener('pointerout', onPointerStop);
   heroEl.addEventListener('pointercancel', onPointerStop);
 
-  // Pause when off-screen — IntersectionObserver is zero-cost when not firing
+  // Pause when off-screen: IntersectionObserver is zero-cost when not firing
   let heroVisible = true;
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }, { threshold: 0 }).observe(heroEl);
   }
 
-  // Core render loop — requestAnimationFrame runs at native display rate (60/120fps)
-  // No composer.tick() — it calls gl.flush() internally which causes a CPU sync stall.
-  // We run the simulation steps directly, letting the driver batch GPU commands optimally.
-  let rafId;
+  // Core render loop: requestAnimationFrame runs at native display rate (60/120fps)
+  // No composer.tick(). It calls gl.flush() internally which causes a CPU sync stall.
+  // We run the simulation steps directly, letting the driver batch GPU commands optimally. Let rafId;
   function tick() {
     rafId = requestAnimationFrame(tick);
     if (!heroVisible) return;
@@ -1060,7 +1024,7 @@
 /* ============ Prefers reduced motion ============ */
 const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ============ Nav — transparent over hero, opaque once scrolled past ============ */
+/* ============ Nav: transparent over hero, opaque once scrolled past ============ */
 (function () {
   const nav = document.querySelector('nav.topnav');
   if (!nav) return;
@@ -1077,10 +1041,9 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
   update();
 })();
 
-/* ============ Rotating word (block layout — no width measurement) ============ */
+/* ============ Rotating word (block layout. No width measurement) ============ */
 (function () {
   const words = ['intuitive.', 'accessible.', 'inspiring.', 'explainable.'];
-  const word = document.querySelector('.rotating-list .word');
   if (!word) return;
   if (REDUCE_MOTION) return;
   let i = 0;
@@ -1103,7 +1066,7 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
   }, 2800);
 })();
 
-/* ============ EEG signal background canvas — optimized ============ */
+/* ============ EEG signal background canvas: optimized ============ */
 (function () {
   const c = document.getElementById('signalCanvas');
   // Disabled: EEG canvas runs a parallel 2D loop that doubles compositing cost alongside WebGL fluid
@@ -1112,7 +1075,7 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
   let w, h, dpr;
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5); // cap DPR — was unlimited
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5); // cap DPR: was unlimited
     w = c.clientWidth;
     h = c.clientHeight;
     c.width = Math.round(w * dpr);
@@ -1152,7 +1115,7 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
     lastT = t;
     ctx.clearRect(0, 0, w, h);
     ctx.lineWidth = 1;
-    const step = 8; // was 4 — half the points per frame
+    const step = 8; // was 4: half the points per frame
     for (let ch = 0; ch < channels; ch++) {
       const s = seeds[ch];
       const yBase = (h / (channels + 1)) * (ch + 1);
@@ -1177,7 +1140,6 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 (function () {
   if (REDUCE_MOTION) return;
   const hero = document.querySelector('.hero');
-  const glow = document.getElementById('heroGlow');
   if (!hero || !glow) return;
   // No glow on coarse pointers (touch)
   if (window.matchMedia('(hover: none)').matches) { glow.style.display = 'none'; return; }
@@ -1245,7 +1207,7 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
   }
 })();
 
-/* ============ Subtle parallax on hero grid (cheap — single transform) ============ */
+/* ============ Subtle parallax on hero grid (cheap: single transform) ============ */
 (function () {
   if (REDUCE_MOTION) return;
   const grid = document.querySelector('.hero-grid');

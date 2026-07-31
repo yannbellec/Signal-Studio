@@ -1,8 +1,8 @@
 /* ==========================================================
-   tokens.css — Variables de design, fondations, grain
+   tokens.css - Variables de design, fondations, grain
    ========================================================== */
 /* ================================================================
-   Signal Studio — shared styles
+   Signal Studio - shared styles
    ================================================================ */
 
 :root {
@@ -45,7 +45,7 @@ a { color: inherit; text-decoration: none; }
 img, video, svg { max-width: 100%; display: block; }
 button { font: inherit; cursor: pointer; background: none; border: none; color: inherit; }
 
-/* Static paper grain — painted once, no per-frame cost */
+/* Static paper grain - painted once, no per-frame cost */
 html {
   background-color: var(--bg);
   background-image: radial-gradient(rgba(13,13,12,0.025) 1px, transparent 1px);

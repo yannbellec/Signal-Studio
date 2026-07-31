@@ -1,5 +1,5 @@
 /* ==========================================================
-   sections.css — Sections de contenu, ticker, cartes, FAQ
+   sections.css - Sections de contenu, ticker, cartes, FAQ
    ========================================================== */
 /* ============ COMMON SECTIONS ============ */
 .section { padding: 120px 0; position: relative; }
@@ -159,7 +159,7 @@
 .wf-card p { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; margin-bottom: 14px; flex: 1; }
 .wf-meta { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.02em; }
 .wf-meta-left { display: flex; align-items: center; gap: 6px; }
-.wf-author-dot { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--blue-deep)); font-size: 9px; display: grid; place-items: center; color: #fff; font-weight: 500; }
+.wf-author-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); font-size: 9px; display: grid; place-items: center; color: #fff; font-weight: 500; }
 .wf-meta-right { display: flex; gap: 12px; }
 .wf-meta-right span { display: inline-flex; align-items: center; gap: 4px; }
 
