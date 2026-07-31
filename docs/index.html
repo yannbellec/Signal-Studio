@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Signal Studio — Documentation</title>
+<title>Signal Studio: Documentation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
@@ -37,8 +37,8 @@
   @media (max-width:700px){ .doc-main{ padding:24px 20px 100px; } }
   .doc-main h1 { font-family:var(--serif); font-weight:400; font-size:clamp(2.4rem,5vw,3.6rem); line-height:1.05; letter-spacing:-.01em; margin:0 0 8px; }
   .doc-main h2 { font-family:var(--serif); font-weight:400; font-size:2rem; margin:64px 0 14px; scroll-margin-top:90px; position:relative; }
-  .doc-main h2::before { content:''; position:absolute; left:-56px; top:50%; width:40px; height:1px; background:var(--blue); opacity:.4; }
-  @media (max-width:760px){ .doc-main h2::before{ display:none; } }
+  .doc-main h2:before { content:''; position:absolute; left:-56px; top:50%; width:40px; height:1px; background:var(--blue); opacity:.4; }
+  @media (max-width:760px){ .doc-main h2:before{ display:none; } }
   .doc-main h3 { font-size:1.18rem; font-weight:600; margin:36px 0 10px; scroll-margin-top:90px; }
   .doc-main p { color:var(--ink-2); line-height:1.7; margin:0 0 16px; max-width:74ch; }
   .doc-main ul { color:var(--ink-2); line-height:1.7; margin:0 0 16px 0; padding-left:20px; max-width:74ch; }
@@ -185,7 +185,7 @@
     <div class="doc-hero reveal">
       <div class="eyebrow-doc">Documentation · v0.9</div>
       <h1>Build EEG pipelines like <em style="font-style:italic;color:var(--blue)">a studio session.</em></h1>
-      <p class="doc-lead">Signal Studio is a node-based workspace for neural data. Drag cards onto a canvas, wire them into a pipeline, drop in a model, and process EEG — from raw recording to publication-grade output. This guide goes deep on the three building blocks: <b>cards</b>, <b>workflows</b>, and <b>models</b>.</p>
+      <p class="doc-lead">Signal Studio is a node-based workspace for neural data. Drag cards onto a canvas, wire them into a pipeline, drop in a model, and process EEG: from raw recording to publication-grade output. This guide goes deep on the three building blocks: <b>cards</b>, <b>workflows</b>, and <b>models</b>.</p>
       <div class="doc-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input type="text" id="docSearch" placeholder="Search the docs…" />
@@ -194,12 +194,12 @@
 
     <!-- ============ OVERVIEW ============ -->
     <h2 id="overview">Overview</h2>
-    <p>Signal Studio turns an EEG analysis pipeline into something you can <em>see</em>. Instead of a 400-line Python script, you place <b>cards</b> on a <b>canvas</b>, wire them together into a <b>workflow</b>, and let the engine execute the graph. Models — from a simple SVM to an EEG-Conformer — drop in as specialised cards.</p>
+    <p>Signal Studio turns an EEG analysis pipeline into something you can <em>see</em>. Instead of a 400-line Python script, you place <b>cards</b> on a <b>canvas</b>, wire them together into a <b>workflow</b>, and let the engine execute the graph. Models (from a simple SVM to an EEG-Conformer) drop in as specialised cards.</p>
     <p>The whole system is built on three primitives. Everything else is a combination of them:</p>
     <div class="flow reveal">
       <div class="step"><div class="s-n">01</div><h5>Cards</h5><p>Self-contained processing nodes. Typed inputs, typed outputs, a faceplate UI. 93 ship builtin.</p></div>
       <div class="step"><div class="s-n">02</div><h5>Workflows</h5><p>Cards wired on a canvas into an executable pipeline, from raw signal to result.</p></div>
-      <div class="step"><div class="s-n">03</div><h5>Models</h5><p>Trainable architectures placed as cards — classic ML and deep learning alike.</p></div>
+      <div class="step"><div class="s-n">03</div><h5>Models</h5><p>Trainable architectures placed as cards: classic ML and deep learning alike.</p></div>
     </div>
 
     <h2 id="concepts">Core concepts</h2>
@@ -208,7 +208,7 @@
       <tr><td><code>card</code></td><td>A node: one processing step with declared inputs/outputs and a UI faceplate. Defined by a <code>card.json</code> + <code>run.py</code>.</td></tr>
       <tr><td><code>canvas</code></td><td>The infinite 2D workspace where cards are placed and connected.</td></tr>
       <tr><td><code>workflow</code></td><td>A connected set of cards forming a runnable pipeline.</td></tr>
-      <tr><td><code>phase</code></td><td>Where a card runs in the pipeline order (<code>run.phase</code>) — preprocessing, epoching, analysis, ML…</td></tr>
+      <tr><td><code>phase</code></td><td>Where a card runs in the pipeline order (<code>run.phase</code>): preprocessing, epoching, analysis, ML…</td></tr>
       <tr><td><code>model</code></td><td>A learnable estimator (SVM, EEGNet…) placed via the Model Library as one or more cards.</td></tr>
       <tr><td><code>skin</code></td><td>A purely visual faceplate for a card (<code>.sscard</code>, role <code>skin</code>). No effect on the pipeline.</td></tr>
     </table>
@@ -218,8 +218,8 @@
     <div class="callout note reveal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div>To load your own cards, enable <b>Third-party cards</b> in Settings (or set <code>SIGNALSTUDIO_CARDS_PATH</code>). User cards live in <code>~/Library/Application Support/Signal Studio/cards/user/</code>.</div></div>
 
     <!-- ============ CARDS ============ -->
-    <h2 id="cards">Cards — what is a card</h2>
-    <p>A card is the atomic unit of work. It declares what it consumes, what it produces, and renders a faceplate so you can tune it. The engine loads any folder containing a <code>card.json</code> — builtin cards from <code>Resources/cards/</code>, and user cards when third-party loading is on.</p>
+    <h2 id="cards">Cards: what is a card</h2>
+    <p>A card is the atomic unit of work. It declares what it consumes, what it produces, and renders a faceplate so you can tune it. The engine loads any folder containing a <code>card.json</code>: builtin cards from <code>Resources/cards/</code>, and user cards when third-party loading is on.</p>
     <p>Signal Studio ships <b>93 builtin cards</b> plus 2 user examples (<code>user.hjorth_extractor</code>, <code>user.example.echo</code>). They span the entire pipeline, from temporal filtering to deep-learning architectures and live monitors.</p>
 
     <h3 id="card-anatomy">Card anatomy</h3>
@@ -301,19 +301,19 @@
     <div class="chips reveal"><span class="chip">Domain Splitter</span><span class="chip">Adversarial Fit</span><span class="chip">Synthetic Injector</span><span class="chip">Spike Encoder</span><span class="chip">Epochs Tensorizer</span><span class="chip">Transfer Learning</span><span class="chip">Generative Arch</span><span class="chip">Autoencoder Arch</span><span class="chip">SNN Arch</span><span class="chip">EEGNet Arch</span><span class="chip">DeepConvNet Arch</span><span class="chip">ShallowConvNet Arch</span><span class="chip">EEG-TCNet Arch</span><span class="chip">EEG-Conformer Arch</span><span class="chip">TSCeption Arch</span><span class="chip">GNN Arch</span><span class="chip">EEG-Transformer Arch</span><span class="chip">Neural Net Fit</span><span class="chip">Neural Net Predict</span></div>
 
     <h4>Visualisation &amp; monitors</h4>
-    <p>Live monitors render results as the graph runs — 22 of them, plus visualisation cards.</p>
+    <p>Live monitors render results as the graph runs: 22 of them, plus visualisation cards.</p>
     <div class="chips reveal"><span class="chip">2D Map</span><span class="chip">Kestrel</span><span class="chip">EEGNet 2</span><span class="chip">KNOB</span><span class="chip">Topo Monitor</span><span class="chip">PSD Monitor</span><span class="chip">Confusion Matrix</span><span class="chip">Classification Report</span><span class="chip">ROC / AUC</span><span class="chip">Model Inspector</span><span class="chip">GNN Brain</span><span class="chip">Training History</span><span class="chip">Evaluation Monitor</span><span class="chip">FC Matrix</span><span class="chip">Riemann Manifold</span><span class="chip">FBCSP Selection</span><span class="chip">xDAWN ERP</span><span class="chip">Graph Structure</span><span class="chip">Recon Monitor</span><span class="chip">Latent Explorer</span><span class="chip">Domain Alignment</span><span class="chip">Synthetic Inspector</span><span class="chip">SNN Raster</span></div>
 
     <h3 id="card-authoring">Authoring a card</h3>
-    <p>If you can write a Python function, you can write a card. Create a folder with a <code>card.json</code> describing the I/O and params, and a <code>run.py</code> exposing a <code>run(ctx)</code> function. Drop it in the user cards folder, enable third-party cards, restart — it appears in the palette with full typed wiring.</p>
-    <div class="callout tip reveal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 0 3-3m-3 3L9 5M5 13h14l-1 8H6z"/></svg><div><b>Start from the template.</b> <code>user/_template/</code> ships an <code>Example Echo Card</code> (<code>user.example.echo</code>) you can copy and modify — and a working <code>Hjorth Extractor</code> as a real reference.</div></div>
+    <p>If you can write a Python function, you can write a card. Create a folder with a <code>card.json</code> describing the I/O and params, and a <code>run.py</code> exposing a <code>run(ctx)</code> function. Drop it in the user cards folder, enable third-party cards, restart. It appears in the palette with full typed wiring.</p>
+    <div class="callout tip reveal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6m0 0 3-3m-3 3L9 5M5 13h14l-1 8H6z"/></svg><div><b>Start from the template.</b> <code>user/_template/</code> ships an <code>Example Echo Card</code> (<code>user.example.echo</code>) you can copy and modify, and a working <code>Hjorth Extractor</code> as a real reference.</div></div>
 
     <h3 id="card-skins">Skinning cards</h3>
-    <p>Skins are pure visual faceplates — they change how a card <em>looks</em>, never what it does. A skin is a <code>.sscard</code> file with role <code>skin</code>, targeting a specific card id (e.g. <code>signalstudio.notch_premium_skin</code> → <code>signalstudio.notch</code>). Browse and publish them on the <a class="inline" href="/instruments/">Instruments</a> page; install via <b>Install skin…</b> or drag-and-drop.</p>
+    <p>Skins are pure visual faceplates. They change how a card <em>looks</em>, never what it does. A skin is a <code>.sscard</code> file with role <code>skin</code>, targeting a specific card id (e.g. <code>signalstudio.notch_premium_skin</code> → <code>signalstudio.notch</code>). Browse and publish them on the <a class="inline" href="/instruments/">Instruments</a> page; install via <b>Install skin…</b> or drag-and-drop.</p>
     <div class="callout note reveal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg><div>Installed skins land in <code>~/Library/Application Support/Signal Studio/cards/user/&lt;skinId&gt;/</code>. Because skins are cosmetic, they're safe to share and swap without affecting reproducibility.</div></div>
 
     <!-- ============ WORKFLOWS ============ -->
-    <h2 id="workflows">Workflows — the canvas</h2>
+    <h2 id="workflows">Workflows: the canvas</h2>
     <p>A workflow is what you get when cards are wired together. The canvas is an infinite 2D space; connections carry typed data from one card's output port to the next card's input. The engine resolves the graph into an execution order based on each card's <code>run.phase</code>.</p>
 
     <h3 id="wf-pipeline">Pipeline model</h3>
@@ -348,25 +348,25 @@
     </table>
 
     <h3 id="wf-exec">Execution &amp; caching</h3>
-    <p>When you run a workflow, the engine topologically sorts the graph and executes each card once its inputs are ready. Outputs are cached per card, so re-running after tweaking a downstream parameter only recomputes what changed — not the whole pipeline.</p>
+    <p>When you run a workflow, the engine topologically sorts the graph and executes each card once its inputs are ready. Outputs are cached per card, so re-running after tweaking a downstream parameter only recomputes what changed. Not the whole pipeline.</p>
     <div class="callout warn reveal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div><b>Watch for leakage.</b> In ML workflows, place the <code>Train / Test Split</code> before any fitting card, and use the <code>Leakage Auditor</code> to catch information bleeding from test into train.</div></div>
 
     <h3 id="wf-share">Saving &amp; sharing</h3>
-    <p>Workflows save as <code>.sbuilder</code> files — a serialisation of the canvas graph, card params, and layout. Share them with collaborators, or publish recipes the community can open and run on their own data via the <a class="inline" href="/workflows/">Workflows</a> library.</p>
+    <p>Workflows save as <code>.sbuilder</code> files: a serialisation of the canvas graph, card params, and layout. Share them with collaborators, or publish recipes the community can open and run on their own data via the <a class="inline" href="/workflows/">Workflows</a> library.</p>
 
     <!-- ============ MODELS ============ -->
-    <h2 id="models">Models — the model layer</h2>
-    <p>Models are estimators you train and run inside a workflow. In the Builder's <b>Models</b> tab, each library tile places a ready-made ML or DL pipeline on the canvas — the architecture card plus its fit/predict plumbing. Under the hood they're regular cards, so they wire into the same graph.</p>
+    <h2 id="models">Models: the model layer</h2>
+    <p>Models are estimators you train and run inside a workflow. In the Builder's <b>Models</b> tab, each library tile places a ready-made ML or DL pipeline on the canvas: the architecture card plus its fit/predict plumbing. Under the hood they're regular cards, so they wire into the same graph.</p>
 
     <h3 id="model-catalog">Model catalog</h3>
-    <p><b>Classic ML</b> — geometry- and feature-based estimators:</p>
+    <p><b>Classic ML</b> · geometry- and feature-based estimators:</p>
     <div class="model-grid reveal">
       <div class="model-card"><div class="mc-tag">Classic ML</div><h4>SVM</h4><p>Support Vector Machine over extracted features. The reliable baseline.</p><div class="mc-spec">id · svm</div></div>
       <div class="model-card"><div class="mc-tag">Classic ML</div><h4>Riemannian Geometry</h4><p>Covariance-on-manifold classification (pyriemann). Strong for motor imagery.</p><div class="mc-spec">id · riemann</div></div>
-      <div class="model-card"><div class="mc-tag">Classic ML</div><h4>FBCSP</h4><p>Filter Bank Common Spatial Patterns — the BCI workhorse.</p><div class="mc-spec">id · fbcsp</div></div>
+      <div class="model-card"><div class="mc-tag">Classic ML</div><h4>FBCSP</h4><p>Filter Bank Common Spatial Patterns: the BCI workhorse.</p><div class="mc-spec">id · fbcsp</div></div>
       <div class="model-card"><div class="mc-tag">Classic ML</div><h4>xDAWN</h4><p>Spatial filtering tuned for P300 / ERP detection.</p><div class="mc-spec">id · xdawn</div></div>
     </div>
-    <p style="margin-top:24px"><b>Deep learning</b> — convolutional, sequence/transformer, and specialised architectures:</p>
+    <p style="margin-top:24px"><b>Deep learning</b> · convolutional, sequence/transformer, and specialised architectures:</p>
     <div class="model-grid reveal">
       <div class="model-card"><div class="mc-tag">Convolutional</div><h4>EEGNet</h4><p>Compact depthwise-separable CNN, the DL baseline for EEG.</p><div class="mc-spec">id · eegnet</div></div>
       <div class="model-card"><div class="mc-tag">Convolutional</div><h4>DeepConvNet</h4><p>Deeper convolutional stack for richer feature hierarchies.</p><div class="mc-spec">id · deepconvnet</div></div>
@@ -384,27 +384,27 @@
     <div class="callout note reveal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div>Aliases resolve to the same workflow: <code>riemann_snn → snn</code>, <code>riemann_da → domain_adapt</code>, <code>riemann_gan → generative</code>.</div></div>
 
     <h3 id="model-io">Inputs &amp; outputs</h3>
-    <p>Models don't stand alone — they sit between feature-producing cards and evaluation monitors. A canonical ML chain:</p>
+    <p>Models don't stand alone. They sit between feature-producing cards and evaluation monitors. A canonical ML chain:</p>
     <div class="code reveal"><span class="code-label">ML pipeline</span><pre>Epochs
   → <span class="c-fn">Epochs Vectorizer</span>      <span class="c-com"># flatten to feature matrix</span>
   → <span class="c-fn">Standard Scaler</span>
-  → <span class="c-fn">Train / Test Split</span>     <span class="c-com"># before any fit — avoid leakage</span>
+  → <span class="c-fn">Train / Test Split</span>     <span class="c-com"># before any fit: avoid leakage</span>
   → <span class="c-fn">Model Fit</span> (svm)
   → <span class="c-fn">Model Predict</span>
   → <span class="c-fn">Confusion Matrix</span> + <span class="c-fn">ROC / AUC</span></pre></div>
     <p>Placeable ML building blocks (beyond the library tiles): <code>epochs_vectorizer</code>, <code>label_extractor</code>, <code>standard_scaler</code>, <code>bandpower_extractor</code>, <code>train_test_split</code>, <code>leakage_auditor</code>, <code>model_fit</code>, <code>model_predict</code>.</p>
 
     <h3 id="model-train">Bring your own</h3>
-    <p>Because architectures are declared as cards (<code>*_architecture</code>) feeding <code>Neural Net Fit</code> / <code>Neural Net Predict</code>, you can author a new architecture card the same way you author any card — expose a builder function returning your model, and it slots into the existing training/inference plumbing.</p>
+    <p>Because architectures are declared as cards (<code>*_architecture</code>) feeding <code>Neural Net Fit</code> / <code>Neural Net Predict</code>, you can author a new architecture card the same way you author any card: expose a builder function returning your model, and it slots into the existing training/inference plumbing.</p>
 
     <!-- ============ REFERENCE ============ -->
     <h2 id="data-formats">Data formats</h2>
     <table class="spec reveal">
       <tr><th>Type</th><th>Carried between</th></tr>
-      <tr><td><code>Raw</code></td><td>Continuous recording — source → temporal/spatial preprocessing.</td></tr>
-      <tr><td><code>Epochs</code></td><td>Segmented trials — after Epoching → analysis / ML.</td></tr>
-      <tr><td><code>Evoked</code></td><td>Averaged response — after Averaging → ERP monitors.</td></tr>
-      <tr><td><code>Features</code></td><td>Numeric matrix — after vectorising → models.</td></tr>
+      <tr><td><code>Raw</code></td><td>Continuous recording: source → temporal/spatial preprocessing.</td></tr>
+      <tr><td><code>Epochs</code></td><td>Segmented trials: after Epoching → analysis / ML.</td></tr>
+      <tr><td><code>Evoked</code></td><td>Averaged response: after Averaging → ERP monitors.</td></tr>
+      <tr><td><code>Features</code></td><td>Numeric matrix: after vectorising → models.</td></tr>
       <tr><td><code>.sbuilder</code></td><td>Saved workflow graph (canvas + params + layout).</td></tr>
       <tr><td><code>.sscard</code></td><td>Card skin (visual faceplate, role <code>skin</code>).</td></tr>
     </table>
@@ -412,12 +412,12 @@
     <h2 id="glossary">Glossary</h2>
     <table class="spec reveal">
       <tr><th>Term</th><th>Definition</th></tr>
-      <tr><td>CAR</td><td>Common Average Reference — spatial re-referencing.</td></tr>
-      <tr><td>ICA</td><td>Independent Component Analysis — artifact separation.</td></tr>
-      <tr><td>CSP / FBCSP</td><td>(Filter Bank) Common Spatial Patterns — discriminative spatial filters.</td></tr>
-      <tr><td>ERP</td><td>Event-Related Potential — averaged response to stimuli.</td></tr>
-      <tr><td>TFR</td><td>Time-Frequency Representation — e.g. Morlet wavelets.</td></tr>
-      <tr><td>PSD</td><td>Power Spectral Density — e.g. Welch's method.</td></tr>
+      <tr><td>CAR</td><td>Common Average Reference: spatial re-referencing.</td></tr>
+      <tr><td>ICA</td><td>Independent Component Analysis: artifact separation.</td></tr>
+      <tr><td>CSP / FBCSP</td><td>(Filter Bank) Common Spatial Patterns: discriminative spatial filters.</td></tr>
+      <tr><td>ERP</td><td>Event-Related Potential: averaged response to stimuli.</td></tr>
+      <tr><td>TFR</td><td>Time-Frequency Representation: e.g. Morlet wavelets.</td></tr>
+      <tr><td>PSD</td><td>Power Spectral Density: e.g. Welch's method.</td></tr>
       <tr><td>LORETA</td><td>Source estimation onto a cortical/MNI grid.</td></tr>
     </table>
 
@@ -458,7 +458,7 @@
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.12});
   document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 
-  // search filter — dims sections without the term
+  // search filter: dims sections without the term
   var search=document.getElementById('docSearch');
   search.addEventListener('input',function(){
     var q=this.value.trim().toLowerCase();

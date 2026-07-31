@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Signal Studio — My Profile</title>
+<title>Signal Studio: My Profile</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
@@ -87,7 +87,7 @@
             <span id="profileAvatarFallback" class="profile-avatar-fallback" style="display:none"></span>
           </div>
           <div class="profile-header-info">
-            <h1 id="profileName">—</h1>
+            <h1 id="profileName">, </h1>
             <p id="profileEmail" class="profile-email"></p>
             <div class="profile-providers" id="profileProviders"></div>
           </div>
@@ -202,10 +202,10 @@
     var list = document.getElementById('profileFieldList');
     if (!list) return;
     var fields = [
-      { label: 'Full name',    value: [user.firstName, user.lastName].filter(Boolean).join(' ') || '—' },
-      { label: 'Username',     value: user.username || '—' },
-      { label: 'Email',        value: user.primaryEmailAddress?.emailAddress || '—' },
-      { label: 'Member since', value: user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—' },
+      { label: 'Full name',    value: [user.firstName, user.lastName].filter(Boolean).join(' ') || ', ' },
+      { label: 'Username',     value: user.username || ', ' },
+      { label: 'Email',        value: user.primaryEmailAddress?.emailAddress || ', ' },
+      { label: 'Member since', value: user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : ', ' },
     ];
     list.innerHTML = fields.map(function (f) {
       return '<div class="profile-field"><span class="profile-field-label">' + f.label + '</span><span class="profile-field-value">' + f.value + '</span></div>';

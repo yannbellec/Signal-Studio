@@ -1,17 +1,17 @@
 /* ==========================================================
-   nav.css — Barre de navigation + boutons nav
+   nav.css - Barre de navigation + boutons nav
    ========================================================== */
-/* ============ NAV — fully transparent over the fluid ============ */
+/* ============ NAV - fully transparent over the fluid ============ */
 nav.topnav {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 100;
-  /* Fully transparent so fluid is visible — glass shimmer only */
+  /* Fully transparent so fluid is visible - glass shimmer only */
   background: transparent;
   border-bottom: 1px solid rgba(255,255,255,0.12);
   transition: background .3s, border-color .3s;
 }
-/* Scrolled state — only applied by JS after hero ends */
+/* Scrolled state - only applied by JS after hero ends */
 nav.topnav.scrolled {
   background: rgba(247, 243, 232, 0.82);
   backdrop-filter: blur(18px) saturate(1.4);
@@ -114,7 +114,7 @@ nav.topnav.scrolled .icon-link:hover { background: var(--bg-soft); color: var(--
 }
 .btn svg { width: 14px; height: 14px; }
 
-/* In transparent nav: secondary = solid semi-opaque (NO backdrop-filter — kills FPS over WebGL) */
+/* In transparent nav: secondary = solid semi-opaque (NO backdrop-filter - kills FPS over WebGL) */
 .btn-secondary {
   background: rgba(247,243,232,0.72);
   color: rgba(13,13,12,0.85);
@@ -138,7 +138,7 @@ nav.topnav.scrolled .btn-secondary:hover {
   transform: translateY(-1px);
 }
 
-/* Primary — always vibrant blue, but more luminous over fluid */
+/* Primary - always vibrant blue, but more luminous over fluid */
 .btn-primary {
   background: var(--blue);
   color: #fff;
