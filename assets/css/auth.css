@@ -1,5 +1,5 @@
 /* ==========================================================
-   auth.css — Modale auth, widget utilisateur, compte
+   auth.css - Modale auth, widget utilisateur, compte
    ========================================================== */
 /* ============ AUTH MODAL ============ */
 .auth-modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; }
@@ -41,7 +41,7 @@
 /* ============ PREFERS-REDUCED-MOTION ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .hero-signal-canvas, .hero-cursor-glow { display: none; }
+  .hero-signal-canvas { display: none; }
   .reveal { opacity: 1; transform: none; }
   .rotating-list .word { transition: none; }
 }
@@ -50,10 +50,10 @@
 .stat-num[data-counter] { font-variant-numeric: tabular-nums; min-width: 1ch; display: inline-block; }
 
 /* ============================================================
-   CLERK AUTH — nav user widget + profile page
+   CLERK AUTH - nav user widget + profile page
    ============================================================ */
 
-/* ── Nav user widget ──────────────────────────────────────── */
+/* -- Nav user widget ---------------------------------------- */
 .ss-user-widget {
   position: relative;
   display: flex;
@@ -188,7 +188,7 @@
 .ss-menu-signout svg { color: #c0392b; }
 .ss-menu-signout:hover { background: rgba(192,57,43,0.07); }
 
-/* ── Profile page ─────────────────────────────────────────── */
+/* -- Profile page ------------------------------------------- */
 .profile-main {
   min-height: 100vh;
   background: var(--bg, #f7f3e8);

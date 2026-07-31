@@ -1,5 +1,5 @@
 /* ==========================================================
-   hero.css — Hero, canvas fluide WebGL, hero mobile
+   hero.css - Hero, canvas fluide WebGL, hero mobile
    ========================================================== */
 /* ============ HERO ============ */
 .hero {
@@ -16,9 +16,9 @@
   background: transparent;
 }
 
-/* ── Mobile hero — no WebGL, elegant CSS background ─────────────────────── */
+/* -- Mobile hero - no WebGL, elegant CSS background ----------------------- */
 @media (max-width: 1023px) and (pointer: coarse), (max-width: 767px) {
-  .hero-fluid, .hero-signal-canvas, .hero-cursor-glow { display: none !important; }
+  .hero-fluid, .hero-signal-canvas { display: none !important; }
 }
 
 .hero-css-bg {
@@ -71,14 +71,14 @@
   overflow: hidden;
 }
 
-/* THE fluid canvas — 60fps key: own layer, alpha false context */
+/* THE fluid canvas - 60fps key: own layer, alpha false context */
 .hero-fluid {
   position: absolute;
   inset: 0;
   width: 100%; height: 100%;
   pointer-events: none;
   z-index: 0;
-  /* Isolate in own compositing layer — GPU renders independently */
+  /* Isolate in own compositing layer - GPU renders independently */
   transform: translateZ(0);
   will-change: transform;
   /* Canvas is alpha:false, bg is the fluid background color */
@@ -164,23 +164,8 @@
 }
 
 .hero-line-1 { display: block; }
-.rotating-list {
-  display: block;
-  position: relative;
-  height: 1.1em;
-  overflow: hidden;
-  margin-top: 0.04em;
-}
-.rotating-list .word {
-  display: block;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  color: rgba(29,78,216,0.85);
-  transition: transform .55s cubic-bezier(.7,0,.3,1), opacity .55s;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
+
+
 
 .hero-sub {
   font-size: clamp(15px, 1.35vw, 18px);
@@ -214,3 +199,43 @@
 .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
 
+
+/* ============ SIGNAL CHAIN ============
+   Le dispositif structurel du hero : les etapes reelles d'un pipeline,
+   ecrites comme sur un panneau d'instrument. Les fleches sont generees
+   entre les etapes, donc l'ordre porte l'information. */
+.signal-chain {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 26px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.chain-stage {
+  padding: 5px 0;
+  white-space: nowrap;
+}
+.chain-stage + .chain-stage::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 18px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  opacity: 0.45;
+}
+.chain-stage:last-child {
+  color: var(--blue);
+}
+.hero-line-2 { display: block; }
+@media (max-width: 640px) {
+  .signal-chain { font-size: 10px; letter-spacing: 0.1em; }
+  .chain-stage + .chain-stage::before { margin: 0 9px; }
+}
