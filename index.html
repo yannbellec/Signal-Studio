@@ -8,7 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
 <script
   defer
   crossorigin="anonymous"
@@ -26,24 +32,25 @@
 <!-- ====================== NAV ====================== -->
 <nav class="topnav">
   <div class="nav-inner">
-    <a href="index.html" class="brand">
-      <img class="brand-img" src="logo.png" alt="Signal Studio" />
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
       <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="software.html">Software</a></li>
-      <li><a href="workflows.html">Workflows</a></li>
-      <li><a href="instruments.html">Instruments</a></li>
-      <li><a href="extensions.html">Extensions</a></li>
-      <li><a href="forum.html">Community</a></li>
-      <li><a href="docs.html">Docs</a></li>
+      <li><a href="/download/">Downloads</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/software/">Software</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/extensions/">Extensions</a></li>
+      <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
       </a>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
-      <a class="btn btn-primary" href="download.html">Download</a>
+      <a class="btn btn-primary" href="/download/">Download</a>
     </div>
   </div>
 </nav>
@@ -65,7 +72,7 @@
   <div class="hero-content">
     <div class="hero-badge animate-fade-rise">
       <span class="pill">NEW</span>
-      <a href="#changelog">0.9 — Workflow templates &amp; macro mapping <svg viewBox="0 0 12 12" fill="none" style="width:11px;height:11px"><path d="M3 6h6m0 0L6.5 3.5M9 6l-2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="/changelog/">0.9 — Workflow templates &amp; macro mapping <svg viewBox="0 0 12 12" fill="none" style="width:11px;height:11px"><path d="M3 6h6m0 0L6.5 3.5M9 6l-2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
 
     <h1 class="animate-fade-rise-delay">
@@ -80,10 +87,10 @@
     </p>
 
     <div class="hero-cta-row animate-fade-rise-delay-3">
-      <a class="liquid-glass hero-cta-glass" href="download.html">
+      <a class="liquid-glass hero-cta-glass" href="/download/">
         Download — free &amp; open source
       </a>
-      <a class="hero-cta-ghost" href="software.html">
+      <a class="hero-cta-ghost" href="/software/">
         See it in action
       </a>
     </div>
@@ -96,82 +103,92 @@
   </div>
 </section>
 
-<!-- ====================== INSTITUTIONS TICKER ====================== -->
-<section class="ticker-section">
-  <p class="ticker-label">Used in labs &amp; classrooms at</p>
-  <div class="ticker">
-    <div class="ticker-track">
-      <div class="inst-slot">UNIV / 01</div>
-      <div class="inst-slot">UNIV / 02</div>
-      <div class="inst-slot">UNIV / 03</div>
-      <div class="inst-slot">LAB / 04</div>
-      <div class="inst-slot">UNIV / 05</div>
-      <div class="inst-slot">LAB / 06</div>
-      <div class="inst-slot">UNIV / 07</div>
-      <div class="inst-slot">INST / 08</div>
-      <div class="inst-slot">UNIV / 09</div>
-      <div class="inst-slot">LAB / 10</div>
-      <div class="inst-slot">UNIV / 11</div>
-      <div class="inst-slot">INST / 12</div>
-      <!-- duplicate for seamless scroll -->
-      <div class="inst-slot">UNIV / 01</div>
-      <div class="inst-slot">UNIV / 02</div>
-      <div class="inst-slot">UNIV / 03</div>
-      <div class="inst-slot">LAB / 04</div>
-      <div class="inst-slot">UNIV / 05</div>
-      <div class="inst-slot">LAB / 06</div>
-      <div class="inst-slot">UNIV / 07</div>
-      <div class="inst-slot">INST / 08</div>
-      <div class="inst-slot">UNIV / 09</div>
-      <div class="inst-slot">LAB / 10</div>
-      <div class="inst-slot">UNIV / 11</div>
-      <div class="inst-slot">INST / 12</div>
+<!-- ====================== CURRENT RELEASE ====================== -->
+<section class="section" id="release">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-left">
+        <div class="eyebrow"><span class="eyebrow-line"></span>CURRENT RELEASE</div>
+        <h2>Version 0.9.2 — get the build for your machine.</h2>
+      </div>
+      <a class="btn btn-secondary btn-mono" href="/changelog/">Full changelog</a>
+    </div>
+    <div class="platform-grid">
+      <div class="platform-card">
+        <h3>Windows</h3>
+        <div class="ver">v0.9.2 · x64 · MSI installer</div>
+        <p>Signed MSI built with WiX. Bundles the Python runtime and the CPU
+           build of Torch; a CUDA variant ships separately.</p>
+        <a class="btn btn-primary" href="/download/">Get the installer</a>
+        <div class="req">WINDOWS 10 / 11 · 8 GB RAM RECOMMENDED</div>
+      </div>
+      <div class="platform-card">
+        <h3>macOS</h3>
+        <div class="ver">v0.9.2 · Universal · 184 MB</div>
+        <p>Notarized universal build for Apple Silicon and Intel. Drag it into
+           Applications and open — no command line needed.</p>
+        <a class="btn btn-primary" href="/download/">Get the .dmg</a>
+        <div class="req">MACOS 12.0 + · 8 GB RAM RECOMMENDED</div>
+      </div>
+      <div class="platform-card">
+        <h3>Linux</h3>
+        <div class="ver">v0.9.2 · AppImage · x86_64</div>
+        <p>Self-contained AppImage. Mark it executable and run; no root and no
+           package manager involved.</p>
+        <a class="btn btn-primary" href="/download/">Get the AppImage</a>
+        <div class="req">GLIBC 2.31 + · 8 GB RAM RECOMMENDED</div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ====================== WHY / PILLARS ====================== -->
-<section class="section">
+<!-- ====================== DOCUMENTATION ====================== -->
+<section class="section section-divider" id="documentation">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow" style="margin-left:auto;margin-right:auto">WHY SIGNAL STUDIO</div>
-      <h2>The interface neuroscience <span class="serif-italic" style="color:var(--blue)">deserves</span>.</h2>
-      <p>Traditional EEG tools were built for the 1990s. Signal Studio is built for how you actually think — visually, iteratively, in conversation with the data.</p>
+    <div class="section-head">
+      <div class="section-head-left">
+        <div class="eyebrow"><span class="eyebrow-line"></span>DOCUMENTATION</div>
+        <h2>Read how it works before you install it.</h2>
+      </div>
+      <a class="btn btn-secondary btn-mono" href="/docs/">Open the docs</a>
     </div>
-
-    <div class="pillars-grid reveal">
-      <div class="pillar">
-        <div class="pillar-num">01 / FOR EVERYONE</div>
-        <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <div class="wf-grid">
+      <a class="wf-card" href="/docs/#concepts">
+        <div class="wf-body">
+          <h3>Core concepts</h3>
+          <p>Cards, the canvas, and how a pipeline actually executes.</p>
         </div>
-        <h3>Intuitive enough for undergrads.</h3>
-        <p>App Mode hides the graph until you need it. Drop in a file, pick a template, hit run. No scripts, no Matlab license, no rage-quitting.</p>
-      </div>
-      <div class="pillar">
-        <div class="pillar-num">02 / OPEN</div>
-        <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L4 6 v6 c0 5 3.5 8 8 10 4.5-2 8-5 8-10 V6 z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="wf-card" href="/docs/#cards">
+        <div class="wf-body">
+          <h3>Card reference</h3>
+          <p>Anatomy of a card, the full catalog, and how to author your own.</p>
         </div>
-        <h3>Free, forever. Open source.</h3>
-        <p>No tiers. No paywalls. No "enterprise" footnotes. The whole stack lives on GitHub under MIT — fork it, audit it, ship it.</p>
-      </div>
-      <div class="pillar">
-        <div class="pillar-num">03 / EXTENSIBLE</div>
-        <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg>
+      </a>
+      <a class="wf-card" href="/docs/#models">
+        <div class="wf-body">
+          <h3>Model layer</h3>
+          <p>The model catalog, expected inputs and outputs, bringing your own.</p>
         </div>
-        <h3>A real plugin ecosystem.</h3>
-        <p>Write a Python node in under 20 lines. Publish it to the hub. Your lab's preprocessing pipeline becomes everyone's. Reproducibility, by default.</p>
-      </div>
-      <div class="pillar">
-        <div class="pillar-num">04 / MODERN</div>
-        <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 h3 l2-5 3 11 3-7 2 4 h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="wf-card" href="/docs/#data-formats">
+        <div class="wf-body">
+          <h3>Data formats</h3>
+          <p>What Signal Studio reads and writes, and how it maps to MNE.</p>
         </div>
-        <h3>UX from this decade.</h3>
-        <p>Built like a pro audio plugin — macro knobs, animated meters, eight visualization tabs, full theming. EEG analysis that doesn't feel like punishment.</p>
-      </div>
+      </a>
+      <a class="wf-card" href="/docs/#install">
+        <div class="wf-body">
+          <h3>Install &amp; first run</h3>
+          <p>From installer to a first plot on your own recording.</p>
+        </div>
+      </a>
+      <a class="wf-card" href="/faq/">
+        <div class="wf-body">
+          <h3>FAQ</h3>
+          <p>Licensing, privacy, formats, and how it sits next to MNE and EEGLAB.</p>
+        </div>
+      </a>
     </div>
   </div>
 </section>
@@ -285,7 +302,7 @@
         <h2 style="font-size:clamp(28px,3.8vw,44px)">Workflows shared by the community.</h2>
         <p style="margin-top:14px;color:var(--ink-2)">Every pipeline below was published by a researcher. Open one, run it on your data, then share what you build on top.</p>
       </div>
-      <a class="btn btn-secondary" href="workflows.html">Browse all 240+</a>
+      <a class="btn btn-secondary" href="/workflows/">Browse all 240+</a>
     </div>
 
     <div class="wf-grid reveal">
@@ -355,8 +372,8 @@
         <h2>A node is just a Python function.</h2>
         <p>Wrap any function with <code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:13px">@node</code> and it becomes a draggable block — typed inputs, typed outputs, full UI. Publish to the registry with one command. No build system. No yaml hell.</p>
         <div class="dev-cta-row">
-          <a class="dev-btn-primary" href="extensions.html">Read the SDK guide</a>
-          <a class="dev-btn-ghost" href="#"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg> Star on GitHub</a>
+          <a class="dev-btn-primary" href="/extensions/">Read the SDK guide</a>
+          <a class="dev-btn-ghost" href="#" data-todo="repo-url"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg> Star on GitHub</a>
         </div>
       </div>
 
@@ -382,6 +399,86 @@
     b, a = butter(order, [low, high], <span class="c-pn">fs</span>=x.sfreq, <span class="c-pn">btype</span>=<span class="c-str">"band"</span>)
     <span class="c-key">return</span> x.with_data(filtfilt(b, a, x.data))</pre>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== WHY / PILLARS ====================== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="margin-left:auto;margin-right:auto">WHY SIGNAL STUDIO</div>
+      <h2>The interface neuroscience <span class="serif-italic" style="color:var(--blue)">deserves</span>.</h2>
+      <p>Traditional EEG tools were built for the 1990s. Signal Studio is built for how you actually think — visually, iteratively, in conversation with the data.</p>
+    </div>
+
+    <div class="pillars-grid reveal">
+      <div class="pillar">
+        <div class="pillar-num">01 / FOR EVERYONE</div>
+        <div class="pillar-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Intuitive enough for undergrads.</h3>
+        <p>App Mode hides the graph until you need it. Drop in a file, pick a template, hit run. No scripts, no Matlab license, no rage-quitting.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02 / OPEN</div>
+        <div class="pillar-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L4 6 v6 c0 5 3.5 8 8 10 4.5-2 8-5 8-10 V6 z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Free, forever. Open source.</h3>
+        <p>No tiers. No paywalls. No "enterprise" footnotes. The whole stack lives on GitHub under MIT — fork it, audit it, ship it.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03 / EXTENSIBLE</div>
+        <div class="pillar-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg>
+        </div>
+        <h3>A real plugin ecosystem.</h3>
+        <p>Write a Python node in under 20 lines. Publish it to the hub. Your lab's preprocessing pipeline becomes everyone's. Reproducibility, by default.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">04 / MODERN</div>
+        <div class="pillar-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 h3 l2-5 3 11 3-7 2 4 h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>UX from this decade.</h3>
+        <p>Built like a pro audio plugin — macro knobs, animated meters, eight visualization tabs, full theming. EEG analysis that doesn't feel like punishment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== INSTITUTIONS TICKER ====================== -->
+<section class="ticker-section">
+  <p class="ticker-label">Used in labs &amp; classrooms at</p>
+  <div class="ticker">
+    <div class="ticker-track">
+      <div class="inst-slot">UNIV / 01</div>
+      <div class="inst-slot">UNIV / 02</div>
+      <div class="inst-slot">UNIV / 03</div>
+      <div class="inst-slot">LAB / 04</div>
+      <div class="inst-slot">UNIV / 05</div>
+      <div class="inst-slot">LAB / 06</div>
+      <div class="inst-slot">UNIV / 07</div>
+      <div class="inst-slot">INST / 08</div>
+      <div class="inst-slot">UNIV / 09</div>
+      <div class="inst-slot">LAB / 10</div>
+      <div class="inst-slot">UNIV / 11</div>
+      <div class="inst-slot">INST / 12</div>
+      <!-- duplicate for seamless scroll -->
+      <div class="inst-slot">UNIV / 01</div>
+      <div class="inst-slot">UNIV / 02</div>
+      <div class="inst-slot">UNIV / 03</div>
+      <div class="inst-slot">LAB / 04</div>
+      <div class="inst-slot">UNIV / 05</div>
+      <div class="inst-slot">LAB / 06</div>
+      <div class="inst-slot">UNIV / 07</div>
+      <div class="inst-slot">INST / 08</div>
+      <div class="inst-slot">UNIV / 09</div>
+      <div class="inst-slot">LAB / 10</div>
+      <div class="inst-slot">UNIV / 11</div>
+      <div class="inst-slot">INST / 12</div>
     </div>
   </div>
 </section>
@@ -441,8 +538,8 @@
     </h2>
     <p>Free, open source, runs locally. No account required to download. Onboarding takes about ninety seconds.</p>
     <div class="final-cta-actions">
-      <a class="btn btn-primary btn-lg" href="download.html">Download for your OS</a>
-      <a class="btn btn-secondary btn-lg" href="workflows.html">Browse workflows first</a>
+      <a class="btn btn-primary btn-lg" href="/download/">Download for your OS</a>
+      <a class="btn btn-secondary btn-lg" href="/workflows/">Browse workflows first</a>
     </div>
   </div>
 </section>
@@ -458,48 +555,49 @@
       <div class="footer-col">
         <h5>Software</h5>
         <ul>
-          <li><a href="software.html">Features</a></li>
-          <li><a href="download.html">Download</a></li>
-          <li><a href="#">Changelog</a></li>
-          <li><a href="#">Roadmap</a></li>
+          <li><a href="/software/">Features</a></li>
+          <li><a href="/download/">Download</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+          <li><a href="/changelog/#roadmap">Roadmap</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>Build</h5>
         <ul>
-          <li><a href="workflows.html">Workflows</a></li>
-          <li><a href="extensions.html">Extensions</a></li>
-          <li><a href="#">SDK reference <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
-          <li><a href="#">API docs <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="/workflows/">Workflows</a></li>
+          <li><a href="/extensions/">Extensions</a></li>
+          <li><a href="/docs/#card-authoring">SDK reference <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="/docs/#data-formats">API docs <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>Community</h5>
         <ul>
-          <li><a href="#">GitHub <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
-          <li><a href="#">Discord <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
-          <li><a href="#">Forum <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
-          <li><a href="#">YouTube <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="#" data-todo="repo-url">GitHub <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="#" data-todo="discord-invite">Discord <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="/community/">Forum <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="#" data-todo="youtube-channel">YouTube <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>Project</h5>
         <ul>
-          <li><a href="#">About</a></li>
-          <li><a href="#">Cite Signal Studio</a></li>
-          <li><a href="#">Donate</a></li>
-          <li><a href="#">Press kit</a></li>
+          <li><a href="#" data-todo="page-about">About</a></li>
+          <li><a href="/docs/#overview">Cite Signal Studio</a></li>
+          <li><a href="#" data-todo="page-donate">Donate</a></li>
+          <li><a href="#" data-todo="page-press">Press kit</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bot">
       <div>OPEN SCIENCE · OPEN SOURCE · NO ADS · NO TIERS</div>
-      <div><a href="#">Privacy</a> · <a href="#">Terms</a></div>
+      <div><a href="#" data-todo="page-privacy">Privacy</a> · <a href="#" data-todo="page-terms">Terms</a></div>
     </div>
   </div>
 </footer>
 
-<script src="gpu-io.min.js"></script>
+<script src="/assets/js/vendor/gpu-io.min.js"></script>
 <script>
 /* ============ Fluid Simulation — gpu-io (Amanda Ghassaei) — trail=0 — 60fps ============ */
 (function() {
@@ -1182,6 +1280,6 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 })();
 </script>
 
-<script src="auth.js"></script>
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>
