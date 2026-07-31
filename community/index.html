@@ -7,7 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
 <script defer crossorigin="anonymous" src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ" src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 <style>
@@ -116,24 +122,25 @@
 
 <nav class="topnav scrolled">
   <div class="nav-inner">
-    <a href="index.html" class="brand">
-      <img class="brand-img" src="logo.png" alt="Signal Studio" />
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
       <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="software.html">Software</a></li>
-      <li><a href="workflows.html">Workflows</a></li>
-      <li><a href="instruments.html">Instruments</a></li>
-      <li><a href="extensions.html">Extensions</a></li>
-      <li><a href="forum.html" class="active">Forum</a></li>
-      <li><a href="docs.html">Docs</a></li>
+      <li><a href="/download/">Downloads</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/software/">Software</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/extensions/">Extensions</a></li>
+      <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
       </a>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
-      <a class="btn btn-primary" href="download.html">Download</a>
+      <a class="btn btn-primary" href="/download/">Download</a>
     </div>
   </div>
 </nav>
@@ -454,7 +461,7 @@
     sb.from('instruments').select('id,title,style_tag,downloads').eq('author_id',authorId).order('created_at',{ascending:false}).limit(50).then(function(res){
       var box=document.getElementById('ppSkins'); if(!box||res.error) return;
       var sk=res.data||[]; if(!sk.length) return;
-      box.innerHTML='<div style="font-size:.8rem;opacity:.6;margin:18px 0 10px;border-top:1px solid rgba(0,0,0,.08);padding-top:14px;">'+sk.length+' skin'+(sk.length!==1?'s':'')+' on <a href="instruments.html">Instruments</a></div>'+
+      box.innerHTML='<div style="font-size:.8rem;opacity:.6;margin:18px 0 10px;border-top:1px solid rgba(0,0,0,.08);padding-top:14px;">'+sk.length+' skin'+(sk.length!==1?'s':'')+' on <a href="/instruments/">Instruments</a></div>'+
         sk.map(function(s){ return '<div style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(s.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(s.downloads||0)+' downloads · '+esc(s.style_tag||'vst3')+'</span></div>'; }).join('');
     });
   }
@@ -678,6 +685,6 @@
   waitForClerk();
 })();
 </script>
-<script src="auth.js"></script>
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>

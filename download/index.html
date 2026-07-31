@@ -7,7 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
 <script
   defer
   crossorigin="anonymous"
@@ -25,24 +31,25 @@
 <!-- ====================== NAV ====================== -->
 <nav class="topnav">
   <div class="nav-inner">
-    <a href="index.html" class="brand">
-      <img class="brand-img" src="logo.png" alt="Signal Studio" />
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
       <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="software.html">Software</a></li>
-      <li><a href="workflows.html">Workflows</a></li>
-      <li><a href="instruments.html">Instruments</a></li>
-      <li><a href="extensions.html">Extensions</a></li>
-      <li><a href="forum.html">Community</a></li>
-      <li><a href="docs.html">Docs</a></li>
+      <li><a href="/download/">Downloads</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/software/">Software</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/extensions/">Extensions</a></li>
+      <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
       </a>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
-      <a class="btn btn-primary" href="download.html">Download</a>
+      <a class="btn btn-primary" href="/download/">Download</a>
     </div>
   </div>
 </nav>
@@ -69,7 +76,7 @@
         <h3>macOS</h3>
         <div class="ver">v0.9.2 · Universal · 184 MB</div>
         <p>Native build for Apple Silicon (M1/M2/M3/M4) and Intel Macs. Notarized, signed, ready to drag-and-drop into Applications.</p>
-        <a class="btn btn-primary" href="#">
+        <a class="btn btn-primary" href="#" data-todo="release-macos">
           <svg viewBox="0 0 14 14" fill="none"><path d="M7 2v8m0 0L3.5 7M7 10l3.5-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download .dmg
         </a>
@@ -83,7 +90,7 @@
         <h3>Windows</h3>
         <div class="ver">v0.9.2 · x64 · 192 MB</div>
         <p>Native x64 build for Windows 10 and 11. Signed installer, Start menu shortcut, file-association handlers for all formats.</p>
-        <a class="btn btn-primary" href="#">
+        <a class="btn btn-primary" href="#" data-todo="release-windows">
           <svg viewBox="0 0 14 14" fill="none"><path d="M7 2v8m0 0L3.5 7M7 10l3.5-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download .msi
         </a>
@@ -97,7 +104,7 @@
         <h3>Linux</h3>
         <div class="ver">v0.9.2 · AppImage · 188 MB</div>
         <p>AppImage runs on any modern distro — no install required. Also available as .deb, .rpm, and via Flatpak.</p>
-        <a class="btn btn-primary" href="#">
+        <a class="btn btn-primary" href="#" data-todo="release-linux">
           <svg viewBox="0 0 14 14" fill="none"><path d="M7 2v8m0 0L3.5 7M7 10l3.5-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download AppImage
         </a>
@@ -117,8 +124,8 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn btn-secondary" href="#">View on GitHub</a>
-        <a class="btn btn-ghost" href="#" style="font-family:var(--mono);font-size:12px"><code>git clone …</code></a>
+        <a class="btn btn-secondary" href="#" data-todo="repo-url">View on GitHub</a>
+        <a class="btn btn-ghost" href="#" style="font-family:var(--mono);font-size:12px" data-todo="repo-url"><code>git clone …</code></a>
       </div>
     </div>
   </div>
@@ -276,8 +283,8 @@
     </h2>
     <p>Pick your platform above, install, and you're a minute away from a working pipeline. Want a guided tour first? Watch the 4-minute walkthrough on YouTube.</p>
     <div class="final-cta-actions">
-      <a class="btn btn-primary btn-lg" href="#">Watch the 4-min tour</a>
-      <a class="btn btn-secondary btn-lg" href="workflows.html">Browse workflows</a>
+      <a class="btn btn-primary btn-lg" href="#" data-todo="video-tour">Watch the 4-min tour</a>
+      <a class="btn btn-secondary btn-lg" href="/workflows/">Browse workflows</a>
     </div>
   </div>
 </section>
@@ -293,43 +300,44 @@
       <div class="footer-col">
         <h5>Software</h5>
         <ul>
-          <li><a href="software.html">Features</a></li>
-          <li><a href="download.html">Download</a></li>
-          <li><a href="#">Changelog</a></li>
-          <li><a href="#">Roadmap</a></li>
+          <li><a href="/software/">Features</a></li>
+          <li><a href="/download/">Download</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+          <li><a href="/changelog/#roadmap">Roadmap</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>Build</h5>
         <ul>
-          <li><a href="workflows.html">Workflows</a></li>
-          <li><a href="extensions.html">Extensions</a></li>
-          <li><a href="#">SDK reference</a></li>
-          <li><a href="#">API docs</a></li>
+          <li><a href="/workflows/">Workflows</a></li>
+          <li><a href="/extensions/">Extensions</a></li>
+          <li><a href="/docs/#card-authoring">SDK reference</a></li>
+          <li><a href="/docs/#data-formats">API docs</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>Community</h5>
         <ul>
-          <li><a href="#">GitHub</a></li>
-          <li><a href="#">Discord</a></li>
-          <li><a href="#">Forum</a></li>
-          <li><a href="#">YouTube</a></li>
+          <li><a href="#" data-todo="repo-url">GitHub</a></li>
+          <li><a href="#" data-todo="discord-invite">Discord</a></li>
+          <li><a href="/community/">Forum</a></li>
+          <li><a href="#" data-todo="youtube-channel">YouTube</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>Project</h5>
         <ul>
-          <li><a href="#">About</a></li>
-          <li><a href="#">Cite Signal Studio</a></li>
-          <li><a href="#">Donate</a></li>
-          <li><a href="#">Press kit</a></li>
+          <li><a href="#" data-todo="page-about">About</a></li>
+          <li><a href="/docs/#overview">Cite Signal Studio</a></li>
+          <li><a href="#" data-todo="page-donate">Donate</a></li>
+          <li><a href="#" data-todo="page-press">Press kit</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bot">
       <div>OPEN SCIENCE · OPEN SOURCE · NO ADS · NO TIERS</div>
-      <div><a href="#">Privacy</a> · <a href="#">Terms</a></div>
+      <div><a href="#" data-todo="page-privacy">Privacy</a> · <a href="#" data-todo="page-terms">Terms</a></div>
     </div>
   </div>
 </footer>
@@ -349,6 +357,6 @@
 })();
 </script>
 
-<script src="auth.js"></script>
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>

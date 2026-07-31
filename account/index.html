@@ -7,7 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
 <script
   defer
   crossorigin="anonymous"
@@ -25,24 +31,25 @@
 <!-- ====================== NAV ====================== -->
 <nav class="topnav scrolled">
   <div class="nav-inner">
-    <a href="index.html" class="brand">
-      <img class="brand-img" src="logo.png" alt="Signal Studio" />
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
       <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="software.html">Software</a></li>
-      <li><a href="workflows.html">Workflows</a></li>
-      <li><a href="instruments.html">Instruments</a></li>
-      <li><a href="extensions.html">Extensions</a></li>
-      <li><a href="forum.html">Community</a></li>
-      <li><a href="docs.html">Docs</a></li>
+      <li><a href="/download/">Downloads</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/software/">Software</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/extensions/">Extensions</a></li>
+      <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
       </a>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
-      <a class="btn btn-primary" href="download.html">Download</a>
+      <a class="btn btn-primary" href="/download/">Download</a>
     </div>
   </div>
 </nav>
@@ -132,11 +139,11 @@
       <section class="profile-card">
         <div class="profile-card-header">
           <h3 class="profile-card-title">Saved workflows</h3>
-          <a href="workflows.html" class="profile-card-link">Browse library →</a>
+          <a href="/workflows/" class="profile-card-link">Browse library →</a>
         </div>
         <div class="profile-empty-state">
           <svg viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="27" y="6" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="27" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="34.5" cy="34.5" r="7.5" stroke="currentColor" stroke-width="1.8"/><path d="M34.5 31v3.5l2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <p>No workflows saved yet.<br><a href="workflows.html">Explore the library</a> to save your first one.</p>
+          <p>No workflows saved yet.<br><a href="/workflows/">Explore the library</a> to save your first one.</p>
         </div>
       </section>
 
@@ -144,11 +151,11 @@
       <section class="profile-card">
         <div class="profile-card-header">
           <h3 class="profile-card-title">My extensions</h3>
-          <a href="extensions.html" class="profile-card-link">Browse extensions →</a>
+          <a href="/extensions/" class="profile-card-link">Browse extensions →</a>
         </div>
         <div class="profile-empty-state">
           <svg viewBox="0 0 48 48" fill="none"><path d="M18 6h12v7.5a6 6 0 0 1 6 6V22H28.5a6 6 0 0 0-12 0H9v-2.5a6 6 0 0 1 6-6V6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 28.5h7.5a6 6 0 0 0 12 0H39V36a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6v-7.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <p>No extensions installed yet.<br><a href="extensions.html">Browse extensions</a> to find tools for your workflow.</p>
+          <p>No extensions installed yet.<br><a href="/extensions/">Browse extensions</a> to find tools for your workflow.</p>
         </div>
       </section>
 
@@ -290,7 +297,7 @@
       if(host){
         var card=document.createElement('section'); card.className='profile-card';
         card.innerHTML='<h3 class="profile-card-title">My forum posts</h3>'+
-          (posts.length?posts.map(function(p){return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(p.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(p.vote_count||0)+' votes · '+esc(p.category||'general')+'</span></div>';}).join(''):'<div style="opacity:.5">No posts yet. <a href="forum.html">Go to the forum</a>.</div>');
+          (posts.length?posts.map(function(p){return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(p.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(p.vote_count||0)+' votes · '+esc(p.category||'general')+'</span></div>';}).join(''):'<div style="opacity:.5">No posts yet. <a href="/community/">Go to the forum</a>.</div>');
         host.insertBefore(card,host.firstChild);
       }
     });
@@ -306,7 +313,7 @@
       if(host){
         var card=document.createElement('section'); card.className='profile-card';
         card.innerHTML='<h3 class="profile-card-title">My skins</h3>'+
-          (skins.length?skins.map(function(s){return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(s.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(s.downloads||0)+' downloads · '+esc(s.style_tag||'vst3')+'</span></div>';}).join(''):'<div style="opacity:.5">No skins uploaded yet. <a href="instruments.html">Upload one</a>.</div>');
+          (skins.length?skins.map(function(s){return '<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)"><strong>'+esc(s.title)+'</strong> <span style="opacity:.5;font-size:.8rem">· '+(s.downloads||0)+' downloads · '+esc(s.style_tag||'vst3')+'</span></div>';}).join(''):'<div style="opacity:.5">No skins uploaded yet. <a href="/instruments/">Upload one</a>.</div>');
         host.appendChild(card);
       }
     });
@@ -338,6 +345,6 @@
 })();
 </script>
 
-<script src="auth.js"></script>
+<script src="/assets/js/auth.js"></script>
 </body>
 </html>

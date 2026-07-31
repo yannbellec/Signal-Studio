@@ -1,0 +1,55 @@
+/* ==========================================================
+   tokens.css — Variables de design, fondations, grain
+   ========================================================== */
+/* ================================================================
+   Signal Studio — shared styles
+   ================================================================ */
+
+:root {
+  --bg:        #f7f3e8;
+  --bg-soft:   #f1ece0;
+  --bg-card:   #ffffff;
+  --bg-tint:   #ecf0fa;
+  --ink:       #0d0d0c;
+  --ink-2:     #3a3835;
+  --ink-3:     #6b6860;
+  --ink-4:     #a09c92;
+  --line:      #e0d9c5;
+  --line-2:    #cfc6ad;
+  --blue:      #1d4ed8;
+  --blue-2:    #2a5fe8;
+  --blue-soft: #dde6fa;
+  --blue-deep: #14328a;
+  --signal:    #1d4ed8;
+  --serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
+  --sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono:  'Geist Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+::selection { background: var(--blue); color: #fff; }
+
+a { color: inherit; text-decoration: none; }
+img, video, svg { max-width: 100%; display: block; }
+button { font: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+
+/* Static paper grain — painted once, no per-frame cost */
+html {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(13,13,12,0.025) 1px, transparent 1px);
+  background-size: 3px 3px;
+  background-attachment: fixed;
+}
+
