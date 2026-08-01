@@ -1,0 +1,164 @@
+/* ==========================================================
+   nav.css - Barre de navigation + boutons nav
+   ========================================================== */
+/* ============ NAV - fully transparent over the fluid ============ */
+nav.topnav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  /* Fully transparent so fluid is visible - glass shimmer only */
+  background: transparent;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  transition: background .3s, border-color .3s;
+}
+/* Scrolled state - only applied by JS after hero ends */
+nav.topnav.scrolled {
+  background: rgba(247, 243, 232, 0.82);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom-color: var(--line);
+}
+.nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(13,13,12,0.85);
+  transition: color .3s;
+}
+nav.topnav.scrolled .brand { color: var(--ink); }
+.brand-img {
+  width: 34px; height: 34px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  filter: brightness(0);
+  transition: filter .3s;
+}
+nav.topnav.scrolled .brand-img { filter: none; }
+.brand b { font-weight: 600; }
+.brand .v { opacity: 0.55; font-weight: 400; }
+nav.topnav.scrolled .brand .v { color: var(--ink-3); opacity: 1; }
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(13,13,12,0.82);
+  transition: color .3s;
+}
+nav.topnav.scrolled .nav-links { color: var(--ink-2); }
+.nav-links a {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background .15s, color .15s;
+  position: relative;
+  color: inherit;
+}
+nav.topnav.scrolled .nav-links a { text-shadow: none; }
+.nav-links a:hover { background: rgba(13,13,12,0.07); color: rgba(13,13,12,1); }
+nav.topnav.scrolled .nav-links a:hover { background: var(--bg-soft); color: var(--ink); }
+.nav-links a.active { color: rgba(13,13,12,1); }
+nav.topnav.scrolled .nav-links a.active { color: var(--ink); }
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 4px; height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.icon-link {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  color: rgba(13,13,12,0.65);
+  transition: background .15s, color .15s;
+}
+.icon-link:hover { background: rgba(13,13,12,0.07); color: rgba(13,13,12,0.9); }
+nav.topnav.scrolled .icon-link { color: var(--ink-2); }
+nav.topnav.scrolled .icon-link:hover { background: var(--bg-soft); color: var(--ink); }
+.icon-link svg { width: 17px; height: 17px; }
+
+/* ---- Nav Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: all .2s;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn svg { width: 14px; height: 14px; }
+
+/* In transparent nav: secondary = solid semi-opaque (NO backdrop-filter - kills FPS over WebGL) */
+.btn-secondary {
+  background: rgba(247,243,232,0.72);
+  color: rgba(13,13,12,0.85);
+  border-color: rgba(13,13,12,0.14);
+}
+.btn-secondary:hover {
+  background: rgba(247,243,232,0.92);
+  border-color: rgba(13,13,12,0.25);
+  color: rgba(13,13,12,1);
+  transform: translateY(-1px);
+}
+nav.topnav.scrolled .btn-secondary {
+  background: var(--bg-card);
+  color: var(--ink);
+  border-color: var(--line-2);
+  backdrop-filter: none;
+}
+nav.topnav.scrolled .btn-secondary:hover {
+  background: var(--bg-soft);
+  border-color: var(--ink-3);
+  transform: translateY(-1px);
+}
+
+/* Primary - always vibrant blue, but more luminous over fluid */
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  border-color: rgba(255,255,255,0.15);
+  box-shadow: 0 0 0 0 rgba(99,140,255,0.5), 0 2px 8px rgba(29,78,216,0.35);
+}
+.btn-primary:hover {
+  background: #2659f0;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 4px rgba(99,140,255,0.2), 0 6px 20px rgba(29,78,216,0.4);
+}
+nav.topnav.scrolled .btn-primary {
+  box-shadow: 0 1px 2px rgba(29,78,216,.2), inset 0 1px 0 rgba(255,255,255,.18);
+}
+nav.topnav.scrolled .btn-primary:hover {
+  box-shadow: 0 6px 16px rgba(29,78,216,.25);
+}
+
+.btn-ghost { color: var(--ink); background: transparent; }
+.btn-ghost:hover { background: var(--bg-soft); }
+.btn-lg { padding: 12px 20px; font-size: 14px; }
+.btn-mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+

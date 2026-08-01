@@ -1,0 +1,53 @@
+/* ==========================================================
+   base.css - Layout global + typographie
+   ========================================================== */
+/* ============ LAYOUT ============ */
+.container { max-width: 1280px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
+.container-narrow { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+
+section { position: relative; z-index: 2; }
+
+/* ============ TYPOGRAPHY ============ */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 18px;
+}
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 9px;
+  flex: none;
+  /* Graduation d'instrument : ligne de base + traits de mesure.
+     Emprunte au graticule d'un oscilloscope plutot qu'a un voyant. */
+  border-bottom: 1px solid currentColor;
+  background-image: repeating-linear-gradient(
+    90deg, currentColor 0 1px, transparent 1px 5px);
+  background-size: 100% 4px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  opacity: 0.62;
+}
+.eyebrow-line {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-3);
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+}
+.eyebrow-line::before, .eyebrow-line::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-2), transparent);
+  max-width: 80px;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--sans); font-weight: 500;
+  letter-spacing: -0.02em; line-height: 1.1; color: var(--ink);
+}
+.serif-italic { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+
