@@ -44,6 +44,7 @@
       <li><a href="/extensions/">Extensions</a></li>
       <li><a href="/instruments/">Instruments</a></li>
       <li><a href="/community/">Community</a></li>
+      <li><a href="/publications/">Publish</a></li>
     </ul>
     <div class="nav-right">
       <a class="icon-link" title="GitHub" href="#">
@@ -136,28 +137,19 @@
         <button class="btn btn-secondary btn-sm" id="manageAccountBtn">Manage account &amp; connected providers</button>
       </section>
 
-      <!-- Saved workflows placeholder -->
+      <!-- Publications -->
       <section class="profile-card">
         <div class="profile-card-header">
-          <h3 class="profile-card-title">Saved workflows</h3>
-          <a href="/workflows/" class="profile-card-link">Browse library →</a>
+          <h3 class="profile-card-title">My publications</h3>
+          <a href="/publications/" class="profile-card-link">Manage all &rarr;</a>
         </div>
-        <div class="profile-empty-state">
-          <svg viewBox="0 0 48 48" fill="none"><rect x="6" y="6" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="27" y="6" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="27" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="34.5" cy="34.5" r="7.5" stroke="currentColor" stroke-width="1.8"/><path d="M34.5 31v3.5l2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <p>No workflows saved yet.<br><a href="/workflows/">Explore the library</a> to save your first one.</p>
+        <div class="profile-field-list" id="pubSummary">
+          <p style="font-size:14px;color:var(--ink-2);margin:0">
+            Everything you've published to the catalog &mdash; extensions, cards, workflows,
+            models and skins &mdash; with per-version downloads, editing and deletion.
+          </p>
         </div>
-      </section>
-
-      <!-- Saved extensions placeholder -->
-      <section class="profile-card">
-        <div class="profile-card-header">
-          <h3 class="profile-card-title">My extensions</h3>
-          <a href="/extensions/" class="profile-card-link">Browse extensions →</a>
-        </div>
-        <div class="profile-empty-state">
-          <svg viewBox="0 0 48 48" fill="none"><path d="M18 6h12v7.5a6 6 0 0 1 6 6V22H28.5a6 6 0 0 0-12 0H9v-2.5a6 6 0 0 1 6-6V6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 28.5h7.5a6 6 0 0 0 12 0H39V36a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6v-7.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <p>No extensions installed yet.<br><a href="/extensions/">Browse extensions</a> to find tools for your workflow.</p>
-        </div>
+        <a class="btn btn-secondary btn-sm" href="/publications/">Open publications dashboard</a>
       </section>
 
     </div>
