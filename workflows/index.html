@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/assets/css/sections.css" />
 <link rel="stylesheet" href="/assets/css/utilities.css" />
 <link rel="stylesheet" href="/assets/css/auth.css" />
+<link rel="stylesheet" href="/assets/css/catalog.css" />
 <script
   defer
   crossorigin="anonymous"
@@ -39,6 +40,7 @@
       <li><a href="/download/">Downloads</a></li>
       <li><a href="/docs/">Docs</a></li>
       <li><a href="/software/">Software</a></li>
+      <li><a href="/cards/">Cards</a></li>
       <li><a href="/workflows/">Workflows</a></li>
       <li><a href="/extensions/">Extensions</a></li>
       <li><a href="/instruments/">Instruments</a></li>
@@ -65,203 +67,32 @@
 </section>
 
 <!-- ====================== FILTER + GRID ====================== -->
-<section style="padding: 40px 0 120px">
+<!-- ============ LIVE CATALOG: WORKFLOW ============ -->
+<section class="section section-divider">
   <div class="container">
+    <div class="cat-root reveal" data-kind="workflow">
 
-    <div class="filter-bar reveal">
-      <div class="filter-tabs">
-        <button class="filter-tab active">All</button>
-        <button class="filter-tab">ERP</button>
-        <button class="filter-tab">Spectral</button>
-        <button class="filter-tab">ICA</button>
-        <button class="filter-tab">Source</button>
-        <button class="filter-tab">Sleep</button>
-        <button class="filter-tab">BCI</button>
-        <button class="filter-tab">Classifier</button>
-        <button class="filter-tab">Connectivity</button>
-        <button class="filter-tab">Microstates</button>
-      </div>
-      <div class="filter-search">
-        <svg viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 8l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        <span>Search workflows…</span>
-      </div>
-    </div>
-
-    <div class="wf-grid reveal">
-      <!-- Card 1 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">ERP</span><span class="wf-tag">CLEAN</span></div>
-          <h4>ERP CORE: minimal preprocessing</h4>
-          <p>Reference workflow for event-related potentials. Re-referencing, baseline correction, ICA, epoching, averaging.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">JL</span><span>@j.luck</span></div>
-            <div class="wf-meta-right"><span>1.2k</span><span>318</span></div>
+      <div class="cat-bar">
+        <div class="cat-bar-left">
+          <div class="eyebrow">COMMUNITY WORKFLOWS &middot; <span class="cat-count">&hellip;</span></div>
+          <h2 style="font-size:clamp(28px,3.8vw,44px)">Whole pipelines, ready to run.</h2>
+          <p style="margin-top:14px;color:var(--ink-2)">Complete node graphs for real analyses: preprocessing chains, ERP pipelines, decoding setups. Download, open, point at your own data.</p>
+        </div>
+        <div class="cat-bar-right">
+          <div class="cat-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input class="cat-search" type="search" placeholder="Search workflows&hellip;" />
           </div>
+          <button class="btn btn-primary cat-publish">Publish a workflow</button>
         </div>
       </div>
 
-      <!-- Card 2 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">SLEEP</span><span class="wf-tag">CLASSIF</span></div>
-          <h4>Sleep staging: YASA + custom epochs</h4>
-          <p>Automated sleep staging pipeline with custom epoch overrides and quality flagging for human review.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">MR</span><span>@m.riedner</span></div>
-            <div class="wf-meta-right"><span>840</span><span>211</span></div>
-          </div>
-        </div>
-      </div>
+      <div class="cat-grid"><!-- populated by catalog.js --></div>
 
-      <!-- Card 3 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">SOURCE</span><span class="wf-tag">MNE</span></div>
-          <h4>Source localization: eLORETA</h4>
-          <p>Forward model from individual MRI, noise covariance estimation, eLORETA inverse with bootstrap CIs.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">TB</span><span>@t.brookes</span></div>
-            <div class="wf-meta-right"><span>612</span><span>184</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">MICRO</span><span class="wf-tag">REST</span></div>
-          <h4>Microstate analysis: 4-state canonical</h4>
-          <p>Modified K-means clustering on global field power peaks. Canonical 4-state segmentation with backfit.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">PK</span><span>@p.koenig</span></div>
-            <div class="wf-meta-right"><span>538</span><span>162</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 5 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">BCI</span><span class="wf-tag">RIEMANN</span></div>
-          <h4>Motor imagery BCI: Riemannian classifier</h4>
-          <p>Covariance-on-manifold classifier for 4-class motor imagery. Subject-specific calibration in under a minute.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">AB</span><span>@a.barachant</span></div>
-            <div class="wf-meta-right"><span>491</span><span>147</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 6 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">SPECTRAL</span><span class="wf-tag">FOOOF</span></div>
-          <h4>FOOOF parametrization: periodic/aperiodic</h4>
-          <p>Decompose power spectra into aperiodic background and periodic peaks. Group-level summary stats included.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">TD</span><span>@t.donoghue</span></div>
-            <div class="wf-meta-right"><span>472</span><span>138</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 7 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">CONNECT</span><span class="wf-tag">PLV</span></div>
-          <h4>Phase-locking connectivity: alpha band</h4>
-          <p>PLV connectivity in 8–13 Hz, surrogate-tested significance, network metrics (small-worldness, modularity).</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">FV</span><span>@f.varela</span></div>
-            <div class="wf-meta-right"><span>388</span><span>109</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 8 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">ICA</span><span class="wf-tag">AUTO</span></div>
-          <h4>ICLabel: auto-component classification</h4>
-          <p>Deep-learning ICLabel categorization of ICA components. Auto-reject muscle/eye, flag others for review.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">LP</span><span>@l.pion</span></div>
-            <div class="wf-meta-right"><span>366</span><span>102</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 9 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">DECODING</span><span class="wf-tag">DEEP</span></div>
-          <h4>ATCNet decoder: visual stimuli</h4>
-          <p>End-to-end deep decoder for visual stimulus classification. Cross-subject training with domain adaptation.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">VL</span><span>@v.lawhern</span></div>
-            <div class="wf-meta-right"><span>322</span><span>94</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 10 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">CLEAN</span><span class="wf-tag">ARTIFACT</span></div>
-          <h4>ASR + bad-block detection</h4>
-          <p>Artifact subspace reconstruction with sliding-window bad-block rejection. For ambulatory recordings.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">CK</span><span>@c.kothe</span></div>
-            <div class="wf-meta-right"><span>298</span><span>87</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 11 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">P300</span><span class="wf-tag">ODDBALL</span></div>
-          <h4>P300 oddball: template + grand average</h4>
-          <p>Classic oddball paradigm pipeline. Subject-level templates, group grand average with cluster-permutation stats.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">EM</span><span>@e.maris</span></div>
-            <div class="wf-meta-right"><span>264</span><span>78</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 12 -->
-      <div class="wf-card">
-        <div class="wf-thumb"><span class="wf-thumb-label">PREVIEW · 4:3</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">REST</span><span class="wf-tag">QEEG</span></div>
-          <h4>Resting-state qEEG report</h4>
-          <p>Quantitative EEG report for resting-state recordings. Per-band topomaps, asymmetry indices, PDF export.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">JT</span><span>@j.thompson</span></div>
-            <div class="wf-meta-right"><span>241</span><span>71</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div style="text-align:center; margin-top: 48px">
-      <a class="btn btn-secondary btn-lg" href="#" data-todo="js-pagination">Load 12 more</a>
     </div>
   </div>
 </section>
+
 
 <!-- ====================== PUBLISH CTA ====================== -->
 <section class="section section-divider">
@@ -317,7 +148,8 @@ $ signal-studio publish my_pipeline.sigs
       <div class="footer-col">
         <h5>Build</h5>
         <ul>
-          <li><a href="/workflows/">Workflows</a></li>
+          <li><a href="/cards/">Cards</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
           <li><a href="/extensions/">Extensions</a></li>
           <li><a href="/docs/#card-authoring">SDK reference</a></li>
           <li><a href="/docs/#data-formats">API docs</a></li>

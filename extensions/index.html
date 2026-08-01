@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/assets/css/sections.css" />
 <link rel="stylesheet" href="/assets/css/utilities.css" />
 <link rel="stylesheet" href="/assets/css/auth.css" />
+<link rel="stylesheet" href="/assets/css/catalog.css" />
 <script
   defer
   crossorigin="anonymous"
@@ -39,6 +40,7 @@
       <li><a href="/download/">Downloads</a></li>
       <li><a href="/docs/">Docs</a></li>
       <li><a href="/software/">Software</a></li>
+      <li><a href="/cards/">Cards</a></li>
       <li><a href="/workflows/">Workflows</a></li>
       <li><a href="/extensions/">Extensions</a></li>
       <li><a href="/instruments/">Instruments</a></li>
@@ -164,99 +166,32 @@
   </div>
 </section>
 
-<!-- ====================== FEATURED EXTENSIONS ====================== -->
+<!-- ============ LIVE CATALOG: EXTENSION ============ -->
 <section class="section section-divider">
   <div class="container">
-    <div class="section-head-left reveal" style="display:flex;justify-content:space-between;align-items:flex-end;max-width:none;gap:32px;flex-wrap:wrap">
-      <div style="max-width:560px">
-        <div class="eyebrow">FEATURED EXTENSIONS · 68 PUBLISHED</div>
-        <h2 style="font-size:clamp(28px,3.8vw,44px)">Community-built nodes for everything.</h2>
-        <p style="margin-top:14px;color:var(--ink-2)">Specialized filters, custom classifiers, niche file formats, paradigm-specific visualizations: written by people who needed them and shared them upstream.</p>
-      </div>
-      <a class="btn btn-secondary" href="#" data-todo="page-registry">Browse the registry</a>
-    </div>
+    <div class="cat-root reveal" data-kind="extension">
 
-    <div class="wf-grid reveal">
-      <div class="wf-card">
-        <div class="wf-thumb" style="background:linear-gradient(135deg,#dde6fa,#ecf0fa)"><span class="wf-thumb-label" style="color:var(--blue)">FILTER · WAVELET</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">FILTER</span><span class="wf-tag">PYWAVELETS</span></div>
-          <h4>Wavelet denoising suite</h4>
-          <p>Discrete &amp; continuous wavelet transforms with thresholding strategies. Wraps PyWavelets with sane defaults.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">DM</span><span>@d.mallat</span></div>
-            <div class="wf-meta-right"><span>v 2.3.1</span><span>142</span></div>
+      <div class="cat-bar">
+        <div class="cat-bar-left">
+          <div class="eyebrow">COMMUNITY EXTENSIONS &middot; <span class="cat-count">&hellip;</span></div>
+          <h2 style="font-size:clamp(28px,3.8vw,44px)">Community-built nodes for everything.</h2>
+          <p style="margin-top:14px;color:var(--ink-2)">Specialized filters, custom classifiers, niche file formats, paradigm-specific visualizations: written by people who needed them and shared them upstream.</p>
+        </div>
+        <div class="cat-bar-right">
+          <div class="cat-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input class="cat-search" type="search" placeholder="Search extensions&hellip;" />
           </div>
+          <button class="btn btn-primary cat-publish">Publish an extension</button>
         </div>
       </div>
 
-      <div class="wf-card">
-        <div class="wf-thumb" style="background:linear-gradient(135deg,#dde6fa,#ecf0fa)"><span class="wf-thumb-label" style="color:var(--blue)">FORMAT · IMPORT</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">IO</span><span class="wf-tag">MOBILE-EEG</span></div>
-          <h4>Mobile EEG importers: pack of 6</h4>
-          <p>Native readers for Emotiv, Muse, OpenBCI, Unicorn, Cognionics, and Mentalab. Auto-detects format from headers.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">SK</span><span>@s.koudelka</span></div>
-            <div class="wf-meta-right"><span>v 1.8.0</span><span>118</span></div>
-          </div>
-        </div>
-      </div>
+      <div class="cat-grid"><!-- populated by catalog.js --></div>
 
-      <div class="wf-card">
-        <div class="wf-thumb" style="background:linear-gradient(135deg,#dde6fa,#ecf0fa)"><span class="wf-thumb-label" style="color:var(--blue)">DECODER · DEEP</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">PYTORCH</span><span class="wf-tag">BRAINDECODE</span></div>
-          <h4>Braindecode bridge</h4>
-          <p>Wraps the Braindecode model zoo as native Signal Studio nodes. ShallowFBCSP, Deep4Net, ATCNet, EEGConformer, TCN.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">RB</span><span>@r.ballester</span></div>
-            <div class="wf-meta-right"><span>v 0.9.4</span><span>96</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wf-card">
-        <div class="wf-thumb" style="background:linear-gradient(135deg,#dde6fa,#ecf0fa)"><span class="wf-thumb-label" style="color:var(--blue)">VIZ · TOPOMAP</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">VISUALIZATION</span></div>
-          <h4>Animated topomap exporter</h4>
-          <p>Time-resolved topographic videos with custom colormaps. MP4, WebM, animated SVG, slide-deck-friendly.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">CG</span><span>@c.grootswagers</span></div>
-            <div class="wf-meta-right"><span>v 1.2.7</span><span>81</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wf-card">
-        <div class="wf-thumb" style="background:linear-gradient(135deg,#dde6fa,#ecf0fa)"><span class="wf-thumb-label" style="color:var(--blue)">STATS · MNE</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">STATS</span><span class="wf-tag">CLUSTER-PERM</span></div>
-          <h4>Cluster permutation testing</h4>
-          <p>Threshold-free cluster enhancement, sensor-space and source-space. Multi-condition factorial designs supported.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">EM</span><span>@e.maris</span></div>
-            <div class="wf-meta-right"><span>v 3.1.0</span><span>74</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wf-card">
-        <div class="wf-thumb" style="background:linear-gradient(135deg,#dde6fa,#ecf0fa)"><span class="wf-thumb-label" style="color:var(--blue)">REALTIME · LSL</span></div>
-        <div class="wf-body">
-          <div class="wf-tags"><span class="wf-tag">REALTIME</span><span class="wf-tag">LSL</span></div>
-          <h4>Lab Streaming Layer bridge</h4>
-          <p>Stream live signals from any LSL source into a running workflow. For online BCIs and live demonstrations.</p>
-          <div class="wf-meta">
-            <div class="wf-meta-left"><span class="wf-author-dot">CK</span><span>@c.kothe</span></div>
-            <div class="wf-meta-right"><span>v 2.0.2</span><span>68</span></div>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>
+
 
 <!-- ====================== SDK CAPABILITIES ====================== -->
 <section class="section">
@@ -340,7 +275,8 @@
       <div class="footer-col">
         <h5>Build</h5>
         <ul>
-          <li><a href="/workflows/">Workflows</a></li>
+          <li><a href="/cards/">Cards</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
           <li><a href="/extensions/">Extensions</a></li>
           <li><a href="/docs/#card-authoring">SDK reference</a></li>
           <li><a href="/docs/#data-formats">API docs</a></li>
@@ -383,5 +319,6 @@
 </script>
 
 <script src="/assets/js/auth.js"></script>
+<script src="/assets/js/catalog.js"></script>
 </body>
 </html>
