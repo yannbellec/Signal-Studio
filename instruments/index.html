@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Signal Studio: Instruments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
+<script defer crossorigin="anonymous" src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ" src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+<style>
+  /* ===== Instruments: VST3 rack aesthetic, on the cream Signal Studio canvas ===== */
+  .inst-hero { position:relative; padding:150px 0 60px; overflow:hidden; }
+  .inst-hero-bg {
+    position:absolute; inset:0; z-index:0; opacity:.5;
+    background:
+      radial-gradient(900px 360px at 75% 0%, rgba(29,78,216,.10), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(13,13,12,.035) 0 1px, transparent 1px 64px);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
+            mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
+  }
+  .inst-hero .container { position:relative; z-index:2; }
+  .inst-hero h1 { font-family:var(--serif); font-weight:400; font-size:clamp(2.6rem,6vw,4.6rem); line-height:1.02; letter-spacing:-.01em; margin:.4rem 0 0; }
+  .inst-hero h1 em { font-style:italic; color:var(--blue); }
+  .inst-hero p { max-width:560px; color:var(--ink-2); font-size:1.06rem; margin-top:1rem; }
+  .inst-stats { display:flex; gap:34px; margin-top:30px; flex-wrap:wrap; }
+  .inst-stat .n { font-family:var(--mono); font-size:1.5rem; font-weight:500; color:var(--ink); }
+  .inst-stat .l { font-family:var(--mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin-top:2px; }
+
+  /* toolbar */
+  .inst-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:14px 0 30px; }
+  .inst-search { flex:1; min-width:200px; font:inherit; border:1px solid var(--line); border-radius:999px; padding:10px 18px; background:#fff; }
+  .inst-pill { font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; border-radius:999px; padding:7px 15px; font-size:.8rem; color:var(--ink-2); transition:.15s; }
+  .inst-pill:hover { border-color:var(--ink-3); }
+  .inst-pill.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .inst-upload-btn { margin-left:auto; }
+
+  /* grid */
+  .inst-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px; padding-bottom:120px; }
+
+  /* THE RACK CARD: VST3 hardware feel */
+  .skin {
+    position:relative; border-radius:16px; overflow:hidden; isolation:isolate;
+    background:
+      linear-gradient(180deg, #20242c 0%, #15181e 62%, #0f1116 100%);
+    border:1px solid #2c313b;
+    box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 18px 40px -22px rgba(0,0,0,.7);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;
+  }
+  .skin:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 30px 60px -26px rgba(0,0,0,.8); }
+  /* brushed-metal sheen sweep */
+  .skin:after {
+    content:''; position:absolute; inset:0; z-index:4; pointer-events:none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 47%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.07) 53%, transparent 70%);
+    transform: translateX(-120%); transition: transform .7s ease;
+  }
+  .skin:hover:after { transform: translateX(120%); }
+  /* corner screws */
+  .skin .screw { position:absolute; width:9px; height:9px; border-radius:50%; z-index:5;
+    background: radial-gradient(circle at 35% 30%, #6b7280, #1b1e24 70%);
+    box-shadow: 0 1px 1px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4); }
+  .skin .screw:before { content:''; position:absolute; inset:2px; border-top:1px solid rgba(0,0,0,.55); transform:rotate(40deg); }
+  .skin .screw.tl{ top:10px; left:10px } .skin .screw.tr{ top:10px; right:10px }
+  .skin .screw.bl{ bottom:10px; left:10px } .skin .screw.br{ bottom:10px; right:10px }
+
+  /* faceplate preview */
+  .skin-face { position:relative; height:168px; z-index:2;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(29,78,216,.16), transparent 60%),
+      repeating-linear-gradient(180deg, rgba(255,255,255,.018) 0 2px, transparent 2px 4px);
+    display:flex; align-items:center; justify-content:center; }
+  .skin-face img { width:100%; height:100%; object-fit:cover; opacity:.92; }
+  /* generated faceplate when no preview: knobs + LED meter */
+  .face-knobs { display:flex; gap:18px; align-items:flex-end; }
+  .knob { width:46px; height:46px; border-radius:50%; position:relative;
+    background: conic-gradient(from 220deg, #2a2f38, #4b5563 50%, #2a2f38);
+    box-shadow: 0 2px 6px rgba(0,0,0,.5), 0 0 0 1px #1118 inset; }
+  .knob:after { content:''; position:absolute; top:6px; left:50%; width:2px; height:13px; background:var(--blue); transform:translateX(-50%); border-radius:2px; box-shadow:0 0 6px var(--blue); }
+  .knob:nth-child(2):after { transform:translateX(-50%) rotate(40deg); transform-origin:50% 110%; }
+  .knob:nth-child(3):after { transform:translateX(-50%) rotate(-35deg); transform-origin:50% 110%; }
+  .meter { display:flex; gap:3px; align-items:flex-end; height:46px; }
+  .meter i { width:4px; background:#2a2f38; border-radius:1px; }
+  .meter i.on { background:linear-gradient(180deg,var(--blue),#3b82f6); box-shadow:0 0 5px rgba(59,130,246,.6); }
+
+  /* label plate */
+  .skin-plate { position:relative; z-index:2; padding:16px 18px 18px; border-top:1px solid #262b34;
+    background:linear-gradient(180deg, rgba(255,255,255,.02), transparent); }
+  .skin-type { font-family:var(--mono); font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:#7c8698; }
+  .skin-title { color:#eef1f6; font-weight:600; font-size:1.05rem; margin:5px 0 4px; }
+  .skin-desc { color:#9aa3b2; font-size:.83rem; line-height:1.45; min-height:34px; }
+  .skin-meta { display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+  .skin-author { display:flex; align-items:center; gap:7px; color:#8b94a4; font-size:.76rem; }
+  .skin-dl { font-family:var(--mono); font-size:.72rem; color:#7c8698; }
+  .skin-actions { display:flex; gap:8px; margin-top:13px; }
+  .skin-btn { flex:1; font:inherit; font-size:.82rem; cursor:pointer; border-radius:9px; padding:9px 12px; border:1px solid #313742; background:#1b1f26; color:#dfe4ec; transition:.15s; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .skin-btn:hover { border-color:#46506a; background:#222732; }
+  .skin-btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .skin-btn.primary:hover { background:var(--blue-2); }
+  .skin-btn.danger:hover { border-color:#7f1d1d; color:#fca5a5; }
+  .style-badge { position:absolute; top:14px; left:50%; transform:translateX(-50%); z-index:5;
+    font-family:var(--mono); font-size:.58rem; letter-spacing:.14em; text-transform:uppercase;
+    color:#cdd4e0; background:rgba(0,0,0,.45); border:1px solid #313742; padding:3px 9px; border-radius:999px; backdrop-filter:blur(4px); }
+
+  .inst-empty { grid-column:1/-1; text-align:center; color:var(--ink-3); padding:70px 0; }
+  .inst-error { background:#fdeaea; color:#c0392b; border-radius:10px; padding:12px 14px; font-size:.9rem; margin-bottom:16px; }
+
+  /* upload modal */
+  .ovl { position:fixed; inset:0; background:rgba(10,12,16,.55); backdrop-filter:blur(3px); display:none; align-items:flex-start; justify-content:center; z-index:300; padding:70px 16px; }
+  .ovl.open { display:flex; }
+  .modal { background:var(--bg-card,#fff); border-radius:18px; max-width:540px; width:100%; padding:26px 26px 24px; box-shadow:0 30px 80px -30px rgba(0,0,0,.5); }
+  .modal h3 { font-family:var(--serif); font-weight:400; font-size:1.7rem; margin:0 0 4px; }
+  .modal p.sub { color:var(--ink-3); font-size:.9rem; margin:0 0 18px; }
+  .modal label { display:block; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin:12px 0 5px; }
+  .modal input[type=text], .modal textarea, .modal select { width:100%; box-sizing:border-box; font:inherit; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff; }
+  .modal textarea { min-height:74px; resize:vertical; }
+  .modal .file-row { border:1px dashed var(--line-2,#cfc6ad); border-radius:12px; padding:16px; text-align:center; cursor:pointer; color:var(--ink-3); font-size:.86rem; margin-top:6px; }
+  .modal .file-row.has { border-style:solid; color:var(--ink); }
+  .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+  .modal .x { float:right; cursor:pointer; border:none; background:none; font-size:1.3rem; color:var(--ink-3); }
+  .gate-note { text-align:center; color:var(--ink-3); font-size:.9rem; }
+</style>
+</head>
+<body>
+
+<nav class="topnav scrolled">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
+      <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/download/">Downloads</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/software/">Software</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/extensions/">Extensions</a></li>
+      <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/community/">Community</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
+      <a class="btn btn-primary" href="/download/">Download</a>
+    </div>
+  </div>
+</nav>
+
+<section class="inst-hero">
+  <div class="inst-hero-bg"></div>
+  <div class="container">
+    <div class="eyebrow">CARD SKINS · VST3-STYLE FACEPLATES</div>
+    <h1>Dress your nodes like <em>studio hardware.</em></h1>
+    <p>Drop-in skins that turn Signal Studio's EEG processing cards into rack-mounted instruments: knobs, meters, brushed faceplates. Browse, download, and ship your own.</p>
+    <div class="inst-stats">
+      <div class="inst-stat"><div class="n" id="statCount">, </div><div class="l">Skins</div></div>
+      <div class="inst-stat"><div class="n" id="statDl">, </div><div class="l">Downloads</div></div>
+      <div class="inst-stat"><div class="n" id="statMakers">, </div><div class="l">Makers</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="inst-toolbar">
+      <input type="text" class="inst-search" id="searchInput" placeholder="Search skins, card types, makers…" />
+      <button class="inst-pill active" data-style="all">All</button>
+      <button class="inst-pill" data-style="vst3">VST3</button>
+      <button class="inst-pill" data-style="modular">Modular</button>
+      <button class="inst-pill" data-style="minimal">Minimal</button>
+      <button class="inst-pill" data-style="retro">Retro</button>
+      <button class="btn btn-primary inst-upload-btn" id="uploadBtn">Upload a skin</button>
+    </div>
+    <div id="instError" class="inst-error" style="display:none"></div>
+    <div class="inst-grid" id="instGrid"><div class="inst-empty">Loading instruments…</div></div>
+  </div>
+</section>
+
+<!-- Upload modal -->
+<div class="ovl" id="uploadOvl">
+  <div class="modal">
+    <button class="x" id="uploadClose">✕</button>
+    <h3>Upload a skin</h3>
+    <p class="sub" id="uploadSub">Share a faceplate for a Signal Studio card.</p>
+    <div id="uploadForm">
+      <label>Title</label>
+      <input type="text" id="fTitle" maxlength="80" placeholder="e.g. Neve-style Bandpass" />
+      <label>Description</label>
+      <textarea id="fDesc" maxlength="240" placeholder="What card does it skin, what's the vibe?"></textarea>
+      <div style="display:flex; gap:12px;">
+        <div style="flex:1">
+          <label>Card type</label>
+          <input type="text" id="fCard" maxlength="40" placeholder="e.g. Bandpass Filter" />
+        </div>
+        <div style="flex:1">
+          <label>Style</label>
+          <select id="fStyle">
+            <option value="vst3">VST3</option>
+            <option value="modular">Modular</option>
+            <option value="minimal">Minimal</option>
+            <option value="retro">Retro</option>
+          </select>
+        </div>
+      </div>
+      <label>Preview image (optional)</label>
+      <div class="file-row" id="previewRow">Click to add a preview image <span id="previewName"></span></div>
+      <input type="file" id="fPreview" accept="image/*" style="display:none" />
+      <label>Skin file (required)</label>
+      <div class="file-row" id="fileRow">Click to add the skin file (.zip / .json / .css) <span id="fileName"></span></div>
+      <input type="file" id="fFile" style="display:none" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="uploadCancel">Cancel</button>
+        <button class="btn btn-primary" id="uploadSubmit">Publish</button>
+      </div>
+    </div>
+    <div id="uploadGate" style="display:none">
+      <p class="gate-note">Sign in to upload a skin.</p>
+      <div class="modal-actions" style="justify-content:center">
+        <button class="btn btn-primary" data-open-auth>Sign in</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+  var SB_URL='https://rzhvbfkppvzynfescydf.supabase.co';
+  var SB_KEY='sb_publishable_TDYeMnmMYKvHPgZxpKODjA_VtRV_xZV';
+  var ADMIN_ID='user_3EYZUVGINKnTGzVEPzDupVaSumF';
+  var sb=window.supabase.createClient(SB_URL,SB_KEY,{accessToken:function(){return (window.Clerk&&window.Clerk.session)?window.Clerk.session.getToken():Promise.resolve(null);}});
+
+  var me=null, isAdmin=false, styleFilter='all', term='', rows=[], searchTimer=null;
+  var grid=document.getElementById('instGrid');
+  var errEl=document.getElementById('instError');
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function showErr(m){errEl.textContent=m;errEl.style.display='';}
+  function clrErr(){errEl.style.display='none';}
+
+  /* ---- Clerk ---- */
+  function waitClerk(){
+    if(window.Clerk&&window.Clerk.loaded){ onClerk(); window.Clerk.addListener(onClerk); }
+    else setTimeout(waitClerk,100);
+  }
+  function onClerk(){
+    var u=window.Clerk.user;
+    if(u){ me={id:u.id, name:u.firstName||u.username||(u.primaryEmailAddress&&u.primaryEmailAddress.emailAddress.split('@')[0])||'Maker', img:u.imageUrl||null}; isAdmin=(u.id===ADMIN_ID); }
+    else { me=null; isAdmin=false; }
+    render();
+  }
+
+  /* ---- Load ---- */
+  function load(){
+    clrErr();
+    sb.from('instruments').select('*').order('created_at',{ascending:false}).then(function(res){
+      if(res.error){ showErr('Could not load instruments: '+res.error.message); grid.innerHTML=''; return; }
+      rows=res.data||[]; stats(); render();
+    });
+  }
+  function stats(){
+    var dl=rows.reduce(function(a,r){return a+(r.downloads||0);},0);
+    var makers={}; rows.forEach(function(r){makers[r.author_id]=1;});
+    document.getElementById('statCount').textContent=rows.length;
+    document.getElementById('statDl').textContent=dl;
+    document.getElementById('statMakers').textContent=Object.keys(makers).length;
+  }
+
+  function meterBars(seed){
+    var h=[14,26,20,34,22,40,30,18]; var out='';
+    for(var i=0;i<8;i++){ var on=((seed+i)%8)>i%4?' on':''; out+='<i class="'+(i< (4+(seed%4))?'on':'')+'" style="height:'+h[i]+'px"></i>'; }
+    return out;
+  }
+  function faceplate(r){
+    if(r.preview_url) return '<img src="'+esc(r.preview_url)+'" alt="">';
+    var seed=(r.id||0);
+    return '<div class="face-knobs">'+
+      '<div class="knob"></div><div class="knob"></div><div class="knob"></div>'+
+      '<div class="meter">'+meterBars(seed)+'</div>'+
+    '</div>';
+  }
+
+  function card(r){
+    var mine=me&&me.id===r.author_id;
+    var canManage=mine||isAdmin;
+    var avatar=''; // keep faceplate clean
+    return '<div class="skin" data-id="'+r.id+'">'+
+      '<span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>'+
+      '<div class="skin-face">'+
+        '<span class="style-badge">'+esc(r.style_tag||'vst3')+'</span>'+
+        faceplate(r)+
+      '</div>'+
+      '<div class="skin-plate">'+
+        '<div class="skin-type">'+esc(r.card_type||'generic')+' · skin</div>'+
+        '<div class="skin-title">'+esc(r.title)+'</div>'+
+        '<div class="skin-desc">'+esc(r.description||'')+'</div>'+
+        '<div class="skin-meta">'+
+          '<div class="skin-author">'+esc(r.author_name||'Maker')+'</div>'+
+          '<div class="skin-dl">▼ '+(r.downloads||0)+'</div>'+
+        '</div>'+
+        '<div class="skin-actions">'+
+          '<button class="skin-btn primary" data-dl="'+r.id+'">⬇ Download</button>'+
+          (canManage?'<button class="skin-btn danger" data-del="'+r.id+'">Delete</button>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+
+  function render(){
+    var list=rows.filter(function(r){
+      if(styleFilter!=='all' && (r.style_tag||'vst3')!==styleFilter) return false;
+      if(term){        var hay=(r.title+' '+r.description+' '+r.card_type+' '+r.author_name+' '+r.style_tag).toLowerCase();
+        if(hay.indexOf(term)<0) return false;
+      }
+      return true;
+    });
+    if(!list.length){ grid.innerHTML='<div class="inst-empty">No skins here yet. Be the first to upload one.</div>'; return; }
+    grid.innerHTML=list.map(card).join('');
+    grid.querySelectorAll('[data-dl]').forEach(function(b){ b.onclick=function(){ download(+this.dataset.dl); }; });
+    grid.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){ del(+this.dataset.del); }; });
+  }
+
+  /* ---- Download (gated) ---- */
+  function download(id){
+    if(!me){ openAuth(); return; }
+    var r=rows.find(function(x){return x.id===id;});
+    if(!r){ return; }
+    // log event + increment counter, then trigger the file
+    sb.from('instrument_events').insert({ user_id:me.id, instrument_id:id, kind:'download' }).then(function(){
+      sb.rpc('inc_download',{p_id:id}).then(function(){
+        r.downloads=(r.downloads||0)+1; stats(); render();
+      });
+    });
+    // open the file in a new tab / trigger download
+    var a=document.createElement('a');
+    a.href=r.file_url; a.download=r.file_name||''; a.target='_blank'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---- Delete ---- */
+  function del(id){
+    if(!confirm('Delete this skin?')) return;
+    sb.from('instruments').delete().eq('id',id).then(function(res){
+      if(res.error){ showErr('Could not delete: '+res.error.message); return; }
+      load();
+    });
+  }
+
+  /* ---- Toolbar ---- */
+  document.querySelectorAll('.inst-pill').forEach(function(p){
+    p.addEventListener('click',function(){
+      styleFilter=this.dataset.style;
+      document.querySelectorAll('.inst-pill').forEach(function(x){x.classList.remove('active');});
+      this.classList.add('active'); render();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input',function(){
+    var v=this.value.trim().toLowerCase(); clearTimeout(searchTimer);
+    searchTimer=setTimeout(function(){ term=v; render(); },200);
+  });
+
+  /* ---- Auth helper ---- */
+  function openAuth(){
+    if(window.Clerk&&window.Clerk.loaded){ window.Clerk.openSignIn({ afterSignInUrl:window.location.href, afterSignUpUrl:window.location.href }); }
+  }
+
+  /* ---- Upload modal ---- */
+  var ovl=document.getElementById('uploadOvl');
+  var previewFile=null, skinFile=null;
+  function openUpload(){
+    ovl.classList.add('open');
+    document.getElementById('uploadForm').style.display = me?'':'none';
+    document.getElementById('uploadGate').style.display = me?'none':'';
+    document.getElementById('uploadSub').textContent = me?('Publishing as '+me.name) : 'Share a faceplate for a Signal Studio card.';
+  }
+  function closeUpload(){ ovl.classList.remove('open'); }
+  document.getElementById('uploadBtn').addEventListener('click',openUpload);
+  document.getElementById('uploadClose').addEventListener('click',closeUpload);
+  document.getElementById('uploadCancel').addEventListener('click',closeUpload);
+  ovl.addEventListener('click',function(e){ if(e.target===ovl) closeUpload(); });
+
+  document.getElementById('previewRow').addEventListener('click',function(){ document.getElementById('fPreview').click(); });
+  document.getElementById('fileRow').addEventListener('click',function(){ document.getElementById('fFile').click(); });
+  document.getElementById('fPreview').addEventListener('change',function(){
+    previewFile=this.files[0]||null;
+    document.getElementById('previewName').textContent=previewFile?(': '+previewFile.name):'';
+    document.getElementById('previewRow').classList.toggle('has',!!previewFile);
+  });
+  document.getElementById('fFile').addEventListener('change',function(){
+    skinFile=this.files[0]||null;
+    document.getElementById('fileName').textContent=skinFile?(': '+skinFile.name):'';
+    document.getElementById('fileRow').classList.toggle('has',!!skinFile);
+  });
+
+  document.getElementById('uploadSubmit').addEventListener('click',function(){
+    if(!me){ openAuth(); return; }
+    var title=document.getElementById('fTitle').value.trim();
+    var desc=document.getElementById('fDesc').value.trim();
+    var cardType=document.getElementById('fCard').value.trim()||'generic';
+    var style=document.getElementById('fStyle').value;
+    if(!title){ alert('Give your skin a title.'); return; }
+    if(!skinFile){ alert('Add the skin file.'); return; }
+    if(skinFile.size>20*1024*1024){ alert('Skin file too large (max 20 MB).'); return; }
+    var btn=this; btn.disabled=true; btn.textContent='Uploading…';
+
+    function uploadTo(prefix,file){
+      var path=me.id+'/'+prefix+'/'+Date.now()+'_'+file.name.replace(/[^\w.\-]/g,'_');
+      return sb.storage.from('uploads').upload(path,file,{upsert:false}).then(function(up){
+        if(up.error) throw up.error;
+        return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
+      });
+    }
+
+    var chain = previewFile ? uploadTo('previews',previewFile) : Promise.resolve(null);
+    chain.then(function(previewUrl){
+      return uploadTo('skins',skinFile).then(function(fileUrl){
+        return sb.from('instruments').insert({
+          author_id:me.id, author_name:me.name, title:title, description:desc,
+          card_type:cardType, style_tag:style, preview_url:previewUrl,
+          file_url:fileUrl, file_name:skinFile.name
+        }).then(function(res){
+          if(res.error) throw res.error;
+          // log upload event
+          return sb.from('instrument_events').insert({ user_id:me.id, instrument_id:null, kind:'upload' });
+        });
+      });
+    }).then(function(){
+      btn.disabled=false; btn.textContent='Publish';
+      document.getElementById('fTitle').value=''; document.getElementById('fDesc').value='';
+      document.getElementById('fCard').value=''; previewFile=null; skinFile=null;
+      document.getElementById('previewName').textContent=''; document.getElementById('fileName').textContent='';
+      document.getElementById('previewRow').classList.remove('has'); document.getElementById('fileRow').classList.remove('has');
+      closeUpload(); load();
+    }).catch(function(err){
+      btn.disabled=false; btn.textContent='Publish';
+      showErr('Upload failed: '+(err.message||err)); closeUpload();
+    });
+  });
+
+  /* ---- Boot ---- */
+  load();
+  waitClerk();
+})();
+</script>
+<script src="/assets/js/auth.js"></script>
+</body>
+</html>
