@@ -18,10 +18,10 @@
 
   /* ── Per-kind presentation ───────────────────────────────── */
   var KINDS = {
-    extension: { label:'extension', plural:'extensions', accept:'.py,.json',
-                 badge:'EXTENSION', hint:'A Python node or plugin file.' },
-    card:      { label:'card',      plural:'cards',      accept:'.json',
-                 badge:'CARD',      hint:'A card definition (JSON).' },
+    extension: { label:'extension', plural:'extensions', accept:'.zip',
+                 badge:'EXTENSION', hint:'A zipped card folder (card.json + run.py).' },
+    card:      { label:'card',      plural:'cards',      accept:'.zip',
+                 badge:'CARD',      hint:'A zipped card folder (card.json + run.py).' },
     workflow:  { label:'workflow',  plural:'workflows',  accept:'.json,.ssflow',
                  badge:'WORKFLOW',  hint:'An exported node graph.' },
     model:     { label:'model',     plural:'models',     accept:'.json,.pt,.onnx',
