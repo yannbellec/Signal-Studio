@@ -1,189 +1,164 @@
 /* ==========================================================
-   nav.css — application chrome: menu bar + status bar
-   --------------------------------------------------------
-   The site wears the application's chrome. The bar at the top
-   is a menu bar, not a marketing nav; the bar at the bottom is
-   a status bar and it is the site's signature element.
+   nav.css - Barre de navigation + boutons nav
    ========================================================== */
-
-/* ============ MENU BAR ============ */
+/* ============ NAV - fully transparent over the fluid ============ */
 nav.topnav {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 100;
-  height: var(--menubar-h);
-  background: var(--paper-2);
-  border-bottom: 1px solid var(--rule-2);
+  /* Fully transparent so fluid is visible - glass shimmer only */
+  background: transparent;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  transition: background .3s, border-color .3s;
 }
-/* No transparent-over-hero state, no backdrop blur, no scroll
-   colour change. A menu bar does not animate. */
-
+/* Scrolled state - only applied by JS after hero ends */
+nav.topnav.scrolled {
+  background: rgba(247, 243, 232, 0.82);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom-color: var(--line);
+}
 .nav-inner {
-  height: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0 14px 0 12px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 28px;
   display: flex;
-  align-items: stretch;
-  gap: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
 }
-
-/* ---- brand: logo hard against the top-left corner ---- */
 .brand {
-  display: flex; align-items: center; gap: 9px;
-  padding: 0 16px 0 4px;
-  margin-right: 6px;
+  display: flex; align-items: center; gap: 12px;
   font-family: var(--mono);
   font-weight: 500;
-  font-size: var(--t-sm);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  border-right: 1px solid var(--rule);
-  flex: none;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(13,13,12,0.85);
+  transition: color .3s;
 }
+nav.topnav.scrolled .brand { color: var(--ink); }
 .brand-img {
-  width: 26px; height: 26px;
+  width: 34px; height: 34px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
-  /* the mark is a dark silhouette with a knocked-out trace.
-     It needs no filter. The old `filter: brightness(0)` flattened
-     the trace into the head and made the logo look broken. */
+  filter: brightness(0);
+  transition: filter .3s;
 }
+nav.topnav.scrolled .brand-img { filter: none; }
 .brand b { font-weight: 600; }
-.brand .v {
-  color: var(--ink-3);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
+.brand .v { opacity: 0.55; font-weight: 400; }
+nav.topnav.scrolled .brand .v { color: var(--ink-3); opacity: 1; }
 
-/* ---- menu items ---- */
 .nav-links {
   display: flex;
-  align-items: stretch;
+  gap: 4px;
   list-style: none;
-  font-family: var(--mono);
-  font-size: var(--t-sm);
-  letter-spacing: -0.01em;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(13,13,12,0.82);
+  transition: color .3s;
 }
+nav.topnav.scrolled .nav-links { color: var(--ink-2); }
 .nav-links a {
-  display: inline-flex; align-items: center;
-  padding: 0 11px;
-  color: var(--ink-2);
-  border-bottom: 2px solid transparent;
-  transition: background .12s, color .12s;
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background .15s, color .15s;
+  position: relative;
+  color: inherit;
 }
-.nav-links a:hover { background: var(--paper-3); color: var(--ink); }
-.nav-links a.active {
-  color: var(--ink);
-  background: var(--paper);
-  border-bottom-color: var(--pigment);
+nav.topnav.scrolled .nav-links a { text-shadow: none; }
+.nav-links a:hover { background: rgba(13,13,12,0.07); color: rgba(13,13,12,1); }
+nav.topnav.scrolled .nav-links a:hover { background: var(--bg-soft); color: var(--ink); }
+.nav-links a.active { color: rgba(13,13,12,1); }
+nav.topnav.scrolled .nav-links a.active { color: var(--ink); }
+.nav-links a.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 4px; height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translateX(-50%);
 }
 
-.nav-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-
+.nav-right { display: flex; align-items: center; gap: 8px; }
 .icon-link {
-  width: 30px; height: 30px;
+  width: 36px; height: 36px;
   display: grid; place-items: center;
-  border-radius: var(--r);
-  color: var(--ink-3);
-  transition: background .12s, color .12s;
+  border-radius: 8px;
+  color: rgba(13,13,12,0.65);
+  transition: background .15s, color .15s;
 }
-.icon-link:hover { background: var(--paper-3); color: var(--ink); }
-.icon-link svg { width: 16px; height: 16px; }
+.icon-link:hover { background: rgba(13,13,12,0.07); color: rgba(13,13,12,0.9); }
+nav.topnav.scrolled .icon-link { color: var(--ink-2); }
+nav.topnav.scrolled .icon-link:hover { background: var(--bg-soft); color: var(--ink); }
+.icon-link svg { width: 17px; height: 17px; }
 
-/* ---- buttons ---- */
+/* ---- Nav Buttons ---- */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-family: var(--mono);
-  font-size: var(--t-sm);
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  padding: 6px 13px;
-  border-radius: var(--r);
-  border: 1px solid var(--rule-2);
-  background: var(--panel);
-  color: var(--ink);
-  transition: background .12s, border-color .12s;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: all .2s;
   white-space: nowrap;
   cursor: pointer;
 }
-.btn svg { width: 13px; height: 13px; }
-.btn:hover { background: var(--paper-3); border-color: var(--ink-4); }
-.btn:active { background: var(--paper-3); }
+.btn svg { width: 14px; height: 14px; }
 
-.btn-primary {
-  background: var(--pigment);
-  border-color: var(--pigment-ink);
-  color: #fff;
+/* In transparent nav: secondary = solid semi-opaque (NO backdrop-filter - kills FPS over WebGL) */
+.btn-secondary {
+  background: rgba(247,243,232,0.72);
+  color: rgba(13,13,12,0.85);
+  border-color: rgba(13,13,12,0.14);
 }
-.btn-primary:hover { background: var(--pigment-2); border-color: var(--pigment-ink); }
-
-.btn-secondary { /* alias kept so existing markup keeps working */
-  background: var(--panel);
+.btn-secondary:hover {
+  background: rgba(247,243,232,0.92);
+  border-color: rgba(13,13,12,0.25);
+  color: rgba(13,13,12,1);
+  transform: translateY(-1px);
+}
+nav.topnav.scrolled .btn-secondary {
+  background: var(--bg-card);
   color: var(--ink);
-  border-color: var(--rule-2);
+  border-color: var(--line-2);
+  backdrop-filter: none;
 }
-.btn-secondary:hover { background: var(--paper-3); border-color: var(--ink-4); }
-
-.btn-ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
-.btn-ghost:hover { background: var(--paper-3); color: var(--ink); }
-
-.btn-lg { padding: 10px 18px; font-size: var(--t-base); }
-.btn-mono { font-family: var(--mono); }
-
-/* ============ STATUS BAR — the signature element ============ */
-/* Pinned to the bottom of every page. It reports real state:
-   the released version, the platform we detected, whether the
-   catalog API is answering. It is the one place on the site
-   that is allowed to be loud. */
-.statusbar {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  z-index: 99;
-  height: var(--statusbar-h);
-  background: var(--pigment);
-  color: #e9edf7;
-  font-family: var(--mono);
-  font-size: var(--t-xs);
-  letter-spacing: -0.005em;
-  display: flex;
-  align-items: center;
-  gap: 0;
-  padding: 0 4px;
-  user-select: none;
-}
-.sb-item {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 0 10px;
-  height: 100%;
-  color: #c3cee6;
-  transition: background .12s, color .12s;
-}
-a.sb-item:hover { background: var(--pigment-2); color: #fff; }
-.sb-item b { font-weight: 500; color: #fff; }
-.sb-spacer { flex: 1; }
-.sb-dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--ink-4);
-  flex: none;
-}
-.sb-dot.ok    { background: #7fce7a; }
-.sb-dot.warn  { background: #e8b04b; }
-.sb-dot.down  { background: #e87a5e; }
-.sb-hide-sm { display: inline-flex; }
-
-@media (max-width: 860px) {
-  .sb-hide-sm { display: none; }
+nav.topnav.scrolled .btn-secondary:hover {
+  background: var(--bg-soft);
+  border-color: var(--ink-3);
+  transform: translateY(-1px);
 }
 
-/* ============ RESPONSIVE MENU BAR ============ */
-@media (max-width: 1080px) {
-  .nav-links a { padding: 0 8px; font-size: var(--t-xs); }
+/* Primary - always vibrant blue, but more luminous over fluid */
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  border-color: rgba(255,255,255,0.15);
+  box-shadow: 0 0 0 0 rgba(99,140,255,0.5), 0 2px 8px rgba(29,78,216,0.35);
 }
-@media (max-width: 900px) {
-  .nav-links { display: none; }
-  .brand { border-right: 0; }
+.btn-primary:hover {
+  background: #2659f0;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 4px rgba(99,140,255,0.2), 0 6px 20px rgba(29,78,216,0.4);
 }
+nav.topnav.scrolled .btn-primary {
+  box-shadow: 0 1px 2px rgba(29,78,216,.2), inset 0 1px 0 rgba(255,255,255,.18);
+}
+nav.topnav.scrolled .btn-primary:hover {
+  box-shadow: 0 6px 16px rgba(29,78,216,.25);
+}
+
+.btn-ghost { color: var(--ink); background: transparent; }
+.btn-ghost:hover { background: var(--bg-soft); }
+.btn-lg { padding: 12px 20px; font-size: 14px; }
+.btn-mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+

@@ -3,30 +3,26 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Changelog — Signal Studio</title>
-<meta name="description" content="What changed in each release, and what is being worked on next." />
+<title>Signal Studio: Changelog</title>
+<meta name="description" content="Release notes and the public roadmap." />
 <link rel="canonical" href="https://eeg.studio/changelog/" />
-
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-<meta name="theme-color" content="#23407e" />
-
+<meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Changelog — Signal Studio" />
-<meta property="og:description" content="What changed in each release, and what is being worked on next." />
+<meta property="og:title" content="Signal Studio: Changelog" />
+<meta property="og:description" content="Release notes and the public roadmap." />
 <meta property="og:url" content="https://eeg.studio/changelog/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/assets/css/tokens.css" />
 <link rel="stylesheet" href="/assets/css/nav.css" />
 <link rel="stylesheet" href="/assets/css/base.css" />
@@ -34,26 +30,29 @@
 <link rel="stylesheet" href="/assets/css/sections.css" />
 <link rel="stylesheet" href="/assets/css/utilities.css" />
 <link rel="stylesheet" href="/assets/css/auth.css" />
-
-<script defer crossorigin="anonymous"
-  src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js"></script>
-<script defer crossorigin="anonymous"
+<script
+  defer
+  crossorigin="anonymous"
+  src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js"
+  type="text/javascript"></script>
+<script
+  defer
+  crossorigin="anonymous"
   data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ"
-  src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+  src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  type="text/javascript"></script>
 </head>
 <body>
-
-<a class="skip-link" href="#main">Skip to content</a>
 
 <!-- ====================== NAV ====================== -->
 <nav class="topnav">
   <div class="nav-inner">
-    <a href="/" class="brand" aria-label="Signal Studio, home">
-      <img class="brand-img" src="/assets/img/logo.png" width="26" height="26" alt="" />
-      <span><b>signal&nbsp;studio</b> <span class="v" data-app-version>0.9.2</span></span>
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
+      <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="/download/">Download</a></li>
+      <li><a href="/download/">Downloads</a></li>
       <li><a href="/docs/">Docs</a></li>
       <li><a href="/software/">Software</a></li>
       <li><a href="/cards/">Cards</a></li>
@@ -63,16 +62,14 @@
       <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
-      <a class="icon-link" title="Source on GitHub" href="https://github.com/NeuraCrypt/signalstudio" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
+      <a class="icon-link" title="GitHub" href="https://github.com/yannbellec/Signal-Studio" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
       </a>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
       <a class="btn btn-primary" href="/download/">Download</a>
     </div>
   </div>
 </nav>
-
-<main id="main">
 
 <!-- ====================== PAGE HERO ====================== -->
 <section class="page-hero">
@@ -138,54 +135,55 @@
 </section>
 
 <!-- ====================== FOOTER ====================== -->
-</main>
-
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand">
-        <h4>A workspace for neural recordings where every step of the analysis
-            can be opened, adjusted and checked.</h4>
-        <p class="small">&copy; 2026 Signal Studio</p>
+        <h4>Research should be intuitive, accessible, inspiring, explainable.</h4>
+        <p class="small">© 2026 SIGNAL STUDIO: MIT LICENSED</p>
       </div>
       <div class="footer-col">
-        <h5>software</h5>
+        <h5>Software</h5>
         <ul>
-          <li><a href="/software/">Overview</a></li>
+          <li><a href="/software/">Features</a></li>
           <li><a href="/download/">Download</a></li>
           <li><a href="/changelog/">Changelog</a></li>
           <li><a href="/faq/">FAQ</a></li>
+          <li><a href="/changelog/#roadmap">Roadmap</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>build</h5>
+        <h5>Build</h5>
         <ul>
           <li><a href="/cards/">Cards</a></li>
-          <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
           <li><a href="/extensions/">Extensions</a></li>
-          <li><a href="/docs/#card-authoring">Card reference</a></li>
+          <li><a href="/docs/#card-authoring">SDK reference</a></li>
+          <li><a href="/docs/#data-formats">API docs</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>community</h5>
+        <h5>Community</h5>
         <ul>
-          <li><a href="https://github.com/NeuraCrypt/signalstudio" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/yannbellec/Signal-Studio" rel="noopener">GitHub</a></li>
+          <li><a href="#" data-todo="discord-invite">Discord</a></li>
           <li><a href="/community/">Forum</a></li>
-          <li><a href="/publications/">Publications</a></li>
+          <li><a href="#" data-todo="youtube-channel">YouTube</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>project</h5>
+        <h5>Project</h5>
         <ul>
+          <li><a href="#" data-todo="page-about">About</a></li>
           <li><a href="/docs/#overview">Cite Signal Studio</a></li>
-          <li><a href="/docs/#validation">Validation method</a></li>
-          <li><a href="/faq/#privacy">Privacy</a></li>
+          <li><a href="#" data-todo="page-donate">Donate</a></li>
+          <li><a href="#" data-todo="page-press">Press kit</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bot">
-      <div>Runs locally. No telemetry.</div>
-      <div><a href="/faq/#privacy">Privacy</a> &middot; <a href="/faq/#licence">Licence</a></div>
+      <div>OPEN SCIENCE · OPEN SOURCE · NO ADS · NO TIERS</div>
+      <div><a href="#" data-todo="page-privacy">Privacy</a> · <a href="#" data-todo="page-terms">Terms</a></div>
     </div>
   </div>
 </footer>
@@ -206,17 +204,6 @@
 </script>
 
 <script src="/assets/js/auth.js"></script>
-<div class="statusbar" role="status" aria-label="Site status">
-  <a class="sb-item" href="/download/"><b data-release-version>0.9.2</b></a>
-  <span class="sb-item sb-hide-sm" data-platform-label>detecting platform&hellip;</span>
-  <span class="sb-spacer"></span>
-  <a class="sb-item" href="/community/" data-catalog-status>
-    <span class="sb-dot"></span> catalog
-  </a>
-  <a class="sb-item sb-hide-sm" href="/docs/#validation">validated vs MNE</a>
-</div>
-
 <script src="/assets/js/releases.js"></script>
-<script src="/assets/js/status.js"></script>
 </body>
 </html>

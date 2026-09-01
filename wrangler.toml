@@ -17,7 +17,7 @@ compatibility_date = "2026-08-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "signalstudio"
-database_id = "4091e62c-ea26-4511-9743-a7d97a9707b7"
+database_id = "PASTE_THE_ID_FROM_wrangler_d1_create"
 
 [[r2_buckets]]
 binding = "FILES"

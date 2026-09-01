@@ -1,70 +1,89 @@
 /* ==========================================================
-   utilities.css — small helpers
-   --------------------------------------------------------
-   The scroll-reveal fade-up that used to run on every section
-   is gone. Motion on this site is one orchestrated moment (the
-   hero trace draws once) plus responses to a click. Scattered
-   entrance animations read as generated.
+   utilities.css - Responsive, animations, effets
    ========================================================== */
-
-/* .reveal is kept as a no-op so existing markup renders
-   immediately instead of staying invisible. */
-.reveal { opacity: 1; transform: none; }
-.reveal.in { opacity: 1; transform: none; }
-
-/* legacy animation classes: neutralised */
-.animate-fade-rise,
-.animate-fade-rise-delay,
-.animate-fade-rise-delay-2,
-.animate-fade-rise-delay-3,
-.animate-fade-rise-delay-4 { animation: none; opacity: 1; transform: none; }
-
-.liquid-glass { background: none; border: 0; box-shadow: none; }
-.liquid-glass::before { content: none; }
-
-/* ---- helpers ---- */
-.stack     { display: flex; flex-direction: column; }
-.row       { display: flex; align-items: center; }
-.wrap      { flex-wrap: wrap; }
-.gap-6     { gap: 6px; }
-.gap-10    { gap: 10px; }
-.gap-16    { gap: 16px; }
-.mt-8      { margin-top: 8px; }
-.mt-16     { margin-top: 16px; }
-.mt-24     { margin-top: 24px; }
-.mt-32     { margin-top: 32px; }
-.mb-0      { margin-bottom: 0; }
-.push      { margin-left: auto; }
-.prose     { max-width: var(--measure); }
-.prose p + p,
-.prose ul,
-.prose ol  { margin-top: .85em; }
-.prose li  { margin-left: 1.1em; }
-.hidden    { display: none !important; }
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+  .wf-grid { grid-template-columns: repeat(2, 1fr); }
+  .feature-pair, .feature-pair.reverse { grid-template-columns: 1fr; gap: 32px; }
+  .feature-pair.reverse .feature-pair-text { order: unset; }
+  .dev-band { grid-template-columns: 1fr; padding: 40px 28px; }
+  .stats { grid-template-columns: repeat(2, 1fr); padding: 32px; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .platform-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nav-inner { padding: 12px 16px; }
+  .container, .container-narrow { padding: 0 18px; }
+  .pillars-grid { grid-template-columns: 1fr; }
+  .wf-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; gap: 24px; padding: 28px; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .footer-bot { flex-direction: column; gap: 12px; }
+  .section { padding: 80px 0; }
+  .hero { padding: 110px 18px 60px; }
+  .page-hero { padding: 120px 18px 60px; }
+  .app-annot { display: none; }
 }
 
-/* skip link, for keyboard users */
-.skip-link {
-  position: absolute; left: 8px; top: -60px; z-index: 200;
-  background: var(--pigment); color: #fff;
-  font-family: var(--mono); font-size: var(--t-sm);
-  padding: 8px 14px; border-radius: var(--r);
-  transition: top .15s;
-}
-.skip-link:focus { top: 8px; }
+/* ============ REVEAL ANIMATIONS ============ */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s cubic-bezier(.16,.84,.44,1), transform .7s cubic-bezier(.16,.84,.44,1); }
+.reveal.in { opacity: 1; transform: translateY(0); }
 
-/* an inline live indicator: a small trace-coloured dot */
-.live-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--trace); display: inline-block; flex: none;
+
+/* ============ LIQUID GLASS CTAs ============ */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.12);
+  background: rgba(247,243,232,0.78);
+  border: 1px solid rgba(13,13,12,0.14);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), 0 12px 30px -12px rgba(0,0,0,0.3);
+  position: relative; overflow: hidden;
+}
+.liquid-glass::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 22%, rgba(255,255,255,0) 42%, rgba(255,255,255,0) 58%, rgba(255,255,255,0.18) 78%, rgba(255,255,255,0.55) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
-/* one orchestrated moment: the hero trace draws itself once */
-@keyframes trace-draw { from { stroke-dashoffset: var(--len, 2000); } to { stroke-dashoffset: 0; } }
-.trace-draw {
-  stroke-dasharray: var(--len, 2000);
-  animation: trace-draw 1.6s cubic-bezier(.22,.61,.36,1) both;
+.hero-cta-glass {
+  color: rgba(13,13,12,0.88) !important; font-family: var(--sans);
+  font-size: 15px; font-weight: 500; letter-spacing: 0.005em;
+  padding: 18px 34px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 10px;
+  cursor: pointer; transition: transform .25s cubic-bezier(.16,.84,.44,1), background .25s;
+  text-shadow: none;
 }
+.hero-cta-glass:hover { transform: scale(1.04); background: rgba(247,243,232,0.92); }
+
+.hero-cta-ghost {
+  color: rgba(13,13,12,0.65);
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  letter-spacing: 0.005em; padding: 18px 22px;
+  background: transparent; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 8px;
+  cursor: pointer; transition: color .2s, transform .25s;
+}
+.hero-cta-ghost:hover { color: rgba(13,13,12,0.9); transform: translateX(3px); }
+
+/* ============ FADE-RISE ============ */
+@keyframes fade-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-rise         { animation: fade-rise .9s cubic-bezier(.16,.84,.44,1) both; }
+.animate-fade-rise-delay   { animation: fade-rise .9s cubic-bezier(.16,.84,.44,1) .15s both; }
+.animate-fade-rise-delay-2 { animation: fade-rise .9s cubic-bezier(.16,.84,.44,1) .30s both; }
+.animate-fade-rise-delay-3 { animation: fade-rise .9s cubic-bezier(.16,.84,.44,1) .50s both; }
+.animate-fade-rise-delay-4 { animation: fade-rise .9s cubic-bezier(.16,.84,.44,1) .70s both; }
+
+
+/* ============ CURSOR GLOW ============ */
+.hero-cursor-glow { display: none !important; }
+}
+@media (hover: none) { .hero-cursor-glow { display: none; } }
