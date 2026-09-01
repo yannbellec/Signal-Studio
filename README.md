@@ -1,82 +1,116 @@
 # Signal Studio — site
 
-Site statique (Cloudflare Pages). Aucune étape de build : ce qui est dans le
-dépôt est ce qui est servi.
+Static site on Cloudflare Pages, plus a small API in
+`functions/`. No build step for the pages: what is in the
+repository is what is served.
+
+## Read first
+
+| | |
+|---|---|
+| [`DESIGN.md`](DESIGN.md) | the design contract. Read before changing anything visual. |
+| [`AUDIT.md`](AUDIT.md) | why the site was redesigned, with the measurements. |
+| [`DATABASE.md`](DATABASE.md) | the move off Supabase, and how to run the migration. |
+| [`RELEASES.md`](RELEASES.md) | publishing installers and updating installed ones. |
 
 ## Structure
 
 ```
 /
 ├── index.html              home
-├── download/               téléchargements par plateforme
-├── docs/                   documentation (page unique, sommaire latéral)
-├── faq/                    FAQ par catégorie
-├── changelog/              notes de version + roadmap (#roadmap)
-├── software/               présentation produit
-├── workflows/              galerie de workflows
-├── extensions/             extensions / modules
-├── instruments/            marketplace de skins
-├── community/              forum (Supabase)
-├── account/                profil utilisateur (Clerk)
+├── download/               installers, read live from the release feed
+├── docs/                   documentation, single page with a side index
+├── faq/  changelog/  software/  publications/
+├── cards/ workflows/ extensions/ instruments/   catalogue pages
+├── community/              forum
+├── account/                the signed-in user's publications
 │
 ├── assets/
-│   ├── css/                7 modules, chargés dans l'ordre (voir ci-dessous)
+│   ├── css/                8 modules, load order matters (below)
 │   ├── js/
-│   │   ├── auth.js         intégration Clerk
-│   │   └── vendor/         dépendances tierces (gpu-io)
-│   └── img/                logo
+│   │   ├── catalog.js      drives every catalogue page
+│   │   ├── releases.js     reads the release manifest
+│   │   ├── status.js       the status bar
+│   │   ├── hero-signal.js  the hero traces
+│   │   ├── hero-fluid.js   the WebGL fluid, currently off (see below)
+│   │   ├── pgrest-shim.js  Supabase-shaped client, backed by /api
+│   │   └── auth.js         Clerk
+│   └── img/                logo, icons, social card, shots/
 │
-├── backend/
-│   ├── schema.sql          schéma Supabase
-│   └── functions/          Edge Functions (notify-email)
-│
-└── _redirects              anciennes URLs .html -> URLs propres
+├── functions/              Cloudflare Pages Functions — the API
+├── backend/d1/             schema and the Supabase migration
+├── desktop/updater/        the app-side update scripts
+├── tools/                  manifest, signing, shell propagation
+├── releases.json           written by CI, the offline fallback
+└── wrangler.toml           D1 and R2 bindings
 ```
 
 ## CSS
 
-`styles.css` (1 296 lignes) a été découpé en 7 modules. **L'ordre de chargement
-compte** : concaténés dans cet ordre, ils reproduisent le fichier d'origine à
-l'octet près, donc la cascade est identique.
+Eight modules, loaded in this order on every page. The order is
+the cascade, so a new one has to be inserted at the right rank in
+**all** pages — which is what `tools/apply_shell.py` is for.
 
-| Module | Rôle |
+| Module | Holds |
 |---|---|
-| `tokens.css` | variables de design, fondations |
-| `nav.css` | barre de navigation, boutons nav |
-| `base.css` | layout global, typographie |
-| `hero.css` | hero, canvas WebGL, hero mobile |
-| `sections.css` | sections de contenu, cartes, FAQ |
-| `utilities.css` | responsive, animations, effets |
-| `auth.css` | modale auth, widget utilisateur, compte |
+| `tokens.css` | colours, type, geometry, the reset |
+| `nav.css` | menu bar, status bar, buttons |
+| `base.css` | layout, typography, the `.pane` primitive |
+| `hero.css` | the home hero |
+| `sections.css` | content components |
+| `utilities.css` | helpers |
+| `auth.css` | Clerk modal, account |
+| `catalog.css` | catalogue pages only |
 
-Chaque page charge les 7 dans l'ordre. En ajouter un : l'insérer au bon rang
-dans **toutes** les pages.
+## The shell
 
-## Conventions
-
-- **Chemins racine-relatifs** (`/download/`, `/assets/css/nav.css`). Ils
-  fonctionnent quelle que soit la profondeur de la page.
-- **Une page = un dossier + `index.html`**, donc des URLs sans `.html`.
-- Les liens restant à renseigner portent `data-todo="..."`. Pour les lister :
+Head, menu bar, status bar and footer are identical on all
+thirteen pages and are generated:
 
 ```bash
-grep -rn 'data-todo' --include='*.html' .
+python3 tools/apply_shell.py           # rewrite in place
+python3 tools/apply_shell.py --check   # exit 1 if a page has drifted
 ```
 
-## Aperçu local
+Page titles and descriptions live in the `PAGES` table at the top
+of that script. Edit them there, not in the HTML.
 
-Les chemins racine-relatifs imposent un serveur (pas d'ouverture en `file://`) :
+## Screenshots
+
+Seven slots are waiting in the markup, each with the `<img>`
+already written in a comment. Drop files into
+`assets/img/shots/`, swap the block for the tag. The list is at
+the end of `DESIGN.md`.
+
+## The hero fluid
+
+`hero-fluid.js` (gpu-io, Navier–Stokes) still works and is still
+here. It is off because inside a framed pane its particle field
+reads as noise over the signal traces. To bring it back: set
+`data-fluid="on"` on `.hero-bg` in `index.html` and uncomment the
+two script tags at the bottom of that file.
+
+## Local preview
+
+Root-relative paths mean it needs a server, not `file://`:
 
 ```bash
 python3 -m http.server 8000
-# http://localhost:8000
 ```
 
-## Vérification d'intégrité
-
-`check_site.py` valide que chaque lien interne, chaque ancre et chaque asset
-résout vers un fichier réel, et que les 7 CSS sont liés partout.
+The API is not running under that server, so the catalogue shows
+its offline state and the status bar reads **catalog offline**.
+That is correct behaviour, and worth seeing at least once. For
+the API too:
 
 ```bash
-python3 check_site.py
+npx wrangler pages dev .
+```
+
+## Checks
+
+```bash
+python3 tools/apply_shell.py --check
+python3 check_site.py            # links, anchors, assets resolve
+node --check assets/js/*.js
 ```

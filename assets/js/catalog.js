@@ -13,18 +13,25 @@
 (function () {
   'use strict';
 
-  /* ── Backend ─────────────────────────────────────────────── */
-  var SUPABASE_URL  = 'https://rzhvbfkppvzynfescydf.supabase.co';
-  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6aHZiZmtwcHZ6eW5mZXNjeWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNTY1OTAsImV4cCI6MjA5NTkzMjU5MH0.70GkR3fsJrR2huEK6VPkKsARP15FXyPUEaGLpYbsDZU';
-  var BUCKET  = 'cards';
-  var REST    = SUPABASE_URL + '/rest/v1';
-  var STORAGE = SUPABASE_URL + '/storage/v1/object';
+  /* ── Backend ─────────────────────────────────────────────
+     Everything now goes through our own origin. Previously this
+     pointed at a Supabase project subdomain; on the free plan
+     that project is paused after a week without enough database
+     activity, and a paused project stops resolving in DNS. That
+     is what produced "NetworkError when attempting to fetch
+     resource" here and "getaddrinfo failed" in the desktop app,
+     every few days, indefinitely.
+
+     /api/* is served by Cloudflare Pages Functions on this same
+     domain: same-origin, no third-party DNS in the path, and
+     nothing that sleeps. */
+  var API = '/api';
 
   /* Auth headers.
-     Signed out -> anon key (read only, per RLS).
-     Signed in  -> Clerk session token, which Supabase verifies against
-     Clerk's JWKS. `sub` becomes the identity RLS checks author_id against,
-     so author_id can no longer be spoofed from here. */
+     Signed out -> nothing, and the API answers read-only.
+     Signed in  -> the Clerk session token. The server verifies it
+     against Clerk's JWKS and takes author_id from the verified
+     `sub`, so it can no longer be set from here at all. */
   async function headers(extra) {
     var token = null;
     try {
@@ -32,10 +39,9 @@
         token = await window.Clerk.session.getToken();
       }
     } catch (e) { token = null; }
-    return Object.assign({
-      apikey: SUPABASE_ANON,
-      Authorization: 'Bearer ' + (token || SUPABASE_ANON)
-    }, extra || {});
+    var h = Object.assign({}, extra || {});
+    if (token) h.Authorization = 'Bearer ' + token;
+    return h;
   }
 
   /* ── Per-kind presentation ───────────────────────────────── */
@@ -85,82 +91,140 @@
     return u?{id:u.id,name:u.username||u.fullName||'Anonymous'}:null;
   }
 
-  /* ── API ─────────────────────────────────────────────────── */
-  async function list(kind){
-    var q=REST+'/cards?select=*&order=downloads.desc,updated_at.desc';
-    if(kind) q+='&kind=eq.'+encodeURIComponent(kind);
-    var r=await fetch(q,{headers:await headers()});
-    if(!r.ok) throw new Error('Catalog unreachable ('+r.status+')');
-    return r.json();
+  /* ── API ─────────────────────────────────────────────────
+     One helper for every call, so timeouts, retries and error
+     shaping are decided once. A slow network used to surface as
+     a raw browser error string rendered into the grid. */
+
+  function apiFetch(path, opts, attempt) {
+    opts = opts || {};
+    attempt = attempt || 0;
+
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, opts.timeout || 12000);
+
+    return fetch(API + path, Object.assign({}, opts, { signal: ctrl.signal }))
+      .then(function (r) {
+        clearTimeout(timer);
+        return r;
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        // One retry, after a short pause. A cold edge worker or a
+        // dropped mobile connection recovers on the second try;
+        // a real outage does not, and falls through to the caller.
+        if (attempt < 1 && (!opts.method || opts.method === 'GET')) {
+          return new Promise(function (res) { setTimeout(res, 700); })
+            .then(function () { return apiFetch(path, opts, attempt + 1); });
+        }
+        var e = new Error('offline');
+        e.offline = true;
+        e.cause = err;
+        throw e;
+      });
   }
 
-  function fileUrl(c){
-    if(/^https?:\/\//i.test(c.storage_path)) return c.storage_path;
-    return STORAGE+'/public/'+BUCKET+'/'+c.storage_path;
+  async function apiJson(path, opts) {
+    var r = await apiFetch(path, Object.assign({ headers: await headers() }, opts || {}));
+    var body = null;
+    try { body = await r.json(); } catch (e) { body = null; }
+    if (!r.ok) {
+      var msg = (body && body.error) || ('request failed (' + r.status + ')');
+      var e2 = new Error(msg);
+      e2.status = r.status;
+      throw e2;
+    }
+    return body;
   }
 
-  async function uploadFile(file,kind,slug,version){
-    var buf=await file.arrayBuffer();
-    var hash=await sha256Hex(buf);
-    var path=kind+'/'+slug+'/'+version+'/'+file.name;
-    var r=await fetch(STORAGE+'/'+BUCKET+'/'+path,{
-      method:'POST',
-      headers:await headers({'Content-Type':file.type||'application/octet-stream','x-upsert':'true'}),
-      body:buf
+  async function list(kind) {
+    var j = await apiJson('/catalog?kind=' + encodeURIComponent(kind));
+    return (j && j.items) || [];
+  }
+
+  function fileUrl(c) {
+    if (!c.storage_path) return '';
+    if (/^https?:\/\//i.test(c.storage_path)) return c.storage_path;
+    return API + '/files/' + c.storage_path;
+  }
+
+  async function uploadFile(file, kind, slug, version) {
+    var buf = await file.arrayBuffer();
+    var hash = await sha256Hex(buf);
+    var user = me();
+    if (!user) throw new Error('Sign in first.');
+
+    // Keys are namespaced by user id; the server refuses any other
+    // prefix, so one author cannot overwrite another's file.
+    var path = 'u/' + user.id + '/' + kind + '/' + slug + '/' + version + '/' + file.name;
+
+    var r = await apiFetch('/files/' + path, {
+      method: 'PUT',
+      headers: await headers({ 'Content-Type': file.type || 'application/octet-stream' }),
+      body: buf,
+      timeout: 180000
     });
-    if(!r.ok) throw new Error('File upload failed ('+r.status+')');
-    return {path:path,size:buf.byteLength,sha256:hash};
+    if (!r.ok) throw new Error(await authError(r, 'Upload failed'));
+    var j = await r.json();
+    return { path: j.key, size: j.size, sha256: j.sha256 || hash };
   }
 
-  async function insertRow(row){
-    var r=await fetch(REST+'/cards?on_conflict=kind,slug,version',{
-      method:'POST',
-      headers:await headers({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'}),
-      body:JSON.stringify(row)
+  async function insertRow(row) {
+    var r = await apiFetch('/catalog', {
+      method: 'POST',
+      headers: await headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(row)
     });
-    if(!r.ok) throw new Error(await authError(r,'Publish failed'));
-    return (await r.json())[0];
+    if (!r.ok) throw new Error(await authError(r, 'Publish failed'));
+    return (await r.json()).item;
   }
 
-  async function patchRow(id,patch){
-    var r=await fetch(REST+'/cards?id=eq.'+id,{
-      method:'PATCH',
-      headers:await headers({'Content-Type':'application/json',Prefer:'return=representation'}),
-      body:JSON.stringify(patch)
+  async function patchRow(id, patch) {
+    var r = await apiFetch('/catalog/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: await headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(patch)
     });
-    if(!r.ok) throw new Error(await authError(r,'Update failed'));
-    var j=await r.json();
-    if(!j.length) throw new Error('Not your publication.');
-    return j[0];
+    if (!r.ok) throw new Error(await authError(r, 'Update failed'));
+    return (await r.json()).item;
   }
 
-  async function deleteRow(id){
-    var r=await fetch(REST+'/cards?id=eq.'+id,{method:'DELETE',headers:await headers()});
-    if(!r.ok) throw new Error(await authError(r,'Delete failed'));
-  }
-
-  async function deleteFile(path){
-    if(!path||/^https?:\/\//i.test(path)) return;
-    try{ await fetch(STORAGE+'/'+BUCKET+'/'+path,{method:'DELETE',headers:await headers()}); }
-    catch(e){ /* orphaned file is not fatal */ }
-  }
-
-  /* RLS rejections surface as 401/403 — say something useful. */
-  async function authError(r,prefix){
-    if(r.status===401||r.status===403)
-      return prefix+': you can only change your own publications.';
-    var t='';
-    try{ t=(await r.text()).slice(0,140); }catch(e){}
-    return prefix+' ('+r.status+')'+(t?': '+t:'');
-  }
-
-  function download(c){
-    headers({'Content-Type':'application/json'}).then(function(h){
-      fetch(REST+'/rpc/bump_download',{method:'POST',headers:h,
-        body:JSON.stringify({card_id:c.id})}).catch(function(){});
+  async function deleteRow(id) {
+    var r = await apiFetch('/catalog/' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: await headers()
     });
-    var a=document.createElement('a');
-    a.href=fileUrl(c); a.download=c.storage_path.split('/').pop(); a.rel='noopener';
+    if (!r.ok) throw new Error(await authError(r, 'Delete failed'));
+  }
+
+  async function deleteFile(path) {
+    // The row delete removes the object too, server-side, so there
+    // is nothing left to do here. Kept so callers do not change.
+    return;
+  }
+
+  async function authError(r, prefix) {
+    if (r && r.offline) return prefix + ': no connection to the catalog.';
+    if (r.status === 401) return prefix + ': sign in first.';
+    if (r.status === 403) return prefix + ': you can only change your own publications.';
+    if (r.status === 409) return prefix + ': that version already exists.';
+    if (r.status === 413) return prefix + ': that file is too large.';
+    var t = '';
+    try { var j = await r.json(); t = j && j.error ? j.error : ''; } catch (e) {}
+    return prefix + ' (' + r.status + ')' + (t ? ': ' + t : '');
+  }
+
+  function download(c) {
+    apiFetch('/catalog/' + encodeURIComponent(c.id) + '/download', {
+      method: 'POST', headers: {}
+    }).catch(function () { /* a missed count is not worth a message */ });
+
+    var url = fileUrl(c);
+    if (!url) { toast('That file is missing.', 'err'); return; }
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = (c.file_name || c.storage_path || '').split('/').pop();
+    a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
   }
 
@@ -551,8 +615,29 @@
     /* ── Boot ──────────────────────────────────────────────── */
     async function refresh(){
       grid.innerHTML=skeleton(6);
-      try{ rows=await list(kind); paint(); }
-      catch(e){ grid.innerHTML='<div class="cat-empty cat-err">'+esc(e.message)+'</div>'; }
+      try{
+        rows=await list(kind);
+        paint();
+      } catch(e){
+        // Never render a raw browser error into the page. It tells
+        // the reader nothing and it looks broken, which is worse
+        // than being briefly unavailable.
+        var offline = e.offline || /offline|failed|network/i.test(e.message||'');
+        grid.innerHTML =
+          '<div class="cat-empty cat-err">' +
+            '<b>' + (offline
+              ? 'The catalogue is not answering right now.'
+              : 'The catalogue could not be read.') + '</b>' +
+            '<span>' + (offline
+              ? 'Your connection or ours. Published ' + cfg.plural +
+                ' are unaffected; nothing has been lost.'
+              : esc(e.message || 'Unknown error.')) + '</span>' +
+            '<button class="btn btn-secondary cat-retry">Try again</button>' +
+          '</div>';
+        var rt = grid.querySelector('.cat-retry');
+        if (rt) rt.addEventListener('click', refresh);
+        if (count) count.textContent = 'unavailable';
+      }
     }
 
     if(search) search.addEventListener('input',paint);

@@ -1,53 +1,163 @@
 /* ==========================================================
-   base.css - Layout global + typographie
+   base.css — layout, typography, and the one layout primitive
    ========================================================== */
+
 /* ============ LAYOUT ============ */
-.container { max-width: 1280px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
-.container-narrow { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+.container        { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); position: relative; z-index: 2; }
+.container-narrow { max-width: 900px;  margin: 0 auto; padding: 0 var(--gutter); position: relative; z-index: 2; }
 
 section { position: relative; z-index: 2; }
 
 /* ============ TYPOGRAPHY ============ */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+h1, h2, h3, h4, h5 {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h1 { font-size: var(--t-3xl); font-weight: 600; }
+h2 { font-size: var(--t-2xl); }
+h3 { font-size: var(--t-lg); letter-spacing: -0.015em; }
+h4 { font-size: var(--t-md); letter-spacing: -0.01em; }
+
+p { max-width: var(--measure); }
+p + p { margin-top: 0.85em; }
+
+.lede { font-size: var(--t-md); color: var(--ink-2); line-height: 1.55; max-width: 62ch; }
+.muted { color: var(--ink-3); }
+.small { font-size: var(--t-sm); }
+
+/* Inline link: underlined, in pigment. A link should look like a link. */
+.prose a, a.link {
+  color: var(--pigment);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.prose a:hover, a.link:hover { color: var(--trace); }
+
+/* ---- mono label ----------------------------------------------
+   Used ONLY where the label names a real identifier: a filename,
+   a version, a card id, a measured unit. Not as decoration above
+   every heading. Sentence case, never tracked-out all-caps.      */
+.label {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--blue);
-  margin-bottom: 18px;
+  font-size: var(--t-xs);
+  letter-spacing: 0;
+  color: var(--ink-3);
 }
-.eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 9px;
-  flex: none;
-  /* Graduation d'instrument : ligne de base + traits de mesure.
-     Emprunte au graticule d'un oscilloscope plutot qu'a un voyant. */
-  border-bottom: 1px solid currentColor;
-  background-image: repeating-linear-gradient(
-    90deg, currentColor 0 1px, transparent 1px 5px);
-  background-size: 100% 4px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  opacity: 0.62;
+.label-pigment { color: var(--pigment); }
+.label-trace   { color: var(--trace); }
+
+/* tabular figures wherever numbers are compared */
+.num, table td, .metric { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================
+   THE PANE — the single layout primitive of this site.
+   A rectangle, a 1px rule, a title bar carrying a real
+   identifier, and a body. Everything is a pane: a download,
+   a screenshot, a table of validation results, a code
+   listing, a catalog entry. Repeating one primitive is what
+   makes the site look designed rather than assembled.
+   ========================================================== */
+.pane {
+  background: var(--panel);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
-.eyebrow-line {
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
-  text-transform: uppercase; color: var(--ink-3);
-  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+.pane-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  min-height: 34px;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
 }
-.eyebrow-line::before, .eyebrow-line::after {
-  content: ''; flex: 1; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--line-2), transparent);
-  max-width: 80px;
+.pane-bar b { color: var(--ink); font-weight: 500; }
+.pane-bar .right { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
+.pane-body { padding: 20px; flex: 1; }
+.pane-body-flush { padding: 0; flex: 1; }
+.pane-foot {
+  padding: 10px 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--sans); font-weight: 500;
-  letter-spacing: -0.02em; line-height: 1.1; color: var(--ink);
-}
-.serif-italic { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+/* pane variants */
+.pane-quiet { background: var(--paper); }
+.pane-dark  { background: #16171a; border-color: #2b2c30; color: #dcd9d0; }
+.pane-dark .pane-bar { background: #1d1e22; border-bottom-color: #2b2c30; color: #8b8880; }
+.pane-dark .pane-bar b { color: #ececea; }
 
+/* a pane whose body is a screenshot the author has to supply */
+.shot {
+  position: relative;
+  background:
+    repeating-linear-gradient(45deg,
+      var(--paper) 0 8px, var(--paper-2) 8px 16px);
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+}
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shot-16x10 { aspect-ratio: 16 / 10; }
+.shot-4x3   { aspect-ratio: 4 / 3; }
+.shot-hint {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  text-align: center;
+  padding: 18px;
+  line-height: 1.7;
+  background: var(--panel);
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--r);
+  max-width: 84%;
+}
+.shot-hint b { display: block; color: var(--ink-2); font-weight: 500; margin-bottom: 4px; }
+.shot-hint code { color: var(--pigment); }
+
+/* ============ SECTION RHYTHM ============ */
+.section { padding: 84px 0; }
+.section-sm { padding: 52px 0; }
+.section-rule { border-top: 1px solid var(--rule); }
+
+.section-head { margin-bottom: 36px; max-width: 74ch; }
+.section-head h2 { margin-bottom: 12px; }
+.section-head p  { color: var(--ink-2); }
+
+/* a heading row with an action pushed right */
+.head-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap; margin-bottom: 28px;
+}
+.head-row > div { max-width: 62ch; }
+
+/* ============ GRIDS ============ */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.split  { display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: start; }
+.split-wide { grid-template-columns: 1fr 1.6fr; }
+
+@media (max-width: 1000px) {
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .split, .split-wide { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (max-width: 680px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .section { padding: 56px 0; }
+  :root { --gutter: 18px; }
+}

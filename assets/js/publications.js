@@ -10,12 +10,14 @@
   'use strict';
 
   /* ── Backend ─────────────────────────────────────────────── */
-  var SUPABASE_URL  = 'https://rzhvbfkppvzynfescydf.supabase.co';
-  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6aHZiZmtwcHZ6eW5mZXNjeWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNTY1OTAsImV4cCI6MjA5NTkzMjU5MH0.70GkR3fsJrR2huEK6VPkKsARP15FXyPUEaGLpYbsDZU';
-  var BUCKET  = 'cards';
-  var REST    = SUPABASE_URL + '/rest/v1';
-  var STORAGE = SUPABASE_URL + '/storage/v1/object';
-  var HEAD    = { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON };
+      var BUCKET  = 'cards';
+  // Same origin now. The Supabase project this used to point at is on
+  // the free plan, which pauses after a week without enough database
+  // activity; a paused project stops resolving in DNS, which is what
+  // produced the recurring outage.
+  var REST = '/api/db';
+  var STORAGE = '/api/files';
+  var HEAD = {};
 
   var KIND_LABEL = {
     extension: 'Extension', card: 'Card', workflow: 'Workflow',
@@ -92,7 +94,7 @@
   async function deleteFile(path){
     if(!path || /^https?:\/\//i.test(path)) return;   // external host: leave alone
     try{
-      await fetch(STORAGE+'/'+BUCKET+'/'+path,{method:'DELETE',headers:HEAD});
+      await fetch(STORAGE+'/'+path,{method:'DELETE',headers:HEAD});
     }catch(e){ /* orphaned file is not fatal */ }
   }
 
@@ -100,7 +102,7 @@
     var buf=await file.arrayBuffer();
     var hash=await sha256Hex(buf);
     var path=kind+'/'+slug+'/'+version+'/'+file.name;
-    var r=await fetch(STORAGE+'/'+BUCKET+'/'+path,{
+    var r=await fetch(STORAGE+'/'+path,{
       method:'POST',
       headers:Object.assign({},HEAD,{'Content-Type':file.type||'application/octet-stream','x-upsert':'true'}),
       body:buf
@@ -121,7 +123,7 @@
 
   function publicUrl(c){
     if(/^https?:\/\//i.test(c.storage_path)) return c.storage_path;
-    return STORAGE+'/public/'+BUCKET+'/'+c.storage_path;
+    return STORAGE+'/'+c.storage_path;
   }
 
   /* ── Toast ───────────────────────────────────────────────── */

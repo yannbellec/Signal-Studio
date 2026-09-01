@@ -5,15 +5,16 @@
   'use strict';
 
   // ── Config ────────────────────────────────────────────────
-  var SUPABASE_URL = 'https://rzhvbfkppvzynfescydf.supabase.co';
-  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6aHZiZmtwcHZ6eW5mZXNjeWRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNTY1OTAsImV4cCI6MjA5NTkzMjU5MH0.70GkR3fsJrR2huEK6VPkKsARP15FXyPUEaGLpYbsDZU';   // safe to expose; RLS protects data
-  var BUCKET = 'cards';
+      var BUCKET = 'cards';
 
-  var REST = SUPABASE_URL + '/rest/v1';
-  var STORAGE = SUPABASE_URL + '/storage/v1/object';
+  // Same origin now. The Supabase project this used to point at is on
+  // the free plan, which pauses after a week without enough database
+  // activity; a paused project stops resolving in DNS, which is what
+  // produced the recurring outage.
+  var REST = '/api/db';
+  var STORAGE = '/api/files';
   var HEADERS = {
-    apikey: SUPABASE_ANON,
-    Authorization: 'Bearer ' + SUPABASE_ANON,
+    
   };
 
   // ── Helpers ───────────────────────────────────────────────
@@ -55,7 +56,7 @@
     var path = kind + '/' + meta.slug + '/' + meta.version + '/' + file.name;
 
     // 1) upload the file to Storage (upsert so re-upload of same version works)
-    var up = await fetch(STORAGE + '/' + BUCKET + '/' + path, {
+    var up = await fetch(STORAGE + '/' + path, {
       method: 'POST',
       headers: Object.assign({}, HEADERS, {
         'Content-Type': file.type || 'application/octet-stream',
@@ -94,12 +95,12 @@
 
   // ── Download a card (public URL) ──────────────────────────
   function downloadUrl(card) {
-    return STORAGE + '/public/' + BUCKET + '/' + card.storage_path;
+    return STORAGE + '/' + card.storage_path;
   }
 
   async function download(card) {
     // bump counter (fire and forget)
-    fetch(REST + '/rpc/bump_download', {
+    fetch('/api/rpc/bump_download', {
       method: 'POST',
       headers: Object.assign({}, HEADERS, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({ card_id: card.id }),

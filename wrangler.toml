@@ -1,0 +1,35 @@
+# ============================================================
+# Cloudflare Pages configuration
+#
+# The site itself is static and needs no build step. These
+# bindings are what the functions/ directory expects.
+#
+# Create the resources once:
+#   wrangler d1 create signalstudio
+#   wrangler r2 bucket create signalstudio-files
+# then paste the database_id printed by the first command below.
+# ============================================================
+
+name = "signal-studio"
+pages_build_output_dir = "."
+compatibility_date = "2026-08-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "signalstudio"
+database_id = "PASTE_THE_ID_FROM_wrangler_d1_create"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "signalstudio-files"
+
+[vars]
+CLERK_ISSUER = "https://clerk.eeg.studio"
+# The releases repository must be PUBLIC. Assets on a private
+# repo need an Authorization header to download, which a plain
+# <a href> in a browser cannot send.
+GITHUB_REPO  = "NeuraCrypt/signalstudio-releases"
+
+# Secrets, set with `wrangler pages secret put <NAME>`:
+#   GITHUB_TOKEN   only if the releases repo stays private
+#   ADMIN_IDS      comma-separated Clerk user ids allowed to moderate
