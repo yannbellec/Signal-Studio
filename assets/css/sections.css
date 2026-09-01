@@ -204,13 +204,13 @@
 /* ============ STATS ============ */
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding: 48px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px; }
 .stat-item { text-align: left; }
-.stat-num { font-family: var(--serif); font-style: italic; font-size: clamp(38px, 4vw, 56px); font-weight: 400; color: var(--blue); line-height: 1; letter-spacing: -0.02em; }
+.stat-num { font-family: var(--display); font-style: normal; font-size: clamp(36px, 3.6vw, 50px); font-weight: 300; font-variant-numeric: tabular-nums; color: var(--blue); line-height: 1; letter-spacing: -0.02em; }
 .stat-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-top: 10px; }
 .stat-sub { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
 
 /* ============ MANIFESTO ============ */
 .manifesto { text-align: center; padding: 80px 0; }
-.manifesto blockquote { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 3vw, 36px); line-height: 1.3; letter-spacing: -0.015em; max-width: 900px; margin: 0 auto; color: var(--ink); }
+.manifesto blockquote { font-family: var(--display); font-style: normal; font-weight: 300; font-size: clamp(23px, 2.6vw, 32px); line-height: 1.3; letter-spacing: -0.015em; max-width: 900px; margin: 0 auto; color: var(--ink); }
 .manifesto cite { display: block; margin-top: 32px; font-family: var(--mono); font-style: normal; font-size: 12px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
 
 /* ============ FINAL CTA ============ */
@@ -224,7 +224,7 @@
 footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-soft); padding: 72px 28px 32px; position: relative; z-index: 2; }
 .footer-inner { max-width: 1280px; margin: 0 auto; }
 .footer-top { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--line); }
-.footer-brand h4 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 20px; line-height: 1.35; margin-bottom: 18px; max-width: 280px; letter-spacing: -0.01em; }
+.footer-brand h4 { font-family: var(--display); font-style: normal; font-weight: 400; font-size: 19px; line-height: 1.35; margin-bottom: 18px; max-width: 280px; letter-spacing: -0.01em; }
 .footer-brand .small { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); }
 .footer-col h5 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 18px; font-weight: 500; }
 .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
@@ -240,7 +240,7 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 .page-hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(29,78,216,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(29,78,216,0.04) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse at center top, black 25%, transparent 65%); -webkit-mask-image: radial-gradient(ellipse at center top, black 25%, transparent 65%); }
 .page-hero-content { position: relative; z-index: 2; max-width: 820px; margin: 0 auto; }
 .page-hero h1 { font-size: clamp(36px, 5.5vw, 64px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 18px; }
-.page-hero h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--blue); }
+.page-hero h1 em { font-family: var(--display); font-style: normal; font-weight: 300; color: var(--blue); }
 .page-hero p { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 580px; margin: 0 auto; }
 
 /* ============ FILTER BAR ============ */
@@ -274,3 +274,124 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 .faq-body-inner { padding-top: 16px; color: var(--ink-2); font-size: 15px; line-height: 1.6; max-width: 680px; }
 .faq-item.open .faq-body { max-height: 260px; }
 
+
+/* ==========================================================
+   LISSAGE — normalisation des angles et de l'alignement
+   ----------------------------------------------------------
+   Le site portait quatorze valeurs de border-radius
+   differentes (3,4,5,6,8,10,12,14,16,18,20,22,100,999px).
+   On ramene les BOITES a une seule valeur. Les pastilles,
+   les puces et les boutons gardent leur forme : c'est
+   volontairement partiel.
+   ========================================================== */
+.platform-card,
+.wf-card,
+.pillar,
+.feature-card,
+.stat-item,
+.faq-list,
+.callout,
+.app-frame,
+.diagram,
+.cat-card,
+.cat-empty,
+.cat-skel,
+.code-block,
+.dev-band,
+.spec,
+.pub-card,
+.software-preview-wrap .app-frame { border-radius: var(--r-md); }
+
+.btn, .filter-tab, .cat-dl, input, select, textarea { border-radius: var(--r-sm); }
+.wf-tag, .chip, .cat-tag, .pillar-num { border-radius: var(--r-xs); }
+.hero-badge, .badge, .pill { border-radius: var(--r-pill); }
+
+/* Les media internes suivent le conteneur, sinon on voit un
+   angle vif dans un coin arrondi. */
+.app-frame, .wf-thumb, .feature-media, .cat-thumb { overflow: hidden; }
+.app-media-slot { border-radius: 0; }
+
+/* ---- centralisation ----------------------------------------
+   Une seule largeur de contenu, un seul centrage. Les sections
+   qui derivaient de quelques pixels sont ramenees dessus.     */
+.container, .container-narrow { margin-left: auto; margin-right: auto; }
+.section-head { margin-left: auto; margin-right: auto; }
+.section-head h2, .section-head p { margin-left: auto; margin-right: auto; }
+.manifesto blockquote, .manifesto cite { margin-left: auto; margin-right: auto; }
+
+/* ==========================================================
+   FAQ — le deploiement des boites
+   ----------------------------------------------------------
+   Avant : une seule transition sur max-height, avec une valeur
+   fixe de 260px qui coupait les reponses longues. Maintenant
+   la hauteur suit le contenu, le corps monte en meme temps
+   qu'il s'ouvre, et le bouton tourne avec la meme courbe.
+   ========================================================== */
+.faq-item {
+  transition: background .28s cubic-bezier(.2,.7,.3,1);
+  border-radius: var(--r-md);
+  padding-left: 18px; padding-right: 18px;
+}
+.faq-item:hover { background: rgba(29,78,216,.035); }
+.faq-item.open { background: var(--bg-card); }
+
+.faq-body {
+  max-height: 0;
+  overflow: hidden;
+  transition:
+    max-height .42s cubic-bezier(.22,.61,.36,1),
+    opacity    .28s ease;
+  opacity: 0;
+}
+.faq-item.open .faq-body {
+  max-height: 900px;      /* assez large pour ne jamais couper */
+  opacity: 1;
+}
+.faq-body-inner {
+  transform: translateY(-6px);
+  transition: transform .42s cubic-bezier(.22,.61,.36,1);
+}
+.faq-item.open .faq-body-inner { transform: translateY(0); }
+
+.faq-toggle {
+  transition:
+    transform .42s cubic-bezier(.22,.61,.36,1),
+    background .28s ease,
+    border-color .28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-body, .faq-body-inner, .faq-toggle, .faq-item { transition: none; }
+}
+
+/* ==========================================================
+   Le cadre de l'app, en direct
+   ----------------------------------------------------------
+   A la place du carre "APP SCREENSHOT SLOT", les traces se
+   dessinent une fois au chargement. C'est la seule animation
+   orchestree de la page.
+   ========================================================== */
+.app-media-live {
+  position: relative;
+  background: linear-gradient(180deg, #fbf9f4 0%, #f6f2e7 100%);
+  overflow: hidden;
+}
+.app-signal-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.app-signal-grat {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(29,78,216,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29,78,216,.07) 1px, transparent 1px);
+  background-size: 100% 12.5%, 8.333% 100%;
+}
+.app-signal-legend {
+  position: absolute; left: 14px; bottom: 12px;
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 10.5px;
+  color: var(--ink-3); letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.app-signal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.app-signal-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.app-signal-legend .dot-blue { background: var(--blue); }
+.app-signal-legend .dot-red  { background: #c0392b; }

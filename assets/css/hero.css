@@ -250,8 +250,8 @@
 
 .rotating-list .word {
   display: block;
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-style: normal;
   font-weight: 400;
   color: rgba(29,78,216,0.85);
   transition: transform .55s cubic-bezier(.7,0,.3,1), opacity .55s;

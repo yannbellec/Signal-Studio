@@ -21,8 +21,21 @@
   --blue-soft: #dde6fa;
   --blue-deep: #14328a;
   --signal:    #1d4ed8;
-  --serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
-  --sans:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* --display remplace l'ancienne --serif (Instrument Serif en italique).
+     IBM Plex Sans a ete dessinee par IBM Research pour la documentation
+     technique : c'est la meme famille qu'on retrouve dans les papiers et
+     sur les sites de labo. Fraiche, moderne, aucun air de magazine. */
+  --display: 'IBM Plex Sans', 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif:   var(--display);   /* alias, pour l'ancien markup */
+  --sans:    'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Echelle de rayons. Avant : 3,4,5,6,8,10,12,14,16,18,20,22,100,999px
+     sur le meme site. Maintenant quatre valeurs, appliquees aux boites
+     via la normalisation en bas de sections.css. */
+  --r-xs: 6px;    /* petits controles : puces, tags, boutons compacts */
+  --r-sm: 10px;   /* boutons, champs */
+  --r-md: 14px;   /* boites, cartes, panneaux */
+  --r-pill: 999px;
+
   --mono:  'Geist Mono', ui-monospace, monospace;
 }
 

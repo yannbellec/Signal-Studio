@@ -1,16 +1,20 @@
 # ============================================================
-# Cloudflare Pages configuration
+# Cloudflare Pages — configuration complete.
 #
-# The site itself is static and needs no build step. These
-# bindings are what the functions/ directory expects.
+# Tout est deja rempli. Rien a completer.
 #
-# Create the resources once:
-#   wrangler d1 create signalstudio
-#   wrangler r2 bucket create signalstudio-files
-# then paste the database_id printed by the first command below.
+#   projet Pages ........ signastudio
+#   base D1 ............. signalstudio  (4091e62c-…)
+#   bucket R2 ........... signalstudio-files
+#   depot du site ....... yannbellec/Signal-Studio  (prive, OK)
+#   depot des releases .. yannbellec/signalstudio-releases  (a creer, PUBLIC)
+#
+# Rappel : un projet Pages relie a git ne lit PAS ces bindings.
+# Il faut les declarer aussi dans le dashboard. Les commandes
+# exactes sont dans DEPLOIEMENT.md.
 # ============================================================
 
-name = "signal-studio"
+name = "signastudio"
 pages_build_output_dir = "."
 compatibility_date = "2026-08-01"
 
@@ -25,11 +29,18 @@ bucket_name = "signalstudio-files"
 
 [vars]
 CLERK_ISSUER = "https://clerk.eeg.studio"
-# The releases repository must be PUBLIC. Assets on a private
-# repo need an Authorization header to download, which a plain
-# <a href> in a browser cannot send.
-GITHUB_REPO  = "NeuraCrypt/signalstudio-releases"
 
-# Secrets, set with `wrangler pages secret put <NAME>`:
-#   GITHUB_TOKEN   only if the releases repo stays private
-#   ADMIN_IDS      comma-separated Clerk user ids allowed to moderate
+# Le depot des releases doit etre PUBLIC : les assets d'un depot
+# prive exigent un en-tete Authorization, qu'un <a href> dans un
+# navigateur ne peut pas envoyer.
+GITHUB_REPO = "yannbellec/signalstudio-releases"
+
+# Liste des comptes autorises a moderer. Ce ne sont pas des
+# secrets : ce sont des identifiants publics Clerk. Les connaitre
+# ne donne aucun acces — il faut toujours s'authentifier comme
+# cet utilisateur. Donc ils peuvent vivre ici plutot que dans un
+# secret, et tu n'as rien a taper.
+ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
+
+# Secret optionnel, seulement si le depot des releases reste prive :
+#   wrangler pages secret put GITHUB_TOKEN --project-name signastudio

@@ -1,0 +1,86 @@
+/* ==========================================================
+   marketplace.css — la fiche d'une extension
+   ----------------------------------------------------------
+   Disposition reprise du marketplace Visual Studio Code :
+   un bandeau d'identite en haut, des onglets, une colonne de
+   contenu a gauche et une colonne de metadonnees a droite.
+   Angles droits, comme le reste du fil de discussion.
+   ========================================================== */
+
+.mk-shell { max-width: 1180px; margin: 0 auto; padding: calc(var(--doc-top, 64px) + 34px) 28px 100px; }
+
+/* ---------- bandeau ---------- */
+.mk-hero { display: grid; grid-template-columns: 116px minmax(0,1fr); gap: 26px; align-items: start; }
+.mk-icon {
+  width: 116px; height: 116px; border-radius: 3px;
+  border: 1px solid var(--line); background: var(--bg-soft);
+  display: grid; place-items: center; overflow: hidden;
+}
+.mk-icon img { width: 100%; height: 100%; object-fit: cover; }
+.mk-icon .ph { font-family: var(--mono); font-size: 30px; color: var(--ink-4); }
+
+.mk-name { font-size: 30px; font-weight: 500; letter-spacing: -0.025em; margin: 0 0 4px; }
+.mk-pub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--ink-3); margin-bottom: 10px; }
+.mk-pub a { color: var(--blue); text-decoration: none; }
+.mk-verified { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ok, #3f6b3a); border: 1px solid rgba(63,107,58,.3); background: rgba(63,107,58,.07); padding: 2px 6px; border-radius: 3px; }
+.mk-summary { font-size: 15.5px; color: var(--ink-2); line-height: 1.6; max-width: 74ch; margin-bottom: 16px; }
+
+.mk-stats { display: flex; gap: 0; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 18px; width: fit-content; }
+.mk-stat { padding: 8px 16px; border-right: 1px solid var(--line); background: var(--bg-card); }
+.mk-stat:last-child { border-right: 0; }
+.mk-stat .v { font-family: var(--mono); font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mk-stat .k { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); margin-top: 2px; }
+
+.mk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mk-actions .btn { border-radius: 3px; }
+
+/* ---------- onglets ---------- */
+.mk-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 34px 0 0; }
+.mk-tab {
+  padding: 10px 16px; border: 0; background: none; cursor: pointer;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink-3);
+  border-bottom: 2px solid transparent; transition: color .14s, border-color .14s;
+}
+.mk-tab:hover { color: var(--ink); }
+.mk-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.mk-panel { display: none; padding-top: 28px; }
+.mk-panel.active { display: block; }
+
+/* ---------- corps ---------- */
+.mk-body { display: grid; grid-template-columns: minmax(0,1fr) 268px; gap: 44px; }
+.mk-content h2 { font-size: 21px; margin: 30px 0 12px; letter-spacing: -0.02em; }
+.mk-content h2:first-child { margin-top: 0; }
+.mk-content p, .mk-content li { color: var(--ink-2); line-height: 1.68; max-width: 72ch; }
+.mk-content p { margin-bottom: 13px; }
+.mk-content ul { margin: 0 0 16px 20px; }
+.mk-content code { font-family: var(--mono); font-size: .88em; background: var(--bg-soft); padding: 1px 5px; border-radius: 3px; }
+.mk-shot { border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin: 18px 0; background: var(--bg-soft); }
+.mk-shot img { width: 100%; display: block; }
+
+/* ---------- colonne de droite ---------- */
+.mk-side { font-size: 13.5px; }
+.mk-side section { border-top: 1px solid var(--line); padding: 16px 0; }
+.mk-side section:first-child { border-top: 0; padding-top: 0; }
+.mk-side h5 { font-family: var(--mono); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 10px; }
+.mk-side dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+.mk-side dt { font-family: var(--mono); font-size: 11.5px; color: var(--ink-4); }
+.mk-side dd { color: var(--ink-2); font-variant-numeric: tabular-nums; word-break: break-word; }
+.mk-side a { color: var(--blue); text-decoration: none; display: block; padding: 3px 0; }
+.mk-side a:hover { text-decoration: underline; }
+.mk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.mk-tags span { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink-2); background: var(--bg-card); }
+
+/* ---------- table des versions ---------- */
+.mk-versions { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.mk-versions th { text-align: left; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); padding: 8px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line); }
+.mk-versions td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.mk-versions tr:last-child td { border-bottom: 0; }
+
+.mk-loading, .mk-error { padding: 70px 24px; text-align: center; color: var(--ink-3); }
+.mk-error b { display: block; color: #c0392b; font-size: 16px; margin-bottom: 6px; }
+
+@media (max-width: 900px) {
+  .mk-body { grid-template-columns: 1fr; gap: 28px; }
+  .mk-hero { grid-template-columns: 76px minmax(0,1fr); gap: 16px; }
+  .mk-icon { width: 76px; height: 76px; }
+}

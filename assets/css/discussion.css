@@ -1,0 +1,165 @@
+/* ==========================================================
+   discussion.css — le fil de discussion, en commentaires
+   ----------------------------------------------------------
+   Avant : des bulles arrondies empilees, qui donnaient au fil
+   l'air d'un chat de jeu. Ici c'est un fil de commentaires de
+   documentation : angles droits, une seule regle de separation,
+   un filet vertical qui rattache les reponses a leur message.
+   Aucune fonction n'est retiree — c'est de la presentation.
+   ========================================================== */
+
+.forum-wrap { max-width: 940px; margin: 0 auto; }
+
+/* ---------- la barre d'outils ---------- */
+.forum-toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; margin-bottom: 0;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  border-bottom: 0;
+}
+.forum-search, .forum-sort, .forum-cats .pill {
+  border-radius: 3px;            /* angles droits, comme demande */
+}
+.forum-search {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 10px; background: var(--bg-card);
+  border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 12px;
+}
+.forum-cats { display: flex; gap: 3px; flex-wrap: wrap; }
+.forum-cats .pill {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+  padding: 5px 10px; border: 1px solid transparent;
+  color: var(--ink-2); background: transparent; cursor: pointer;
+  transition: background .14s, color .14s;
+}
+.forum-cats .pill:hover { background: var(--bg-card); }
+.forum-cats .pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* ---------- le fil ---------- */
+.forum-list, .posts { border: 1px solid var(--line); border-radius: 0 0 var(--r-md) var(--r-md); overflow: hidden; }
+
+.post {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-card);
+  padding: 20px 24px;
+  transition: background .16s;
+}
+.post:last-child { border-bottom: 0; }
+.post:hover { background: #fdfbf6; }
+
+.post-byline {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+  letter-spacing: .02em; margin-bottom: 8px;
+}
+.post-byline .author-link { color: var(--ink); font-weight: 500; text-decoration: none; }
+.post-byline .author-link:hover { color: var(--blue); }
+
+.post-avatar, .avatar {
+  width: 26px; height: 26px; border-radius: 3px;   /* carre, pas rond */
+  object-fit: cover; flex: none; background: var(--bg-soft);
+}
+
+.post-title { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; margin-bottom: 6px; }
+.post-body { font-size: 14.5px; line-height: 1.62; color: var(--ink-2); max-width: 74ch; }
+
+.post-cat {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--blue);
+  background: rgba(29,78,216,.07); border: 1px solid rgba(29,78,216,.18);
+  padding: 2px 7px; border-radius: 3px;
+}
+
+.post-actions {
+  display: flex; align-items: center; gap: 4px; margin-top: 14px;
+  padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.act-btn {
+  font-family: var(--mono); font-size: 11.5px;
+  padding: 5px 10px; border-radius: 3px;
+  border: 1px solid transparent; background: transparent;
+  color: var(--ink-3); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background .14s, color .14s, border-color .14s;
+}
+.act-btn:hover { background: var(--bg-soft); color: var(--ink); border-color: var(--line); }
+.act-btn.voted, .act-btn.active { color: var(--blue); border-color: rgba(29,78,216,.3); background: rgba(29,78,216,.06); }
+.act-btn.danger:hover { color: #c0392b; border-color: #e8c4be; background: #fdf3f1; }
+
+/* ---------- les reponses : rattachees par un filet ---------- */
+.replies, .post-replies {
+  margin: 14px 0 0 12px;
+  padding-left: 18px;
+  border-left: 2px solid var(--line);
+}
+.reply {
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.reply:last-child { border-bottom: 0; padding-bottom: 0; }
+.reply-body { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+
+/* ---------- le composeur ---------- */
+.composer {
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg-card); padding: 16px 18px; margin-bottom: 22px;
+}
+.composer textarea, .composer input[type="text"] {
+  width: 100%; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--bg); padding: 10px 12px;
+  font-family: var(--sans); font-size: 14.5px; line-height: 1.55;
+  color: var(--ink); resize: vertical;
+}
+.composer textarea:focus, .composer input:focus { outline: 2px solid rgba(29,78,216,.35); outline-offset: -1px; border-color: var(--blue); }
+.composer-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.composer-kind { display: flex; gap: 3px; }
+.composer-kind button { border-radius: 3px; font-family: var(--mono); font-size: 11.5px; padding: 5px 10px; border: 1px solid var(--line); background: var(--bg-soft); color: var(--ink-2); }
+.composer-kind button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.composer-gate {
+  padding: 22px; text-align: center; color: var(--ink-3); font-size: 14px;
+  border: 1px dashed var(--line-2); border-radius: var(--r-md); background: var(--bg-card);
+}
+
+/* ---------- etats ---------- */
+.forum-empty, .forum-error, .forum-loading, .notif-empty {
+  padding: 40px 24px; text-align: center; color: var(--ink-3); font-size: 14px;
+  background: var(--bg-card);
+}
+.forum-error { color: var(--ink-3); }
+.forum-error b { display: block; color: #c0392b; font-size: 15px; margin-bottom: 6px; }
+
+.notif-panel { border-radius: var(--r-sm); }
+.notif-badge { border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+
+.load-more {
+  width: 100%; padding: 13px; border-radius: 0 0 var(--r-md) var(--r-md);
+  border: 1px solid var(--line); border-top: 0;
+  background: var(--bg-soft); font-family: var(--mono); font-size: 12px;
+  color: var(--ink-2); cursor: pointer;
+}
+.load-more:hover { background: var(--bg-card); color: var(--ink); }
+
+/* ==========================================================
+   Le meme fil, en section commentaires sous une page
+   ----------------------------------------------------------
+   Monte sous la doc et sous les pages du marketplace. C'est
+   le meme composant et la meme API ; seul l'en-tete change.
+   ========================================================== */
+.discussion-section {
+  margin-top: 72px; padding-top: 34px;
+  border-top: 1px solid var(--line);
+}
+.discussion-head {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px;
+}
+.discussion-head h2 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+.discussion-head .count {
+  font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+}
+.discussion-section .forum-wrap { max-width: none; }
+.discussion-section .forum-toolbar { display: none; }

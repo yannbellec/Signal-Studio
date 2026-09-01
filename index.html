@@ -22,6 +22,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/assets/css/tokens.css" />
 <link rel="stylesheet" href="/assets/css/nav.css" />
@@ -169,31 +170,31 @@
       <a class="btn btn-secondary btn-mono" href="/docs/">Open the docs</a>
     </div>
     <div class="wf-grid">
-      <a class="wf-card" href="/docs/#concepts">
+      <a class="wf-card" href="/docs/concepts/">
         <div class="wf-body">
           <h3>Core concepts</h3>
           <p>Cards, the canvas, and how a pipeline actually executes.</p>
         </div>
       </a>
-      <a class="wf-card" href="/docs/#cards">
+      <a class="wf-card" href="/docs/cards/">
         <div class="wf-body">
           <h3>Card reference</h3>
           <p>Anatomy of a card, the full catalog, and how to author your own.</p>
         </div>
       </a>
-      <a class="wf-card" href="/docs/#models">
+      <a class="wf-card" href="/docs/models/">
         <div class="wf-body">
           <h3>Model layer</h3>
           <p>The model catalog, expected inputs and outputs, bringing your own.</p>
         </div>
       </a>
-      <a class="wf-card" href="/docs/#data-formats">
+      <a class="wf-card" href="/docs/data-formats/">
         <div class="wf-body">
           <h3>Data formats</h3>
           <p>What Signal Studio reads and writes, and how it maps to MNE.</p>
         </div>
       </a>
-      <a class="wf-card" href="/docs/#install">
+      <a class="wf-card" href="/docs/install/">
         <div class="wf-body">
           <h3>Install &amp; first run</h3>
           <p>From installer to a first plot on your own recording.</p>
@@ -235,12 +236,17 @@
       <div class="app-frame">
         <div class="app-titlebar">
           <div class="app-dots"><i></i><i></i><i></i></div>
-          <div class="app-title-text"><b>signal studio</b> · preprocessing_pipeline_v3.sigs · 64ch · 1024Hz</div>
+          <div class="app-title-text"><b>signal studio</b> · ccep_soz_pipeline.sbuilder · 144ch · 2048Hz</div>
         </div>
-        <div class="app-media-slot">
-          <div class="app-media-label">
-            APP SCREENSHOT SLOT
-            <small>Drop a 16:10 screenshot of your interface here</small>
+        <!-- Les traces se dessinent une fois au chargement. Pour mettre une
+             vraie capture a la place, remplace ce bloc par :
+             <div class="app-media-slot"><img src="/assets/img/shots/builder.png" alt="The Signal Studio builder canvas" /></div> -->
+        <div class="app-media-slot app-media-live">
+          <canvas class="app-signal-canvas" id="appSignalCanvas" aria-hidden="true"></canvas>
+          <div class="app-signal-grat" aria-hidden="true"></div>
+          <div class="app-signal-legend">
+            <span><i class="dot-blue"></i>144 channels · bipolar</span>
+            <span><i class="dot-red"></i>stim t=0</span>
           </div>
         </div>
       </div>
@@ -550,8 +556,8 @@
           <li><a href="/cards/">Cards</a></li>
       <li><a href="/workflows/">Workflows</a></li>
           <li><a href="/extensions/">Extensions</a></li>
-          <li><a href="/docs/#card-authoring">SDK reference <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
-          <li><a href="/docs/#data-formats">API docs <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="/docs/card-authoring/">SDK reference <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
+          <li><a href="/docs/data-formats/">API docs <svg viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.3"/></svg></a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -567,7 +573,7 @@
         <h5>Project</h5>
         <ul>
           <li><a href="#" data-todo="page-about">About</a></li>
-          <li><a href="/docs/#overview">Cite Signal Studio</a></li>
+          <li><a href="/docs/overview/">Cite Signal Studio</a></li>
           <li><a href="#" data-todo="page-donate">Donate</a></li>
           <li><a href="#" data-todo="page-press">Press kit</a></li>
         </ul>
@@ -1267,5 +1273,6 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 
 <script src="/assets/js/releases.js"></script>
+<script src="/assets/js/hero-signal.js"></script>
 </body>
 </html>
