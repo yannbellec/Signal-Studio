@@ -3,30 +3,26 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Community — Signal Studio</title>
+<title>Signal Studio: Forum</title>
 <meta name="description" content="Questions, pipelines and answers from people using Signal Studio on their own recordings." />
 <link rel="canonical" href="https://eeg.studio/community/" />
-
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-<meta name="theme-color" content="#23407e" />
-
+<meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Community — Signal Studio" />
+<meta property="og:title" content="Signal Studio: Forum" />
 <meta property="og:description" content="Questions, pipelines and answers from people using Signal Studio on their own recordings." />
 <meta property="og:url" content="https://eeg.studio/community/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/assets/css/tokens.css" />
 <link rel="stylesheet" href="/assets/css/nav.css" />
 <link rel="stylesheet" href="/assets/css/base.css" />
@@ -34,16 +30,111 @@
 <link rel="stylesheet" href="/assets/css/sections.css" />
 <link rel="stylesheet" href="/assets/css/utilities.css" />
 <link rel="stylesheet" href="/assets/css/auth.css" />
+<script defer crossorigin="anonymous" src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ" src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+<style>
+  .forum-wrap { max-width: 820px; margin: 0 auto; padding: 120px 20px 120px; }
+  .forum-head { margin-bottom: 22px; }
+  .forum-head h1 { margin:0; font-size: 2rem; }
+  .forum-head p { margin:.3rem 0 0; opacity:.7; font-size:.95rem; }
 
-<script defer crossorigin="anonymous"
-  src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js"></script>
-<script defer crossorigin="anonymous"
-  data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ"
-  src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+  .forum-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:22px; }
+  .forum-search { flex:1; min-width:180px; font:inherit; border:1px solid var(--border,#ddd); border-radius:999px; padding:8px 16px; background:#fff; }
+  .forum-sort, .forum-cats { display:flex; gap:6px; flex-wrap:wrap; }
+  .pill { font:inherit; cursor:pointer; border:1px solid var(--border,#ddd); background:transparent; border-radius:999px; padding:6px 14px; font-size:.82rem; opacity:.7; }
+  .pill.active { opacity:1; font-weight:600; background:var(--ink,#0d0d0c); color:#fff; border-color:var(--ink,#0d0d0c); }
+
+  .composer { border:1px solid var(--border,#e3ded2); border-radius:16px; padding:18px; margin-bottom:28px; background:rgba(255,255,255,.5); }
+  .composer textarea, .composer input[type=text], .composer select {
+    width:100%; box-sizing:border-box; font:inherit; border:1px solid var(--border,#ddd);
+    border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fff;
+  }
+  .composer textarea { min-height:90px; resize:vertical; }
+  .composer-row { display:flex; align-items:center; gap:12px; justify-content:space-between; flex-wrap:wrap; }
+  .composer-kind { display:flex; gap:10px; align-items:center; }
+  .composer-kind label { font-size:.82rem; display:flex; align-items:center; gap:5px; cursor:pointer; opacity:.8; }
+  .composer-gate { text-align:center; padding:22px; opacity:.8; font-size:.95rem; }
+
+  .post { border:1px solid var(--border,#e3ded2); border-radius:16px; padding:18px; margin-bottom:14px; background:rgba(255,255,255,.4); display:flex; gap:14px; }
+  .post-vote { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:44px; }
+  .post-vote button { cursor:pointer; border:1px solid var(--border,#ddd); background:#fff; border-radius:8px; width:34px; height:30px; font-size:1rem; line-height:1; }
+  .post-vote button.voted { background:var(--ink,#0d0d0c); color:#fff; border-color:var(--ink,#0d0d0c); }
+  .post-vote .count { font-weight:600; font-size:.95rem; }
+  .post-main { flex:1; min-width:0; }
+  .post-byline { display:flex; align-items:center; gap:8px; font-size:.8rem; opacity:.65; margin-bottom:6px; }
+  .post-byline img { width:20px; height:20px; border-radius:50%; }
+  .post-cat { font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:999px; background:rgba(0,0,0,.06); }
+  .post-title { font-weight:600; font-size:1.05rem; margin:0 0 4px; }
+  .post-title input { font:inherit; font-weight:600; font-size:1.05rem; width:100%; border:1px solid var(--border,#ddd); border-radius:8px; padding:6px 8px; }
+  .post-body { font-size:.93rem; line-height:1.5; white-space:pre-wrap; word-wrap:break-word; }
+  .post-body textarea { font:inherit; font-size:.93rem; width:100%; min-height:70px; border:1px solid var(--border,#ddd); border-radius:8px; padding:8px; }
+  .post-pipeline { margin-top:10px; font-family:'Geist Mono',monospace; font-size:.82rem; background:rgba(0,0,0,.04); border-radius:8px; padding:10px 12px; white-space:pre-wrap; }
+  .post-kind-tag { display:inline-block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:999px; background:rgba(0,0,0,.06); margin-left:8px; vertical-align:middle; }
+  .forum-empty, .forum-loading { text-align:center; opacity:.6; padding:50px 0; }
+  .forum-error { background:#fdeaea; color:#c0392b; border-radius:10px; padding:12px 14px; font-size:.9rem; margin-bottom:16px; }
+
+  .post-actions { margin-top:10px; display:flex; gap:14px; align-items:center; }
+  .act-btn { cursor:pointer; border:none; background:none; font:inherit; font-size:.8rem; opacity:.6; padding:0; }
+  .act-btn:hover { opacity:1; }
+  .act-btn.danger:hover { color:#c0392b; }
+
+  .replies-box { margin-top:12px; padding-left:14px; border-left:2px solid var(--border,#e3ded2); display:none; }
+  .replies-box.open { display:block; }
+  .reply { padding:8px 0; border-bottom:1px solid rgba(0,0,0,.05); }
+  .reply:last-child { border-bottom:none; }
+  .reply-byline { display:flex; align-items:center; gap:7px; font-size:.75rem; opacity:.6; margin-bottom:3px; }
+  .reply-byline img { width:17px; height:17px; border-radius:50%; }
+  .reply-body { font-size:.88rem; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; }
+  .reply-del { cursor:pointer; border:none; background:none; font-size:.72rem; opacity:.5; margin-left:6px; }
+  .reply-del:hover { opacity:1; color:#c0392b; }
+  .reply-form { margin-top:10px; display:flex; gap:8px; }
+  .reply-form input { flex:1; font:inherit; border:1px solid var(--border,#ddd); border-radius:8px; padding:7px 10px; background:#fff; }
+  .reply-form button { font:inherit; cursor:pointer; border:none; background:var(--ink,#0d0d0c); color:#fff; border-radius:8px; padding:7px 14px; font-size:.85rem; }
+  .reply-gate { margin-top:10px; font-size:.8rem; opacity:.6; }
+
+  .load-more { display:block; margin:20px auto 0; font:inherit; cursor:pointer; border:1px solid var(--border,#ddd); background:#fff; border-radius:999px; padding:10px 24px; font-size:.88rem; }
+  .post-file { margin-top:10px; }
+  .post-file img { max-width:100%; border-radius:10px; border:1px solid var(--border,#e3ded2); }
+  .post-file a { font-size:.85rem; display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:1px solid var(--border,#ddd); border-radius:8px; text-decoration:none; color:inherit; }
+
+  /* notifications bell */
+  .notif-wrap { position:relative; display:inline-block; }
+  .notif-bell { cursor:pointer; border:none; background:none; font-size:1.2rem; position:relative; }
+  .notif-badge { position:absolute; top:-4px; right:-6px; background:#c0392b; color:#fff; font-size:.62rem; min-width:16px; height:16px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 3px; }
+  .notif-panel { position:absolute; right:0; top:32px; width:300px; max-height:380px; overflow:auto; background:#fff; border:1px solid var(--border,#ddd); border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.12); display:none; z-index:50; }
+  .notif-panel.open { display:block; }
+  .notif-item { padding:10px 14px; border-bottom:1px solid rgba(0,0,0,.05); font-size:.85rem; cursor:pointer; }
+  .notif-item.unread { background:rgba(0,0,0,.03); font-weight:500; }
+  .notif-empty { padding:20px; text-align:center; opacity:.5; font-size:.85rem; }
+
+  /* report */
+  .post-cat.clickable { cursor:pointer; text-decoration:underline; }
+  .author-link { cursor:pointer; }
+  .author-link:hover { text-decoration:underline; }
+  .post-body a, .reply-body a { color:#1a5fb4; }
+  .post-body code, .reply-body code { background:rgba(0,0,0,.06); padding:1px 5px; border-radius:4px; font-family:'Geist Mono',monospace; font-size:.86em; }
+  .admin-tag { font-size:.6rem; background:#c0392b; color:#fff; padding:1px 6px; border-radius:999px; margin-left:6px; }
+
+  /* public profile modal */
+  .pp-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:flex-start; justify-content:center; z-index:200; padding:80px 16px; }
+  .pp-overlay.open { display:flex; }
+  .pp-card { background:#fff; border-radius:16px; max-width:640px; width:100%; max-height:75vh; overflow:auto; padding:24px; }
+  .pp-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .pp-head img { width:44px; height:44px; border-radius:50%; }
+  .pp-close { float:right; cursor:pointer; border:none; background:none; font-size:1.3rem; }
+
+  /* dark mode */
+  body.forum-dark { background:#15140f; color:#ece7da; }
+  body.forum-dark .post, body.forum-dark .composer { background:rgba(255,255,255,.04); border-color:#33312a; }
+  body.forum-dark .forum-search, body.forum-dark .composer input, body.forum-dark .composer textarea, body.forum-dark .composer select, body.forum-dark .reply-form input { background:#1f1d17; color:#ece7da; border-color:#33312a; }
+  body.forum-dark .pill { border-color:#33312a; color:#ece7da; }
+  body.forum-dark .pill.active { background:#ece7da; color:#15140f; }
+  body.forum-dark .pp-card, body.forum-dark .notif-panel { background:#1f1d17; color:#ece7da; }
+  body.forum-dark .post-vote button { background:#1f1d17; color:#ece7da; border-color:#33312a; }
+  body.forum-dark .post-pipeline, body.forum-dark .post-body code { background:rgba(255,255,255,.08); }
+</style>
 </head>
 <body>
-
-<a class="skip-link" href="#main">Skip to content</a>
 
 <nav class="topnav scrolled">
   <div class="nav-inner">
@@ -62,7 +153,7 @@
       <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
-      <a class="icon-link" title="Source on GitHub" href="https://github.com/NeuraCrypt/signalstudio" rel="noopener">
+      <a class="icon-link" title="GitHub" href="https://github.com/yannbellec/Signal-Studio" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg>
       </a>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
@@ -70,9 +161,6 @@
     </div>
   </div>
 </nav>
-
-<main id="main">
-
 
 <main class="forum-wrap">
   <div class="forum-head">
@@ -150,13 +238,13 @@
 
 <div class="pp-overlay" id="ppOverlay"><div class="pp-card" id="ppCard"></div></div>
 
-<!-- The Supabase client is replaced by a shim that speaks to /api on this
-     origin. The page code below is unchanged; see assets/js/pgrest-shim.js. -->
+<!-- Le client Supabase est remplace par un shim qui parle a /api sur cette
+     meme origine. Le code de la page en dessous est inchange.
+     Voir assets/js/pgrest-shim.js et DATABASE.md. -->
 <script src="/assets/js/pgrest-shim.js"></script>
 <script>
 (function () {
   'use strict';
-  // URL and key are no longer needed: the shim posts to this same origin.
   var SUPABASE_URL = '';
   var SUPABASE_KEY = '';
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -618,17 +706,5 @@
 })();
 </script>
 <script src="/assets/js/auth.js"></script>
-<div class="statusbar" role="status" aria-label="Site status">
-  <a class="sb-item" href="/download/"><b data-release-version>0.9.2</b></a>
-  <span class="sb-item sb-hide-sm" data-platform-label>detecting platform&hellip;</span>
-  <span class="sb-spacer"></span>
-  <a class="sb-item" href="/community/" data-catalog-status>
-    <span class="sb-dot"></span> catalog
-  </a>
-  <a class="sb-item sb-hide-sm" href="/docs/#validation">validated vs MNE</a>
-</div>
-
-<script src="/assets/js/releases.js"></script>
-<script src="/assets/js/status.js"></script>
 </body>
 </html>

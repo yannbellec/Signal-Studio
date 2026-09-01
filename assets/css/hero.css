@@ -1,147 +1,260 @@
 /* ==========================================================
-   hero.css — the opening screen
-   --------------------------------------------------------
-   Not a centred headline over a full-bleed animation. The
-   hero is a two-column split: a claim on the left, and on
-   the right the application's own canvas, framed in a pane.
-   The WebGL fluid is kept, but diegetic: it lives inside the
-   canvas pane instead of washing over the whole viewport.
+   hero.css - Hero, canvas fluide WebGL, hero mobile
    ========================================================== */
-
+/* ============ HERO ============ */
 .hero {
-  padding: calc(var(--menubar-h) + 56px) 0 56px;
   position: relative;
-  border-bottom: 1px solid var(--rule);
-}
-
-.hero-inner {
-  max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter);
-  display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: 40px;
+  min-height: 100vh;
+  padding: 140px 28px 80px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  /* Transparent so fluid canvas bleeds through */
+  background: transparent;
 }
 
-/* ---- left column ---- */
-.hero-content { max-width: 56ch; }
-
-.hero h1 {
-  font-size: var(--t-3xl);
-  font-weight: 600;
-  letter-spacing: -0.028em;
-  line-height: 1.06;
-  margin-bottom: 18px;
-}
-/* No single accented word. No serif italic. No rotating list. */
-.rotating-list, .hero-badge { display: none; }
-
-.hero-sub {
-  font-size: var(--t-md);
-  color: var(--ink-2);
-  line-height: 1.55;
-  max-width: 52ch;
-  margin-bottom: 26px;
+/* -- Mobile hero - no WebGL, elegant CSS background ----------------------- */
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 767px) {
+  .hero-fluid, .hero-fluid, .hero-signal-canvas, .hero-cursor-glow { display: none !important; }
 }
 
-.hero-cta-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 26px; }
+.hero-css-bg {
+  background: #f7f3e8;
+}
 
-/* the download button reports the detected platform */
-.hero-dl { padding: 10px 18px; font-size: var(--t-base); }
-.hero-dl .plat { opacity: .72; font-weight: 400; }
+.hero-css-bg::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 20%,  rgba(29,78,216,0.07)  0%, transparent 55%),
+    radial-gradient(ellipse 60% 80% at 85% 75%,  rgba(29,78,216,0.06)  0%, transparent 50%),
+    radial-gradient(ellipse 100% 50% at 50% 50%, rgba(29,78,216,0.03)  0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 70% 15%,  rgba(29,78,216,0.05)  0%, transparent 45%);
+  animation: mobile-drift-a 20s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
 
-/* ---- facts strip: three real numbers, no counters ---- */
-.hero-facts {
-  display: flex; flex-wrap: wrap; gap: 0;
-  border: 1px solid var(--rule-2); border-radius: var(--r);
-  background: var(--panel); overflow: hidden;
-  max-width: 52ch;
+.hero-css-bg::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 50% 70% at 80% 30%,  rgba(29,78,216,0.05)  0%, transparent 50%),
+    radial-gradient(ellipse 70% 45% at 20% 80%,  rgba(29,78,216,0.06)  0%, transparent 55%),
+    radial-gradient(ellipse 35% 55% at 55% 10%,  rgba(29,78,216,0.04)  0%, transparent 45%);
+  animation: mobile-drift-b 26s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
 }
-.hero-fact {
-  padding: 10px 14px; border-right: 1px solid var(--rule); flex: 1 1 auto;
-}
-.hero-fact:last-child { border-right: 0; }
-.hero-fact .k {
-  font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-3);
-  display: block; margin-bottom: 3px;
-}
-.hero-fact .v {
-  font-family: var(--mono); font-size: var(--t-sm); color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.hero-fact .v.trace { color: var(--trace); }
 
-/* ---- right column: the canvas pane ---- */
-.hero-canvas-pane {
-  border: 1px solid var(--rule-2); border-radius: var(--r);
-  background: var(--panel); overflow: hidden;
+@keyframes mobile-drift-a {
+  0%   { transform: translate(0%,    0%)    scale(1);    }
+  33%  { transform: translate(2.5%, -3%)   scale(1.02); }
+  66%  { transform: translate(-3%,   2%)   scale(0.98); }
+  100% { transform: translate(1.5%,  4%)   scale(1.01); }
+}
+@keyframes mobile-drift-b {
+  0%   { transform: translate(0%,    0%)    scale(1);    }
+  33%  { transform: translate(-2%,   3.5%) scale(1.03); }
+  66%  { transform: translate(3.5%, -2%)   scale(0.97); }
+  100% { transform: translate(-1.5%, -3.5%) scale(1.02); }
 }
 .hero-bg {
-  position: relative;
-  aspect-ratio: 16 / 11;
-  background: var(--paper);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
 }
-.hero-fluid, .hero-signal-canvas {
+
+/* THE fluid canvas - 60fps key: own layer, alpha false context */
+.hero-fluid {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  /* Isolate in own compositing layer - GPU renders independently */
+  transform: translateZ(0);
+  will-change: transform;
+  /* Canvas is alpha:false, bg is the fluid background color */
+  background: #faebd7;
+}
+
+.hero-video-slot {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(0,0,0,0.12) 0%,
+    transparent 15%,
+    transparent 65%,
+    rgba(247,243,232,0.5) 100%);
+  z-index: 1;
+}
+.hero-signal-canvas {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  display: block;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  z-index: 1;
 }
-.hero-fluid { opacity: .55; }
-.hero-signal-canvas { opacity: .95; }
-.hero-video-slot { position: absolute; inset: 0; pointer-events: none; }
-
-/* dot grid, contained */
-/* an oscilloscope graticule, not a dot field: it reads as a
-   measurement grid and stays out of the way of the traces */
 .hero-grid {
   position: absolute; inset: 0;
   background-image:
-    linear-gradient(rgba(35,64,126,.10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35,64,126,.10) 1px, transparent 1px);
-  background-size: 100% 20%, 10% 100%;
+    linear-gradient(rgba(29,78,216,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29,78,216,0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center center;
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 70%);
+  z-index: 1;
+}
+.hero-fade-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 260px;
+  background: linear-gradient(180deg, transparent, var(--bg) 92%);
   pointer-events: none;
-}
-.hero-bg[data-fluid="off"] { background: var(--panel); }
-.hero-fade-bottom, .hero-cursor-glow { display: none; }
-
-/* CSS fallback when WebGL is unavailable */
-.hero-css-bg .hero-bg {
-  background:
-    radial-gradient(60% 60% at 30% 30%, rgba(35,64,126,.10), transparent 70%),
-    var(--paper);
+  z-index: 2;
 }
 
-/* ---- CTA styles: solid, square-ish. No liquid glass. ---- */
-.hero-cta-glass {
-  background: var(--pigment); color: #fff !important;
-  border: 1px solid var(--pigment-ink); border-radius: var(--r);
-  font-family: var(--mono); font-size: var(--t-base); font-weight: 500;
-  padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px;
-  box-shadow: none;
+.hero-content {
+  position: relative;
+  z-index: 5;
+  max-width: 960px;
 }
-.hero-cta-glass::before { content: none; }
-.hero-cta-glass:hover { background: var(--pigment-2); transform: none; }
 
-.hero-cta-ghost {
-  color: var(--ink-2); font-family: var(--mono);
-  font-size: var(--t-base); font-weight: 500;
-  padding: 10px 14px; border-radius: var(--r);
-  border: 1px solid var(--rule-2); background: var(--panel);
-  display: inline-flex; align-items: center; gap: 7px;
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  background: rgba(247,243,232,0.78);
+  border: 1px solid rgba(13,13,12,0.14);
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(13,13,12,0.72);
+  margin-bottom: 32px;
 }
-.hero-cta-ghost:hover { background: var(--paper-3); color: var(--ink); transform: none; }
+.hero-badge .pill {
+  background: var(--blue);
+  color: #fff;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+.hero-badge a { display: inline-flex; align-items: center; gap: 4px; color: rgba(13,13,12,0.65); }
+.hero-badge a:hover { color: rgba(13,13,12,0.9); }
 
+.hero h1 {
+  font-size: clamp(40px, 7vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  margin-bottom: 28px;
+  color: rgba(13,13,12,0.82);
+}
+
+.hero-line-1 { display: block; }
+
+
+
+.hero-sub {
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.65;
+  font-weight: 500;
+  color: rgba(13,13,12,0.72);
+  max-width: 580px;
+  margin: 0 auto 40px;
+}
+
+.hero-cta-row {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
 .hero-meta {
-  display: flex; gap: 16px; flex-wrap: wrap;
-  font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-3);
+  margin-top: 28px;
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  font-weight: 500;
+  color: rgba(13,13,12,0.52);
+  text-transform: uppercase;
+}
+.hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+
+/* ============ SIGNAL CHAIN ============
+   Le dispositif structurel du hero : les etapes reelles d'un pipeline,
+   ecrites comme sur un panneau d'instrument. Les fleches sont generees
+   entre les etapes, donc l'ordre porte l'information. */
+.signal-chain {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 26px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.chain-stage {
+  padding: 5px 0;
+  white-space: nowrap;
+}
+.chain-stage + .chain-stage::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 18px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  opacity: 0.45;
+}
+.chain-stage:last-child {
+  color: var(--blue);
+}
+.hero-line-2 { display: block; }
+@media (max-width: 640px) {
+  .signal-chain { font-size: 10px; letter-spacing: 0.1em; }
+  .chain-stage + .chain-stage::before { margin: 0 9px; }
 }
 
-@media (max-width: 1000px) {
-  .hero-inner { grid-template-columns: 1fr; gap: 28px; }
-  .hero { padding: calc(var(--menubar-h) + 40px) 0 40px; }
-  .hero-content, .hero-sub, .hero-facts { max-width: none; }
+.rotating-list {
+  display: block;
+  position: relative;
+  height: 1.1em;
+  overflow: hidden;
+  margin-top: 0.04em;
 }
-@media (max-width: 680px) {
-  .hero-bg { aspect-ratio: 4 / 3; }
-  .hero-fact { flex-basis: 50%; border-bottom: 1px solid var(--rule); }
+
+.rotating-list .word {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(29,78,216,0.85);
+  transition: transform .55s cubic-bezier(.7,0,.3,1), opacity .55s;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }

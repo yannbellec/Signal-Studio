@@ -4,9 +4,9 @@ import re, pathlib, sys
 
 
 def strip_comments(html):
-    """Links inside HTML comments are not links. The screenshot slots
-    carry a commented-out <img> pointing at a file the author has yet
-    to add, which is intentional and must not fail the check."""
+    """Un lien dans un commentaire HTML n'est pas un lien. Les emplacements
+    captures portent un <img> commente vers un fichier pas encore depose :
+    c'est voulu, et ca ne doit pas faire echouer la verification."""
     return re.sub(r"<!--.*?-->", "", html, flags=re.S)
 
 ROOT = pathlib.Path(".")

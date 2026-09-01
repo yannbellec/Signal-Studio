@@ -245,47 +245,19 @@
 .cat-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .cat-toast.err { background: #b3392c; }
 
-/* ==========================================================
-   Catalogue failure and empty states
-   --------------------------------------------------------
-   Added with the move off Supabase. The old code rendered
-   `e.message` straight into the grid, so a paused backend
-   showed the reader "NetworkError when attempting to fetch
-   resource" in red, in the middle of the page. That is a
-   stack trace, not an interface.
-   ========================================================== */
-.cat-empty {
-  grid-column: 1 / -1;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 44px 24px;
-  background: var(--panel);
-  border: 1px dashed var(--rule-2);
-  border-radius: var(--r);
-  text-align: center;
-  font-size: var(--t-sm);
-  color: var(--ink-3);
-}
+/* ── Etat d'echec du catalogue ───────────────────────────────
+   Ajoute avec la migration vers /api. L'ancien code injectait
+   e.message brut dans la grille, donc une base en pause
+   affichait "NetworkError when attempting to fetch resource"
+   en rouge au milieu de la page. C'est une trace d'execution,
+   pas une interface.
+   Style repris tel quel sur .cat-empty d'origine.            */
+.cat-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cat-empty b {
-  font-family: var(--sans); font-size: var(--t-base);
-  font-weight: 600; color: var(--ink);
+  font-family: var(--sans); font-size: 16px; font-weight: 500;
+  color: var(--ink); letter-spacing: -0.01em;
 }
-.cat-empty span { max-width: 48ch; line-height: 1.55; }
+.cat-empty span { max-width: 46ch; line-height: 1.55; }
 .cat-empty .cat-retry { margin-top: 6px; }
-.cat-err { border-color: var(--rule-2); }
-.cat-err b { color: var(--ink); }
-
-/* the loading skeleton, matched to the pane language */
-.cat-skel {
-  height: 210px;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: var(--r);
-  position: relative; overflow: hidden;
-}
-.cat-skel::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(22,23,26,.04), transparent);
-  animation: cat-skel-sweep 1.3s linear infinite;
-}
-@keyframes cat-skel-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .cat-skel::after { animation: none; } }
+.cat-err { color: var(--ink-3); border-color: #e8c4be; }
+.cat-err b { color: #c0392b; }
