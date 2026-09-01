@@ -40,7 +40,6 @@ GITHUB_REPO = "yannbellec/signalstudio-releases"
 # ne donne aucun acces — il faut toujours s'authentifier comme
 # cet utilisateur. Donc ils peuvent vivre ici plutot que dans un
 # secret, et tu n'as rien a taper.
-ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
 
 # Secret optionnel, seulement si le depot des releases reste prive :
 #   wrangler pages secret put GITHUB_TOKEN --project-name signastudio
