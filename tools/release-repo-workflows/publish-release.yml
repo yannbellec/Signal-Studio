@@ -1,0 +1,86 @@
+# ============================================================
+# THIS FILE BELONGS IN THE RELEASES REPOSITORY, not here.
+# Copy it to  signalstudio-releases/.github/workflows/publish-release.yml
+#
+# What it does when you publish a GitHub release:
+#   1. downloads every attached installer
+#   2. writes SHA256SUMS and attaches it
+#   3. signs each installer with the EdDSA key Sparkle and
+#      WinSparkle both verify, and attaches signatures.json
+#   4. tells the website repo to refresh its manifest
+#
+# Secrets required:
+#   SPARKLE_ED_PRIVATE_KEY   base64 ed25519 private key
+#   SITE_REPO_TOKEN          a token with contents:write on the
+#                            website repo (for repository_dispatch)
+#
+# The signing key never leaves GitHub Actions secrets and is
+# never on the machine that serves the files.
+# ============================================================
+name: Publish release
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sign-and-announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install pynacl requests
+
+      - name: Download the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist && cd dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.msi' --pattern '*.exe' \
+            --pattern '*.dmg' --pattern '*.pkg' \
+            --pattern '*.AppImage' --clobber || true
+          ls -la
+
+      - name: Checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          if compgen -G "*" > /dev/null; then
+            sha256sum * > SHA256SUMS
+            cat SHA256SUMS
+          fi
+
+      - name: Sign for Sparkle and WinSparkle
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: python3 ../tools/sign_release.py dist --out dist/signatures.json
+        continue-on-error: false
+
+      - name: Attach the manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          cd dist
+          gh release upload "$TAG" SHA256SUMS signatures.json \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Tell the website to refresh
+        if: ${{ secrets.SITE_REPO_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.SITE_REPO_TOKEN }}
+        run: |
+          gh api repos/NeuraCrypt/Signal-Studio/dispatches \
+            -f event_type=release-published

@@ -2,6 +2,13 @@
 """Vérifie que chaque lien interne et chaque asset résout vers un fichier réel."""
 import re, pathlib, sys
 
+
+def strip_comments(html):
+    """Links inside HTML comments are not links. The screenshot slots
+    carry a commented-out <img> pointing at a file the author has yet
+    to add, which is intentional and must not fail the check."""
+    return re.sub(r"<!--.*?-->", "", html, flags=re.S)
+
 ROOT = pathlib.Path(".")
 pages = sorted(ROOT.rglob("*.html"))
 
@@ -20,7 +27,7 @@ def resolve(url: str) -> pathlib.Path | None:
 
 # --- 1. liens et assets internes -------------------------------------------
 for page in pages:
-    html = page.read_text(encoding="utf-8")
+    html = strip_comments(page.read_text(encoding="utf-8"))
     rel = page.relative_to(ROOT)
     for m in REF.finditer(html):
         url = m.group(1)
@@ -32,7 +39,7 @@ for page in pages:
 
 # --- 2. ancres : la cible existe-t-elle dans la page visée ? ----------------
 for page in pages:
-    html = page.read_text(encoding="utf-8")
+    html = strip_comments(page.read_text(encoding="utf-8"))
     rel = page.relative_to(ROOT)
     ids = set(re.findall(r'id="([a-zA-Z0-9_-]+)"', html))
     for m in ANCHOR.finditer(html):
@@ -45,7 +52,7 @@ for page in pages:
             if tp is None:
                 continue  # déjà signalé
             tids = set(re.findall(r'id="([a-zA-Z0-9_-]+)"',
-                                  tp.read_text(encoding="utf-8")))
+                                  strip_comments(tp.read_text(encoding="utf-8"))))
             if frag not in tids:
                 errors.append(f"[ANCRE MORTE] {rel} -> {target_page}#{frag}")
         else:
@@ -61,7 +68,7 @@ if css_needed - css_have:
 
 # --- 4. chaque page charge bien les 7 feuilles ------------------------------
 for page in pages:
-    html = page.read_text(encoding="utf-8")
+    html = strip_comments(page.read_text(encoding="utf-8"))
     miss = [c for c in css_needed if f"/assets/css/{c}" not in html]
     if miss:
         errors.append(f"[CSS NON LIE] {page.relative_to(ROOT)} -> {sorted(miss)}")

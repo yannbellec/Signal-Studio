@@ -1,0 +1,858 @@
+/* ============================================================
+   functions/api/[[route]].js — the whole API, in one router.
+
+   Bindings expected (see wrangler.toml):
+     env.DB        D1 database  "signalstudio"
+     env.FILES     R2 bucket    "signalstudio-files"
+     env.CLERK_ISSUER    e.g. https://clerk.eeg.studio
+     env.GITHUB_REPO     e.g. NeuraCrypt/signalstudio-releases
+     env.GITHUB_TOKEN    optional, only needed for a private repo
+     env.ADMIN_IDS       optional, comma-separated Clerk user ids
+
+   Why one file: the whole surface is about 15 endpoints and
+   keeping them together makes the auth and error handling
+   impossible to forget on one of them.
+   ============================================================ */
+
+/* ---------- small helpers ---------------------------------- */
+
+const json = (data, status = 200, extra = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', ...extra },
+  });
+
+const bad = (msg, status = 400) => json({ ok: false, error: msg }, status);
+
+const uuid = () => crypto.randomUUID();
+
+const nowIso = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
+
+function slugify(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64) || 'untitled';
+}
+
+function cmpVersion(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x - y;
+  }
+  return 0;
+}
+
+/* ---------- Clerk session verification ---------------------
+   The old Supabase policies accepted any insert, so author_id
+   was whatever the browser said it was. Here the identity comes
+   from a verified token and the client cannot set it.          */
+
+let JWKS_CACHE = { at: 0, keys: null };
+
+async function getJwks(issuer) {
+  const age = Date.now() - JWKS_CACHE.at;
+  if (JWKS_CACHE.keys && age < 3600_000) return JWKS_CACHE.keys;
+  const r = await fetch(issuer.replace(/\/$/, '') + '/.well-known/jwks.json');
+  if (!r.ok) throw new Error('jwks unreachable');
+  const { keys } = await r.json();
+  JWKS_CACHE = { at: Date.now(), keys };
+  return keys;
+}
+
+function b64urlToBytes(s) {
+  const pad = s.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(pad + '='.repeat((4 - pad.length % 4) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function verifyClerk(request, env) {
+  const auth = request.headers.get('authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!token || token.split('.').length !== 3) return null;
+
+  const [h, p, sig] = token.split('.');
+  let header, payload;
+  try {
+    header  = JSON.parse(new TextDecoder().decode(b64urlToBytes(h)));
+    payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
+  } catch { return null; }
+
+  if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+  if (env.CLERK_ISSUER && payload.iss && !payload.iss.startsWith(env.CLERK_ISSUER)) return null;
+
+  let keys;
+  try { keys = await getJwks(env.CLERK_ISSUER || payload.iss); } catch { return null; }
+  const jwk = keys.find(k => k.kid === header.kid);
+  if (!jwk) return null;
+
+  const key = await crypto.subtle.importKey(
+    'jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']
+  );
+  const ok = await crypto.subtle.verify(
+    'RSASSA-PKCS1-v1_5', key,
+    b64urlToBytes(sig),
+    new TextEncoder().encode(h + '.' + p)
+  );
+  if (!ok) return null;
+
+  return {
+    id: payload.sub,
+    name: payload.username || payload.name || payload.email || 'Anonymous',
+    img: payload.picture || payload.image_url || null,
+  };
+}
+
+function isAdmin(user, env) {
+  if (!user) return false;
+  const ids = String(env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  return ids.includes(user.id);
+}
+
+/* ---------- release feed -----------------------------------
+   Assets are named so the platform is unambiguous:
+     SignalStudio-0.9.2-windows-x64.msi
+     SignalStudio-0.9.2-macos-universal.dmg
+   Anything that does not parse is still listed, with a null
+   platform, rather than silently dropped.                     */
+
+function classifyAsset(name) {
+  const n = name.toLowerCase();
+  let platform = null, arch = null, ext = null;
+
+  if (/\.(msi|exe)$/.test(n))          { platform = 'windows'; ext = n.endsWith('.msi') ? '.msi' : '.exe'; }
+  else if (/\.(dmg|pkg)$/.test(n))     { platform = 'macos';   ext = n.endsWith('.dmg') ? '.dmg' : '.pkg'; }
+  else if (/\.appimage$/.test(n))      { platform = 'linux';   ext = '.AppImage'; }
+  else if (/\.(deb|rpm)$/.test(n))     { platform = 'linux';   ext = n.slice(n.lastIndexOf('.')); }
+
+  if (/arm64|aarch64|apple[-_]?silicon/.test(n)) arch = 'arm64';
+  else if (/universal/.test(n))                  arch = 'universal';
+  else if (/x64|x86[-_]?64|amd64/.test(n))       arch = 'x64';
+
+  return { platform, arch, ext };
+}
+
+function manifestFromGithubRelease(rel) {
+  const version = String(rel.tag_name || '').replace(/^v/, '');
+  const checksums = {};
+
+  // A file named SHA256SUMS is parsed so the site can show
+  // checksums and the updater can verify what it downloaded.
+  const assets = (rel.assets || [])
+    .filter(a => !/^SHA256SUMS/i.test(a.name))
+    .map(a => {
+      const c = classifyAsset(a.name);
+      return {
+        name: a.name,
+        url: a.browser_download_url,
+        size: a.size,
+        platform: c.platform,
+        arch: c.arch,
+        ext: c.ext,
+        sha256: checksums[a.name] || '',
+        updated_at: a.updated_at,
+      };
+    });
+
+  return {
+    ok: true,
+    version,
+    tag: rel.tag_name,
+    channel: rel.prerelease ? 'beta' : 'stable',
+    name: rel.name || rel.tag_name,
+    notes: rel.body || '',
+    notes_url: rel.html_url,
+    published_at: rel.published_at,
+    assets,
+    source: 'github',
+  };
+}
+
+async function attachChecksums(manifest, rel, env) {
+  const sums = (rel.assets || []).find(a => /^SHA256SUMS/i.test(a.name));
+  if (!sums) return manifest;
+  try {
+    const r = await fetch(sums.browser_download_url, {
+      headers: ghHeaders(env, 'application/octet-stream'),
+    });
+    if (!r.ok) return manifest;
+    const text = await r.text();
+    const map = {};
+    for (const line of text.split('\n')) {
+      const m = line.trim().match(/^([0-9a-f]{64})\s+\*?(.+)$/i);
+      if (m) map[m[2].trim()] = m[1].toLowerCase();
+    }
+    for (const a of manifest.assets) if (map[a.name]) a.sha256 = map[a.name];
+  } catch { /* checksums are a bonus, never a blocker */ }
+  return manifest;
+}
+
+function ghHeaders(env, accept = 'application/vnd.github+json') {
+  const h = {
+    accept,
+    'user-agent': 'signal-studio-site',
+    'x-github-api-version': '2022-11-28',
+  };
+  if (env.GITHUB_TOKEN) h.authorization = 'Bearer ' + env.GITHUB_TOKEN;
+  return h;
+}
+
+async function latestRelease(env, ctx, channel = 'stable') {
+  const repo = env.GITHUB_REPO;
+  const cacheKey = new Request('https://cache.eeg.studio/release/' + channel);
+  const cache = caches.default;
+
+  const hit = await cache.match(cacheKey);
+  if (hit) return await hit.json();
+
+  let manifest = null;
+  if (repo) {
+    try {
+      const url = channel === 'stable'
+        ? `https://api.github.com/repos/${repo}/releases/latest`
+        : `https://api.github.com/repos/${repo}/releases?per_page=10`;
+      const r = await fetch(url, { headers: ghHeaders(env) });
+      if (r.ok) {
+        let rel = await r.json();
+        if (Array.isArray(rel)) rel = rel.find(x => x.prerelease) || rel[0];
+        if (rel) {
+          manifest = manifestFromGithubRelease(rel);
+          manifest = await attachChecksums(manifest, rel, env);
+        }
+      }
+    } catch { /* fall through to the D1 copy */ }
+  }
+
+  if (manifest) {
+    // keep a copy in D1 so the next GitHub hiccup is invisible
+    try {
+      await env.DB.prepare(
+        `INSERT INTO releases (tag, version, channel, published_at, notes, payload, is_latest)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
+         ON CONFLICT(tag) DO UPDATE SET
+           version=excluded.version, published_at=excluded.published_at,
+           notes=excluded.notes, payload=excluded.payload, is_latest=1`
+      ).bind(manifest.tag, manifest.version, manifest.channel,
+             manifest.published_at || nowIso(), manifest.notes,
+             JSON.stringify(manifest)).run();
+    } catch { /* cache write is best effort */ }
+  } else {
+    const row = await env.DB.prepare(
+      `SELECT payload FROM releases WHERE channel = ?1 ORDER BY published_at DESC LIMIT 1`
+    ).bind(channel).first();
+    if (row) {
+      manifest = JSON.parse(row.payload);
+      manifest.source = 'cache';
+    }
+  }
+
+  if (!manifest) return null;
+
+  const res = json(manifest, 200, { 'cache-control': 'public, max-age=300' });
+  ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  return manifest;
+}
+
+/* ---------- Sparkle / WinSparkle appcast -------------------
+   Sparkle on macOS and WinSparkle on Windows read the same
+   appcast format, so one feed serves both. Signatures are
+   EdDSA (ed25519) and are produced at release time, never here:
+   the signing key must not live on the server.                */
+
+function appcastXml(manifest, env) {
+  const items = (manifest.assets || [])
+    .filter(a => a.platform === 'windows' || a.platform === 'macos')
+    .map(a => {
+      const os = a.platform === 'macos' ? 'macos' : 'windows';
+      const sig = (manifest.signatures || {})[a.name] || '';
+      return `    <item>
+      <title>Version ${escapeXml(manifest.version)}</title>
+      <pubDate>${escapeXml(manifest.published_at || '')}</pubDate>
+      <sparkle:version>${escapeXml(manifest.version)}</sparkle:version>
+      <sparkle:shortVersionString>${escapeXml(manifest.version)}</sparkle:shortVersionString>
+      <sparkle:os>${os}</sparkle:os>
+      <sparkle:releaseNotesLink>${escapeXml(manifest.notes_url || '')}</sparkle:releaseNotesLink>
+      <enclosure url="${escapeXml(a.url)}"
+                 length="${a.size || 0}"
+                 type="application/octet-stream"
+                 ${sig ? `sparkle:edSignature="${escapeXml(sig)}"` : ''} />
+    </item>`;
+    }).join('\n');
+
+  return `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Signal Studio</title>
+    <link>https://eeg.studio/api/release/appcast.xml</link>
+    <description>Signal Studio updates</description>
+    <language>en</language>
+${items}
+  </channel>
+</rss>`;
+}
+
+function escapeXml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+/* ---------- catalog ---------------------------------------- */
+
+const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin']);
+
+function rowToItem(r) {
+  return {
+    id: r.id, kind: r.kind, slug: r.slug, version: r.version,
+    name: r.name, summary: r.summary, description: r.description,
+    tags: safeJson(r.tags, []),
+    author_id: r.author_id, author_name: r.author_name,
+    storage_path: r.storage_path, file_name: r.file_name,
+    file_size: r.file_size, sha256: r.sha256,
+    downloads: r.downloads,
+    created_at: r.created_at, updated_at: r.updated_at,
+    url: /^https?:\/\//i.test(r.storage_path)
+      ? r.storage_path
+      : '/api/files/' + r.storage_path,
+  };
+}
+
+function safeJson(s, fallback) {
+  try { return JSON.parse(s); } catch { return fallback; }
+}
+
+
+/* ---------- PostgREST-shaped table access -------------------
+   The community page was written against the Supabase client and
+   is about five hundred lines of it. Rather than rewrite that
+   page, this endpoint speaks the small slice of PostgREST it
+   actually uses, and a shim in the browser maps the client calls
+   onto it. Tables and columns are allow-listed, so this is not a
+   general query gateway.                                        */
+
+// `cards` is what the older pages call the catalogue table. The
+// alias keeps cards.js and publications.js working unchanged.
+const TABLE_ALIAS = { cards: 'catalog' };
+
+const TABLES = {
+  catalog:       { cols: ['id','kind','slug','version','name','summary','description','tags','author_id','author_name','storage_path','file_name','file_size','sha256','downloads','published','created_at','updated_at'],
+                   insert: ['kind','slug','version','name','summary','description','tags','storage_path','file_name','file_size','sha256'], owner: 'author_id' },
+  posts:         { cols: ['id','created_at','author_id','author_name','author_img','title','body','kind','pipeline','vote_count','reply_count','hidden'],
+                   insert: ['title','body','kind','pipeline'], owner: 'author_id' },
+  replies:       { cols: ['id','created_at','post_id','author_id','author_name','author_img','body','hidden'],
+                   insert: ['post_id','body'], owner: 'author_id' },
+  votes:         { cols: ['post_id','author_id'], insert: ['post_id'], owner: 'author_id' },
+  notifications: { cols: ['id','created_at','user_id','actor_name','kind','post_id','reply_id','body','read'],
+                   insert: [], owner: 'user_id' },
+  reports:       { cols: ['id','created_at','reporter','target_kind','target_id','reason','resolved'],
+                   insert: ['target_kind','target_id','reason'], owner: 'reporter' },
+};
+
+function parseFilter(value) {
+  // "eq.3" -> ['=', '3'] ; "in.(a,b)" -> ['IN', ['a','b']]
+  const m = String(value).match(/^(eq|neq|gt|lt|gte|lte|like|ilike|in|is)\.(.*)$/s);
+  if (!m) return null;
+  const [, op, raw] = m;
+  const map = { eq: '=', neq: '<>', gt: '>', lt: '<', gte: '>=', lte: '<=', like: 'LIKE', ilike: 'LIKE' };
+  if (op === 'in') {
+    const items = raw.replace(/^\(|\)$/g, '').split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+    return { op: 'IN', values: items };
+  }
+  if (op === 'is') return { op: 'IS', values: [raw === 'null' ? null : raw] };
+  return { op: map[op], values: [raw] };
+}
+
+async function tableRoute(table, request, env, url, parts) {
+  table = TABLE_ALIAS[table] || table;
+  const spec = TABLES[table];
+  if (!spec) return bad('unknown table', 404);
+
+  const method = request.method.toUpperCase();
+  const user = await verifyClerk(request, env);
+
+  if (method === 'GET') {
+    const where = [], binds = [];
+    for (const [key, value] of url.searchParams) {
+      if (['select','order','limit','offset','on_conflict'].includes(key)) continue;
+      if (!spec.cols.includes(key)) continue;
+      const f = parseFilter(value);
+      if (!f) continue;
+      if (f.op === 'IN') {
+        if (!f.values.length) { where.push('0'); continue; }
+        where.push(`${key} IN (${f.values.map(() => '?').join(',')})`);
+        binds.push(...f.values);
+      } else if (f.op === 'IS') {
+        where.push(`${key} IS ${f.values[0] === null ? 'NULL' : '?'}`);
+        if (f.values[0] !== null) binds.push(f.values[0]);
+      } else {
+        where.push(`${key} ${f.op} ?`);
+        binds.push(f.op === 'LIKE' ? f.values[0] : f.values[0]);
+      }
+    }
+
+    // notifications are private to their owner
+    if (table === 'notifications') {
+      if (!user) return json([]);
+      where.push('user_id = ?'); binds.push(user.id);
+    }
+
+    let sql = `SELECT * FROM ${table}`;
+    if (where.length) sql += ' WHERE ' + where.join(' AND ');
+
+    const order = url.searchParams.get('order');
+    if (order) {
+      const [col, dir] = order.split('.');
+      if (spec.cols.includes(col)) sql += ` ORDER BY ${col} ${dir === 'desc' ? 'DESC' : 'ASC'}`;
+    }
+    const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10) || 100, 200);
+    sql += ` LIMIT ${limit}`;
+    const offset = parseInt(url.searchParams.get('offset') || '0', 10) || 0;
+    if (offset) sql += ` OFFSET ${offset}`;
+
+    const { results } = await env.DB.prepare(sql).bind(...binds).all();
+    return json(results || []);
+  }
+
+  if (!user) return bad('sign in required', 401);
+
+  if (method === 'POST') {
+    const body = await request.json().catch(() => null);
+    const rows = Array.isArray(body) ? body : [body];
+    const out = [];
+    for (const row of rows) {
+      if (!row) continue;
+      const cols = ['id'], vals = [uuid()];
+      for (const c of spec.insert) {
+        if (row[c] !== undefined) { cols.push(c); vals.push(row[c]); }
+      }
+      // identity always comes from the verified token
+      if (spec.owner) { cols.push(spec.owner); vals.push(user.id); }
+      if (spec.cols.includes('author_name')) { cols.push('author_name'); vals.push(user.name); }
+      if (spec.cols.includes('author_img'))  { cols.push('author_img');  vals.push(user.img); }
+
+      if (table === 'votes') {
+        await env.DB.batch([
+          env.DB.prepare(`INSERT OR IGNORE INTO votes (post_id, author_id) VALUES (?, ?)`).bind(row.post_id, user.id),
+          env.DB.prepare(`UPDATE posts SET vote_count = (SELECT COUNT(*) FROM votes WHERE post_id = ?) WHERE id = ?`).bind(row.post_id, row.post_id),
+        ]);
+        out.push({ post_id: row.post_id, author_id: user.id });
+        continue;
+      }
+
+      const placeholders = cols.map(() => '?').join(',');
+      await env.DB.prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${placeholders})`).bind(...vals).run();
+      const created = await env.DB.prepare(`SELECT * FROM ${table} WHERE id = ?`).bind(vals[0]).first();
+      out.push(created);
+    }
+    return json(out, 201);
+  }
+
+  if (method === 'PATCH' || method === 'DELETE') {
+    const id = url.searchParams.get('id');
+    const postId = url.searchParams.get('post_id');
+    const idFilter = id ? parseFilter(id) : null;
+    const postFilter = postId ? parseFilter(postId) : null;
+
+    if (table === 'votes' && postFilter) {
+      await env.DB.batch([
+        env.DB.prepare(`DELETE FROM votes WHERE post_id = ? AND author_id = ?`).bind(postFilter.values[0], user.id),
+        env.DB.prepare(`UPDATE posts SET vote_count = (SELECT COUNT(*) FROM votes WHERE post_id = ?) WHERE id = ?`).bind(postFilter.values[0], postFilter.values[0]),
+      ]);
+      return json([]);
+    }
+
+    if (!idFilter) return bad('an id filter is required');
+    const target = await env.DB.prepare(`SELECT * FROM ${table} WHERE id = ?`).bind(idFilter.values[0]).first();
+    if (!target) return json([]);
+
+    const owns = spec.owner && target[spec.owner] === user.id;
+    if (!owns && !isAdmin(user, env)) return bad('not yours', 403);
+
+    if (method === 'DELETE') {
+      await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(idFilter.values[0]).run();
+      return json([target]);
+    }
+
+    const patch = await request.json().catch(() => ({}));
+    const sets = [], binds = [];
+    for (const [k, v] of Object.entries(patch)) {
+      if (!spec.cols.includes(k) || k === 'id' || k === spec.owner) continue;
+      sets.push(`${k} = ?`); binds.push(v);
+    }
+    if (!sets.length) return json([target]);
+    binds.push(idFilter.values[0]);
+    await env.DB.prepare(`UPDATE ${table} SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
+    const next = await env.DB.prepare(`SELECT * FROM ${table} WHERE id = ?`).bind(idFilter.values[0]).first();
+    return json([next]);
+  }
+
+  return bad('method not allowed', 405);
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+
+export async function onRequest(context) {
+  const { request, env, params } = context;
+  const parts = (params.route || []).filter(Boolean);
+  const url = new URL(request.url);
+  const method = request.method.toUpperCase();
+  const seg = (i) => parts[i] || '';
+
+  if (!env.DB) return bad('database binding missing', 503);
+
+  /* ---- /api/catalog/health ------------------------------- */
+  if (seg(0) === 'catalog' && seg(1) === 'health') {
+    try {
+      const row = await env.DB.prepare(
+        `SELECT COUNT(*) AS n FROM catalog WHERE published = 1`
+      ).first();
+      return json({ ok: true, items: row ? row.n : 0, at: nowIso() },
+                   200, { 'cache-control': 'public, max-age=30' });
+    } catch (e) {
+      return json({ ok: false, error: 'database unavailable' }, 503);
+    }
+  }
+
+  /* ---- /api/catalog ------------------------------------- */
+  if (seg(0) === 'catalog' && !seg(1)) {
+    if (method === 'GET') {
+      const kind  = url.searchParams.get('kind');
+      const q     = (url.searchParams.get('q') || '').trim();
+      const mine  = url.searchParams.get('mine') === '1';
+      const limit = Math.min(parseInt(url.searchParams.get('limit') || '200', 10) || 200, 500);
+      const sort  = url.searchParams.get('sort') === 'recent'
+        ? 'updated_at DESC' : 'downloads DESC, updated_at DESC';
+
+      if (kind && !KINDS.has(kind)) return bad('unknown kind');
+
+      let user = null;
+      if (mine) {
+        user = await verifyClerk(request, env);
+        if (!user) return bad('sign in required', 401);
+      }
+
+      let sql, binds = [];
+      if (q) {
+        // FTS5 match, then join back for the full row
+        sql = `SELECT c.* FROM catalog_fts f
+               JOIN catalog c ON c.rowid = f.rowid
+               WHERE catalog_fts MATCH ?1 AND c.published = 1`;
+        binds.push(q.replace(/["']/g, ' ') + '*');
+        if (kind) { sql += ` AND c.kind = ?${binds.length + 1}`; binds.push(kind); }
+        if (mine) { sql += ` AND c.author_id = ?${binds.length + 1}`; binds.push(user.id); }
+        sql += ` ORDER BY c.${sort} LIMIT ?${binds.length + 1}`;
+        binds.push(limit);
+      } else {
+        sql = `SELECT * FROM catalog WHERE published = 1`;
+        if (kind) { sql += ` AND kind = ?${binds.length + 1}`; binds.push(kind); }
+        if (mine) { sql += ` AND author_id = ?${binds.length + 1}`; binds.push(user.id); }
+        sql += ` ORDER BY ${sort} LIMIT ?${binds.length + 1}`;
+        binds.push(limit);
+      }
+
+      const { results } = await env.DB.prepare(sql).bind(...binds).all();
+      return json({ ok: true, items: (results || []).map(rowToItem) },
+                   200, { 'cache-control': 'public, max-age=20' });
+    }
+
+    if (method === 'POST') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+
+      const b = await request.json().catch(() => null);
+      if (!b || !b.name || !b.kind) return bad('name and kind are required');
+      if (!KINDS.has(b.kind)) return bad('unknown kind');
+
+      const slug    = slugify(b.slug || b.name);
+      const version = String(b.version || '1.0.0');
+      const id      = uuid();
+
+      // A slug belongs to whoever published it first.
+      const owner = await env.DB.prepare(
+        `SELECT author_id FROM catalog WHERE kind = ?1 AND slug = ?2 LIMIT 1`
+      ).bind(b.kind, slug).first();
+      if (owner && owner.author_id !== user.id && !isAdmin(user, env)) {
+        return bad('that slug belongs to another author', 409);
+      }
+
+      try {
+        await env.DB.prepare(
+          `INSERT INTO catalog
+             (id, kind, slug, version, name, summary, description, tags,
+              author_id, author_name, storage_path, file_name, file_size, sha256)
+           VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)`
+        ).bind(
+          id, b.kind, slug, version, String(b.name).slice(0, 160),
+          String(b.summary || '').slice(0, 400),
+          String(b.description || '').slice(0, 20000),
+          JSON.stringify(Array.isArray(b.tags) ? b.tags.slice(0, 12) : []),
+          user.id, user.name,
+          String(b.storage_path || ''), String(b.file_name || ''),
+          parseInt(b.file_size || 0, 10) || 0, String(b.sha256 || '')
+        ).run();
+      } catch (e) {
+        if (String(e.message || '').includes('UNIQUE')) {
+          return bad('that version already exists', 409);
+        }
+        throw e;
+      }
+
+      const row = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
+      return json({ ok: true, item: rowToItem(row) }, 201);
+    }
+
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/catalog/:id --------------------------------- */
+  if (seg(0) === 'catalog' && seg(1) && !seg(2)) {
+    const id = seg(1);
+    const row = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
+    if (!row) return bad('not found', 404);
+
+    if (method === 'GET') return json({ ok: true, item: rowToItem(row) });
+
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    if (row.author_id !== user.id && !isAdmin(user, env)) return bad('not yours', 403);
+
+    if (method === 'PATCH') {
+      const b = await request.json().catch(() => ({}));
+      await env.DB.prepare(
+        `UPDATE catalog SET
+           name = COALESCE(?2, name),
+           summary = COALESCE(?3, summary),
+           description = COALESCE(?4, description),
+           tags = COALESCE(?5, tags),
+           published = COALESCE(?6, published),
+           updated_at = datetime('now')
+         WHERE id = ?1`
+      ).bind(
+        id,
+        b.name ?? null, b.summary ?? null, b.description ?? null,
+        b.tags ? JSON.stringify(b.tags) : null,
+        b.published === undefined ? null : (b.published ? 1 : 0)
+      ).run();
+      const next = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
+      return json({ ok: true, item: rowToItem(next) });
+    }
+
+    if (method === 'DELETE') {
+      if (row.storage_path && env.FILES && !/^https?:/i.test(row.storage_path)) {
+        await env.FILES.delete(row.storage_path).catch(() => {});
+      }
+      await env.DB.prepare(`DELETE FROM catalog WHERE id = ?1`).bind(id).run();
+      if (isAdmin(user, env) && row.author_id !== user.id) {
+        await env.DB.prepare(
+          `INSERT INTO moderation_log (actor_id, action, target) VALUES (?1,'delete',?2)`
+        ).bind(user.id, id).run();
+      }
+      return json({ ok: true });
+    }
+
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/catalog/:id/download ------------------------ */
+  if (seg(0) === 'catalog' && seg(1) && seg(2) === 'download' && method === 'POST') {
+    await env.DB.prepare(
+      `UPDATE catalog SET downloads = downloads + 1 WHERE id = ?1`
+    ).bind(seg(1)).run();
+    return json({ ok: true });
+  }
+
+  /* ---- /api/files/* ------------------------------------- */
+  if (seg(0) === 'files') {
+    if (!env.FILES) return bad('storage binding missing', 503);
+    const key = parts.slice(1).join('/');
+    if (!key) return bad('missing key');
+
+    if (method === 'GET' || method === 'HEAD') {
+      const obj = await env.FILES.get(key);
+      if (!obj) return bad('not found', 404);
+      const headers = new Headers();
+      obj.writeHttpMetadata(headers);
+      headers.set('etag', obj.httpEtag);
+      headers.set('cache-control', 'public, max-age=31536000, immutable');
+      headers.set('content-disposition',
+        'attachment; filename="' + key.split('/').pop().replace(/"/g, '') + '"');
+      return new Response(method === 'HEAD' ? null : obj.body, { headers });
+    }
+
+    if (method === 'PUT') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      // Keys are namespaced by user so one author cannot overwrite another's file.
+      if (!key.startsWith(`u/${user.id}/`) && !isAdmin(user, env)) {
+        return bad('upload path must start with u/<your id>/', 403);
+      }
+      const body = await request.arrayBuffer();
+      if (body.byteLength > 200 * 1024 * 1024) return bad('file too large (200 MB limit)', 413);
+      const digest = await crypto.subtle.digest('SHA-256', body);
+      const sha = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+      await env.FILES.put(key, body, {
+        httpMetadata: { contentType: request.headers.get('content-type') || 'application/octet-stream' },
+      });
+      return json({ ok: true, key, size: body.byteLength, sha256: sha }, 201);
+    }
+
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/release/latest ------------------------------ */
+  if (seg(0) === 'release' && (seg(1) === 'latest' || !seg(1))) {
+    const channel = url.searchParams.get('channel') === 'beta' ? 'beta' : 'stable';
+    const m = await latestRelease(env, context, channel);
+    if (!m) return json({ ok: false, error: 'no release published yet' }, 404);
+    return json(m, 200, { 'cache-control': 'public, max-age=300' });
+  }
+
+  /* ---- /api/release/appcast.xml ------------------------- */
+  if (seg(0) === 'release' && seg(1) === 'appcast.xml') {
+    const m = await latestRelease(env, context, 'stable');
+    if (!m) return new Response('<rss version="2.0"><channel><title>Signal Studio</title></channel></rss>',
+      { headers: { 'content-type': 'application/xml' } });
+    return new Response(appcastXml(m, env), {
+      headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300' },
+    });
+  }
+
+  /* ---- /api/forum/posts --------------------------------- */
+  if (seg(0) === 'forum' && seg(1) === 'posts' && !seg(2)) {
+    if (method === 'GET') {
+      const sort = url.searchParams.get('sort') === 'top' ? 'vote_count DESC' : 'created_at DESC';
+      const limit = Math.min(parseInt(url.searchParams.get('limit') || '50', 10) || 50, 100);
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM posts WHERE hidden = 0 ORDER BY ${sort} LIMIT ?1`
+      ).bind(limit).all();
+      return json({ ok: true, items: results || [] }, 200, { 'cache-control': 'public, max-age=15' });
+    }
+    if (method === 'POST') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const b = await request.json().catch(() => ({}));
+      if (!b.title) return bad('a title is required');
+      const id = uuid();
+      await env.DB.prepare(
+        `INSERT INTO posts (id, author_id, author_name, author_img, title, body, kind, pipeline)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8)`
+      ).bind(id, user.id, user.name, user.img,
+             String(b.title).slice(0, 200), String(b.body || '').slice(0, 20000),
+             b.kind === 'pipeline' ? 'pipeline' : 'message',
+             b.pipeline ? String(b.pipeline).slice(0, 20000) : null).run();
+      const row = await env.DB.prepare(`SELECT * FROM posts WHERE id = ?1`).bind(id).first();
+      return json({ ok: true, item: row }, 201);
+    }
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/forum/posts/:id(/replies|/vote) ------------- */
+  if (seg(0) === 'forum' && seg(1) === 'posts' && seg(2)) {
+    const postId = seg(2);
+    const sub = seg(3);
+
+    if (!sub && method === 'GET') {
+      const row = await env.DB.prepare(`SELECT * FROM posts WHERE id = ?1`).bind(postId).first();
+      if (!row) return bad('not found', 404);
+      return json({ ok: true, item: row });
+    }
+
+    if (sub === 'replies') {
+      if (method === 'GET') {
+        const { results } = await env.DB.prepare(
+          `SELECT * FROM replies WHERE post_id = ?1 AND hidden = 0 ORDER BY created_at`
+        ).bind(postId).all();
+        return json({ ok: true, items: results || [] });
+      }
+      if (method === 'POST') {
+        const user = await verifyClerk(request, env);
+        if (!user) return bad('sign in required', 401);
+        const b = await request.json().catch(() => ({}));
+        if (!b.body) return bad('an empty reply cannot be posted');
+        const id = uuid();
+        await env.DB.prepare(
+          `INSERT INTO replies (id, post_id, author_id, author_name, author_img, body)
+           VALUES (?1,?2,?3,?4,?5,?6)`
+        ).bind(id, postId, user.id, user.name, user.img, String(b.body).slice(0, 20000)).run();
+        const row = await env.DB.prepare(`SELECT * FROM replies WHERE id = ?1`).bind(id).first();
+        return json({ ok: true, item: row }, 201);
+      }
+    }
+
+    if (sub === 'vote' && method === 'POST') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const existing = await env.DB.prepare(
+        `SELECT 1 AS v FROM votes WHERE post_id = ?1 AND author_id = ?2`
+      ).bind(postId, user.id).first();
+      if (existing) {
+        await env.DB.batch([
+          env.DB.prepare(`DELETE FROM votes WHERE post_id = ?1 AND author_id = ?2`).bind(postId, user.id),
+          env.DB.prepare(`UPDATE posts SET vote_count = MAX(0, vote_count - 1) WHERE id = ?1`).bind(postId),
+        ]);
+        return json({ ok: true, voted: false });
+      }
+      await env.DB.batch([
+        env.DB.prepare(`INSERT INTO votes (post_id, author_id) VALUES (?1, ?2)`).bind(postId, user.id),
+        env.DB.prepare(`UPDATE posts SET vote_count = vote_count + 1 WHERE id = ?1`).bind(postId),
+      ]);
+      return json({ ok: true, voted: true });
+    }
+
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/db/:table  (community page compatibility) ---- */
+  if (seg(0) === 'db' && seg(1)) {
+    return tableRoute(seg(1), request, env, url, parts);
+  }
+
+  /* ---- /api/rpc/:name ----------------------------------- */
+  if (seg(0) === 'rpc' && seg(1)) {
+    const name = seg(1);
+    const body = await request.json().catch(() => ({}));
+
+    if (name === 'bump_download') {
+      const id = body.card_id || body.id;
+      if (id) await env.DB.prepare(`UPDATE catalog SET downloads = downloads + 1 WHERE id = ?`).bind(id).run();
+      return json({ ok: true });
+    }
+    if (name === 'recount_replies' || name === 'recount') {
+      await env.DB.prepare(
+        `UPDATE posts SET reply_count =
+           (SELECT COUNT(*) FROM replies WHERE replies.post_id = posts.id AND hidden = 0)`
+      ).run();
+      return json({ ok: true });
+    }
+    if (name === 'unanswered_posts' || name === 'unanswered') {
+      const { results } = await env.DB.prepare(
+        `SELECT id FROM posts WHERE hidden = 0 AND reply_count = 0 ORDER BY created_at DESC LIMIT 200`
+      ).all();
+      return json((results || []).map(r => r.id));
+    }
+    if (name === 'post_reply_counts' || name === 'forum_reply_counts') {
+      const { results } = await env.DB.prepare(
+        `SELECT post_id, COUNT(*) AS n FROM replies WHERE hidden = 0 GROUP BY post_id`
+      ).all();
+      return json(results || []);
+    }
+    return bad('unknown procedure: ' + name, 404);
+  }
+
+  /* ---- /api/me ------------------------------------------ */
+  if (seg(0) === 'me') {
+    const user = await verifyClerk(request, env);
+    if (!user) return json({ ok: true, user: null });
+    return json({ ok: true, user: { ...user, admin: isAdmin(user, env) } });
+  }
+
+  return bad('no such endpoint: /' + parts.join('/'), 404);
+}
