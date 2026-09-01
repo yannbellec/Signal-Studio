@@ -1,114 +1,89 @@
-# Ce qui a change — et ce qui n'a pas change
+# Ce qui a change
 
-## Le visuel : identique a l'original
+## Base : le visuel d'origine
 
-Les neuf feuilles de style sont celles d'origine, a l'octet pres,
-a une exception pres (voir plus bas). Le hero WebGL, le mot qui
-tourne en serif italique, les boutons en verre, la nav
-transparente, les cartes, la grille de piliers, les statistiques,
-le manifeste, le pied de page : tout est tel que tu l'avais.
+Le hero WebGL, le mot qui tourne, les boutons en verre, la nav
+transparente, les cartes, le pied de page : inchanges. Ce qui
+suit s'ajoute par-dessus.
 
-```
-tokens.css      IDENTIQUE      hero.css        IDENTIQUE
-nav.css         IDENTIQUE      sections.css    IDENTIQUE
-base.css        IDENTIQUE      utilities.css   IDENTIQUE
-auth.css        IDENTIQUE      publications.css IDENTIQUE
-catalog.css     + 12 lignes en fin de fichier (etat d'echec du
-                catalogue, dans le style de .cat-empty existant)
-```
+## Tes demandes, une par une
 
-## Ce qui a ete garde de la couche technique
+**Les courbes EEG.** Elles se dessinent une fois au chargement,
+dans le cadre de l'application sur la home, sous le titre
+`ccep_soz_pipeline.sbuilder · 144ch · 2048Hz`, avec le marqueur
+de stimulation a t=0 et la legende. A la place du carre
+« APP SCREENSHOT SLOT ». Un commentaire dans `index.html` dit
+comment mettre une vraie capture a la place.
 
-**La base de donnees.** Plus de Supabase. `functions/` sert
-l'API sur `eeg.studio` avec Cloudflare D1 et R2, donc plus de
-projet qui se met en pause et plus de `getaddrinfo failed` tous
-les huit jours. `backend/d1/schema.sql` est deja applique sur ta
-base.
+**Les box de la FAQ.** La hauteur suit maintenant le contenu au
+lieu d'etre coupee a 260px, le corps monte en s'ouvrant, et le
+bouton tourne sur la meme courbe. Respecte
+`prefers-reduced-motion`.
 
-**Le shim.** `assets/js/pgrest-shim.js` presente la meme forme
-que le client Supabase et parle a `/api`. Les pages community,
-account et instruments n'ont pas ete reecrites : leur code est
-inchange, seule la cible a change.
+**Le lissage angulaire.** Quatorze valeurs de `border-radius`
+ramenees a quatre (`--r-xs`, `--r-sm`, `--r-md`, `--r-pill`).
+Applique aux **boites** seulement : les pastilles, les puces et
+les boutons gardent leur forme, comme demande.
 
-**L'etat d'echec du catalogue.** L'ancien code injectait
-`e.message` brut dans la grille, ce qui affichait
-« NetworkError when attempting to fetch resource » en rouge au
-milieu de la page. Remplace par un message lisible et un bouton
-« Try again », dans le style d'origine.
+**La centralisation.** Une seule largeur de contenu, un seul
+centrage, sur les conteneurs, les en-tetes de section et le
+manifeste.
 
-**Les releases.** `assets/js/releases.js` remplit la version, la
-taille et le lien direct de chaque plateforme depuis la derniere
-release GitHub. La page download garde exactement sa mise en
-page ; seuls des attributs `data-*` ont ete ajoutes dans le
-markup existant.
+**La police bizarre.** `Instrument Serif` en italique disparait
+partout — mot d'accent du titre, mot rotatif du hero, chiffres
+des statistiques, manifeste, pied de page, titres de sous-pages.
+Remplacee par **IBM Plex Sans**, dessinee par IBM Research pour
+la documentation technique : c'est la sans qu'on retrouve dans
+les papiers et sur les sites de labo.
 
-**L'updater.** `desktop/updater/` : les deux scripts Python
-enfants, comme `market_search.py`. Verification SHA-256 et
-signature Ed25519 avant execution.
+**Les caracteres moches devant les titres.** C'etait
+`.eyebrow::before`, un graticule dessine en CSS qui se lisait
+comme quatre caracteres casses. Retire.
 
-**Les outils.** `tools/` (manifeste, signature), `.github/`
-(workflow de synchro), `wrangler.toml`.
+**La doc, une page par composant.** 19 pages generees, plus une
+page d'accueil. Rail de gauche facon VS Code : une echelle
+verticale, un **point lumineux** qui glisse jusqu'a la page
+courante, des **groupes repliables** dont l'etat est retenu, un
+champ de filtre en direct, un sommaire a droite qui suit le
+defilement, et une pagination precedent/suivant en bas.
+Regenerable : `python3 tools/build_docs.py`.
 
-**Le logo.** `assets/img/logo.png` etait un JPEG renomme en
-`.png`, sans canal alpha, donc un carre blanc opaque — et
-`filter: brightness(0)` le rendait entierement noir. Remplace par
-un vrai PNG transparent. Le CSS de la nav n'a pas bouge : avec
-l'alpha, le filtre d'origine fait exactement ce qu'il devait
-faire. Ajout des favicons, de l'icone Apple et d'une carte
-sociale Open Graph — invisible sur la page.
+**Le chat, en commentaires.** Angles droits partout (3px), plus
+de bulles : un fil de commentaires avec une regle de separation,
+un filet vertical qui rattache les reponses, des avatars carres.
+Et il est monte **sous chaque page de doc** et **sous chaque
+fiche d'extension** — meme composant, meme API, meme base : un
+message poste sous une page apparait dans le forum. Aucune
+fonction retiree.
 
-**Les deux demos dessinees.** Le SVG « RENDERED NODE » et le
-diagramme de la card Band Pass sont devenus des emplacements
-captures, dans le style d'origine (`.app-media-slot`,
-`.app-media-label`). Le schema conceptuel du pipeline
-(Raw EEG → Filter → ICA → Epoching → Model) a ete **garde** : ce
-n'est pas une fausse interface, c'est de la documentation.
+**Le marketplace.** `/extensions/item/?id=…` : bandeau
+d'identite avec icone, editeur, version et statistiques ; onglets
+Details / Installation / Versions / Discussion ; colonne de
+contenu a gauche, metadonnees a droite (informations,
+categories, ressources, empreinte SHA-256). Disposition reprise
+de marketplace.visualstudio.com. La fiche se construit depuis la
+base au chargement, parce que le contenu est dynamique et ne
+peut pas etre pre-genere.
 
-**Le lien GitHub** pointait sur `#` sur les onze pages. Il pointe
-maintenant sur `yannbellec/Signal-Studio`.
-
-**Le script mort de la page instruments.** 222 lignes d'un ancien
-script marketplace, laissees quand la page est passee sur
-`catalog.js`. Il cherchait `#instGrid`, qui n'existe plus, et
-plantait a chaque chargement. Retire.
-
-## Ce que je n'ai pas touche
-
-Tout le reste du contenu est celui d'origine : les statistiques
-animees, les auteurs de workflows sur la home, la citation
-fondatrice, les entrees Discord et YouTube du pied de page, les
-liens `data-todo` restants. C'est ton contenu, pas du style, donc
-je ne l'ai pas decide a ta place.
-
-Une seule chose que je te signale sans y toucher : les trois
-auteurs affiches sur la home (`@j.luck`, `@m.riedner`,
-`@t.brookes`) portent des noms qui ressemblent beaucoup a des
-chercheurs reels du domaine. Si l'un d'eux tombe dessus, ca
-depasse la question du design. A toi de voir.
+**Les identifiants.** Tout est rempli dans `wrangler.toml` :
+database_id, bucket, projet `signastudio`, depot, et les deux
+comptes admin. Voir `DEPLOIEMENT.md` — il ne te reste que des
+clics.
 
 ## Verifications
 
 ```
-check_site.py     527 refs, aucun lien mort, aucune ancre cassee
-node --check      tout le JS propre
-13/13 pages       zero erreur console
-supabase.co       0 reference
+35 pages, 1833 references : aucun lien mort, aucune ancre cassee
+16 pages rendues : zero erreur console, zero debordement
+mobile 390px : pas de debordement, doc comprise
 ```
 
-## La suite immediate
+## Ce que je n'ai pas fait
 
-```
-wrangler pages secret put ADMIN_IDS --project-name signastudio
-```
-valeur : `user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0`
+Les nouveaux textes scientifiques (section validation, pipelines
+publies) existent dans `/docs/validation/` mais je ne les ai pas
+remontes sur la home — dis-moi si tu les veux la aussi.
 
-Puis, dans Cloudflare → Workers & Pages → **signastudio** →
-Settings → Bindings, ajouter :
-- D1 : variable `DB` → base `signalstudio`
-- R2 : variable `FILES` → bucket `signalstudio-files`
-- Variables : `CLERK_ISSUER` = `https://clerk.eeg.studio`,
-  `GITHUB_REPO` = `NeuraCrypt/signalstudio-releases`
-
-Un projet Pages relie a git ne lit pas les bindings de
-`wrangler.toml` : il faut les declarer dans le dashboard, sinon
-l'API demarre sans base.
+Les composants « serieux » de la page download sont cables sur le
+flux de releases (version, taille et lien reels), mais je n'ai
+pas ajoute le tableau des empreintes SHA-256 sur cette page.

@@ -19,21 +19,10 @@ section { position: relative; z-index: 2; }
   color: var(--blue);
   margin-bottom: 18px;
 }
-.eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 9px;
-  flex: none;
-  /* Graduation d'instrument : ligne de base + traits de mesure.
-     Emprunte au graticule d'un oscilloscope plutot qu'a un voyant. */
-  border-bottom: 1px solid currentColor;
-  background-image: repeating-linear-gradient(
-    90deg, currentColor 0 1px, transparent 1px 5px);
-  background-size: 100% 4px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  opacity: 0.62;
-}
+/* Le graticule dessine devant chaque eyebrow a ete retire : a l'ecran
+   il se lisait comme quatre caracteres casses avant le titre. */
+.eyebrow::before { content: none; }
+
 .eyebrow-line {
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--ink-3);
@@ -49,5 +38,14 @@ h1, h2, h3, h4 {
   font-family: var(--sans); font-weight: 500;
   letter-spacing: -0.02em; line-height: 1.1; color: var(--ink);
 }
-.serif-italic { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+/* Le mot d'accent du titre : plus d'italique serif. Meme famille que
+   le reste du titre, en poids plus leger et en couleur, ce qui suffit
+   largement a le detacher. */
+.serif-italic {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--blue);
+}
 

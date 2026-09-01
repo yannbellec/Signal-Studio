@@ -14,18 +14,20 @@
 (function () {
   'use strict';
 
-  var c = document.getElementById('signalCanvas');
+  // id propre : le hero d'origine utilise deja #signalCanvas pour sa
+  // propre couche, et getElementById aurait rendu dans celle-la.
+  var c = document.getElementById('appSignalCanvas');
   if (!c) return;
 
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ctx = c.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  var PIGMENT = '#23407e';
-  var TRACE   = '#b4451f';
+  var PIGMENT = '#1d4ed8';
+  var TRACE   = '#c0392b';
 
   var w = 0, h = 0, dpr = 1;
-  var CHANNELS = 5;
+  var CHANNELS = 7;
   var series = [];
 
   function seedSeries(width) {
@@ -64,10 +66,10 @@
   function paint(progress) {
     ctx.clearRect(0, 0, w, h);
 
-    var padX = 18, padY = 16;
+    var padX = 26, padY = 26;
     var innerW = w - padX * 2;
     var lane = (h - padY * 2) / CHANNELS;
-    var amp = lane * 0.30;
+    var amp = lane * 0.40;
     var markX = padX + innerW * 0.52;
 
     // event marker, drawn first so traces sit on top
