@@ -135,6 +135,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
+<link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
 </head>
 <body class="has-beta-bar">
 
@@ -174,6 +176,8 @@
     <button class="adm-tab active" data-state="pending">Pending<span class="n">-</span></button>
     <button class="adm-tab" data-state="approved">Approved<span class="n">-</span></button>
     <button class="adm-tab" data-state="rejected">Rejected<span class="n">-</span></button>
+    <button class="adm-tab" data-state="reports">Reports<span class="n">-</span></button>
+    <button class="adm-tab" data-state="log">Audit log<span class="n"></span></button>
   </div>
   <div id="admList"><div class="mk-loading">Loading…</div></div>
 </div>
@@ -220,6 +224,7 @@
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>
     </div>

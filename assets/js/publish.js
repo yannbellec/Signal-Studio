@@ -195,6 +195,8 @@
         tags: list($('f-tags').value).slice(0, 12),
         categories: list($('f-cats').value).slice(0, 6),
         min_app: $('f-minapp').value.trim(),
+        max_app: ($('f-maxapp') ? $('f-maxapp').value.trim() : ''),
+        visibility: ($('f-visibility') ? $('f-visibility').value : 'public'),
         license: $('f-license').value,
         platforms: platforms(),
         dependencies: list($('f-deps').value),

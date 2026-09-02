@@ -31,6 +31,9 @@
         '<div class="acc-item-name">' +
           '<a href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">' + M.esc(it.name) + '</a>' +
           M.badge(it.approved) +
+          (it.visibility && it.visibility !== 'public'
+            ? ' <span class="mk-vis ' + M.esc(it.visibility) + '">' + M.esc(it.visibility) + '</span>' : '') +
+          (it.deprecated ? ' <span class="mk-deprecated">deprecated</span>' : '') +
         '</div>' +
         '<div class="acc-item-sub">' + M.esc(kind) + ' / v' + M.esc(it.version) + ' / ' +
           M.n(it.downloads) + ' installs / ' + M.size(it.file_size) +
@@ -41,12 +44,39 @@
       '</div>' +
       '<div class="acc-item-acts">' +
         '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View</a>' +
+        '<select class="btn btn-secondary" data-vis="' + M.esc(it.id) + '" style="padding:5px 8px">' +
+          ['public', 'unlisted', 'draft'].map(function (v) {
+            return '<option value="' + v + '"' + (it.visibility === v ? ' selected' : '') + '>' + v + '</option>';
+          }).join('') + '</select>' +
+        '<button class="btn btn-secondary" data-dep="' + M.esc(it.id) + '">' +
+          (it.deprecated ? 'Undeprecate' : 'Deprecate') + '</button>' +
         '<button class="btn btn-secondary" data-del="' + M.esc(it.id) + '">Delete</button>' +
       '</div>' +
     '</div>';
   }
 
   function bindDelete() {
+    body.querySelectorAll('[data-vis]').forEach(function (sel) {
+      sel.addEventListener('change', async function () {
+        try {
+          await M.api('/catalog/' + encodeURIComponent(sel.getAttribute('data-vis')),
+                      { method: 'PATCH', body: { visibility: sel.value } });
+          await load();
+        } catch (e) { alert(e.message); }
+      });
+    });
+    body.querySelectorAll('[data-dep]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var on = b.textContent.trim() === 'Deprecate';
+        var note = on ? (prompt('Why is this deprecated? (shown to users)') || '') : '';
+        if (on && note === null) return;
+        try {
+          await M.api('/catalog/' + encodeURIComponent(b.getAttribute('data-dep')),
+                      { method: 'PATCH', body: { deprecated: on, deprecated_note: note } });
+          await load();
+        } catch (e) { alert(e.message); }
+      });
+    });
     body.querySelectorAll('[data-del]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var id = b.getAttribute('data-del');
