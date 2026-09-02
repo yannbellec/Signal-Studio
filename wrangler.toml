@@ -33,13 +33,14 @@ CLERK_ISSUER = "https://clerk.eeg.studio"
 # Le depot des releases doit etre PUBLIC : les assets d'un depot
 # prive exigent un en-tete Authorization, qu'un <a href> dans un
 # navigateur ne peut pas envoyer.
-GITHUB_REPO = "yannbellec/signalstudio-releases"
+GITHUB_REPO = "NeuraCrypt/signalstudio-releases"
 
 # Liste des comptes autorises a moderer. Ce ne sont pas des
 # secrets : ce sont des identifiants publics Clerk. Les connaitre
 # ne donne aucun acces — il faut toujours s'authentifier comme
 # cet utilisateur. Donc ils peuvent vivre ici plutot que dans un
 # secret, et tu n'as rien a taper.
+ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
 
 # Secret optionnel, seulement si le depot des releases reste prive :
 #   wrangler pages secret put GITHUB_TOKEN --project-name signastudio

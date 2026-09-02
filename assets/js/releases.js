@@ -19,7 +19,8 @@
 (function () {
   'use strict';
 
-  var API      = '/api/release/latest';
+  // Pendant la beta publique, c'est la pre-release qui fait foi.
+  var API      = '/api/release/latest?channel=beta';
   var FALLBACK = '/releases.json';
 
   /* ---- platform detection ---------------------------------- */
@@ -93,6 +94,11 @@
     });
     document.querySelectorAll('[data-release-date]').forEach(function (el) {
       el.textContent = fmtDate(rel.published_at);
+    });
+    /* Pendant la beta, la version courante est une pre-release GitHub.
+       On l'affiche telle quelle plutot que de faire semblant. */
+    document.querySelectorAll('[data-release-channel]').forEach(function (el) {
+      el.textContent = rel.channel === 'beta' ? 'beta' : 'stable';
     });
 
     /* the hero button points straight at the right file */
