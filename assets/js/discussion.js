@@ -24,7 +24,7 @@
     var d = new Date(iso.replace(' ', 'T'));
     if (isNaN(d)) return '';
     var s = Math.floor((Date.now() - d) / 1000);
-    if (s < 60) return "a l'instant";
+    if (s < 60) return "just now";
     if (s < 3600) return Math.floor(s / 60) + ' min';
     if (s < 86400) return Math.floor(s / 3600) + ' h';
     if (s < 604800) return Math.floor(s / 86400) + ' j';
@@ -62,10 +62,10 @@
       '</div>' +
       '<div class="forum-wrap">' +
         '<div class="composer">' +
-          '<textarea rows="3" placeholder="Une question ou une remarque sur cette page…"></textarea>' +
+          '<textarea rows="3" placeholder="A question or a note about this page…"></textarea>' +
           '<div class="composer-row">' +
             '<button class="btn btn-primary" type="button">Publish</button>' +
-            '<span class="count">Visible par tout le monde, sous ton nom de compte.</span>' +
+            '<span class="count">Visible to everyone, under your account name.</span>' +
           '</div>' +
         '</div>' +
         '<div class="forum-list">' +

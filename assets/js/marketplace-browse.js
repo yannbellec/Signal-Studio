@@ -1,9 +1,9 @@
 /* ============================================================
    marketplace-browse.js - la page de parcours
 
-   Trois rangees : En vedette, Les plus installes, Ajoutes
+   Trois rangees : Featured, Most installed, Ajoutes
    recemment. Plus un filtre par type et une recherche qui bascule
-   la page en mode resultats. Tout vient de /api/catalog, donc
+   la page en mode results. Tout vient de /api/catalog, donc
    rien n'est invente : une rangee vide se dit vide.
    ============================================================ */
 (function () {
@@ -21,6 +21,8 @@
       M.icon(it, 'mk-tile-icon') +
       '<div class="mk-tile-name">' + M.esc(it.name) + '</div>' +
       '<div class="mk-tile-pub">' + M.esc(it.display_name || it.author_name || '') + '</div>' +
+      '<div style="margin:4px 0 0"><span class="mk-kind' +
+        (it.kind === 'extension' ? ' is-extension' : '') + '">' + M.esc(it.kind) + '</span></div>' +
       '<div class="mk-tile-meta">' +
         '<span>' + (rating || '&nbsp;') + '</span>' +
         '<span class="mk-dl">' +
@@ -28,7 +30,7 @@
           M.n(it.downloads) +
         '</span>' +
       '</div>' +
-      '<div style="width:100%;text-align:right"><span class="mk-free">GRATUIT</span></div>' +
+      '<div style="width:100%;text-align:right"><span class="mk-free">FREE</span></div>' +
     '</a>';
   }
 
@@ -54,15 +56,15 @@
       if (!pop.length) {
         rows.innerHTML =
           '<div class="cat-empty">' +
-            '<b>Le catalogue est encore vide.</b>' +
-            '<span>Rien n\'a encore ete publie' + (kind ? ' dans cette categorie' : '') +
-            '. Tu peux etre le premier.</span>' +
+            '<b>The catalogue is still empty.</b>' +
+            '<span>Rien n\'a encore ete publie' + (kind ? ' in this category' : '') +
+            '. You could be the first.</span>' +
             '<a class="btn btn-primary" href="/publish/">Publish</a>' +
           '</div>';
         return;
       }
 
-      // « En vedette » = les mieux notes parmi ceux qui ont des reviews,
+      // « Featured" = les mieux notes parmi ceux qui ont des reviews,
       // sinon les plus installes. Aucune selection editoriale cachee.
       var featured = pop.filter(function (x) { return x.rating_count > 0; })
                         .sort(function (a, b) { return b.rating - a.rating; })
@@ -70,9 +72,9 @@
       if (!featured.length) featured = pop.slice(0, 6);
 
       rows.innerHTML =
-        row('En vedette', featured) +
-        row('Les plus installes', pop.slice(0, 12), '/extensions/?sort=downloads') +
-        row('Ajoutes recemment', rec.slice(0, 12), '/extensions/?sort=recent');
+        row('Featured', featured) +
+        row('Most installed', pop.slice(0, 12), '/extensions/?sort=downloads') +
+        row('Recently added', rec.slice(0, 12), '/extensions/?sort=recent');
     } catch (e) {
       rows.innerHTML =
         '<div class="cat-empty cat-err">' +
@@ -85,17 +87,17 @@
 
   async function search() {
     if (!query) return load();
-    rows.innerHTML = '<div class="mk-loading">Recherche…</div>';
+    rows.innerHTML = '<div class="mk-loading">Searching…</div>';
     try {
       var r = await M.api('/catalog?q=' + encodeURIComponent(query) +
                           (kind ? '&kind=' + encodeURIComponent(kind) : '') + '&limit=60');
       var items = r.items || [];
       rows.innerHTML = items.length
-        ? row(items.length + ' resultat' + (items.length > 1 ? 's' : '') + ' pour « ' + query + ' »', items)
-        : '<div class="cat-empty"><b>Aucun resultat pour « ' + M.esc(query) + ' ».</b>' +
-          '<span>Essaie un mot plus court, ou parcours les categories.</span></div>';
+        ? row(items.length + ' result' + (items.length > 1 ? 's' : '') + ' for "' + query + '"', items)
+        : '<div class="cat-empty"><b>Aucun result for "' + M.esc(query) + '".</b>' +
+          '<span>Try a shorter term, or browse the categories.</span></div>';
     } catch (e) {
-      rows.innerHTML = '<div class="cat-empty cat-err"><b>La recherche a echoue.</b></div>';
+      rows.innerHTML = '<div class="cat-empty cat-err"><b>Search failed.</b></div>';
     }
   }
 

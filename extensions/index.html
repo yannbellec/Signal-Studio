@@ -170,21 +170,26 @@
   <div class="mk-browse-head">
     <h1>Extensions pour Signal Studio</h1>
     <form class="mk-searchbar" id="mkSearch" onsubmit="return false">
-      <input type="search" id="mkQ" placeholder="Rechercher une card, un workflow, un modele…" aria-label="Rechercher" />
-      <button type="submit" aria-label="Rechercher">
+      <input type="search" id="mkQ" placeholder="Search cards, workflows, extensions, models…" aria-label="Search" />
+      <button type="submit" aria-label="Search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       </button>
     </form>
   </div>
 
   <div class="mk-cats" id="mkCats">
-    <button class="mk-cat active" data-kind="">Tout</button>
+    <button class="mk-cat active" data-kind="">All</button>
     <button class="mk-cat" data-kind="card">Cards</button>
     <button class="mk-cat" data-kind="workflow">Workflows</button>
     <button class="mk-cat" data-kind="extension">Extensions</button>
-    <button class="mk-cat" data-kind="model">Modeles</button>
-    <button class="mk-cat" data-kind="skin">Habillages</button>
+    <button class="mk-cat" data-kind="model">Models</button>
+    <button class="mk-cat" data-kind="skin">Skins</button>
   </div>
+
+  <p style="text-align:center;font-size:13.5px;color:var(--ink-3);margin:-10px 0 30px">
+    Extensions add a panel to the application. Cards add a processing step to the
+    canvas. <a class="link" href="/extensions/authoring/">Write your own</a>
+  </p>
 
   <div id="mkRows"></div>
 </div>
