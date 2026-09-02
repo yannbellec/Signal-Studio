@@ -3,11 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Anatomy of a card — Signal Studio Docs - beta</title>
-<meta name="description" content="Every card is two files in a folder: a declarative manifest and an implementation.
-    card.json{
-  'id': 'signalstudio.band_pass',
-  'name': 'Band Pass'," />
+<title>Anatomy of a card - Signal Studio Docs - beta</title>
+<meta name="description" content="This page is still to be written." />
 <link rel="canonical" href="https://eeg.studio/docs/card-anatomy/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -16,11 +13,8 @@
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Anatomy of a card — Signal Studio Docs" />
-<meta property="og:description" content="Every card is two files in a folder: a declarative manifest and an implementation.
-    card.json{
-  'id': 'signalstudio.band_pass',
-  'name': 'Band Pass'," />
+<meta property="og:title" content="Anatomy of a card - Signal Studio Docs" />
+<meta property="og:description" content="This page is still to be written." />
 <meta property="og:url" content="https://eeg.studio/docs/card-anatomy/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -175,10 +169,21 @@
 
 <div class="doc-shell">
 <aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Language">
+      <option value="en" selected>English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
   <div class="doc-rail-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="search" placeholder="Filter documentation…" aria-label="Filter documentationumentation" />
+    <input type="search" id="docSearch" placeholder="Filter documentation…" aria-label="Search the documentation" />
   </div>
+  <div id="docResults" class="doc-results" hidden></div>
   <div class="doc-rail-inner">
     <div class="doc-rail-track"></div>
     <div class="doc-rail-dot"></div>
@@ -191,6 +196,7 @@
         <a href="/docs/overview/">Overview</a>
         <a href="/docs/install/">Installation</a>
         <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
     <div class="doc-group" data-group="cards">
@@ -201,7 +207,7 @@
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/" class="active">Anatomy of a card</a>
-        <a href="/docs/card-catalog/">Card catalogue</a>
+        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
       </div>
@@ -230,6 +236,18 @@
         <a href="/docs/model-train/">Bring your own</a>
       </div>
     </div>
+    <div class="doc-group" data-group="cookbook">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cookbook
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
+        <a href="/docs/recipe-line-noise/">Removing line noise</a>
+        <a href="/docs/recipe-drift/">Handling slow drift</a>
+        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -238,7 +256,10 @@
       <div class="doc-group-body">
         <a href="/docs/data-formats/">Data formats</a>
         <a href="/docs/validation/">Validation method</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+        <a href="/docs/errors/">Error codes</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -246,41 +267,15 @@
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards</div>
     <h1>Anatomy of a card</h1>
-<p>Every card is two files in a folder: a declarative manifest and an implementation.</p>
-    <div class="code"><span class="code-label">card.json</span><pre>{
-  <span class="c-key">"id"</span>: <span class="c-str">"signalstudio.band_pass"</span>,
-  <span class="c-key">"name"</span>: <span class="c-str">"Band Pass"</span>,
-  <span class="c-key">"category"</span>: <span class="c-str">"preprocessing.temporal"</span>,
-  <span class="c-key">"inputs"</span>:  [{ <span class="c-key">"id"</span>: <span class="c-str">"in"</span>,  <span class="c-key">"type"</span>: <span class="c-str">"Raw|Epochs"</span> }],
-  <span class="c-key">"outputs"</span>: [{ <span class="c-key">"id"</span>: <span class="c-str">"out"</span>, <span class="c-key">"type"</span>: <span class="c-str">"Raw|Epochs"</span> }],
-  <span class="c-key">"params"</span>: {
-    <span class="c-key">"l_freq"</span>: { <span class="c-key">"type"</span>: <span class="c-str">"float"</span>, <span class="c-key">"default"</span>: 1.0 },
-    <span class="c-key">"h_freq"</span>: { <span class="c-key">"type"</span>: <span class="c-str">"float"</span>, <span class="c-key">"default"</span>: 40.0 }
-  },
-  <span class="c-key">"run"</span>: { <span class="c-key">"phase"</span>: <span class="c-str">"preprocessing.temporal"</span>, <span class="c-key">"entry"</span>: <span class="c-str">"run.py"</span> }
-}</pre></div>
-    <div class="code"><span class="code-label">run.py</span><pre><span class="c-com"># Receives typed inputs + params, returns typed outputs.</span>
-<span class="c-key">def</span> <span class="c-fn">run</span>(ctx):
-    raw = ctx.inputs[<span class="c-str">"in"</span>]
-    out = raw.copy().<span class="c-fn">filter</span>(
-        l_freq=ctx.params[<span class="c-str">"l_freq"</span>],
-        h_freq=ctx.params[<span class="c-str">"h_freq"</span>],
-    )
-    <span class="c-key">return</span> { <span class="c-str">"out"</span>: out }</pre></div>
-
-    <div class="diagram" style="padding:0;overflow:hidden">
-      <!-- Emplacement capture : la card Band Pass telle qu'elle apparait dans
-           l'app. Depose /assets/img/shots/band-pass.png (16:10) puis remplace
-           ce bloc par :
-           <img src="/assets/img/shots/band-pass.png" alt="The Band Pass card on the canvas with its parameters open" /> -->
-      <div class="app-media-slot" style="aspect-ratio:16/10;border-top:0">
-        <div class="app-media-label">THE BAND PASS CARD<small>screenshot 16:10 &middot; /assets/img/shots/band-pass.png</small></div>
-      </div>
-    </div>
+<p>This page is still to be written.</p>
 <nav class="doc-pager">
   <a href="/docs/cards/"><div class="dir">&larr; Previous</div><div class="ttl">What a card is</div></a>
-  <a class="next" href="/docs/card-catalog/"><div class="dir">Next &rarr;</div><div class="ttl">Card catalogue</div></a>
+  <a class="next" href="/docs/card-reference/"><div class="dir">Next &rarr;</div><div class="ttl">Card reference</div></a>
 </nav>
+    <div class="doc-foot">
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
+      <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+    </div>
     <div data-thread="docs/card-anatomy"></div>
   </main>
 
@@ -319,6 +314,7 @@
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -328,6 +324,7 @@
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>

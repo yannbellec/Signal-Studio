@@ -137,6 +137,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="has-beta-bar">
 
@@ -229,6 +230,12 @@
             <div class="hint">Lowercase and hyphens. It appears in the entry URL and never changes.
               Full identifier: <code id="uidPrev">editeur.identifiant</code></div>
             <div class="err">Lowercase letters, digits and hyphens only.</div>
+          </div>
+          <div class="pub-field">
+            <label for="f-org">Publish as</label>
+            <select id="f-org"><option value="">Myself</option></select>
+            <div class="hint">Choose an organisation to publish under the lab name
+              instead of your own. Manage these in your account.</div>
           </div>
           <div class="pub-field">
             <label for="f-display">Developer name<span class="req">*</span></label>
@@ -432,15 +439,26 @@
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>science</h5>
+        <ul>
+          <li><a href="/validation/">Validation</a></li>
+          <li><a href="/benchmarks/">Benchmarks</a></li>
+          <li><a href="/formats/">Formats</a></li>
+          <li><a href="/datasets/">Example datasets</a></li>
+          <li><a href="/cite/">Cite Signal Studio</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h5>project</h5>
         <ul>
           <li><a href="/about/">About</a></li>
-          <li><a href="/cite/">Cite Signal Studio</a></li>
-          <li><a href="/press/">Press kit</a></li>
+          <li><a href="/roadmap/">Roadmap</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/press/">Press kit</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>

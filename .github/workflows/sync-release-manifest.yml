@@ -1,0 +1,55 @@
+# ============================================================
+# Keeps releases.json in this repository in step with the
+# latest GitHub release of the installers.
+#
+# releases.json is the fallback the site uses when the Pages
+# Function cannot reach GitHub. It means the download page is
+# still correct with the API completely down, which is the
+# failure mode we are trying to leave behind.
+#
+# Triggers:
+#   - repository_dispatch from the releases repo on publish
+#   - a daily schedule, as a safety net
+#   - manually
+# ============================================================
+name: Sync release manifest
+
+on:
+  repository_dispatch:
+    types: [release-published]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      RELEASES_REPO: NeuraCrypt/signalstudio-releases
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build releases.json from the latest release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/make_manifest.py \
+            --repo "$RELEASES_REPO" \
+            --out  releases.json
+
+      - name: Commit if it changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- releases.json; then
+            echo "releases.json is already current"
+            exit 0
+          fi
+          git config user.name  "release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+          git add releases.json
+          git commit -m "chore: sync releases.json ($(python3 -c "import json;print(json.load(open('releases.json'))['version'])"))"
+          git push

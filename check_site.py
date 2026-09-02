@@ -18,7 +18,8 @@ def strip_comments(html):
     return re.sub(r"<!--.*?-->", "", html, flags=re.S)
 
 ROOT = pathlib.Path(".")
-pages = sorted(ROOT.rglob("*.html"))
+pages = [p for p in sorted(ROOT.rglob("*.html"))
+         if "_source" not in p.name and "doc_shell" not in p.name]
 
 REF = re.compile(r'(?:href|src)="(/[^"#]*)(#[^"]*)?"')
 ANCHOR = re.compile(r'href="(/[^"#]*)?(#[a-zA-Z0-9_-]+)"')

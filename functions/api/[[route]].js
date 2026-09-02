@@ -115,6 +115,59 @@ function isAdmin(user, env) {
   return ids.includes(user.id);
 }
 
+
+/* ---------- API tokens -------------------------------------
+   A token is shown once, at creation, and only its SHA-256 is
+   stored. If someone reads the database they cannot use what
+   they find, and we can never mail a lost token back: that is
+   the trade, and it is the right one. */
+
+async function sha256Hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const b64 = btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return 'ss_' + b64;
+}
+
+/* Accepts either a Clerk session (the browser) or an API token
+   (a script or CI). Everything that writes goes through this. */
+async function authenticate(request, env) {
+  const auth = request.headers.get('authorization') || '';
+  const raw = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+
+  if (raw.startsWith('ss_')) {
+    const hash = await sha256Hex(raw);
+    const row = await env.DB.prepare(
+      `SELECT * FROM api_tokens WHERE hash = ?1 AND revoked = 0`
+    ).bind(hash).first();
+    if (!row) return null;
+    if (row.expires_at && row.expires_at < new Date().toISOString()) return null;
+
+    // last_used is best effort: a failed write must not fail the call
+    env.DB.prepare(
+      `UPDATE api_tokens SET last_used = datetime('now'), last_ip = ?2 WHERE id = ?1`
+    ).bind(row.id, request.headers.get('cf-connecting-ip') || '').run().catch(() => {});
+
+    const pub = await env.DB.prepare(`SELECT display_name FROM publishers WHERE id = ?1`)
+                            .bind(row.user_id).first();
+    return { id: row.user_id, name: (pub && pub.display_name) || 'API token',
+             img: null, viaToken: true, scopes: safeJson(row.scopes, ['publish']) };
+  }
+
+  return verifyClerk(request, env);
+}
+
+async function logAccount(env, userId, kind, detail) {
+  await env.DB.prepare(
+    `INSERT INTO account_events (id, user_id, kind, detail) VALUES (?1,?2,?3,?4)`
+  ).bind(uuid(), userId, kind, String(detail || '')).run().catch(() => {});
+}
+
 /* ---------- release feed -----------------------------------
    Assets are named so the platform is unambiguous:
      SignalStudio-0.9.2-windows-x64.msi
@@ -309,6 +362,123 @@ function escapeXml(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
+
+/* ---------- anti-spam ---------------------------------------
+   Two layers, because either alone is thin. Turnstile proves a
+   browser is driving; the rate limit stops a real signed-in
+   account from flooding. Turnstile is skipped when the secret is
+   not configured, so the site works before you set it up. */
+
+async function verifyTurnstile(request, env, token) {
+  if (!env.TURNSTILE_SECRET) return true;           // not configured
+  if (!token) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        secret: env.TURNSTILE_SECRET,
+        response: token,
+        remoteip: request.headers.get('cf-connecting-ip') || undefined,
+      }),
+    });
+    const j = await r.json();
+    return !!j.success;
+  } catch {
+    // If the check itself fails we let the request through rather
+    // than lock everyone out of writing.
+    return true;
+  }
+}
+
+/* Fixed window per key. Coarse, but it costs one row and it stops
+   the thing it is meant to stop. */
+async function rateLimit(env, key, limit, windowMinutes) {
+  const now = new Date();
+  const bucket = new Date(Math.floor(now.getTime() / (windowMinutes * 60000)) * windowMinutes * 60000)
+    .toISOString();
+  const row = await env.DB.prepare(
+    `SELECT count, window FROM rate_limits WHERE key = ?1`
+  ).bind(key).first();
+
+  if (!row || row.window !== bucket) {
+    await env.DB.prepare(
+      `INSERT INTO rate_limits (key, count, window) VALUES (?1, 1, ?2)
+       ON CONFLICT(key) DO UPDATE SET count = 1, window = ?2`
+    ).bind(key, bucket).run();
+    return { ok: true, remaining: limit - 1 };
+  }
+  if (row.count >= limit) return { ok: false, remaining: 0 };
+  await env.DB.prepare(`UPDATE rate_limits SET count = count + 1 WHERE key = ?1`).bind(key).run();
+  return { ok: true, remaining: limit - row.count - 1 };
+}
+
+async function isBanned(env, userId) {
+  const b = await env.DB.prepare(`SELECT * FROM bans WHERE user_id = ?1`).bind(userId).first();
+  if (!b) return null;
+  if (b.until && b.until < new Date().toISOString()) {
+    await env.DB.prepare(`DELETE FROM bans WHERE user_id = ?1`).bind(userId).run();
+    return null;
+  }
+  return b;
+}
+
+/* Guard for every write to the forum. */
+async function guardWrite(request, env, user, kind) {
+  const ban = await isBanned(env, user.id);
+  if (ban && !ban.shadow) {
+    return bad('Your account is suspended' + (ban.reason ? ': ' + ban.reason : '') + '.', 403);
+  }
+
+  const body = await request.clone().json().catch(() => ({}));
+  const ok = await verifyTurnstile(request, env, body.turnstile);
+  if (!ok) return bad('Anti-spam check failed. Reload the page and try again.', 400);
+
+  const limits = { post: [5, 10], reply: [20, 10], vote: [60, 10] };
+  const [max, mins] = limits[kind] || [20, 10];
+  const rl = await rateLimit(env, kind + ':' + user.id, max, mins);
+  if (!rl.ok) {
+    return bad(`Slow down. ${max} ${kind}s per ${mins} minutes is the limit.`, 429);
+  }
+
+  return null;   // clear
+}
+
+/* ---------- mentions -----------------------------------------
+   @name is resolved against publisher slugs, which is what a
+   person can actually be found by. An unmatched @ is left alone
+   rather than guessed at. */
+async function recordMentions(env, text, from, postId, replyId) {
+  const names = [...new Set((String(text || '').match(/@([a-z0-9][a-z0-9-]{1,39})/gi) || [])
+    .map(m => m.slice(1).toLowerCase()))].slice(0, 10);
+  if (!names.length) return [];
+
+  const placeholders = names.map((_, i) => `?${i + 1}`).join(',');
+  const { results } = await env.DB.prepare(
+    `SELECT id, slug, display_name FROM publishers WHERE slug IN (${placeholders})`
+  ).bind(...names).all();
+
+  const hit = [];
+  for (const p of (results || [])) {
+    if (p.id === from.id) continue;                 // mentioning yourself is not a notification
+    hit.push(p.slug);
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO mentions (id, from_user, from_name, to_user, post_id, reply_id, excerpt)
+         VALUES (?1,?2,?3,?4,?5,?6,?7)`
+      ).bind(uuid(), from.id, from.name, p.id, postId, replyId || '',
+             String(text).slice(0, 200)),
+      env.DB.prepare(
+        `INSERT INTO notifications (id, user_id, actor_name, kind, post_id, reply_id, body, link)
+         VALUES (lower(hex(randomblob(16))), ?1, ?2, 'mention', ?3, ?4, ?5, ?6)`
+      ).bind(p.id, from.name, postId, replyId || '',
+             from.name + ' mentioned you: ' + String(text).slice(0, 160),
+             '/community/thread/?id=' + postId),
+    ]).catch(() => {});
+  }
+  return hit;
+}
+
 /* ---------- catalog ---------------------------------------- */
 
 const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin']);
@@ -318,7 +488,7 @@ const MK_FIELDS = [
   'repo_url','homepage','issues_url','license','min_app','submitted_at',
   'approved','review_note','rating_sum','rating_count',
   'visibility','deprecated','deprecated_note','superseded_by','max_app',
-  'signature','scan_status','report_count',
+  'signature','scan_status','report_count','org_slug',
 ];
 
 function rowToItem(r) {
@@ -635,7 +805,7 @@ export async function onRequest(context) {
     }
 
     if (method === 'POST') {
-      const user = await verifyClerk(request, env);
+      const user = await authenticate(request, env);
       if (!user) return bad('sign in required', 401);
 
       const b = await request.json().catch(() => null);
@@ -665,9 +835,9 @@ export async function onRequest(context) {
               author_id, author_name, storage_path, file_name, file_size, sha256,
               icon_path, display_name, publisher, unique_id, readme, changelog,
               screenshots, categories, repo_url, homepage, issues_url, license,
-              min_app, max_app, platforms, dependencies, visibility, scan_status, approved)
+              min_app, max_app, platforms, dependencies, visibility, scan_status, org_slug, approved)
            VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,
-                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,0)`
+                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,0)`
         ).bind(
           id, b.kind, slug, version, String(b.name).slice(0, 160),
           String(b.summary || '').slice(0, 400),
@@ -687,7 +857,7 @@ export async function onRequest(context) {
           String(b.min_app || ''), String(b.max_app || ''),
           arr(b.platforms, 4), arr(b.dependencies, 20),
           ['public','unlisted','draft'].includes(b.visibility) ? b.visibility : 'public',
-          String(b.scan_status || 'pending')
+          String(b.scan_status || 'pending'), String(b.org_slug || '')
         ).run();
       } catch (e) {
         if (String(e.message || '').includes('UNIQUE')) {
@@ -828,7 +998,7 @@ export async function onRequest(context) {
     }
 
     if (method === 'PUT') {
-      const user = await verifyClerk(request, env);
+      const user = await authenticate(request, env);
       if (!user) return bad('sign in required', 401);
       // Keys are namespaced by user so one author cannot overwrite another's file.
       if (!key.startsWith(`u/${user.id}/`) && !isAdmin(user, env)) {
@@ -868,28 +1038,72 @@ export async function onRequest(context) {
   /* ---- /api/forum/posts --------------------------------- */
   if (seg(0) === 'forum' && seg(1) === 'posts' && !seg(2)) {
     if (method === 'GET') {
-      const sort = url.searchParams.get('sort') === 'top' ? 'vote_count DESC' : 'created_at DESC';
-      const limit = Math.min(parseInt(url.searchParams.get('limit') || '50', 10) || 50, 100);
-      const { results } = await env.DB.prepare(
-        `SELECT * FROM posts WHERE hidden = 0 ORDER BY ${sort} LIMIT ?1`
-      ).bind(limit).all();
-      return json({ ok: true, items: results || [] }, 200, { 'cache-control': 'public, max-age=15' });
+      const q        = (url.searchParams.get('q') || '').trim();
+      const category = (url.searchParams.get('category') || '').trim();
+      const state    = url.searchParams.get('state');       // open | resolved
+      const limit    = Math.min(parseInt(url.searchParams.get('limit') || '50', 10) || 50, 100);
+
+      const SORTS = {
+        recent: 'p.last_activity DESC',
+        top:    'p.vote_count DESC, p.last_activity DESC',
+        new:    'p.created_at DESC',
+        unanswered: 'p.reply_count ASC, p.created_at DESC',
+      };
+      const sort = SORTS[url.searchParams.get('sort')] || SORTS.recent;
+
+      const binds = [];
+      let sql;
+      if (q) {
+        // FTS5 sur titre et corps. Sans lui la recherche etait un LIKE
+        // dans le navigateur sur les cinquante derniers fils.
+        binds.push(q.replace(/["']/g, ' ') + '*');
+        sql = `SELECT p.* FROM posts_fts f JOIN posts p ON p.rowid = f.rowid
+               WHERE posts_fts MATCH ?1 AND p.hidden = 0 AND p.merged_into = ''`;
+      } else {
+        sql = `SELECT p.* FROM posts p WHERE p.hidden = 0 AND p.merged_into = ''`;
+      }
+      if (category) { binds.push(category); sql += ` AND p.category = ?${binds.length}`; }
+      if (state === 'open')     sql += ' AND p.resolved = 0';
+      if (state === 'resolved') sql += ' AND p.resolved = 1';
+
+      // Les fils epingles remontent toujours, quel que soit le tri.
+      sql += ` ORDER BY p.pinned DESC, ${sort}`;
+      binds.push(limit);
+      sql += ` LIMIT ?${binds.length}`;
+
+      const { results } = await env.DB.prepare(sql).bind(...binds).all();
+
+      const cats = await env.DB.prepare(
+        `SELECT category, COUNT(*) AS n FROM posts WHERE hidden = 0 AND merged_into = ''
+         GROUP BY category ORDER BY n DESC`
+      ).all();
+
+      return json({ ok: true, items: results || [], categories: cats.results || [] },
+                   200, { 'cache-control': 'public, max-age=15' });
     }
     if (method === 'POST') {
       const user = await verifyClerk(request, env);
       if (!user) return bad('sign in required', 401);
+      const guard = await guardWrite(request, env, user, 'post');
+      if (guard) return guard;
+
       const b = await request.json().catch(() => ({}));
       if (!b.title) return bad('a title is required');
       const id = uuid();
+      const CATS = ['general', 'help', 'cards', 'workflows', 'bugs', 'showcase', 'meta'];
       await env.DB.prepare(
-        `INSERT INTO posts (id, author_id, author_name, author_img, title, body, kind, pipeline)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8)`
+        `INSERT INTO posts (id, author_id, author_name, author_img, title, body, kind,
+                            pipeline, category, last_activity)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,datetime('now'))`
       ).bind(id, user.id, user.name, user.img,
              String(b.title).slice(0, 200), String(b.body || '').slice(0, 20000),
              b.kind === 'pipeline' ? 'pipeline' : 'message',
-             b.pipeline ? String(b.pipeline).slice(0, 20000) : null).run();
+             b.pipeline ? String(b.pipeline).slice(0, 20000) : null,
+             CATS.includes(b.category) ? b.category : 'general').run();
+
+      const mentioned = await recordMentions(env, b.body, user, id, '');
       const row = await env.DB.prepare(`SELECT * FROM posts WHERE id = ?1`).bind(id).first();
-      return json({ ok: true, item: row }, 201);
+      return json({ ok: true, item: row, mentioned }, 201);
     }
     return bad('method not allowed', 405);
   }
@@ -915,15 +1129,36 @@ export async function onRequest(context) {
       if (method === 'POST') {
         const user = await verifyClerk(request, env);
         if (!user) return bad('sign in required', 401);
+        const guard = await guardWrite(request, env, user, 'reply');
+        if (guard) return guard;
+
+        const post = await env.DB.prepare(`SELECT * FROM posts WHERE id = ?1`).bind(postId).first();
+        if (!post) return bad('no such thread', 404);
+        if (post.locked && !isAdmin(user, env)) return bad('this thread is locked', 403);
+
         const b = await request.json().catch(() => ({}));
         if (!b.body) return bad('an empty reply cannot be posted');
+
+        // Profondeur bornee a 5. Au dela, un fil devient illisible et
+        // l'indentation mange la largeur.
+        let depth = 0, parent = '';
+        if (b.parent_id) {
+          const pr = await env.DB.prepare(
+            `SELECT id, depth FROM replies WHERE id = ?1 AND post_id = ?2`
+          ).bind(b.parent_id, postId).first();
+          if (pr) { parent = pr.id; depth = Math.min((pr.depth || 0) + 1, 5); }
+        }
+
         const id = uuid();
         await env.DB.prepare(
-          `INSERT INTO replies (id, post_id, author_id, author_name, author_img, body)
-           VALUES (?1,?2,?3,?4,?5,?6)`
-        ).bind(id, postId, user.id, user.name, user.img, String(b.body).slice(0, 20000)).run();
+          `INSERT INTO replies (id, post_id, author_id, author_name, author_img, body, parent_id, depth)
+           VALUES (?1,?2,?3,?4,?5,?6,?7,?8)`
+        ).bind(id, postId, user.id, user.name, user.img,
+               String(b.body).slice(0, 20000), parent, depth).run();
+
+        const mentioned = await recordMentions(env, b.body, user, postId, id);
         const row = await env.DB.prepare(`SELECT * FROM replies WHERE id = ?1`).bind(id).first();
-        return json({ ok: true, item: row }, 201);
+        return json({ ok: true, item: row, mentioned }, 201);
       }
     }
 
@@ -1111,16 +1346,20 @@ export async function onRequest(context) {
       const b = await request.json().catch(() => ({}));
       const slug = slugify(b.slug || b.display_name || user.name || user.id).slice(0, 40);
       await env.DB.prepare(
-        `INSERT INTO publishers (id, slug, display_name, bio, affiliation, website, orcid, avatar)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
+        `INSERT INTO publishers (id, slug, display_name, bio, affiliation, website,
+                                 orcid, avatar, github, pronouns, location, updated_at)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,datetime('now'))
          ON CONFLICT(id) DO UPDATE SET
            display_name = excluded.display_name, bio = excluded.bio,
            affiliation = excluded.affiliation, website = excluded.website,
-           orcid = excluded.orcid, avatar = excluded.avatar`
+           orcid = excluded.orcid, avatar = excluded.avatar,
+           github = excluded.github, pronouns = excluded.pronouns,
+           location = excluded.location, updated_at = datetime('now')`
       ).bind(user.id, slug, String(b.display_name || user.name || '').slice(0, 120),
              String(b.bio || '').slice(0, 2000), String(b.affiliation || '').slice(0, 200),
              String(b.website || '').slice(0, 300), String(b.orcid || '').slice(0, 40),
-             user.img || '').run();
+             String(b.avatar || user.img || ''), String(b.github || '').slice(0, 60),
+             String(b.pronouns || '').slice(0, 40), String(b.location || '').slice(0, 120)).run();
       const row = await env.DB.prepare(`SELECT * FROM publishers WHERE id = ?1`).bind(user.id).first();
       return json({ ok: true, publisher: row });
     }
@@ -1345,6 +1584,460 @@ ${items.map(it => `  <item>
       headers: { 'content-type': (atom ? 'application/atom+xml' : 'application/rss+xml') + '; charset=utf-8',
                  'cache-control': 'public, max-age=900' },
     });
+  }
+
+  /* ---- /api/tokens -------------------------------------- */
+  if (seg(0) === 'tokens') {
+    const user = await verifyClerk(request, env);   // jamais via jeton
+    if (!user) return bad('sign in required', 401);
+
+    if (method === 'GET') {
+      const { results } = await env.DB.prepare(
+        `SELECT id, name, prefix, scopes, created_at, last_used, last_ip, expires_at, revoked
+         FROM api_tokens WHERE user_id = ?1 ORDER BY created_at DESC`
+      ).bind(user.id).all();
+      return json({ ok: true, items: (results || []).map(t => ({
+        ...t, scopes: safeJson(t.scopes, []) })) });
+    }
+
+    if (method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      if (!b.name) return bad('a name is required');
+
+      const token = randomToken();
+      const hash = await sha256Hex(token);
+      const id = uuid();
+      const scopes = Array.isArray(b.scopes) && b.scopes.length
+        ? b.scopes.filter(x => ['publish', 'read', 'manage'].includes(x))
+        : ['publish'];
+
+      let expires = null;
+      const days = parseInt(b.expires_days, 10);
+      if (days > 0) {
+        expires = new Date(Date.now() + days * 86400000).toISOString();
+      }
+
+      await env.DB.prepare(
+        `INSERT INTO api_tokens (id, user_id, name, prefix, hash, scopes, expires_at)
+         VALUES (?1,?2,?3,?4,?5,?6,?7)`
+      ).bind(id, user.id, String(b.name).slice(0, 80),
+             token.slice(0, 11), hash, JSON.stringify(scopes), expires).run();
+
+      await logAccount(env, user.id, 'token.create', String(b.name));
+
+      // The only time the token is ever returned.
+      return json({ ok: true, token, id, prefix: token.slice(0, 11), scopes, expires_at: expires }, 201);
+    }
+
+    if (seg(1) && method === 'DELETE') {
+      const row = await env.DB.prepare(`SELECT user_id, name FROM api_tokens WHERE id = ?1`)
+                              .bind(seg(1)).first();
+      if (!row) return bad('not found', 404);
+      if (row.user_id !== user.id) return bad('not yours', 403);
+      await env.DB.prepare(`UPDATE api_tokens SET revoked = 1 WHERE id = ?1`).bind(seg(1)).run();
+      await logAccount(env, user.id, 'token.revoke', row.name);
+      return json({ ok: true });
+    }
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/orgs ---------------------------------------- */
+  if (seg(0) === 'orgs') {
+    if (!seg(1) && method === 'GET') {
+      const user = await verifyClerk(request, env);
+      if (!user) return json({ ok: true, items: [] });
+      const { results } = await env.DB.prepare(
+        `SELECT o.*, m.role FROM org_members m JOIN orgs o ON o.id = m.org_id
+         WHERE m.user_id = ?1 ORDER BY o.name`
+      ).bind(user.id).all();
+      return json({ ok: true, items: results || [] });
+    }
+
+    if (!seg(1) && method === 'POST') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const b = await request.json().catch(() => ({}));
+      if (!b.name) return bad('a name is required');
+      const slug = slugify(b.slug || b.name).slice(0, 40);
+      if (!slug) return bad('that name gives an empty identifier');
+
+      const taken = await env.DB.prepare(`SELECT 1 AS v FROM orgs WHERE slug = ?1`).bind(slug).first();
+      if (taken) return bad('that identifier is taken', 409);
+
+      const id = uuid();
+      await env.DB.batch([
+        env.DB.prepare(
+          `INSERT INTO orgs (id, slug, name, bio, website, ror, created_by)
+           VALUES (?1,?2,?3,?4,?5,?6,?7)`
+        ).bind(id, slug, String(b.name).slice(0, 120), String(b.bio || '').slice(0, 2000),
+               String(b.website || ''), String(b.ror || ''), user.id),
+        env.DB.prepare(
+          `INSERT INTO org_members (org_id, user_id, role, name) VALUES (?1,?2,'owner',?3)`
+        ).bind(id, user.id, user.name),
+      ]);
+      await logAccount(env, user.id, 'org.create', slug);
+      const row = await env.DB.prepare(`SELECT * FROM orgs WHERE id = ?1`).bind(id).first();
+      return json({ ok: true, org: row }, 201);
+    }
+
+    if (seg(1) && !seg(2) && method === 'GET') {
+      const org = await env.DB.prepare(`SELECT * FROM orgs WHERE slug = ?1`).bind(seg(1)).first();
+      if (!org) return bad('not found', 404);
+      const { results: members } = await env.DB.prepare(
+        `SELECT user_id, role, name, added_at FROM org_members WHERE org_id = ?1 ORDER BY role, name`
+      ).bind(org.id).all();
+      const { results: items } = await env.DB.prepare(
+        `SELECT * FROM catalog WHERE org_slug = ?1 AND approved = 1 AND visibility = 'public'
+         ORDER BY downloads DESC LIMIT 100`
+      ).bind(seg(1)).all();
+      return json({ ok: true, org, members: members || [], items: (items || []).map(rowToItem) });
+    }
+
+    /* membres */
+    if (seg(1) && seg(2) === 'members') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const org = await env.DB.prepare(`SELECT * FROM orgs WHERE slug = ?1`).bind(seg(1)).first();
+      if (!org) return bad('not found', 404);
+      const me = await env.DB.prepare(
+        `SELECT role FROM org_members WHERE org_id = ?1 AND user_id = ?2`
+      ).bind(org.id, user.id).first();
+      if (!me || (me.role !== 'owner' && me.role !== 'admin')) {
+        return bad('only owners and admins can change members', 403);
+      }
+
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        if (!b.email) return bad('an email is required');
+        await env.DB.prepare(
+          `INSERT INTO org_invites (id, org_id, email, role, invited_by) VALUES (?1,?2,?3,?4,?5)`
+        ).bind(uuid(), org.id, String(b.email).toLowerCase().slice(0, 200),
+               ['member', 'admin'].includes(b.role) ? b.role : 'member', user.id).run();
+        await logAccount(env, user.id, 'org.invite', seg(1) + ' ' + b.email);
+        return json({ ok: true }, 201);
+      }
+
+      if (method === 'DELETE') {
+        const target = url.searchParams.get('user_id');
+        if (!target) return bad('user_id is required');
+        if (target === org.created_by) return bad('the owner cannot be removed', 409);
+        await env.DB.prepare(`DELETE FROM org_members WHERE org_id = ?1 AND user_id = ?2`)
+                    .bind(org.id, target).run();
+        await logAccount(env, user.id, 'org.remove', seg(1) + ' ' + target);
+        return json({ ok: true });
+      }
+    }
+
+    /* accepter une invitation en attente */
+    if (seg(1) === 'accept' && method === 'POST') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const b = await request.json().catch(() => ({}));
+      const email = String(b.email || '').toLowerCase();
+      if (!email) return bad('an email is required');
+      const inv = await env.DB.prepare(
+        `SELECT * FROM org_invites WHERE email = ?1 AND accepted = 0 ORDER BY created_at DESC LIMIT 1`
+      ).bind(email).first();
+      if (!inv) return bad('no pending invitation for that address', 404);
+      await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO org_members (org_id, user_id, role, name)
+                        VALUES (?1,?2,?3,?4)`).bind(inv.org_id, user.id, inv.role, user.name),
+        env.DB.prepare(`UPDATE org_invites SET accepted = 1 WHERE id = ?1`).bind(inv.id),
+      ]);
+      await logAccount(env, user.id, 'org.join', inv.org_id);
+      return json({ ok: true });
+    }
+  }
+
+  /* ---- /api/account/export ------------------------------
+     Everything we hold about one person, in one JSON file.
+     Article 20 of the GDPR calls this portability; it is also
+     simply what someone is owed on asking. */
+  if (seg(0) === 'account' && seg(1) === 'export' && method === 'GET') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+
+    const q = async (sql, ...binds) => {
+      const { results } = await env.DB.prepare(sql).bind(...binds).all();
+      return results || [];
+    };
+
+    const data = {
+      exported_at: new Date().toISOString(),
+      account: { id: user.id, name: user.name },
+      publisher_profile: await env.DB.prepare(`SELECT * FROM publishers WHERE id = ?1`)
+                                     .bind(user.id).first(),
+      published_items: await q(`SELECT * FROM catalog WHERE author_id = ?1`, user.id),
+      forum_posts: await q(`SELECT * FROM posts WHERE author_id = ?1`, user.id),
+      forum_replies: await q(`SELECT * FROM replies WHERE author_id = ?1`, user.id),
+      votes: await q(`SELECT * FROM votes WHERE author_id = ?1`, user.id),
+      reviews: await q(`SELECT * FROM reviews WHERE author_id = ?1`, user.id),
+      installs: await q(`SELECT * FROM installs WHERE user_id = ?1`, user.id),
+      notifications: await q(`SELECT * FROM notifications WHERE user_id = ?1`, user.id),
+      organisations: await q(`SELECT o.slug, o.name, m.role, m.added_at FROM org_members m
+                              JOIN orgs o ON o.id = m.org_id WHERE m.user_id = ?1`, user.id),
+      api_tokens: await q(`SELECT id, name, prefix, scopes, created_at, last_used, revoked
+                           FROM api_tokens WHERE user_id = ?1`, user.id),
+      account_events: await q(`SELECT * FROM account_events WHERE user_id = ?1`, user.id),
+      note: 'Token values are not included: only their SHA-256 is stored, by design.',
+    };
+
+    await logAccount(env, user.id, 'account.export', '');
+    return new Response(JSON.stringify(data, null, 2), {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'content-disposition': 'attachment; filename="signal-studio-data.json"',
+      },
+    });
+  }
+
+  /* ---- /api/account (DELETE) ---------------------------- */
+  if (seg(0) === 'account' && !seg(1) && method === 'DELETE') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    const b = await request.json().catch(() => ({}));
+    if (b.confirm !== 'DELETE') return bad('type DELETE to confirm', 400);
+
+    const keepPublished = b.keep_published === true;
+
+    const ops = [
+      env.DB.prepare(`DELETE FROM votes WHERE author_id = ?1`).bind(user.id),
+      env.DB.prepare(`DELETE FROM reviews WHERE author_id = ?1`).bind(user.id),
+      env.DB.prepare(`DELETE FROM installs WHERE user_id = ?1`).bind(user.id),
+      env.DB.prepare(`DELETE FROM notifications WHERE user_id = ?1`).bind(user.id),
+      env.DB.prepare(`DELETE FROM api_tokens WHERE user_id = ?1`).bind(user.id),
+      env.DB.prepare(`DELETE FROM org_members WHERE user_id = ?1`).bind(user.id),
+      env.DB.prepare(`DELETE FROM publishers WHERE id = ?1`).bind(user.id),
+      // Posts and replies are kept but detached: deleting them would
+      // gut conversations other people took part in.
+      env.DB.prepare(`UPDATE posts SET author_id = 'deleted', author_name = '[deleted]',
+                      author_img = NULL WHERE author_id = ?1`).bind(user.id),
+      env.DB.prepare(`UPDATE replies SET author_id = 'deleted', author_name = '[deleted]',
+                      author_img = NULL WHERE author_id = ?1`).bind(user.id),
+    ];
+
+    if (keepPublished) {
+      ops.push(env.DB.prepare(
+        `UPDATE catalog SET author_id = 'deleted', author_name = '[deleted]',
+         display_name = '[deleted]' WHERE author_id = ?1`).bind(user.id));
+    } else {
+      ops.push(env.DB.prepare(`DELETE FROM catalog WHERE author_id = ?1`).bind(user.id));
+    }
+
+    await env.DB.batch(ops);
+    return json({ ok: true, kept_published: keepPublished });
+  }
+
+  /* ---- /api/account/events ------------------------------ */
+  if (seg(0) === 'account' && seg(1) === 'events' && method === 'GET') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM account_events WHERE user_id = ?1 ORDER BY at DESC LIMIT 100`
+    ).bind(user.id).all();
+    return json({ ok: true, items: results || [] });
+  }
+
+  /* ---- /api/forum/posts/:id/accept ----------------------
+     L'auteur du fil, ou un moderateur, marque une reponse comme
+     celle qui a resolu la question. */
+  if (seg(0) === 'forum' && seg(1) === 'posts' && seg(2) && seg(3) === 'accept' && method === 'POST') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    const post = await env.DB.prepare(`SELECT * FROM posts WHERE id = ?1`).bind(seg(2)).first();
+    if (!post) return bad('not found', 404);
+    if (post.author_id !== user.id && !isAdmin(user, env)) {
+      return bad('only the thread author can accept an answer', 403);
+    }
+    const b = await request.json().catch(() => ({}));
+    const replyId = String(b.reply_id || '');
+
+    const ops = [
+      env.DB.prepare(`UPDATE replies SET accepted = 0 WHERE post_id = ?1`).bind(seg(2)),
+    ];
+    if (replyId) {
+      ops.push(env.DB.prepare(`UPDATE replies SET accepted = 1 WHERE id = ?1 AND post_id = ?2`)
+                     .bind(replyId, seg(2)));
+      ops.push(env.DB.prepare(
+        `UPDATE posts SET resolved = 1, accepted_reply_id = ?2 WHERE id = ?1`).bind(seg(2), replyId));
+    } else {
+      ops.push(env.DB.prepare(
+        `UPDATE posts SET resolved = 0, accepted_reply_id = '' WHERE id = ?1`).bind(seg(2)));
+    }
+    await env.DB.batch(ops);
+
+    if (replyId) {
+      const r = await env.DB.prepare(`SELECT author_id FROM replies WHERE id = ?1`).bind(replyId).first();
+      if (r && r.author_id !== user.id) {
+        await env.DB.prepare(
+          `INSERT INTO notifications (id, user_id, actor_name, kind, post_id, body, link)
+           VALUES (lower(hex(randomblob(16))), ?1, ?2, 'accepted', ?3, ?4, ?5)`
+        ).bind(r.author_id, user.name, seg(2),
+               'Your answer was accepted on "' + post.title + '"',
+               '/community/thread/?id=' + seg(2)).run().catch(() => {});
+      }
+    }
+    return json({ ok: true, resolved: !!replyId });
+  }
+
+  /* ---- /api/forum/replies/:id/vote ---------------------- */
+  if (seg(0) === 'forum' && seg(1) === 'replies' && seg(2) && seg(3) === 'vote' && method === 'POST') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    const guard = await guardWrite(request, env, user, 'vote');
+    if (guard) return guard;
+
+    const existing = await env.DB.prepare(
+      `SELECT 1 AS v FROM reply_votes WHERE reply_id = ?1 AND author_id = ?2`
+    ).bind(seg(2), user.id).first();
+
+    if (existing) {
+      await env.DB.batch([
+        env.DB.prepare(`DELETE FROM reply_votes WHERE reply_id = ?1 AND author_id = ?2`)
+              .bind(seg(2), user.id),
+        env.DB.prepare(`UPDATE replies SET vote_count = MAX(0, vote_count - 1) WHERE id = ?1`)
+              .bind(seg(2)),
+      ]);
+      return json({ ok: true, voted: false });
+    }
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO reply_votes (reply_id, author_id) VALUES (?1,?2)`)
+            .bind(seg(2), user.id),
+      env.DB.prepare(`UPDATE replies SET vote_count = vote_count + 1 WHERE id = ?1`).bind(seg(2)),
+    ]);
+    return json({ ok: true, voted: true });
+  }
+
+  /* ---- /api/forum/moderate/:action/:id ------------------
+     Epingler, verrouiller, masquer, fusionner, bannir. Toute
+     action passe par le journal d'audit. */
+  if (seg(0) === 'forum' && seg(1) === 'moderate' && seg(2) && seg(3)) {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('moderators only', 403);
+    if (method !== 'POST') return bad('method not allowed', 405);
+
+    const action = seg(2), id = seg(3);
+    const b = await request.json().catch(() => ({}));
+
+    const SIMPLE = {
+      pin:    `UPDATE posts SET pinned = 1 WHERE id = ?1`,
+      unpin:  `UPDATE posts SET pinned = 0 WHERE id = ?1`,
+      lock:   `UPDATE posts SET locked = 1 WHERE id = ?1`,
+      unlock: `UPDATE posts SET locked = 0 WHERE id = ?1`,
+      hide:   `UPDATE posts SET hidden = 1 WHERE id = ?1`,
+      unhide: `UPDATE posts SET hidden = 0 WHERE id = ?1`,
+    };
+
+    if (SIMPLE[action]) {
+      await env.DB.prepare(SIMPLE[action]).bind(id).run();
+    } else if (action === 'hide-reply') {
+      await env.DB.prepare(`UPDATE replies SET hidden = 1 WHERE id = ?1`).bind(id).run();
+    } else if (action === 'category') {
+      await env.DB.prepare(`UPDATE posts SET category = ?2 WHERE id = ?1`)
+            .bind(id, String(b.category || 'general')).run();
+    } else if (action === 'merge') {
+      // Les reponses migrent vers le fil cible, l'original devient une
+      // redirection plutot que de disparaitre.
+      const target = String(b.into || '');
+      if (!target) return bad('a target thread is required');
+      if (target === id) return bad('a thread cannot be merged into itself');
+      const dst = await env.DB.prepare(`SELECT id FROM posts WHERE id = ?1`).bind(target).first();
+      if (!dst) return bad('no such target thread', 404);
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE replies SET post_id = ?2, parent_id = '', depth = 0 WHERE post_id = ?1`)
+              .bind(id, target),
+        env.DB.prepare(`UPDATE posts SET merged_into = ?2, hidden = 0 WHERE id = ?1`).bind(id, target),
+        env.DB.prepare(
+          `UPDATE posts SET reply_count = (SELECT COUNT(*) FROM replies WHERE post_id = ?1)
+           WHERE id = ?1`).bind(target),
+      ]);
+    } else if (action === 'ban') {
+      const days = parseInt(b.days, 10);
+      const until = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
+      await env.DB.prepare(
+        `INSERT INTO bans (user_id, reason, by_user, until, shadow) VALUES (?1,?2,?3,?4,?5)
+         ON CONFLICT(user_id) DO UPDATE SET reason = excluded.reason, until = excluded.until,
+                                            shadow = excluded.shadow, at = datetime('now')`
+      ).bind(id, String(b.reason || ''), user.id, until, b.shadow ? 1 : 0).run();
+    } else if (action === 'unban') {
+      await env.DB.prepare(`DELETE FROM bans WHERE user_id = ?1`).bind(id).run();
+    } else {
+      return bad('unknown action: ' + action, 400);
+    }
+
+    await env.DB.prepare(
+      `INSERT INTO moderation_log (actor_id, action, target, note) VALUES (?1,?2,?3,?4)`
+    ).bind(user.id, 'forum:' + action, id, String(b.reason || b.into || b.category || '')).run();
+
+    return json({ ok: true });
+  }
+
+  /* ---- /api/forum/bans ---------------------------------- */
+  if (seg(0) === 'forum' && seg(1) === 'bans' && method === 'GET') {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('moderators only', 403);
+    const { results } = await env.DB.prepare(`SELECT * FROM bans ORDER BY at DESC LIMIT 200`).all();
+    return json({ ok: true, items: results || [] });
+  }
+
+  /* ---- /api/notify/prefs -------------------------------- */
+  if (seg(0) === 'notify' && seg(1) === 'prefs') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+
+    if (method === 'GET') {
+      const row = await env.DB.prepare(`SELECT * FROM notify_prefs WHERE user_id = ?1`)
+                              .bind(user.id).first();
+      return json({ ok: true, prefs: row || {
+        user_id: user.id, digest: 'weekly', on_reply: 1, on_mention: 1, on_review: 1, email: '' } });
+    }
+    if (method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const digest = ['off', 'daily', 'weekly'].includes(b.digest) ? b.digest : 'weekly';
+      await env.DB.prepare(
+        `INSERT INTO notify_prefs (user_id, email, digest, on_reply, on_mention, on_review,
+                                   unsub_token, updated_at)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,datetime('now'))
+         ON CONFLICT(user_id) DO UPDATE SET email = excluded.email, digest = excluded.digest,
+           on_reply = excluded.on_reply, on_mention = excluded.on_mention,
+           on_review = excluded.on_review, updated_at = datetime('now')`
+      ).bind(user.id, String(b.email || '').slice(0, 200), digest,
+             b.on_reply === false ? 0 : 1, b.on_mention === false ? 0 : 1,
+             b.on_review === false ? 0 : 1, randomToken().slice(3, 27)).run();
+      return json({ ok: true });
+    }
+  }
+
+  /* ---- /api/notify/unsubscribe -------------------------
+     Un lien de desabonnement doit marcher sans connexion, sinon
+     ce n'est pas un lien de desabonnement. */
+  if (seg(0) === 'notify' && seg(1) === 'unsubscribe') {
+    const token = url.searchParams.get('t');
+    if (!token) return bad('missing token');
+    const row = await env.DB.prepare(`SELECT user_id FROM notify_prefs WHERE unsub_token = ?1`)
+                            .bind(token).first();
+    if (!row) return bad('unknown or already used link', 404);
+    await env.DB.prepare(
+      `UPDATE notify_prefs SET digest = 'off', on_reply = 0, on_mention = 0, on_review = 0,
+                               updated_at = datetime('now') WHERE unsub_token = ?1`
+    ).bind(token).run();
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><title>Unsubscribed</title>' +
+      '<body style="font-family:system-ui;max-width:40em;margin:80px auto;padding:0 20px">' +
+      '<h1>Unsubscribed</h1><p>You will not receive digests or notification emails. ' +
+      'You can turn them back on in your account at any time.</p>' +
+      '<p><a href="https://eeg.studio/account/#privacy">Back to your account</a></p></body>',
+      { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+
+  /* ---- /api/mentions ------------------------------------ */
+  if (seg(0) === 'mentions' && method === 'GET') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM mentions WHERE to_user = ?1 ORDER BY at DESC LIMIT 60`
+    ).bind(user.id).all();
+    return json({ ok: true, items: results || [] });
   }
 
   /* ---- /api/me ------------------------------------------ */

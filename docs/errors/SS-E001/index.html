@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SS-E001 File could not be read - Signal Studio Docs - beta</title>
+<meta name="description" content="error File could not be read Why it happens The file exists but the reader could not parse it. Most often the extension does not match the actual format, o" />
+<link rel="canonical" href="https://eeg.studio/docs/errors/" />
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+<meta name="theme-color" content="#1d4ed8" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Signal Studio" />
+<meta property="og:title" content="SS-E001 File could not be read - Signal Studio Docs" />
+<meta property="og:description" content="error File could not be read Why it happens The file exists but the reader could not parse it. Most often the extension does not match the actual format, o" />
+<meta property="og:url" content="https://eeg.studio/docs/errors/" />
+<meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
+<script defer crossorigin="anonymous" src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ" src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+<style>
+  :root { --doc-side: 260px; --doc-toc: 200px; }
+  body { scroll-behavior:smooth; }
+
+  /* layout */
+  .doc-shell { max-width:1480px; margin:0 auto; display:grid; grid-template-columns:var(--doc-side) minmax(0,1fr) var(--doc-toc); gap:0; padding-top:64px; }
+  @media (max-width:1100px){ .doc-shell{ grid-template-columns:1fr; } .doc-side,.doc-toc{ display:none; } }
+
+  /* left sidebar */
+  .doc-side { position:sticky; top:64px; align-self:start; height:calc(100vh - 64px); overflow-y:auto; padding:34px 18px 60px 28px; border-right:1px solid var(--line); }
+  .doc-side-group { margin-bottom:26px; }
+  .doc-side-group h4 { font-family:var(--mono); font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-4); margin:0 0 10px; }
+  .doc-side a { display:block; padding:6px 10px; border-radius:8px; font-size:.88rem; color:var(--ink-2); text-decoration:none; transition:.12s; border-left:2px solid transparent; }
+  .doc-side a:hover { background:var(--bg-soft); color:var(--ink); }
+  .doc-side a.active { color:var(--blue); border-left-color:var(--blue); background:rgba(29,78,216,.05); font-weight:500; }
+
+  /* main content */
+  .doc-main { padding:34px 56px 140px; min-width:0; }
+  @media (max-width:700px){ .doc-main{ padding:24px 20px 100px; } }
+  .doc-main h1 { font-family:var(--serif); font-weight:400; font-size:clamp(2.4rem,5vw,3.6rem); line-height:1.05; letter-spacing:-.01em; margin:0 0 8px; }
+  .doc-main h2 { font-family:var(--serif); font-weight:400; font-size:2rem; margin:64px 0 14px; scroll-margin-top:90px; position:relative; }
+  .doc-main h2:before { content:''; position:absolute; left:-56px; top:50%; width:40px; height:1px; background:var(--blue); opacity:.4; }
+  @media (max-width:760px){ .doc-main h2:before{ display:none; } }
+  .doc-main h3 { font-size:1.18rem; font-weight:600; margin:36px 0 10px; scroll-margin-top:90px; }
+  .doc-main p { color:var(--ink-2); line-height:1.7; margin:0 0 16px; max-width:74ch; }
+  .doc-main ul { color:var(--ink-2); line-height:1.7; margin:0 0 16px 0; padding-left:20px; max-width:74ch; }
+  .doc-main li { margin:5px 0; }
+  .doc-main a.inline { color:var(--blue); text-decoration:none; border-bottom:1px solid var(--blue-soft); }
+  .doc-lead { font-size:1.18rem; color:var(--ink-2); max-width:70ch; line-height:1.6; }
+
+  .eyebrow-doc { font-family:var(--mono); font-size:.66rem; letter-spacing:.18em; text-transform:uppercase; color:var(--blue); margin-bottom:10px; }
+
+  /* code blocks */
+  .code { position:relative; background:#15181e; border:1px solid #262b34; border-radius:12px; padding:18px 18px; margin:18px 0; overflow:auto; }
+  .code pre { margin:0; font-family:var(--mono); font-size:.82rem; line-height:1.6; color:#cdd4e0; white-space:pre; }
+  .code .c-key { color:#7aa2f7; } .code .c-str { color:#9ece6a; } .code .c-com { color:#5a6172; font-style:italic; } .code .c-fn { color:#e0af68; }
+  .code-label { position:absolute; top:10px; right:14px; font-family:var(--mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:#5a6172; }
+
+  /* callouts */
+  .callout { display:flex; gap:12px; border-radius:12px; padding:14px 16px; margin:18px 0; font-size:.92rem; line-height:1.6; border:1px solid var(--line); background:var(--bg-soft); }
+  .callout .ico { flex:none; width:22px; height:22px; }
+  .callout.tip { border-color:#bfe0c4; background:#eef8f0; }
+  .callout.warn { border-color:#f0d9a8; background:#fbf4e3; }
+  .callout.note { border-color:var(--blue-soft); background:#eff3fd; }
+  .callout b { color:var(--ink); }
+
+  /* spec table */
+  .spec { width:100%; border-collapse:collapse; margin:18px 0; font-size:.9rem; }
+  .spec th,.spec td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .spec th { font-family:var(--mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); }
+  .spec td code { font-family:var(--mono); font-size:.82rem; background:var(--bg-soft); padding:1px 6px; border-radius:5px; }
+
+  /* card-type chips */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+  .chip { font-family:var(--mono); font-size:.72rem; padding:5px 11px; border-radius:999px; border:1px solid var(--line); color:var(--ink-2); background:#fff; }
+
+  /* node diagram (SVG-friendly container) */
+  .diagram { border:1px solid var(--line); border-radius:16px; padding:26px; margin:22px 0; background:
+      radial-gradient(700px 200px at 50% 0%, rgba(29,78,216,.06), transparent 60%),
+      var(--bg-card,#fff); overflow:auto; }
+  .diagram svg { display:block; margin:0 auto; max-width:100%; height:auto; }
+
+  /* model cards grid */
+  .model-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:22px 0; }
+  .model-card { border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--bg-card,#fff); transition:.25s; position:relative; overflow:hidden; }
+  .model-card:hover { transform:translateY(-3px); box-shadow:0 18px 40px -26px rgba(0,0,0,.4); border-color:var(--blue-soft); }
+  .model-card .mc-tag { font-family:var(--mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); }
+  .model-card h4 { font-size:1.05rem; margin:6px 0 6px; }
+  .model-card p { font-size:.85rem; color:var(--ink-3); margin:0; line-height:1.55; }
+  .model-card .mc-spec { margin-top:12px; font-family:var(--mono); font-size:.72rem; color:var(--ink-2); }
+
+  /* right TOC */
+  .doc-toc { position:sticky; top:64px; align-self:start; height:calc(100vh - 64px); overflow-y:auto; padding:40px 22px; }
+  .doc-toc h5 { font-family:var(--mono); font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-4); margin:0 0 12px; }
+  .doc-toc a { display:block; font-size:.8rem; color:var(--ink-3); text-decoration:none; padding:4px 0 4px 12px; border-left:2px solid var(--line); transition:.12s; }
+  .doc-toc a:hover { color:var(--ink); }
+  .doc-toc a.active { color:var(--blue); border-left-color:var(--blue); }
+
+  /* reveal on scroll */
+  .reveal { opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity:1; transform:none; }
+
+  /* hero band */
+  .doc-hero { position:relative; margin:-34px -56px 30px; padding:60px 56px 40px; overflow:hidden;
+    background:
+      radial-gradient(900px 300px at 20% 0%, rgba(29,78,216,.10), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(13,13,12,.03) 0 1px, transparent 1px 60px); }
+  @media (max-width:700px){ .doc-hero{ margin:-24px -20px 24px; padding:40px 20px 30px; } }
+  .doc-search { margin-top:18px; max-width:420px; position:relative; }
+  .doc-search input { width:100%; box-sizing:border-box; font:inherit; border:1px solid var(--line); border-radius:999px; padding:11px 18px 11px 40px; background:#fff; }
+  .doc-search svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--ink-3); }
+
+  /* pipeline flow steps */
+  .flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0; margin:22px 0; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .flow .step { padding:18px 16px; border-right:1px solid var(--line); position:relative; background:var(--bg-card,#fff); }
+  .flow .step:last-child { border-right:none; }
+  .flow .step .s-n { font-family:var(--mono); font-size:.62rem; color:var(--blue); letter-spacing:.1em; }
+  .flow .step h5 { font-size:.95rem; margin:6px 0 5px; }
+  .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
+</style>
+<link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/discussion.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
+<link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
+</head>
+<body class="has-beta-bar">
+
+<div class="beta-bar">
+  <span>Signal Studio is in public beta. Usable, but still moving.</span>
+  <a href="/beta/" class="hide-sm">Join the beta</a>
+</div>
+<nav class="topnav scrolled">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
+      <span><b>signal studio</b> <span class="v">/ 0.9</span> <span class="beta-word">beta</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/download/">Downloads</a></li>
+      <li><a href="/docs/" class="active">Docs</a></li>
+      <li><a href="/software/">Software</a></li>
+      <li><a href="/cards/">Cards</a></li>
+      <li><a href="/workflows/">Workflows</a></li>
+      <li><a href="/extensions/">Extensions</a></li>
+      <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/publish/">Publish</a></li>
+      <li><a href="/community/">Community</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
+      <a class="btn btn-primary" href="/beta/">Join the beta</a>
+    </div>
+  </div>
+</nav>
+
+<div class="doc-shell">
+<aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Language">
+      <option value="en" selected>English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
+  <div class="doc-rail-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" id="docSearch" placeholder="Filter documentation…" aria-label="Search the documentation" />
+  </div>
+  <div id="docResults" class="doc-results" hidden></div>
+  <div class="doc-rail-inner">
+    <div class="doc-rail-track"></div>
+    <div class="doc-rail-dot"></div>
+    <div class="doc-group" data-group="start">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Getting started
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/overview/">Overview</a>
+        <a href="/docs/install/">Installation</a>
+        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/first-pipeline/">Your first pipeline</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/card-reference/">Card reference</a>
+        <a href="/docs/card-authoring/">Authoring a card</a>
+        <a href="/docs/card-skins/">Skinning a card</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/workflows/">The canvas</a>
+        <a href="/docs/wf-pipeline/">Pipeline model</a>
+        <a href="/docs/wf-exec/">Execution and caching</a>
+        <a href="/docs/wf-share/">Saving and sharing</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">The model layer</a>
+        <a href="/docs/model-catalog/">Model catalogue</a>
+        <a href="/docs/model-io/">Inputs and outputs</a>
+        <a href="/docs/model-train/">Bring your own</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cookbook">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cookbook
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
+        <a href="/docs/recipe-line-noise/">Removing line noise</a>
+        <a href="/docs/recipe-drift/">Handling slow drift</a>
+        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="reference">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Reference
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-formats/">Data formats</a>
+        <a href="/docs/validation/">Validation method</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+        <a href="/docs/errors/" class="active">Error codes</a>
+        <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/migration/">Migration guides</a>
+      </div>
+    </div>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="doc-crumbs"><a href="/docs/">Docs</a> / Reference / SS-E001</div>
+    <h1>SS-E001 File could not be read</h1>
+<p class="doc-lede"><span class="err-sev error">error</span>
+  File could not be read</p>
+
+<h2 id="cause">Why it happens</h2>
+<p>The file exists but the reader could not parse it. Most often the extension does not match the actual format, or the file was truncated during a copy.</p>
+
+<h2 id="fix">What to do</h2>
+<p>Open the file in another tool to confirm it is intact. If the extension is wrong, rename it. If it is a BIDS dataset, check that the sidecar JSON sits next to the data file.</p>
+
+<p class="small muted" style="margin-top:28px">Still stuck? Ask on the
+  <a class="link" href="/community/">forum</a> with the code and what you were doing.</p>
+
+<nav class="doc-pager">
+  <span></span>
+  <span></span>
+</nav>
+    <div class="doc-foot">
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_data" rel="noopener">Edit this page on GitHub</a>
+      <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+    </div>
+    <div data-thread="docs/errors"></div>
+  </main>
+<aside class="doc-toc" id="docToc">
+  <h5>On this page</h5>
+  <a href="#cause">Why it happens</a>
+  <a href="#fix">What to do</a>
+  <div class="doc-toc-tools">
+    <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+  </div>
+</aside>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h4>A workspace for neural recordings where every step of the analysis
+            can be opened, adjusted and checked.</h4>
+        <p class="small">&copy; 2026 NeuraCrypt</p>
+      </div>
+      <div class="footer-col">
+        <h5>software</h5>
+        <ul>
+          <li><a href="/software/">Overview</a></li>
+          <li><a href="/beta/">Join the beta</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
+          <li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>build</h5>
+        <ul>
+          <li><a href="/cards/">Cards</a></li>
+          <li><a href="/workflows/">Workflows</a></li>
+          <li><a href="/sdk/">SDK reference</a></li>
+          <li><a href="/api/docs/">API docs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>community</h5>
+        <ul>
+          <li><a href="https://github.com/NeuraCrypt/signalstudio-releases/releases" rel="noopener">GitHub</a></li>
+          <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
+          <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
+          <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>project</h5>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/cite/">Cite Signal Studio</a></li>
+          <li><a href="/press/">Press kit</a></li>
+          <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bot">
+      <div>Open science / open source / no ads / no trackers</div>
+      <div><a href="/faq/#privacy">Privacy</a> / <a href="/faq/#licence">Terms</a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/discussion.js"></script>
+<script src="/assets/js/auth.js"></script>
+</body>
+</html>

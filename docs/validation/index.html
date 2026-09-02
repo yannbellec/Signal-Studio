@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Validation method — Signal Studio Docs - beta</title>
-<meta name="description" content="Une card n'est acceptee qu'une fois sa sortie comparee, sur un
-enregistrement reel, a une reference calculee separement en Python avec
-MNE-Python ou une bi" />
+<title>Validation method - Signal Studio Docs - beta</title>
+<meta name="description" content="A card is accepted once its output has been compared, on a real recording, against a reference computed separately in Python with MNE -Python or an equival" />
 <link rel="canonical" href="https://eeg.studio/docs/validation/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -15,10 +13,8 @@ MNE-Python ou une bi" />
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Validation method — Signal Studio Docs" />
-<meta property="og:description" content="Une card n'est acceptee qu'une fois sa sortie comparee, sur un
-enregistrement reel, a une reference calculee separement en Python avec
-MNE-Python ou une bi" />
+<meta property="og:title" content="Validation method - Signal Studio Docs" />
+<meta property="og:description" content="A card is accepted once its output has been compared, on a real recording, against a reference computed separately in Python with MNE -Python or an equival" />
 <meta property="og:url" content="https://eeg.studio/docs/validation/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -173,10 +169,21 @@ MNE-Python ou une bi" />
 
 <div class="doc-shell">
 <aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Language">
+      <option value="en" selected>English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
   <div class="doc-rail-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="search" placeholder="Filter documentation…" aria-label="Filter documentationumentation" />
+    <input type="search" id="docSearch" placeholder="Filter documentation…" aria-label="Search the documentation" />
   </div>
+  <div id="docResults" class="doc-results" hidden></div>
   <div class="doc-rail-inner">
     <div class="doc-rail-track"></div>
     <div class="doc-rail-dot"></div>
@@ -189,6 +196,7 @@ MNE-Python ou une bi" />
         <a href="/docs/overview/">Overview</a>
         <a href="/docs/install/">Installation</a>
         <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
     <div class="doc-group" data-group="cards">
@@ -199,7 +207,7 @@ MNE-Python ou une bi" />
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-catalog/">Card catalogue</a>
+        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
       </div>
@@ -228,6 +236,18 @@ MNE-Python ou une bi" />
         <a href="/docs/model-train/">Bring your own</a>
       </div>
     </div>
+    <div class="doc-group" data-group="cookbook">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cookbook
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
+        <a href="/docs/recipe-line-noise/">Removing line noise</a>
+        <a href="/docs/recipe-drift/">Handling slow drift</a>
+        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -236,7 +256,10 @@ MNE-Python ou une bi" />
       <div class="doc-group-body">
         <a href="/docs/data-formats/">Data formats</a>
         <a href="/docs/validation/" class="active">Validation method</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+        <a href="/docs/errors/">Error codes</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -244,45 +267,52 @@ MNE-Python ou une bi" />
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Reference</div>
     <h1>Validation method</h1>
-<p class="doc-lede">Une card n'est acceptee qu'une fois sa sortie comparee, sur un
-enregistrement reel, a une reference calculee separement en Python avec
-MNE-Python ou une bibliotheque equivalente. Une card qui se contente de
-tourner, ou qui est d'accord avec une version anterieure d'elle-meme,
-n'est pas validee.</p>
+<p class="doc-lede">A <span class="gloss" data-term="card">card</span> is accepted once its output has been compared, on a
+real recording, against a reference computed separately in Python with
+<span class="gloss" data-term="MNE">MNE</span>-Python or an equivalent library. A card that merely runs, or that agrees
+with an earlier version of itself, is not validated.</p>
 
-<h2 id="principe">Le principe</h2>
-<p>La reference n'est pas une specification que la card devrait imiter. C'est
-l'instrument qui confirme qu'un jeu de parametres donne produit le bon calcul.
-Les cards restent entierement reglables ; le controle porte sur les
-mathematiques, pas sur un reglage prefere.</p>
+<h2 id="principle">The principle</h2>
+<p>The reference is not a specification the card has to imitate. It is the
+instrument that confirms a given set of parameters produces the right
+calculation. Cards stay fully adjustable; the check confirms the mathematics,
+not a preferred setting.</p>
 
-<h2 id="resultats">Resultats enregistres</h2>
+<h2 id="results">Recorded results</h2>
 <table class="spec">
-  <tr><th>Card</th><th>Reference</th><th>Jeu de donnees</th><th>Accord</th></tr>
-  <tr><td><code>bipolar</code></td><td>mne.set_bipolar_reference</td><td>ds004457 sub-1</td><td>r = 1.00, ecart max 4.7e-9</td></tr>
-  <tr><td><code>car</code></td><td>reference moyenne MNE</td><td>P05</td><td>r = 1.00, ecart max 2e-10</td></tr>
-  <tr><td><code>low_pass</code></td><td>filtre FIR MNE</td><td>P01</td><td>r = 0.9998</td></tr>
-  <tr><td><code>high_pass</code></td><td>filtre FIR MNE</td><td>P01</td><td>r = 0.9963</td></tr>
-  <tr><td><code>band_pass</code></td><td>filtre FIR MNE</td><td>P01</td><td>r &asymp; 0.99</td></tr>
-  <tr><td><code>crowther</code></td><td>reference de retrait d'artefact</td><td>ds004457 sub-1</td><td>ecart max 1.9e-9</td></tr>
+  <tr><th>Card</th><th>Reference</th><th>Dataset</th><th>Agreement</th></tr>
+  <tr><td><code><span class="gloss" data-term="bipolar">bipolar</span></code></td><td>mne.set_bipolar_reference</td><td>ds004457 sub-1</td><td class="metric">r = 1.00, max delta 4.7e-9</td></tr>
+  <tr><td><code>car</code></td><td>MNE average reference</td><td>P05</td><td class="metric">r = 1.00, max delta 2e-10</td></tr>
+  <tr><td><code>low_pass</code></td><td>MNE <span class="gloss" data-term="FIR">FIR</span> filter</td><td>P01</td><td class="metric">r = 0.9998</td></tr>
+  <tr><td><code>high_pass</code></td><td>MNE FIR filter</td><td>P01</td><td class="metric">r = 0.9963</td></tr>
+  <tr><td><code>band_pass</code></td><td>MNE FIR filter</td><td>P01</td><td class="metric">r = 0.99</td></tr>
+  <tr><td><code>crowther</code></td><td>artefact-removal reference</td><td>ds004457 sub-1</td><td class="metric">max delta 1.9e-9</td></tr>
 </table>
-<div class="callout note"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div>Ces chiffres viennent du harnais enregistre avec chaque card. Confirme-les contre une execution recente avant de les citer.</div></div>
+<div class="callout"><div>Confirm these figures against a current harness run
+  before citing them. They are recorded per card as the harness runs.</div></div>
 
-<h2 id="rejouer">Rejouer le controle</h2>
-<p>Le harnais est livre avec le depot. Il recalcule la reference depuis zero
-puis compare, canal par canal, avec la sortie de la card. Un desaccord au-dela
-de la tolerance fait echouer la card, pas le test.</p>
+<h2 id="replay">Replaying the check</h2>
+<p>The harness ships with the repository. It recomputes the reference from
+scratch, then compares channel by channel with the card output. A disagreement
+beyond tolerance fails the card, not the test.</p>
 <nav class="doc-pager">
   <a href="/docs/data-formats/"><div class="dir">&larr; Previous</div><div class="ttl">Data formats</div></a>
-  <a class="next" href="/docs/glossary/"><div class="dir">Next &rarr;</div><div class="ttl">Glossary</div></a>
+  <a class="next" href="/docs/shortcuts/"><div class="dir">Next &rarr;</div><div class="ttl">Keyboard shortcuts</div></a>
 </nav>
+    <div class="doc-foot">
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
+      <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+    </div>
     <div data-thread="docs/validation"></div>
   </main>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
-  <a href="#principe">Le principe</a>
-  <a href="#resultats">Resultats enregistres</a>
-  <a href="#rejouer">Rejouer le controle</a>
+  <a href="#principle">The principle</a>
+  <a href="#results">Recorded results</a>
+  <a href="#replay">Replaying the check</a>
+  <div class="doc-toc-tools">
+    <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+  </div>
 </aside>
 </div>
 
@@ -319,6 +349,7 @@ de la tolerance fait echouer la card, pas le test.</p>
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -328,6 +359,7 @@ de la tolerance fait echouer la card, pas le test.</p>
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>

@@ -1,0 +1,40 @@
+{
+  "updated": "2026-09-02",
+  "policy": "Items move only when something is actually done. Nothing is listed with a date, because dates on a one-person project are fiction.",
+  "columns": [
+    {"id": "now", "title": "In progress", "note": "Being worked on right now."},
+    {"id": "next", "title": "Next", "note": "Decided, not started."},
+    {"id": "considering", "title": "Considering", "note": "Wanted, not decided. Argue for or against these."},
+    {"id": "done", "title": "Shipped", "note": "In a released build."}
+  ],
+  "items": [
+    {"id": "R-001", "title": "macOS build", "column": "now", "area": "distribution",
+     "detail": "The code compiles on macOS. Packaging, signing and notarisation remain.", "votes": 0},
+    {"id": "R-002", "title": "Automatic release pipeline", "column": "now", "area": "distribution",
+     "detail": "Build, package, sign and publish from a tag, so releases stop being manual."},
+    {"id": "R-003", "title": "Code signing certificate", "column": "next", "area": "distribution",
+     "detail": "Removes the warning Windows shows on first launch."},
+    {"id": "R-004", "title": "NWB format support", "column": "next", "area": "formats",
+     "detail": "Required to open DANDI Archive datasets."},
+    {"id": "R-005", "title": "Sandboxed extension execution", "column": "next", "area": "security",
+     "detail": "Extensions currently run with full user permissions. A restricted execution context would change that."},
+    {"id": "R-006", "title": "Zenodo DOI for each release", "column": "next", "area": "science",
+     "detail": "So a paper can cite a specific archived version rather than a URL."},
+    {"id": "R-007", "title": "Micromed TRC reader", "column": "considering", "area": "formats",
+     "detail": "Requested by clinical users. Needs a test file we are allowed to keep."},
+    {"id": "R-008", "title": "Batch mode without the interface", "column": "considering", "area": "core",
+     "detail": "Run a pipeline over many subjects from the command line, for cluster use."},
+    {"id": "R-009", "title": "Source localisation cards", "column": "considering", "area": "analysis",
+     "detail": "Large piece of work. Only worth it if enough people would use it."},
+    {"id": "R-010", "title": "Linux packaged build", "column": "considering", "area": "distribution",
+     "detail": "Compiles today, but nobody has asked loudly enough to justify packaging and testing it."},
+    {"id": "R-011", "title": "Extension system", "column": "done", "area": "core",
+     "detail": "Panels contributed by installed extensions, with their own Python scripts.", "version": "0.9.0"},
+    {"id": "R-012", "title": "Marketplace with review", "column": "done", "area": "core",
+     "detail": "Publishing, moderation queue, static analysis of uploaded packages.", "version": "0.9.0"},
+    {"id": "R-013", "title": "Update checking", "column": "done", "area": "distribution",
+     "detail": "The application checks the release feed and offers the update.", "version": "0.9.0"},
+    {"id": "R-014", "title": "Validation harness", "column": "done", "area": "science",
+     "detail": "Every card compared against an independent implementation on real recordings.", "version": "0.6.0"}
+  ]
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "id": "signalstudio.band_pass", "name": "Band Pass", "category": "preprocessing.temporal",
+    "summary": "Keeps frequencies between two bounds using a windowed FIR filter.",
+    "inputs": [{"id": "in", "type": "Raw|Epochs", "doc": "Continuous recording or epoched trials."}],
+    "outputs": [{"id": "out", "type": "Raw|Epochs", "doc": "Same type as the input, filtered."}],
+    "params": {
+      "l_freq":     {"type": "float", "default": 1.0,  "unit": "Hz", "doc": "Lower bound. Below this, content is attenuated."},
+      "h_freq":     {"type": "float", "default": 40.0, "unit": "Hz", "doc": "Upper bound."},
+      "transition": {"type": "float", "default": 0.0,  "unit": "Hz", "doc": "Transition width. 0 resolves to an automatic value shown in the gears view."},
+      "window":     {"type": "enum",  "default": "hamming", "values": ["hamming", "hann", "blackman"], "doc": "Window applied to the filter kernel."},
+      "phase":      {"type": "enum",  "default": "zero", "values": ["zero", "minimum"], "doc": "Zero phase filters forward and backward, doubling the effective order."}
+    },
+    "validation": {"reference": "MNE FIR filter", "dataset": "P01", "agreement": "r = 0.99"},
+    "since": "0.1.0"
+  },
+  {
+    "id": "signalstudio.low_pass", "name": "Low Pass", "category": "preprocessing.temporal",
+    "summary": "Attenuates everything above a cutoff frequency.",
+    "inputs": [{"id": "in", "type": "Raw|Epochs"}], "outputs": [{"id": "out", "type": "Raw|Epochs"}],
+    "params": {
+      "h_freq": {"type": "float", "default": 40.0, "unit": "Hz", "doc": "Cutoff frequency."},
+      "window": {"type": "enum", "default": "hamming", "values": ["hamming", "hann", "blackman"]}
+    },
+    "validation": {"reference": "MNE FIR filter", "dataset": "P01", "agreement": "r = 0.9998"},
+    "since": "0.1.0"
+  },
+  {
+    "id": "signalstudio.high_pass", "name": "High Pass", "category": "preprocessing.temporal",
+    "summary": "Attenuates everything below a cutoff frequency, removing slow drift.",
+    "inputs": [{"id": "in", "type": "Raw|Epochs"}], "outputs": [{"id": "out", "type": "Raw|Epochs"}],
+    "params": {
+      "l_freq": {"type": "float", "default": 1.0, "unit": "Hz", "doc": "Cutoff frequency."},
+      "window": {"type": "enum", "default": "hamming", "values": ["hamming", "hann", "blackman"]}
+    },
+    "validation": {"reference": "MNE FIR filter", "dataset": "P01", "agreement": "r = 0.9963"},
+    "since": "0.1.0"
+  },
+  {
+    "id": "signalstudio.notch", "name": "Notch", "category": "preprocessing.temporal",
+    "summary": "Removes a narrow band, typically line noise and its harmonics.",
+    "inputs": [{"id": "in", "type": "Raw|Epochs"}], "outputs": [{"id": "out", "type": "Raw|Epochs"}],
+    "params": {
+      "freq":      {"type": "float", "default": 50.0, "unit": "Hz", "doc": "Centre frequency. 50 in Europe, 60 in North America."},
+      "harmonics": {"type": "int",   "default": 3, "doc": "How many multiples of the centre frequency to remove."},
+      "width":     {"type": "float", "default": 1.0, "unit": "Hz", "doc": "Width of each notch."}
+    },
+    "since": "0.1.0"
+  },
+  {
+    "id": "signalstudio.bipolar", "name": "Bipolar Reference", "category": "preprocessing.spatial",
+    "summary": "Re-references each channel against its neighbour on the same electrode shaft.",
+    "inputs": [{"id": "in", "type": "Raw"}], "outputs": [{"id": "out", "type": "Raw"}],
+    "params": {
+      "drop_last": {"type": "bool", "default": true, "doc": "Drop the last contact of each shaft, which has no neighbour."}
+    },
+    "validation": {"reference": "mne.set_bipolar_reference", "dataset": "ds004457 sub-1", "agreement": "r = 1.00, max delta 4.7e-9"},
+    "since": "0.2.0"
+  },
+  {
+    "id": "signalstudio.car", "name": "Common Average Reference", "category": "preprocessing.spatial",
+    "summary": "Subtracts the average across channels from every channel.",
+    "inputs": [{"id": "in", "type": "Raw"}], "outputs": [{"id": "out", "type": "Raw"}],
+    "params": {
+      "exclude_bad": {"type": "bool", "default": true, "doc": "Leave channels marked bad out of the average."}
+    },
+    "validation": {"reference": "MNE average reference", "dataset": "P05", "agreement": "r = 1.00, max delta 2e-10"},
+    "since": "0.2.0"
+  },
+  {
+    "id": "signalstudio.epoch", "name": "Epoch", "category": "epoching",
+    "summary": "Cuts the continuous recording into trials around events.",
+    "inputs": [{"id": "in", "type": "Raw"}], "outputs": [{"id": "out", "type": "Epochs"}],
+    "params": {
+      "tmin":     {"type": "float", "default": -0.5, "unit": "s", "doc": "Start of the window, relative to the event."},
+      "tmax":     {"type": "float", "default": 1.0,  "unit": "s", "doc": "End of the window."},
+      "baseline": {"type": "enum",  "default": "pre", "values": ["none", "pre", "whole"], "doc": "Which span to use for baseline correction."}
+    },
+    "since": "0.3.0"
+  },
+  {
+    "id": "signalstudio.reject_variance", "name": "Reject by Variance", "category": "epoching",
+    "summary": "Drops trials whose variance departs from the channel distribution.",
+    "inputs": [{"id": "in", "type": "Epochs"}], "outputs": [{"id": "out", "type": "Epochs"}, {"id": "report", "type": "Table"}],
+    "params": {
+      "sd":       {"type": "float", "default": 4.0, "doc": "Threshold in standard deviations."},
+      "per_channel": {"type": "bool", "default": true, "doc": "Compute the distribution per channel rather than globally."}
+    },
+    "since": "0.3.0"
+  },
+  {
+    "id": "signalstudio.crowther", "name": "Crowther Artefact Removal", "category": "preprocessing.spatial",
+    "summary": "Removes the stimulation artefact from evoked responses.",
+    "inputs": [{"id": "in", "type": "Epochs"}], "outputs": [{"id": "out", "type": "Epochs"}],
+    "params": {
+      "window": {"type": "float", "default": 0.01, "unit": "s", "doc": "Span around the pulse treated as artefact."}
+    },
+    "validation": {"reference": "artefact-removal reference", "dataset": "ds004457 sub-1", "agreement": "max delta 1.9e-9"},
+    "since": "0.4.0"
+  },
+  {
+    "id": "signalstudio.morse_tf", "name": "Morse Wavelet", "category": "analysis.timefrequency",
+    "summary": "Time-frequency decomposition with generalised Morse wavelets.",
+    "inputs": [{"id": "in", "type": "Epochs"}], "outputs": [{"id": "out", "type": "Matrix"}],
+    "params": {
+      "fmin":  {"type": "float", "default": 2.0,  "unit": "Hz"},
+      "fmax":  {"type": "float", "default": 200.0, "unit": "Hz"},
+      "n_freqs": {"type": "int", "default": 60, "doc": "Number of frequency bins, spaced logarithmically."},
+      "beta":  {"type": "float", "default": 3.0, "doc": "Morse wavelet beta parameter."},
+      "gamma": {"type": "float", "default": 60.0, "doc": "Morse wavelet gamma parameter."}
+    },
+    "since": "0.5.0"
+  },
+  {
+    "id": "signalstudio.n1n2", "name": "N1 N2 Peaks", "category": "analysis.features",
+    "summary": "Measures peak amplitude and latency in two response windows.",
+    "inputs": [{"id": "in", "type": "Epochs"}], "outputs": [{"id": "out", "type": "Table"}],
+    "params": {
+      "n1_window": {"type": "string", "default": "0.010,0.050", "unit": "s", "doc": "Search window for the first peak."},
+      "n2_window": {"type": "string", "default": "0.050,0.300", "unit": "s", "doc": "Search window for the second peak."},
+      "polarity":  {"type": "enum", "default": "auto", "values": ["auto", "negative", "positive"]}
+    },
+    "since": "0.6.0"
+  },
+  {
+    "id": "signalstudio.fdr", "name": "FDR Correction", "category": "analysis.statistics",
+    "summary": "Controls the false discovery rate across a family of tests.",
+    "inputs": [{"id": "in", "type": "Table"}], "outputs": [{"id": "out", "type": "Table"}],
+    "params": {
+      "alpha":  {"type": "float", "default": 0.05, "doc": "Target false discovery rate."},
+      "method": {"type": "enum", "default": "bh", "values": ["bh", "by"], "doc": "Benjamini-Hochberg or Benjamini-Yekutieli."}
+    },
+    "since": "0.6.0"
+  }
+]

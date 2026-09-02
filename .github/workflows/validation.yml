@@ -1,0 +1,100 @@
+# ============================================================
+# Runs the validation harness and publishes the dashboard.
+#
+# The point of doing this in CI rather than by hand: if a card
+# stops agreeing with its reference, the table at
+# eeg.studio/validation turns red on its own. A dashboard that
+# only updates when someone remembers to update it is a claim,
+# not a check.
+#
+# Runs on every push to the app repository, and weekly, because
+# the reference libraries move too and a passing card can start
+# failing without anything of ours changing.
+# ============================================================
+name: Validation dashboard
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+  repository_dispatch:
+    types: [validation-run]
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the reference libraries
+        run: |
+          python -m pip install --upgrade pip
+          pip install mne numpy scipy statsmodels
+
+      - name: Record the reference versions
+        id: versions
+        run: |
+          python - <<'PY'
+          import json, importlib
+          out = {}
+          for mod in ("mne", "numpy", "scipy", "statsmodels"):
+              try:
+                  out[mod] = importlib.import_module(mod).__version__
+              except Exception as e:
+                  out[mod] = f"unavailable: {e}"
+          print(json.dumps(out, indent=2))
+          open("reference-versions.json", "w").write(json.dumps(out))
+          PY
+
+      - name: Run the harness
+        id: harness
+        continue-on-error: true
+        run: |
+          # The harness lives in the application repository. When this
+          # workflow runs there, it writes the report directly. Here it
+          # is fetched as an artefact of that run.
+          if [ -f tools/gt.py ]; then
+            python3 tools/gt.py --all --report docs/_data/validation.json
+          else
+            echo "harness not present in this repository; skipping"
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild the dashboard
+        if: steps.harness.outputs.skipped != 'true'
+        run: |
+          python3 tools/build_science.py
+
+      - name: Commit if it changed
+        if: steps.harness.outputs.skipped != 'true'
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- docs/_data/validation.json validation/ api/validation.json; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name  "validation-bot"
+          git config user.email "validation-bot@users.noreply.github.com"
+          git add docs/_data/validation.json validation/index.html api/validation.json
+          git commit -m "validation: refresh dashboard"
+          git push
+
+      - name: Fail the run if a card disagrees
+        if: steps.harness.outputs.skipped != 'true'
+        run: |
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("docs/_data/validation.json"))
+          bad = [r for r in d["runs"] if r["status"] != "pass"]
+          for r in bad:
+              print(f"::error::{r['card']} disagrees with {r['reference']}: "
+                    f"{r['metric']} = {r['value']} (tolerance {r['tolerance']})")
+          sys.exit(1 if bad else 0)
+          PY

@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Model catalogue — Signal Studio Docs - beta</title>
-<meta name="description" content="Classic ML · geometry- and feature-based estimators:
-    
-      Classic MLSVMSupport Vector Machine over extracted features. The reliable baseline.id · svm" />
+<title>Model catalogue - Signal Studio Docs - beta</title>
+<meta name="description" content="This page is still to be written." />
 <link rel="canonical" href="https://eeg.studio/docs/model-catalog/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -15,10 +13,8 @@
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Model catalogue — Signal Studio Docs" />
-<meta property="og:description" content="Classic ML · geometry- and feature-based estimators:
-    
-      Classic MLSVMSupport Vector Machine over extracted features. The reliable baseline.id · svm" />
+<meta property="og:title" content="Model catalogue - Signal Studio Docs" />
+<meta property="og:description" content="This page is still to be written." />
 <meta property="og:url" content="https://eeg.studio/docs/model-catalog/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -173,10 +169,21 @@
 
 <div class="doc-shell">
 <aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Language">
+      <option value="en" selected>English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
   <div class="doc-rail-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="search" placeholder="Filter documentation…" aria-label="Filter documentationumentation" />
+    <input type="search" id="docSearch" placeholder="Filter documentation…" aria-label="Search the documentation" />
   </div>
+  <div id="docResults" class="doc-results" hidden></div>
   <div class="doc-rail-inner">
     <div class="doc-rail-track"></div>
     <div class="doc-rail-dot"></div>
@@ -189,6 +196,7 @@
         <a href="/docs/overview/">Overview</a>
         <a href="/docs/install/">Installation</a>
         <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
     <div class="doc-group" data-group="cards">
@@ -199,7 +207,7 @@
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-catalog/">Card catalogue</a>
+        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
       </div>
@@ -228,6 +236,18 @@
         <a href="/docs/model-train/">Bring your own</a>
       </div>
     </div>
+    <div class="doc-group" data-group="cookbook">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cookbook
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
+        <a href="/docs/recipe-line-noise/">Removing line noise</a>
+        <a href="/docs/recipe-drift/">Handling slow drift</a>
+        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -236,7 +256,10 @@
       <div class="doc-group-body">
         <a href="/docs/data-formats/">Data formats</a>
         <a href="/docs/validation/">Validation method</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+        <a href="/docs/errors/">Error codes</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -244,33 +267,15 @@
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Models</div>
     <h1>Model catalogue</h1>
-<p><b>Classic ML</b> · geometry- and feature-based estimators:</p>
-    <div class="model-grid">
-      <div class="model-card"><div class="mc-tag">Classic ML</div><h4>SVM</h4><p>Support Vector Machine over extracted features. The reliable baseline.</p><div class="mc-spec">id · svm</div></div>
-      <div class="model-card"><div class="mc-tag">Classic ML</div><h4>Riemannian Geometry</h4><p>Covariance-on-manifold classification (pyriemann). Strong for motor imagery.</p><div class="mc-spec">id · riemann</div></div>
-      <div class="model-card"><div class="mc-tag">Classic ML</div><h4>FBCSP</h4><p>Filter Bank Common Spatial Patterns: the BCI workhorse.</p><div class="mc-spec">id · fbcsp</div></div>
-      <div class="model-card"><div class="mc-tag">Classic ML</div><h4>xDAWN</h4><p>Spatial filtering tuned for P300 / ERP detection.</p><div class="mc-spec">id · xdawn</div></div>
-    </div>
-    <p style="margin-top:24px"><b>Deep learning</b> · convolutional, sequence/transformer, and specialised architectures:</p>
-    <div class="model-grid">
-      <div class="model-card"><div class="mc-tag">Convolutional</div><h4>EEGNet</h4><p>Compact depthwise-separable CNN, the DL baseline for EEG.</p><div class="mc-spec">id · eegnet</div></div>
-      <div class="model-card"><div class="mc-tag">Convolutional</div><h4>DeepConvNet</h4><p>Deeper convolutional stack for richer feature hierarchies.</p><div class="mc-spec">id · deepconvnet</div></div>
-      <div class="model-card"><div class="mc-tag">Convolutional</div><h4>ShallowConvNet</h4><p>Shallow net tuned for oscillatory / band-power features.</p><div class="mc-spec">id · shallowconvnet</div></div>
-      <div class="model-card"><div class="mc-tag">Sequence</div><h4>EEG-TCNet</h4><p>Temporal convolutional network for long-range dependencies.</p><div class="mc-spec">id · eeg_tcnet</div></div>
-      <div class="model-card"><div class="mc-tag">Transformer</div><h4>EEG-Conformer</h4><p>Convolution + self-attention hybrid. State-of-the-art on many BCI sets.</p><div class="mc-spec">id · eeg_conformer</div></div>
-      <div class="model-card"><div class="mc-tag">Sequence</div><h4>TSCeption</h4><p>Multi-scale temporal + spatial inception for emotion/MI.</p><div class="mc-spec">id · tsception</div></div>
-      <div class="model-card"><div class="mc-tag">Transformer</div><h4>EEG-Transformer</h4><p>Pure attention over channel-time tokens.</p><div class="mc-spec">id · eeg_transformer</div></div>
-      <div class="model-card"><div class="mc-tag">Specialised</div><h4>GNN</h4><p>Graph neural net over the electrode montage as a graph.</p><div class="mc-spec">id · gnn</div></div>
-      <div class="model-card"><div class="mc-tag">Specialised</div><h4>Riemannian AE</h4><p>Unsupervised autoencoder on the covariance manifold.</p><div class="mc-spec">id · riemann_ae</div></div>
-      <div class="model-card"><div class="mc-tag">Specialised</div><h4>SNN</h4><p>Spiking neural network for event-driven, low-power inference.</p><div class="mc-spec">id · snn</div></div>
-      <div class="model-card"><div class="mc-tag">Specialised</div><h4>Domain Adaptation</h4><p>Transfer learning across subjects / sessions / sites.</p><div class="mc-spec">id · domain_adapt</div></div>
-      <div class="model-card"><div class="mc-tag">Specialised</div><h4>Generative EEG</h4><p>GAN / diffusion for synthetic EEG and augmentation.</p><div class="mc-spec">id · generative</div></div>
-    </div>
-    <div class="callout note"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div>Aliases resolve to the same workflow: <code>riemann_snn → snn</code>, <code>riemann_da → domain_adapt</code>, <code>riemann_gan → generative</code>.</div></div>
+<p>This page is still to be written.</p>
 <nav class="doc-pager">
   <a href="/docs/models/"><div class="dir">&larr; Previous</div><div class="ttl">The model layer</div></a>
   <a class="next" href="/docs/model-io/"><div class="dir">Next &rarr;</div><div class="ttl">Inputs and outputs</div></a>
 </nav>
+    <div class="doc-foot">
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
+      <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+    </div>
     <div data-thread="docs/model-catalog"></div>
   </main>
 
@@ -309,6 +314,7 @@
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -318,6 +324,7 @@
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>
