@@ -1,10 +1,10 @@
 /* ============================================================
-   marketplace.js — la fiche detaillee
+   marketplace.js - la fiche desizee
 
    /extensions/item/?id=<uuid>  ou  ?slug=<slug>
 
    Bandeau d'identite, cinq onglets, colonne de metadonnees.
-   Une fiche en attente ou refusee reste accessible a son auteur
+   Une fiche pending ou rejectede reste accessible a son auteur
    et aux administrateurs, avec un bandeau qui dit pourquoi ; le
    filtrage reel se fait cote serveur.
    ============================================================ */
@@ -21,30 +21,30 @@
   function banner(it) {
     if (it.approved === 1) return '';
     if (it.approved === -1) {
-      return '<div class="mk-banner rejected"><b>Refuse.</b> ' +
-             (it.review_note ? M.esc(it.review_note) : 'Aucun motif enregistre.') +
+      return '<div class="mk-banner rejected"><b>Rejected.</b> ' +
+             (it.review_note ? M.esc(it.review_note) : 'No reason recorded.') +
              ' Cette fiche n\'est pas visible du public.</div>';
     }
-    return '<div class="mk-banner pending"><b>En attente de relecture.</b> ' +
+    return '<div class="mk-banner pending"><b>Awaiting review.</b> ' +
            'Cette fiche n\'apparait pas encore dans le marketplace public. ' +
            'Tu la vois parce que tu en es l\'auteur ou moderateur.</div>';
   }
 
   function links(it) {
     var rows = [
-      ['Signaler un probleme', it.issues_url],
-      ['Depot du code', it.repo_url],
+      ['Report a problem', it.issues_url],
+      ['Source repository', it.repo_url],
       ['Page d\'accueil', it.homepage],
     ].filter(function (r) { return r[1]; })
      .map(function (r) { return '<a href="' + M.esc(r[1]) + '" rel="noopener">' + r[0] + '</a>'; });
-    rows.push('<a href="' + M.esc(it.url || '#') + '" download>Telecharger le fichier</a>');
-    rows.push('<a href="/docs/card-authoring/">Ecrire une card</a>');
+    rows.push('<a href="' + M.esc(it.url || '#') + '" download>Download the file</a>');
+    rows.push('<a href="/docs/card-authoring/">Authoring a card</a>');
     return rows.join('');
   }
 
   function render(it) {
     current = it;
-    document.title = it.name + ' — Signal Studio Marketplace';
+    document.title = it.name + ' - Signal Studio Marketplace';
     var cats = (it.categories || []).map(function (c) { return '<span>' + M.esc(c) + '</span>'; }).join('');
     var tags = (it.tags || []).map(function (t) { return '<span>' + M.esc(t) + '</span>'; }).join('');
 
@@ -60,15 +60,15 @@
         '<div class="mk-pub">' +
           '<a href="/extensions/?q=' + encodeURIComponent(it.publisher || '') + '"><b>' +
             M.esc(it.display_name || it.author_name || 'Anonyme') + '</b></a>' +
-          '<span>|</span><span>' + M.n(it.downloads) + ' installations</span>' +
+          '<span>|</span><span>' + M.n(it.downloads) + ' installs</span>' +
           '<span>|</span><span>' + M.stars(it.rating) +
-            (it.rating_count ? ' (' + it.rating_count + ')' : ' (aucun avis)') + '</span>' +
+            (it.rating_count ? ' (' + it.rating_count + ')' : ' (no reviews)') + '</span>' +
           '<span>|</span><span class="mk-free">GRATUIT</span>' +
           (it.license ? '<span>|</span><span>' + M.esc(it.license) + '</span>' : '') +
         '</div>' +
         '<p class="mk-summary">' + M.esc(it.summary || '') + '</p>' +
         '<div class="mk-actions">' +
-          '<a class="btn btn-primary" href="' + M.esc(it.url || '#') + '" download id="mkDl">Telecharger</a>' +
+          '<a class="btn btn-primary" href="' + M.esc(it.url || '#') + '" download id="mkDl">Download</a>' +
           '<a class="btn btn-secondary" href="#install-help">Probleme a l\'installation ?</a>' +
         '</div>' +
       '</div>' +
@@ -76,8 +76,8 @@
 
     '<div class="mk-tabs">' +
       '<button class="mk-tab active" data-panel="details">Details</button>' +
-      '<button class="mk-tab" data-panel="versions">Historique des versions</button>' +
-      '<button class="mk-tab" data-panel="reviews">Notes et avis</button>' +
+      '<button class="mk-tab" data-panel="versions">Version history</button>' +
+      '<button class="mk-tab" data-panel="reviews">Ratings and reviews</button>' +
       '<button class="mk-tab" data-panel="install">Installation</button>' +
       '<button class="mk-tab" data-panel="talk">Questions</button>' +
     '</div>' +
@@ -87,57 +87,57 @@
       '<div class="mk-content">' +
         (it.readme ? M.md(it.readme)
                    : (it.description ? M.md(it.description)
-                                     : '<p>Cette entree n\'a pas encore de description detaillee.</p>')) +
+                                     : '<p>Cette entree n\'a pas encore de description desizee.</p>')) +
       '</div>' +
       '<aside class="mk-side">' +
         (cats ? '<section><h5>Categories</h5><div class="mk-tags">' + cats + '</div></section>' : '') +
-        (tags ? '<section><h5>Mots-cles</h5><div class="mk-tags">' + tags + '</div></section>' : '') +
-        '<section><h5>Compatible avec</h5><dl>' +
+        (tags ? '<section><h5>Tags</h5><div class="mk-tags">' + tags + '</div></section>' : '') +
+        '<section><h5>Works with</h5><dl>' +
           '<dt>version</dt><dd>Signal Studio &ge; ' + M.esc(it.min_app || '0.9.0') + '</dd>' +
-          '<dt>systemes</dt><dd>' + M.esc((it.platforms || ['—']).join(', ')) + '</dd>' +
+          '<dt>systems</dt><dd>' + M.esc((it.platforms || ['-']).join(', ')) + '</dd>' +
         '</dl></section>' +
         ((it.dependencies || []).length
-          ? '<section><h5>Dependances</h5><div class="mk-tags">' +
+          ? '<section><h5>Dependencies</h5><div class="mk-tags">' +
             it.dependencies.map(function (d) { return '<span>' + M.esc(d) + '</span>'; }).join('') +
             '</div></section>' : '') +
-        '<section><h5>Ressources</h5>' + links(it) + '</section>' +
-        '<section><h5>Informations</h5><dl>' +
+        '<section><h5>Resources</h5>' + links(it) + '</section>' +
+        '<section><h5>Details</h5><dl>' +
           '<dt>version</dt><dd>' + M.esc(it.version) + '</dd>' +
-          '<dt>publie le</dt><dd>' + M.date(it.created_at) + '</dd>' +
-          '<dt>mis a jour</dt><dd>' + M.date(it.updated_at) + '</dd>' +
-          '<dt>editeur</dt><dd>' + M.esc(it.display_name || it.author_name) + '</dd>' +
-          '<dt>identifiant</dt><dd><code style="font-size:11px">' +
+          '<dt>published</dt><dd>' + M.date(it.created_at) + '</dd>' +
+          '<dt>updated</dt><dd>' + M.date(it.updated_at) + '</dd>' +
+          '<dt>publisher</dt><dd>' + M.esc(it.display_name || it.author_name) + '</dd>' +
+          '<dt>identifier</dt><dd><code style="font-size:11px">' +
             M.esc(it.unique_id || (it.publisher + '.' + it.slug)) + '</code></dd>' +
-          '<dt>taille</dt><dd>' + M.size(it.file_size) + '</dd>' +
-          '<dt>licence</dt><dd>' + M.esc(it.license || '—') + '</dd>' +
-          '<dt>signaler</dt><dd><a class="link" href="/community/">Signaler un abus</a></dd>' +
+          '<dt>size</dt><dd>' + M.size(it.file_size) + '</dd>' +
+          '<dt>licence</dt><dd>' + M.esc(it.license || '-') + '</dd>' +
+          '<dt>report</dt><dd><a class="link" href="/community/">Report abuse</a></dd>' +
         '</dl></section>' +
-        (it.sha256 ? '<section><h5>Empreinte</h5><dl><dt>sha256</dt><dd><code style="font-size:10px">' +
+        (it.sha256 ? '<section><h5>Checksum</h5><dl><dt>sha256</dt><dd><code style="font-size:10px">' +
           M.esc(it.sha256) + '</code></dd></dl></section>' : '') +
       '</aside>' +
     '</div></div>' +
 
     /* --- Versions --- */
     '<div class="mk-panel" data-panel="versions"><div class="mk-content">' +
-      (it.changelog ? '<h2>Notes de version</h2>' + M.md(it.changelog) : '') +
-      '<h2>Toutes les versions</h2>' +
-      '<table class="mk-versions"><thead><tr><th>Version</th><th>Date</th><th>Taille</th><th>Etat</th><th></th></tr></thead>' +
-      '<tbody id="mkVersions"><tr><td colspan="5" style="color:var(--ink-3)">Chargement…</td></tr></tbody></table>' +
+      (it.changelog ? '<h2>Release notes</h2>' + M.md(it.changelog) : '') +
+      '<h2>All versions</h2>' +
+      '<table class="mk-versions"><thead><tr><th>Version</th><th>Date</th><th>Size</th><th>Status</th><th></th></tr></thead>' +
+      '<tbody id="mkVersions"><tr><td colspan="5" style="color:var(--ink-3)">Loading…</td></tr></tbody></table>' +
     '</div></div>' +
 
     /* --- Avis --- */
     '<div class="mk-panel" data-panel="reviews"><div class="mk-body">' +
       '<div class="mk-content">' +
         '<div class="mk-rating-big">' +
-          '<div class="num">' + (it.rating ? it.rating.toFixed(1) : '—') + '</div>' +
+          '<div class="num">' + (it.rating ? it.rating.toFixed(1) : '-') + '</div>' +
           '<div>' + M.stars(it.rating) +
             '<div style="font-size:13px;color:var(--ink-3);margin-top:4px">' +
-            (it.rating_count || 0) + ' avis</div></div>' +
+            (it.rating_count || 0) + ' reviews</div></div>' +
         '</div>' +
         '<div id="mkReviewForm"></div>' +
-        '<div id="mkReviews"><p style="color:var(--ink-3)">Chargement des avis…</p></div>' +
+        '<div id="mkReviews"><p style="color:var(--ink-3)">Loading des reviews…</p></div>' +
       '</div>' +
-      '<aside class="mk-side"><section><h5>Ce qui compte</h5>' +
+      '<aside class="mk-side"><section><h5>What matters</h5>' +
         '<p style="font-size:13px;color:var(--ink-3);line-height:1.6">Dis ce que tu as fait tourner, ' +
         'sur quelles donnees, et ce qui a marche ou pas. Une note sans contexte n\'aide personne.</p>' +
       '</section></aside>' +
@@ -194,10 +194,10 @@
         var u = /^https?:/i.test(v.storage_path || '') ? v.storage_path : '/api/files/' + v.storage_path;
         return '<tr><td><b>' + M.esc(v.version) + '</b></td><td>' + M.date(v.updated_at) + '</td>' +
                '<td>' + M.size(v.file_size) + '</td><td>' + M.badge(v.approved) + '</td>' +
-               '<td><a class="link" href="' + M.esc(u) + '" download>telecharger</a></td></tr>';
+               '<td><a class="link" href="' + M.esc(u) + '" download>download</a></td></tr>';
       }).join('');
     } catch (e) {
-      tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-3)">Historique indisponible.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-3)">History unavailable.</td></tr>';
     }
   }
 
@@ -212,15 +212,15 @@
           '<b>' + M.esc(v.author_name) + '</b>' + M.stars(v.rating) +
           '<span>' + M.date(v.created_at) + '</span></div>' +
           '<div style="color:var(--ink-2);line-height:1.6">' + M.esc(v.body).replace(/\n/g, '<br />') + '</div></div>';
-      }).join('') : '<p style="color:var(--ink-3)">Aucun avis pour le moment.</p>';
+      }).join('') : '<p style="color:var(--ink-3)">Aucun reviews pour le moment.</p>';
     } catch (e) {
-      box.innerHTML = '<p style="color:var(--ink-3)">Les avis ne sont pas joignables.</p>';
+      box.innerHTML = '<p style="color:var(--ink-3)">Les reviews ne sont pas joignables.</p>';
     }
 
     M.onClerk(function () {
       if (!M.user()) {
         formBox.innerHTML = '<div class="mk-rating-form"><p style="margin:0;color:var(--ink-3)">' +
-          '<a class="link" href="#" onclick="Clerk.openSignIn();return false">Connecte-toi</a> pour laisser un avis.</p></div>';
+          '<a class="link" href="#" onclick="Clerk.openSignIn();return false">Sign in</a> pour laisser un reviews.</p></div>';
         return;
       }
       if (formBox.dataset.built) return;
@@ -229,7 +229,7 @@
         '<div class="mk-star-pick">' + [1,2,3,4,5].map(function (i) {
           return '<button type="button" data-v="' + i + '">★</button>'; }).join('') + '</div>' +
         '<textarea rows="3" style="width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:3px;font-family:var(--sans);font-size:14px" placeholder="Ce que tu as fait tourner, et ce que ca a donne…"></textarea>' +
-        '<button class="btn btn-primary" style="margin-top:10px;border-radius:3px" type="button">Publier mon avis</button></div>';
+        '<button class="btn btn-primary" style="margin-top:10px;border-radius:3px" type="button">Publish mon reviews</button></div>';
 
       var pick = 0;
       formBox.querySelectorAll('.mk-star-pick button').forEach(function (b) {
@@ -241,7 +241,7 @@
         });
       });
       formBox.querySelector('.btn').addEventListener('click', async function () {
-        if (!pick) { alert('Choisis une note de 1 a 5.'); return; }
+        if (!pick) { alert('Pick a rating from 1 to 5.'); return; }
         try {
           await M.api('/reviews/' + encodeURIComponent(it.id), { method: 'POST',
             body: { rating: pick, body: formBox.querySelector('textarea').value } });
@@ -253,10 +253,10 @@
 
   function fail(msg) {
     root.innerHTML = '<div class="mk-error"><b>' + M.esc(msg) + '</b>' +
-      '<a class="link" href="/extensions/">Retour au marketplace</a></div>';
+      '<a class="link" href="/extensions/">Back to the marketplace</a></div>';
   }
 
-  if (!id && !slug) { fail('Aucune entree demandee.'); return; }
+  if (!id && !slug) { fail('No entry requested.'); return; }
 
   M.onClerk(function () {
     if (root.dataset.loaded) return;
@@ -276,6 +276,6 @@
         if (it.rating == null && it.rating_count) it.rating = it.rating_sum / it.rating_count;
         render(it);
       })
-      .catch(function () { fail('Cette entree est introuvable, ou le catalogue ne repond pas.'); });
+      .catch(function () { fail('That entry could not be found, or the catalogue is not answering.'); });
   });
 })();

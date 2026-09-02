@@ -1,8 +1,8 @@
 /* ============================================================
-   account.js — le tableau de bord du compte
+   account.js - le tableau de bord du compte
 
    Branche pour de vrai : mes cards, mes workflows, mes
-   extensions, mes modeles, mes habillages, le profil editeur
+   extensions, mes modeles, mes habillages, le profil publisher
    et les notifications. Tout vient de l'API ; ce qui n'existe
    pas se dit vide au lieu de rester en chargement.
    ============================================================ */
@@ -20,7 +20,7 @@
 
   function gate(msg) {
     body.innerHTML = '<div class="cat-empty"><b>' + msg + '</b>' +
-      '<button class="btn btn-primary" onclick="Clerk.openSignIn()">Se connecter</button></div>';
+      '<button class="btn btn-primary" onclick="Clerk.openSignIn()">Sign in</button></div>';
   }
 
   function itemRow(it) {
@@ -32,16 +32,16 @@
           '<a href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">' + M.esc(it.name) + '</a>' +
           M.badge(it.approved) +
         '</div>' +
-        '<div class="acc-item-sub">' + M.esc(kind) + ' · v' + M.esc(it.version) + ' · ' +
-          M.n(it.downloads) + ' installations · ' + M.size(it.file_size) +
-          ' · mis a jour ' + M.date(it.updated_at) +
+        '<div class="acc-item-sub">' + M.esc(kind) + ' / v' + M.esc(it.version) + ' / ' +
+          M.n(it.downloads) + ' installs / ' + M.size(it.file_size) +
+          ' / updated ' + M.date(it.updated_at) +
           (it.approved === -1 && it.review_note
-            ? ' · <span style="color:#a3341f">' + M.esc(it.review_note) + '</span>' : '') +
+            ? ' / <span style="color:#a3341f">' + M.esc(it.review_note) + '</span>' : '') +
         '</div>' +
       '</div>' +
       '<div class="acc-item-acts">' +
-        '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">Voir</a>' +
-        '<button class="btn btn-secondary" data-del="' + M.esc(it.id) + '">Supprimer</button>' +
+        '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View</a>' +
+        '<button class="btn btn-secondary" data-del="' + M.esc(it.id) + '">Delete</button>' +
       '</div>' +
     '</div>';
   }
@@ -50,7 +50,7 @@
     body.querySelectorAll('[data-del]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var id = b.getAttribute('data-del');
-        if (!confirm('Supprimer definitivement cette publication ? Le fichier est efface aussi.')) return;
+        if (!confirm('Delete definitivement cette publication ? Le fichier est efface aussi.')) return;
         b.disabled = true;
         try { await M.api('/catalog/' + encodeURIComponent(id), { method: 'DELETE' }); await load(); }
         catch (e) { b.disabled = false; alert(e.message); }
@@ -64,7 +64,7 @@
       body.innerHTML = '<div class="cat-empty">' +
         '<b>Tu n\'as encore rien publie dans cette categorie.</b>' +
         '<span>Une publication passe en relecture avant d\'apparaitre dans le marketplace.</span>' +
-        '<a class="btn btn-primary" href="/publish/">Publier</a></div>';
+        '<a class="btn btn-primary" href="/publish/">Publish</a></div>';
       return;
     }
     body.innerHTML = items.map(itemRow).join('');
@@ -75,31 +75,31 @@
     if (!mine.length) {
       body.innerHTML = '<div class="cat-empty">' +
         '<b>Rien de publie pour l\'instant.</b>' +
-        '<span>Cards, workflows, modeles ou habillages : tout passe par la meme page de publication.</span>' +
-        '<a class="btn btn-primary" href="/publish/">Publier</a></div>';
+        '<span>Cards, workflows, models or skins: everything goes through the same publishing page.</span>' +
+        '<a class="btn btn-primary" href="/publish/">Publish</a></div>';
       return;
     }
     var pending = mine.filter(function (x) { return x.approved === 0; });
     var rejected = mine.filter(function (x) { return x.approved === -1; });
     var html = '';
     if (pending.length) {
-      html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">En attente de relecture</h2>' +
+      html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Pending de relecture</h2>' +
               pending.map(itemRow).join('') + '<div style="height:24px"></div>';
     }
     if (rejected.length) {
-      html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Refuse</h2>' +
+      html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Rejected</h2>' +
               rejected.map(itemRow).join('') + '<div style="height:24px"></div>';
     }
     var live = mine.filter(function (x) { return x.approved === 1; });
-    html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">En ligne</h2>' +
+    html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Live</h2>' +
             (live.length ? live.map(itemRow).join('')
-                         : '<p style="color:var(--ink-3)">Aucune publication approuvee pour l\'instant.</p>');
+                         : '<p style="color:var(--ink-3)">Aucune publication approvede pour l\'instant.</p>');
     body.innerHTML = html;
     bindDelete();
   }
 
   async function renderProfile() {
-    body.innerHTML = '<div class="mk-loading">Chargement du profil&hellip;</div>';
+    body.innerHTML = '<div class="mk-loading">Loading du profil&hellip;</div>';
     var p = {};
     try {
       var slug = M.slugify(me.fullName || me.username || me.id);
@@ -108,24 +108,24 @@
     } catch (e) {}
 
     body.innerHTML = '<div class="acc-form">' +
-      '<div class="pub-field"><label>Nom affiche</label>' +
+      '<div class="pub-field"><label>Display name</label>' +
         '<input type="text" id="p-name" value="' + M.esc(p.display_name || me.fullName || me.username || '') + '" />' +
         '<div class="hint">C\'est le nom qui apparait sous chaque publication.</div></div>' +
       '<div class="pub-field"><label>Affiliation</label>' +
         '<input type="text" id="p-aff" value="' + M.esc(p.affiliation || '') + '" placeholder="University of Alabama at Birmingham" /></div>' +
-      '<div class="pub-field"><label>Presentation</label>' +
+      '<div class="pub-field"><label>Bio</label>' +
         '<textarea id="p-bio" rows="5" placeholder="Ce sur quoi tu travailles, et ce que tu publies ici.">' + M.esc(p.bio || '') + '</textarea></div>' +
       '<div class="pub-grid-2">' +
-        '<div class="pub-field"><label>Site</label><input type="url" id="p-web" value="' + M.esc(p.website || '') + '" /></div>' +
+        '<div class="pub-field"><label>Website</label><input type="url" id="p-web" value="' + M.esc(p.website || '') + '" /></div>' +
         '<div class="pub-field"><label>ORCID</label><input type="text" id="p-orcid" value="' + M.esc(p.orcid || '') + '" placeholder="0000-0000-0000-0000" /></div>' +
       '</div>' +
-      '<button class="btn btn-primary" id="p-save" style="border-radius:3px">Enregistrer</button>' +
+      '<button class="btn btn-primary" id="p-save" style="border-radius:3px">Save</button>' +
       '<span id="p-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>' +
     '</div>';
 
     document.getElementById('p-save').addEventListener('click', async function () {
       var msg = document.getElementById('p-msg');
-      msg.textContent = 'Enregistrement…';
+      msg.textContent = 'Saving…';
       try {
         await M.api('/publishers', { method: 'POST', body: {
           display_name: document.getElementById('p-name').value,
@@ -134,24 +134,24 @@
           website: document.getElementById('p-web').value,
           orcid: document.getElementById('p-orcid').value,
         }});
-        msg.textContent = 'Enregistre.';
+        msg.textContent = 'Saved.';
       } catch (e) { msg.textContent = e.message; }
     });
   }
 
   async function renderNotifs() {
-    body.innerHTML = '<div class="mk-loading">Chargement&hellip;</div>';
+    body.innerHTML = '<div class="mk-loading">Loading&hellip;</div>';
     try {
       var rows = await M.api('/db/notifications?order=created_at.desc&limit=60');
       body.innerHTML = (rows && rows.length)
         ? rows.map(function (nf) {
             return '<div class="acc-notif' + (nf.read ? '' : ' unread') + '">' +
               M.esc(nf.body || '') +
-              '<div class="when">' + M.esc(nf.actor_name || '') + ' · ' + M.date(nf.created_at) + '</div></div>';
+              '<div class="when">' + M.esc(nf.actor_name || '') + ' / ' + M.date(nf.created_at) + '</div></div>';
           }).join('')
-        : '<div class="cat-empty"><b>Aucune notification.</b><span>Les decisions de relecture et les reponses a tes messages arrivent ici.</span></div>';
+        : '<div class="cat-empty"><b>No notifications.</b><span>Review decisions and replies to your messages land here.</span></div>';
     } catch (e) {
-      body.innerHTML = '<div class="cat-empty cat-err"><b>Les notifications ne repondent pas.</b></div>';
+      body.innerHTML = '<div class="cat-empty cat-err"><b>Notifications are not answering.</b></div>';
     }
   }
 
@@ -163,13 +163,13 @@
     var rated = mine.filter(function (x) { return x.rating_count; });
     var avg = rated.length
       ? (rated.reduce(function (a, x) { return a + x.rating; }, 0) / rated.length).toFixed(1)
-      : '—';
+      : '-';
     el.innerHTML =
       '<div class="acc-stat"><div class="v">' + mine.length + '</div><div class="k">publications</div></div>' +
-      '<div class="acc-stat"><div class="v">' + live + '</div><div class="k">en ligne</div></div>' +
-      '<div class="acc-stat' + (pending ? ' warn' : '') + '"><div class="v">' + pending + '</div><div class="k">en attente</div></div>' +
-      '<div class="acc-stat"><div class="v">' + M.n(dl) + '</div><div class="k">installations</div></div>' +
-      '<div class="acc-stat"><div class="v">' + avg + '</div><div class="k">note moyenne</div></div>';
+      '<div class="acc-stat"><div class="v">' + live + '</div><div class="k">live</div></div>' +
+      '<div class="acc-stat' + (pending ? ' warn' : '') + '"><div class="v">' + pending + '</div><div class="k">pending</div></div>' +
+      '<div class="acc-stat"><div class="v">' + M.n(dl) + '</div><div class="k">installs</div></div>' +
+      '<div class="acc-stat"><div class="v">' + avg + '</div><div class="k">average rating</div></div>';
   }
 
   function paint() {
@@ -186,9 +186,9 @@
       stats();
       paint();
     } catch (e) {
-      if (e.status === 401) { gate('Connecte-toi pour voir tes publications.'); return; }
-      body.innerHTML = '<div class="cat-empty cat-err"><b>Le catalogue ne repond pas.</b>' +
-        '<button class="btn btn-secondary" onclick="location.reload()">Reessayer</button></div>';
+      if (e.status === 401) { gate('Sign in pour voir tes publications.'); return; }
+      body.innerHTML = '<div class="cat-empty cat-err"><b>The catalogue is not answering.</b>' +
+        '<button class="btn btn-secondary" onclick="location.reload()">Try again</button></div>';
     }
   }
 
@@ -203,10 +203,10 @@
 
   M.onClerk(async function () {
     me = M.user();
-    if (!me) { gate('Connecte-toi pour acceder a ton compte.'); return; }
-    document.getElementById('accName').textContent = me.fullName || me.username || 'Mon compte';
+    if (!me) { gate('Sign in pour acceder a ton compte.'); return; }
+    document.getElementById('accName').textContent = me.fullName || me.username || 'My account';
     document.getElementById('accSub').textContent =
-      (me.primaryEmailAddress ? me.primaryEmailAddress.emailAddress + ' · ' : '') + me.id;
+      (me.primaryEmailAddress ? me.primaryEmailAddress.emailAddress + ' / ' : '') + me.id;
     var av = document.getElementById('accAvatar');
     av.innerHTML = me.imageUrl
       ? '<img src="' + M.esc(me.imageUrl) + '" alt="" />'

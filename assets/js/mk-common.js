@@ -1,5 +1,5 @@
 /* ============================================================
-   mk-common.js — le socle partage par le marketplace.
+   mk-common.js - le socle partage par le marketplace.
    Charge avant marketplace-browse, publish, admin et account.
    ============================================================ */
 window.MK = (function () {
@@ -40,16 +40,16 @@ window.MK = (function () {
   function n(x) { return (x || 0).toLocaleString('fr-FR'); }
 
   function size(b) {
-    if (!b) return '—';
+    if (!b) return '-';
     if (b < 1024) return b + ' o';
     if (b < 1048576) return Math.round(b / 1024) + ' Ko';
     return (b / 1048576).toFixed(1) + ' Mo';
   }
 
   function date(s) {
-    if (!s) return '—';
+    if (!s) return '-';
     var d = new Date(String(s).replace(' ', 'T'));
-    return isNaN(d) ? '—' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    return isNaN(d) ? '-' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   function stars(rating) {

@@ -1,5 +1,5 @@
 /* ============================================================
-   marketplace-browse.js — la page de parcours
+   marketplace-browse.js - la page de parcours
 
    Trois rangees : En vedette, Les plus installes, Ajoutes
    recemment. Plus un filtre par type et une recherche qui bascule
@@ -36,13 +36,13 @@
     if (!items.length) return '';
     return '<section class="mk-row">' +
       '<div class="mk-row-head"><h2>' + M.esc(title) + '</h2>' +
-      (more ? '<a href="' + more + '">Voir plus &rarr;</a>' : '') + '</div>' +
+      (more ? '<a href="' + more + '">View plus &rarr;</a>' : '') + '</div>' +
       '<div class="mk-grid">' + items.map(tile).join('') + '</div>' +
     '</section>';
   }
 
   async function load() {
-    rows.innerHTML = '<div class="mk-loading">Chargement du catalogue…</div>';
+    rows.innerHTML = '<div class="mk-loading">Loading du catalogue…</div>';
     try {
       var q = kind ? '?kind=' + encodeURIComponent(kind) : '?';
       var popular = await M.api('/catalog' + q + '&sort=downloads&limit=12');
@@ -57,12 +57,12 @@
             '<b>Le catalogue est encore vide.</b>' +
             '<span>Rien n\'a encore ete publie' + (kind ? ' dans cette categorie' : '') +
             '. Tu peux etre le premier.</span>' +
-            '<a class="btn btn-primary" href="/publish/">Publier</a>' +
+            '<a class="btn btn-primary" href="/publish/">Publish</a>' +
           '</div>';
         return;
       }
 
-      // « En vedette » = les mieux notes parmi ceux qui ont des avis,
+      // « En vedette » = les mieux notes parmi ceux qui ont des reviews,
       // sinon les plus installes. Aucune selection editoriale cachee.
       var featured = pop.filter(function (x) { return x.rating_count > 0; })
                         .sort(function (a, b) { return b.rating - a.rating; })
@@ -76,9 +76,9 @@
     } catch (e) {
       rows.innerHTML =
         '<div class="cat-empty cat-err">' +
-          '<b>Le catalogue ne repond pas.</b>' +
+          '<b>The catalogue is not answering.</b>' +
           '<span>Ta connexion ou la notre. Rien n\'a ete perdu.</span>' +
-          '<button class="btn btn-secondary" onclick="location.reload()">Reessayer</button>' +
+          '<button class="btn btn-secondary" onclick="location.reload()">Try again</button>' +
         '</div>';
     }
   }

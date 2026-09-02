@@ -1,14 +1,14 @@
 /* ============================================================
-   releases.js — one source of truth for "what is the current
+   releases.js - one source of truth for "what is the current
    build and where do I get it".
 
    Resolution order:
-     1. /api/release/latest   — Cloudflare Pages Function. Proxies
+     1. /api/release/latest   - Cloudflare Pages Function. Proxies
                                 and caches the GitHub release feed,
                                 so the browser never hits GitHub's
                                 unauthenticated rate limit and the
                                 page keeps working if GitHub is slow.
-     2. /releases.json        — a static file committed to this repo.
+     2. /releases.json        - a static file committed to this repo.
                                 Written by the release workflow. The
                                 site is still correct with no API at all.
 
@@ -125,7 +125,7 @@
         return;
       }
       if (meta) {
-        meta.textContent = [version, a.arch, fmtSize(a.size)].filter(Boolean).join(' · ');
+        meta.textContent = [version, a.arch, fmtSize(a.size)].filter(Boolean).join(' / ');
       }
       if (link && a.url) {
         link.setAttribute('href', a.url);
@@ -139,7 +139,7 @@
     document.querySelectorAll('[data-checksums]').forEach(function (box) {
       var rows = (rel.assets || []).map(function (a) {
         return '<tr><td><code>' + (a.name || '') + '</code></td>' +
-               '<td class="metric">' + (a.sha256 || '—') + '</td></tr>';
+               '<td class="metric">' + (a.sha256 || '-') + '</td></tr>';
       }).join('');
       box.innerHTML = '<table class="spec"><thead><tr><th>File</th><th>SHA-256</th></tr></thead><tbody>' +
                       rows + '</tbody></table>';

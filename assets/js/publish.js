@@ -69,8 +69,8 @@
       el.classList.toggle('done', groups[g].every(function (k) { return RULES[k](); }));
     });
 
-    var pub = M.slugify($('f-display').value) || 'editeur';
-    $('uidPrev').textContent = pub + '.' + (M.slugify($('f-slug').value) || 'identifiant');
+    var pub = M.slugify($('f-display').value) || 'publisher';
+    $('uidPrev').textContent = pub + '.' + (M.slugify($('f-slug').value) || 'identifier');
     $('sumCount').textContent = $('f-summary').value.length;
   }
 
@@ -86,7 +86,7 @@
     return first;
   }
 
-  /* ---- le nom propose un identifiant, une seule fois ---- */
+  /* ---- le nom propose un identifier, une seule fois ---- */
   var slugTouched = false;
   $('f-slug').addEventListener('input', function () { slugTouched = true; });
   $('f-name').addEventListener('input', function () {
@@ -172,7 +172,7 @@
       $('pubStatus').textContent = 'Televersement du paquet…';
       var fl = await upload(uploaded.file, base + uploaded.file.name.replace(/[^\w.-]/g, '_'));
 
-      $('pubStatus').textContent = 'Enregistrement de la fiche…';
+      $('pubStatus').textContent = 'Saving de la fiche…';
       var res = await M.api('/catalog', { method: 'POST', body: {
         kind: kind, slug: slug, version: version,
         name: $('f-name').value.trim(),
@@ -197,7 +197,7 @@
       }});
 
       $('pubStatus').innerHTML =
-        '<b style="color:#2e7d32">Soumis.</b> Ta publication est <b>en attente</b> de relecture. ' +
+        '<b style="color:#2e7d32">Soumis.</b> Ta publication est <b>pending</b> de relecture. ' +
         'Tu la retrouves dans <a class="link" href="/account/">ton compte</a>.';
       setTimeout(function () {
         location.href = '/extensions/item/?id=' + encodeURIComponent(res.item.id);

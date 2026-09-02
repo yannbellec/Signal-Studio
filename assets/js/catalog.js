@@ -1,12 +1,12 @@
 /* ============================================================
-   Signal Studio — Catalog client + UI controller
+   Signal Studio - Catalog client + UI controller
 
    ONE file drives every catalog page (extensions, cards, workflows,
    models, skins) via <div class="cat-root" data-kind="...">.
 
    Auth: Clerk session token is passed straight to Supabase (native
-   third-party auth). Rows you own get inline owner controls — edit,
-   new version, delete — right on the card. No separate dashboard.
+   third-party auth). Rows you own get inline owner controls - edit,
+   new version, delete - right on the card. No separate dashboard.
 
    Requires: auth.js (Clerk) loaded before this file.
    ============================================================ */
