@@ -317,6 +317,8 @@ const MK_FIELDS = [
   'icon_path','display_name','publisher','unique_id','readme','changelog',
   'repo_url','homepage','issues_url','license','min_app','submitted_at',
   'approved','review_note','rating_sum','rating_count',
+  'visibility','deprecated','deprecated_note','superseded_by','max_app',
+  'signature','scan_status','report_count',
 ];
 
 function rowToItem(r) {
@@ -545,50 +547,90 @@ export async function onRequest(context) {
   /* ---- /api/catalog ------------------------------------- */
   if (seg(0) === 'catalog' && !seg(1)) {
     if (method === 'GET') {
-      const kind  = url.searchParams.get('kind');
-      const q     = (url.searchParams.get('q') || '').trim();
-      const mine  = url.searchParams.get('mine') === '1';
-      const limit = Math.min(parseInt(url.searchParams.get('limit') || '200', 10) || 200, 500);
-      const sort  = url.searchParams.get('sort') === 'recent'
-        ? 'updated_at DESC' : 'downloads DESC, updated_at DESC';
+      const kind     = url.searchParams.get('kind');
+      const q        = (url.searchParams.get('q') || '').trim();
+      const category = (url.searchParams.get('category') || '').trim();
+      const tag      = (url.searchParams.get('tag') || '').trim();
+      const author   = (url.searchParams.get('author') || '').trim();
+      const compat   = (url.searchParams.get('compat') || '').trim();  // app version
+      const mine     = url.searchParams.get('mine') === '1';
+      const limit    = Math.min(parseInt(url.searchParams.get('limit') || '200', 10) || 200, 500);
+
+      // Quatre tris. `name` trie sans tenir compte de la casse, sinon
+      // "Zeta" passerait avant "alpha".
+      const SORTS = {
+        downloads: 'downloads DESC, updated_at DESC',
+        recent:    'updated_at DESC',
+        rating:    'CASE WHEN rating_count = 0 THEN 0 ELSE (rating_sum * 1.0 / rating_count) END DESC, rating_count DESC',
+        name:      'name COLLATE NOCASE ASC',
+      };
+      const sort = SORTS[url.searchParams.get('sort')] || SORTS.downloads;
 
       if (kind && !KINDS.has(kind)) return bad('unknown kind');
 
-      // Le public ne voit que ce qui est approuve. Un auteur voit ses
-      // propres soumissions en attente, et un admin voit tout.
-      const status = url.searchParams.get('status');   // pending | rejected | all
+      const status = url.searchParams.get('status');
       let user = await verifyClerk(request, env);
       if (mine && !user) return bad('sign in required', 401);
       const admin = isAdmin(user, env);
       const seeAll = admin || (mine && !!user);
 
       let sql, binds = [];
+      const where = [];
+
       if (q) {
-        // FTS5 match, then join back for the full row
-        sql = `SELECT c.* FROM catalog_fts f
-               JOIN catalog c ON c.rowid = f.rowid
-               WHERE catalog_fts MATCH ?1 AND c.published = 1
-                 AND (c.approved = 1 OR ?VIS = 1)`;
+        sql = `SELECT c.* FROM catalog_fts f JOIN catalog c ON c.rowid = f.rowid WHERE catalog_fts MATCH ?1`;
         binds.push(q.replace(/["']/g, ' ') + '*');
-        sql = sql.replace('?VIS', seeAll ? '1' : '0');
-        if (kind) { sql += ` AND c.kind = ?${binds.length + 1}`; binds.push(kind); }
-        if (mine) { sql += ` AND c.author_id = ?${binds.length + 1}`; binds.push(user.id); }
-        if (status && admin) { sql += ` AND c.approved = ${status === 'pending' ? 0 : status === 'rejected' ? -1 : 'c.approved'}`; }
-        sql += ` ORDER BY c.${sort} LIMIT ?${binds.length + 1}`;
-        binds.push(limit);
       } else {
-        sql = `SELECT * FROM catalog WHERE published = 1 AND (approved = 1 OR ?VIS = 1)`;
-        if (kind) { sql += ` AND kind = ?${binds.length + 1}`; binds.push(kind); }
-        if (mine) { sql += ` AND author_id = ?${binds.length + 1}`; binds.push(user.id); }
-        sql = sql.replace('?VIS', seeAll ? '1' : '0');
-        if (status === 'pending')  sql += ' AND approved = 0';
-        if (status === 'rejected') sql += ' AND approved = -1';
-        sql += ` ORDER BY ${sort} LIMIT ?${binds.length + 1}`;
-        binds.push(limit);
+        sql = `SELECT c.* FROM catalog c WHERE 1=1`;
       }
 
+      where.push('c.published = 1');
+      if (!seeAll) {
+        // Le public ne voit que l'approuve ET le public. Un auteur voit
+        // ses brouillons ; une entree "unlisted" reste accessible par son
+        // adresse directe mais ne sort jamais d'une liste.
+        where.push("c.approved = 1");
+        where.push("c.visibility = 'public'");
+      }
+      if (kind)     { binds.push(kind);            where.push(`c.kind = ?${binds.length}`); }
+      if (mine)     { binds.push(user.id);         where.push(`c.author_id = ?${binds.length}`); }
+      if (author)   { binds.push(author);          where.push(`c.publisher = ?${binds.length}`); }
+      if (category) { binds.push('%"' + category + '"%'); where.push(`c.categories LIKE ?${binds.length}`); }
+      if (tag)      { binds.push('%"' + tag + '"%');      where.push(`c.tags LIKE ?${binds.length}`); }
+      if (status === 'pending'  && admin) where.push('c.approved = 0');
+      if (status === 'rejected' && admin) where.push('c.approved = -1');
+
+      sql += ' AND ' + where.join(' AND ');
+      sql += ` ORDER BY ${sort.replace(/\b(downloads|updated_at|rating_sum|rating_count|name)\b/g, 'c.$1')}`;
+      binds.push(limit);
+      sql += ` LIMIT ?${binds.length}`;
+
       const { results } = await env.DB.prepare(sql).bind(...binds).all();
-      return json({ ok: true, items: (results || []).map(rowToItem) },
+      let items = (results || []).map(rowToItem);
+
+      // Compatibilite : filtre cote serveur sur min_app / max_app.
+      if (compat) {
+        const v = (x) => String(x || '0').split('.').map(n => parseInt(n, 10) || 0);
+        const cmp = (a, b) => { const A = v(a), B = v(b);
+          for (let i = 0; i < 3; i++) { if ((A[i]||0) !== (B[i]||0)) return (A[i]||0) - (B[i]||0); } return 0; };
+        items = items.filter(it =>
+          (!it.min_app || cmp(compat, it.min_app) >= 0) &&
+          (!it.max_app || cmp(compat, it.max_app) <= 0));
+      }
+
+      // Facettes calculees sur le resultat, pour que l'interface puisse
+      // afficher les compteurs sans une seconde requete.
+      const facets = { kind: {}, category: {}, tag: {}, author: {} };
+      for (const it of items) {
+        facets.kind[it.kind] = (facets.kind[it.kind] || 0) + 1;
+        for (const c of (it.categories || [])) facets.category[c] = (facets.category[c] || 0) + 1;
+        for (const t of (it.tags || []))       facets.tag[t] = (facets.tag[t] || 0) + 1;
+        const a = it.display_name || it.author_name;
+        if (a) facets.author[a] = (facets.author[a] || 0) + 1;
+      }
+
+      return json({ ok: true, items, facets, count: items.length },
+
                    200, { 'cache-control': 'public, max-age=20' });
     }
 
@@ -623,9 +665,9 @@ export async function onRequest(context) {
               author_id, author_name, storage_path, file_name, file_size, sha256,
               icon_path, display_name, publisher, unique_id, readme, changelog,
               screenshots, categories, repo_url, homepage, issues_url, license,
-              min_app, platforms, dependencies, approved)
+              min_app, max_app, platforms, dependencies, visibility, scan_status, approved)
            VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,
-                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,0)`
+                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,0)`
         ).bind(
           id, b.kind, slug, version, String(b.name).slice(0, 160),
           String(b.summary || '').slice(0, 400),
@@ -642,7 +684,10 @@ export async function onRequest(context) {
           arr(b.screenshots, 8), arr(b.categories, 6),
           String(b.repo_url || ''), String(b.homepage || ''),
           String(b.issues_url || ''), String(b.license || ''),
-          String(b.min_app || ''), arr(b.platforms, 4), arr(b.dependencies, 20)
+          String(b.min_app || ''), String(b.max_app || ''),
+          arr(b.platforms, 4), arr(b.dependencies, 20),
+          ['public','unlisted','draft'].includes(b.visibility) ? b.visibility : 'public',
+          String(b.scan_status || 'pending')
         ).run();
       } catch (e) {
         if (String(e.message || '').includes('UNIQUE')) {
@@ -695,6 +740,11 @@ export async function onRequest(context) {
            platforms = COALESCE(?17, platforms),
            dependencies = COALESCE(?18, dependencies),
            display_name = COALESCE(?19, display_name),
+           visibility = COALESCE(?21, visibility),
+           deprecated = COALESCE(?22, deprecated),
+           deprecated_note = COALESCE(?23, deprecated_note),
+           superseded_by = COALESCE(?24, superseded_by),
+           max_app = COALESCE(?25, max_app),
            approved = CASE WHEN ?20 = 1 THEN 0 ELSE approved END,
            updated_at = datetime('now')
          WHERE id = ?1`
@@ -711,7 +761,12 @@ export async function onRequest(context) {
         b.platforms ? JSON.stringify(b.platforms) : null,
         b.dependencies ? JSON.stringify(b.dependencies) : null,
         b.display_name ?? null,
-        requeue ? 1 : 0
+        requeue ? 1 : 0,
+        ['public','unlisted','draft'].includes(b.visibility) ? b.visibility : null,
+        b.deprecated === undefined ? null : (b.deprecated ? 1 : 0),
+        b.deprecated_note ?? null,
+        b.superseded_by ?? null,
+        b.max_app ?? null
       ).run();
       const next = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
       return json({ ok: true, item: rowToItem(next) });
@@ -735,9 +790,22 @@ export async function onRequest(context) {
 
   /* ---- /api/catalog/:id/download ------------------------ */
   if (seg(0) === 'catalog' && seg(1) && seg(2) === 'download' && method === 'POST') {
-    await env.DB.prepare(
-      `UPDATE catalog SET downloads = downloads + 1 WHERE id = ?1`
-    ).bind(seg(1)).run();
+    const id = seg(1);
+    await env.DB.prepare(`UPDATE catalog SET downloads = downloads + 1 WHERE id = ?1`).bind(id).run();
+
+    // Si la personne est connectee, on retient qu'elle a installe cette
+    // entree. C'est ce qui permet de marquer un avis comme venant de
+    // quelqu'un qui s'en est reellement servi.
+    const user = await verifyClerk(request, env);
+    if (user) {
+      const row = await env.DB.prepare(`SELECT slug, kind, version FROM catalog WHERE id = ?1`).bind(id).first();
+      await env.DB.prepare(
+        `INSERT INTO installs (id, item_id, slug, kind, user_id, version)
+         VALUES (?1,?2,?3,?4,?5,?6)
+         ON CONFLICT(item_id, user_id) DO UPDATE SET at = datetime('now'), version = excluded.version`
+      ).bind(uuid(), id, row ? row.slug : '', row ? row.kind : '', user.id, row ? row.version : '')
+       .run().catch(() => {});
+    }
     return json({ ok: true });
   }
 
@@ -986,7 +1054,8 @@ export async function onRequest(context) {
 
     if (method === 'GET') {
       const { results } = await env.DB.prepare(
-        `SELECT * FROM reviews WHERE item_id = ?1 AND hidden = 0 ORDER BY created_at DESC LIMIT 100`
+        `SELECT * FROM reviews WHERE item_id = ?1 AND hidden = 0
+         ORDER BY verified DESC, created_at DESC LIMIT 100`
       ).bind(itemId).all();
       return json({ ok: true, items: results || [] });
     }
@@ -1023,9 +1092,18 @@ export async function onRequest(context) {
                               .bind(seg(1)).first();
       const { results } = await env.DB.prepare(
         `SELECT * FROM catalog WHERE publisher = ?1 AND approved = 1 AND published = 1
+           AND visibility = 'public'
          ORDER BY downloads DESC LIMIT 100`
       ).bind(seg(1)).all();
-      return json({ ok: true, publisher: row || null, items: (results || []).map(rowToItem) });
+      const items = (results || []).map(rowToItem);
+      const totals = items.reduce((a, it) => ({
+        downloads: a.downloads + (it.downloads || 0),
+        rated: a.rated + (it.rating_count || 0),
+        sum: a.sum + (it.rating_sum || 0),
+      }), { downloads: 0, rated: 0, sum: 0 });
+      return json({ ok: true, publisher: row || null, items,
+                    stats: { items: items.length, downloads: totals.downloads,
+                             rating: totals.rated ? +(totals.sum / totals.rated).toFixed(2) : null } });
     }
     if (method === 'POST' || method === 'PATCH') {
       const user = await verifyClerk(request, env);
@@ -1060,6 +1138,213 @@ export async function onRequest(context) {
     ).first();
     return json({ ok: true, by_kind: byKind.results || [], authors: authors ? authors.n : 0 },
                  200, { 'cache-control': 'public, max-age=120' });
+  }
+
+  /* ---- /api/catalog/:id/versions ------------------------
+     L'historique complet d'un slug, avec l'obsolescence. */
+  if (seg(0) === 'catalog' && seg(1) && seg(2) === 'versions' && method === 'GET') {
+    const row = await env.DB.prepare(`SELECT slug, kind FROM catalog WHERE id = ?1`).bind(seg(1)).first();
+    if (!row) return bad('not found', 404);
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM catalog WHERE slug = ?1 AND kind = ?2 AND approved = 1
+       ORDER BY submitted_at DESC LIMIT 100`
+    ).bind(row.slug, row.kind).all();
+    return json({ ok: true, items: (results || []).map(rowToItem) });
+  }
+
+  /* ---- /api/catalog/:id/related -------------------------
+     Entrees liees : meme categorie ou etiquettes communes,
+     jamais la meme entree ni une autre version d'elle-meme. */
+  if (seg(0) === 'catalog' && seg(1) && seg(2) === 'related' && method === 'GET') {
+    const it = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(seg(1)).first();
+    if (!it) return bad('not found', 404);
+    const tags = safeJson(it.tags, []).concat(safeJson(it.categories, [])).slice(0, 6);
+    if (!tags.length) {
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM catalog WHERE kind = ?1 AND slug <> ?2 AND approved = 1
+           AND visibility = 'public' ORDER BY downloads DESC LIMIT 6`
+      ).bind(it.kind, it.slug).all();
+      return json({ ok: true, items: (results || []).map(rowToItem) });
+    }
+    const likes = tags.map((_, i) => `(tags LIKE ?${i + 3} OR categories LIKE ?${i + 3})`).join(' OR ');
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM catalog WHERE slug <> ?1 AND approved = 1 AND visibility = 'public'
+         AND kind <> ?2 IS NOT TRUE AND (${likes})
+       ORDER BY downloads DESC LIMIT 6`
+    ).bind(it.slug, it.kind, ...tags.map(t => '%"' + t + '"%')).all();
+    return json({ ok: true, items: (results || []).map(rowToItem) });
+  }
+
+  /* ---- /api/catalog/:id/report -------------------------- */
+  if (seg(0) === 'catalog' && seg(1) && seg(2) === 'report' && method === 'POST') {
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+    const b = await request.json().catch(() => ({}));
+    if (!b.reason) return bad('a reason is required');
+    await env.DB.prepare(
+      `INSERT INTO item_reports (id, item_id, reporter_id, reason, detail) VALUES (?1,?2,?3,?4,?5)`
+    ).bind(uuid(), seg(1), user.id, String(b.reason).slice(0, 60),
+           String(b.detail || '').slice(0, 4000)).run();
+    return json({ ok: true }, 201);
+  }
+
+  /* ---- /api/collections --------------------------------- */
+  if (seg(0) === 'collections') {
+    if (!seg(1) && method === 'GET') {
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM collections WHERE published = 1 ORDER BY position, title`
+      ).all();
+      const out = [];
+      for (const c of (results || [])) {
+        const { results: items } = await env.DB.prepare(
+          `SELECT c2.* FROM collection_items ci JOIN catalog c2 ON c2.id = ci.item_id
+           WHERE ci.collection_id = ?1 AND c2.approved = 1 AND c2.visibility = 'public'
+           ORDER BY ci.position LIMIT 12`
+        ).bind(c.id).all();
+        out.push({ ...c, items: (items || []).map(rowToItem) });
+      }
+      return json({ ok: true, collections: out }, 200, { 'cache-control': 'public, max-age=300' });
+    }
+    if (seg(1) && method === 'GET') {
+      const c = await env.DB.prepare(`SELECT * FROM collections WHERE slug = ?1`).bind(seg(1)).first();
+      if (!c) return bad('not found', 404);
+      const { results } = await env.DB.prepare(
+        `SELECT c2.*, ci.note FROM collection_items ci JOIN catalog c2 ON c2.id = ci.item_id
+         WHERE ci.collection_id = ?1 AND c2.approved = 1 ORDER BY ci.position`
+      ).bind(c.id).all();
+      return json({ ok: true, collection: c, items: (results || []).map(rowToItem) });
+    }
+    if (method === 'POST' || method === 'PATCH') {
+      const user = await verifyClerk(request, env);
+      if (!isAdmin(user, env)) return bad('administrators only', 403);
+      const b = await request.json().catch(() => ({}));
+      if (b.item_id && b.collection_slug) {
+        const c = await env.DB.prepare(`SELECT id FROM collections WHERE slug = ?1`).bind(b.collection_slug).first();
+        if (!c) return bad('no such collection', 404);
+        await env.DB.prepare(
+          `INSERT OR REPLACE INTO collection_items (collection_id, item_id, position, note)
+           VALUES (?1,?2,?3,?4)`
+        ).bind(c.id, b.item_id, parseInt(b.position || 100, 10), String(b.note || '')).run();
+        return json({ ok: true });
+      }
+      return bad('item_id and collection_slug are required');
+    }
+  }
+
+  /* ---- /api/admin/reports ------------------------------- */
+  if (seg(0) === 'admin' && seg(1) === 'reports') {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('administrators only', 403);
+
+    if (method === 'GET') {
+      const state = url.searchParams.get('state') || 'open';
+      const { results } = await env.DB.prepare(
+        `SELECT r.*, c.name AS item_name, c.slug AS item_slug, c.kind AS item_kind
+         FROM item_reports r LEFT JOIN catalog c ON c.id = r.item_id
+         WHERE r.state = ?1 ORDER BY r.created_at DESC LIMIT 200`
+      ).bind(state).all();
+      return json({ ok: true, items: results || [] });
+    }
+    if (seg(2) && method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      await env.DB.prepare(
+        `UPDATE item_reports SET state = ?2, resolution = ?3, resolved_by = ?4,
+                                 resolved_at = datetime('now') WHERE id = ?1`
+      ).bind(seg(2), b.state === 'dismissed' ? 'dismissed' : 'resolved',
+             String(b.resolution || ''), user.id).run();
+      await env.DB.prepare(
+        `INSERT INTO moderation_log (actor_id, action, target, note) VALUES (?1,?2,?3,?4)`
+      ).bind(user.id, 'report:' + (b.state || 'resolved'), seg(2), String(b.resolution || '')).run();
+      return json({ ok: true });
+    }
+  }
+
+  /* ---- /api/admin/log ----------------------------------- */
+  if (seg(0) === 'admin' && seg(1) === 'log' && method === 'GET') {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('administrators only', 403);
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM moderation_log ORDER BY at DESC LIMIT 300`
+    ).all();
+    return json({ ok: true, items: results || [] });
+  }
+
+  /* ---- /api/admin/scan/:id ------------------------------ */
+  /* Le rapport d'analyse statique, stocke a la publication. */
+  if (seg(0) === 'admin' && seg(1) === 'scan' && seg(2)) {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('administrators only', 403);
+    if (method === 'GET') {
+      const row = await env.DB.prepare(
+        `SELECT scan_status, scan_report, scan_at FROM catalog WHERE id = ?1`
+      ).bind(seg(2)).first();
+      if (!row) return bad('not found', 404);
+      return json({ ok: true, status: row.scan_status,
+                    report: safeJson(row.scan_report, {}), at: row.scan_at });
+    }
+    if (method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      await env.DB.prepare(
+        `UPDATE catalog SET scan_status = ?2, scan_report = ?3, scan_at = datetime('now') WHERE id = ?1`
+      ).bind(seg(2), String(b.status || 'pending'), JSON.stringify(b.report || {})).run();
+      return json({ ok: true });
+    }
+  }
+
+  /* ---- /api/feed.xml and /api/feed.atom ----------------- */
+  /* Nouveautes du marketplace. Deux formats parce que les
+     lecteurs se partagent entre les deux, et que le cout est
+     une fonction de rendu de plus. */
+  if (seg(0) === 'feed.xml' || seg(0) === 'feed.atom') {
+    const atom = seg(0) === 'feed.atom';
+    const kind = url.searchParams.get('kind');
+    let sql = `SELECT * FROM catalog WHERE approved = 1 AND visibility = 'public'`;
+    const binds = [];
+    if (kind && KINDS.has(kind)) { binds.push(kind); sql += ` AND kind = ?${binds.length}`; }
+    sql += ` ORDER BY submitted_at DESC LIMIT 40`;
+    const { results } = await env.DB.prepare(sql).bind(...binds).all();
+    const items = (results || []).map(rowToItem);
+    const site = 'https://eeg.studio';
+    const updated = items.length ? new Date(items[0].updated_at + 'Z').toISOString() : new Date().toISOString();
+
+    const body = atom
+      ? `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Signal Studio marketplace</title>
+  <link href="${site}/extensions/"/>
+  <link rel="self" href="${site}/api/feed.atom"/>
+  <id>${site}/</id>
+  <updated>${updated}</updated>
+${items.map(it => `  <entry>
+    <title>${escapeXml(it.name)} ${escapeXml(it.version)}</title>
+    <link href="${site}/extensions/item/?id=${escapeXml(it.id)}"/>
+    <id>${site}/extensions/item/?id=${escapeXml(it.id)}</id>
+    <updated>${new Date((it.updated_at || '') + 'Z').toISOString()}</updated>
+    <author><name>${escapeXml(it.display_name || it.author_name)}</name></author>
+    <category term="${escapeXml(it.kind)}"/>
+    <summary>${escapeXml(it.summary || '')}</summary>
+  </entry>`).join('\n')}
+</feed>`
+      : `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel>
+  <title>Signal Studio marketplace</title>
+  <link>${site}/extensions/</link>
+  <description>New cards, workflows, extensions and models</description>
+  <language>en</language>
+${items.map(it => `  <item>
+    <title>${escapeXml(it.name)} ${escapeXml(it.version)}</title>
+    <link>${site}/extensions/item/?id=${escapeXml(it.id)}</link>
+    <guid isPermaLink="false">${escapeXml(it.id)}</guid>
+    <pubDate>${new Date((it.submitted_at || it.updated_at || '') + 'Z').toUTCString()}</pubDate>
+    <category>${escapeXml(it.kind)}</category>
+    <description>${escapeXml(it.summary || '')}</description>
+  </item>`).join('\n')}
+</channel></rss>`;
+
+    return new Response(body, {
+      headers: { 'content-type': (atom ? 'application/atom+xml' : 'application/rss+xml') + '; charset=utf-8',
+                 'cache-control': 'public, max-age=900' },
+    });
   }
 
   /* ---- /api/me ------------------------------------------ */

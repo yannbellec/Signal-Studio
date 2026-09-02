@@ -1,83 +1,115 @@
-# Le marketplace
+# The marketplace
 
-## Ce qui existe maintenant
+## Pages
 
-| Adresse | Role |
+| Path | Role |
 |---|---|
-| `/extensions/` | Parcours : En vedette, Les plus installes, Ajoutes recemment, filtre par type, recherche |
-| `/extensions/item/?id=…` | Fiche detaillee, cinq onglets |
-| `/publish/` | Page de publication complete |
-| `/admin/` | File de relecture |
-| `/account/` | Tableau de bord : publications, profil editeur, notifications |
+| `/extensions/` | Faceted browse: type, category, tags, author, compatibility, four sorts, editorial collections |
+| `/extensions/item/?id=` | Full entry: five tabs, version history, compatibility matrix, dependencies, reviews, related entries |
+| `/extensions/authoring/` | How to write an extension |
+| `/publisher/?slug=` | Everything one author has published, with the verified badge |
+| `/publish/` | Submission form, including visibility |
+| `/admin/` | Review queue, reports, audit log, static analysis reports |
+| `/account/` | Your publications, visibility and deprecation controls |
+| `/api/feed.xml`, `/api/feed.atom` | New entries, both feed formats |
 
-## Le circuit d'approbation
+## Faceted search
 
-```
-publication  ->  approved = 0   (en attente)
-                      |
-        /admin/  -> approve  ->  approved = 1   public
-                 -> reject   ->  approved = -1  refuse, motif transmis
-```
+Facet counts are computed on the result set and returned with it, so the
+sidebar cannot disagree with the list and needs no second request. The
+active filters are written to the URL, which makes a filtered view
+shareable.
 
-Trois choses a savoir :
+Four sorts: most installed, recently updated, highest rated,
+alphabetical. The alphabetical sort is case-insensitive, otherwise
+"Zeta" would come before "alpha".
 
-- **C'est le serveur qui impose `approved = 0`.** La page de
-  publication ne choisit pas cette valeur, donc on ne peut pas
-  la contourner depuis le navigateur.
-- **Le public ne voit que `approved = 1`.** Un auteur voit ses
-  propres soumissions en attente, un administrateur voit tout.
-  Le filtrage est dans la requete SQL, pas dans l'affichage.
-- **Une modification par l'auteur repasse en attente.** Sinon on
-  pourrait faire approuver une fiche vide puis y mettre autre
-  chose. Un administrateur peut editer sans declencher ce retour.
+The compatibility filter hides entries whose `min_app` is above the
+current release, or whose `max_app` is below it.
 
-Les administrateurs sont les comptes listes dans `ADMIN_IDS`.
-Les tiens y sont deja. `/admin/` refuse toute autre session, et
-le refus vient de l'API, pas de la page.
+## Reviews, and the "installed it" marker
 
-## La fiche detaillee
+A review is marked verified when the person has actually installed the
+entry. The client cannot claim it: the flag is read from the `installs`
+table, which is written when a signed-in user downloads. Verified reviews
+sort first.
 
-Bandeau d'identite : icone, nom, editeur, installations, note,
-licence. Cinq onglets : Details, Historique des versions, Notes
-et avis, Installation, Questions. Colonne de droite :
-categories, mots-cles, compatibilite, dependances, ressources,
-informations, empreinte SHA-256.
+## Version history and deprecation
 
-## La page de publication
+Every version of a slug is listed with its date, size, minimum app
+version and status. The one you are viewing is highlighted, the newest
+is marked, and deprecated versions carry a label.
 
-Cinq etapes, onze champs obligatoires, une liste de controle a
-droite qui se coche en direct. Le bouton de soumission reste
-desactive tant que tout n'est pas rempli, et affiche l'avancement.
+An author can deprecate a version from their account, with a note that
+is shown to anyone who opens it. If a replacement exists, the banner
+links to it.
 
-Champs obligatoires : nom, type, identifiant, developpeur,
-icone, resume, fichier, description (300 caracteres minimum),
-version minimale, licence, plateformes.
+## Visibility
 
-Le fichier et l'icone partent vers R2 sous
-`u/<ton id>/<type>/<slug>/<version>/`. Le serveur refuse tout
-autre prefixe, donc personne ne peut ecraser le fichier d'un
-autre.
+Three states, set at publication and changeable later:
 
-## Le compte, branche
+- **public** — listed in the catalogue and in search
+- **unlisted** — reachable by direct link, never appears in a list
+- **draft** — visible only to its author
 
-Huit onglets : vue d'ensemble, mes cards, mes workflows, mes
-extensions, mes modeles, mes habillages, profil editeur,
-notifications. Cinq compteurs en tete : publications, en ligne,
-en attente, installations, note moyenne. Le lien vers la
-moderation n'apparait que pour un administrateur.
+The filtering is in the SQL, not in the display.
 
-## Avant que ca tourne
+## Static analysis
 
-```
-wrangler d1 execute signalstudio --remote --file=backend/d1/migrate-002-marketplace.sql
+`tools/scan_package.py` walks the Python AST of an uploaded package
+before review. It is not a sandbox and does not make anything safe, but
+it catches the obvious cases and gives the reviewer a report instead of
+a wall of code.
+
+```bash
+python3 tools/scan_package.py package.zip --json
 ```
 
-Sans cette migration, les nouvelles colonnes n'existent pas et
-la publication echouera.
+Four verdicts: **clean**, **review**, **flagged**, **blocked**. What
+raises them:
 
-## Ce qui reste ouvert
+| Severity | Examples |
+|---|---|
+| critical | `eval`, `exec`, `os.system`, shipped executables, zip-slip paths |
+| high | `subprocess`, `os`, `ctypes`, `pickle`, `getattr` with a computed name |
+| medium | reads environment variables, which may hold credentials |
+| info | network imports and calls |
 
-L'analyse statique du Python televerse n'est pas faite. Tu
-acceptes du code executable venant d'inconnus : tant que la
-relecture est manuelle et que tu es seul a relire, ca tient,
-mais c'est le point a traiter avant d'ouvrir largement.
+It works on the AST rather than on regular expressions, so
+`getattr(os, 'system')` and string-built imports are seen for what they
+are. The report is stored on the entry and shown in the review queue.
+
+**This does not replace reading the code.** It tells you where to look.
+
+## Reporting and moderation
+
+Anyone signed in can report an entry from its page. Reports land in
+`/admin/` under Reports, with the reason and the detail. Resolving or
+dismissing writes to the audit log, which is visible under Audit log
+with the actor, the action, the target and the note.
+
+## Collections
+
+Editorial rows on the browse page, seeded with three: getting started
+with CCEP, iEEG preprocessing, and data sources. Entries are added by an
+administrator through `POST /api/collections` with a `collection_slug`
+and an `item_id`.
+
+## Feeds
+
+`/api/feed.xml` (RSS) and `/api/feed.atom` (Atom), both filterable by
+`?kind=`. Discovery links are in the head of every page, so a reader
+finds them without being told.
+
+## Package signature
+
+The schema carries `signature` and `signature_key` columns, and the
+detail page shows the SHA-256. Signing packages with the release key is
+prepared but not yet wired: today integrity rests on the checksum and on
+review.
+
+## Migration
+
+```bash
+wrangler d1 execute signalstudio --remote --file=backend/d1/migrate-003-marketplace-depth.sql
+```

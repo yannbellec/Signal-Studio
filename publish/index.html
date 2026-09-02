@@ -135,6 +135,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
+<link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
 </head>
 <body class="has-beta-bar">
 
@@ -322,6 +324,22 @@
             </div>
             <div class="err">Tick at least one platform.</div>
           </div>
+          <div class="pub-grid-2">
+            <div class="pub-field">
+              <label for="f-maxapp">Maximum version</label>
+              <input type="text" id="f-maxapp" placeholder="leave empty for no upper limit" />
+              <div class="hint">Set this only if you know it breaks above a version.</div>
+            </div>
+            <div class="pub-field">
+              <label for="f-visibility">Visibility</label>
+              <select id="f-visibility">
+                <option value="public">Public - listed in the marketplace</option>
+                <option value="unlisted">Unlisted - reachable by link only</option>
+                <option value="draft">Draft - visible only to me</option>
+              </select>
+              <div class="hint">You can change this later from your account.</div>
+            </div>
+          </div>
           <div class="pub-field">
             <label for="f-deps">Dependencies</label>
             <input type="text" id="f-deps" placeholder="signalstudio.band_pass>=1.0, numpy>=1.24" />
@@ -423,6 +441,7 @@
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>
     </div>

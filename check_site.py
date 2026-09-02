@@ -3,6 +3,14 @@
 import re, pathlib, sys
 
 
+API_PREFIX = "/api/"
+
+
+def is_api(url: str) -> bool:
+    """Routes servies par functions/, pas par un fichier sur le disque."""
+    return url.startswith(API_PREFIX)
+
+
 def strip_comments(html):
     """Un lien dans un commentaire HTML n'est pas un lien. Les emplacements
     captures portent un <img> commente vers un fichier pas encore depose :
@@ -18,6 +26,8 @@ ANCHOR = re.compile(r'href="(/[^"#]*)?(#[a-zA-Z0-9_-]+)"')
 errors, checked = [], 0
 
 def resolve(url: str) -> pathlib.Path | None:
+    if is_api(url):
+        return None
     p = (ROOT / url.lstrip("/"))
     if url.endswith("/"):
         p = p / "index.html"
@@ -31,7 +41,7 @@ for page in pages:
     rel = page.relative_to(ROOT)
     for m in REF.finditer(html):
         url = m.group(1)
-        if not url or url.startswith("//"):
+        if not url or url.startswith("//") or is_api(url):
             continue
         checked += 1
         if resolve(url) is None:
