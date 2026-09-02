@@ -24,34 +24,34 @@ SRC = ROOT / "docs" / "_source.html"
 # ---- l'arborescence de la doc -------------------------------
 # (groupe, [(slug, titre, id d'origine dans la page source)])
 TREE = [
-    ("Prise en main", "start", [
-        ("overview",       "Vue d'ensemble",        "overview"),
+    ("Getting started", "start", [
+        ("overview",       "Overview",        "overview"),
         ("install",        "Installation",          "install"),
         ("concepts",       "Concepts",              "concepts"),
     ]),
     ("Cards", "cards", [
-        ("cards",          "Qu'est-ce qu'une card", "cards"),
-        ("card-anatomy",   "Anatomie d'une card",   "card-anatomy"),
-        ("card-catalog",   "Catalogue des cards",   "card-types"),
-        ("card-authoring", "Ecrire une card",       "card-authoring"),
-        ("card-skins",     "Habiller une card",     "card-skins"),
+        ("cards",          "What a card is", "cards"),
+        ("card-anatomy",   "Anatomy of a card",   "card-anatomy"),
+        ("card-catalog",   "Card catalogue",   "card-types"),
+        ("card-authoring", "Authoring a card",       "card-authoring"),
+        ("card-skins",     "Skinning a card",     "card-skins"),
     ]),
     ("Workflows", "workflows", [
-        ("workflows",      "Le canvas",             "workflows"),
-        ("wf-pipeline",    "Modele de pipeline",    "wf-pipeline"),
-        ("wf-exec",        "Execution et cache",    "wf-exec"),
-        ("wf-share",       "Sauver et partager",    "wf-share"),
+        ("workflows",      "The canvas",             "workflows"),
+        ("wf-pipeline",    "Pipeline model",    "wf-pipeline"),
+        ("wf-exec",        "Execution and caching",    "wf-exec"),
+        ("wf-share",       "Saving and sharing",    "wf-share"),
     ]),
     ("Models", "models", [
-        ("models",         "La couche modele",      "models"),
-        ("model-catalog",  "Catalogue des modeles", "model-catalog"),
-        ("model-io",       "Entrees et sorties",    "model-io"),
-        ("model-train",    "Amener le sien",        "model-train"),
+        ("models",         "The model layer",      "models"),
+        ("model-catalog",  "Model catalogue", "model-catalog"),
+        ("model-io",       "Inputs and outputs",    "model-io"),
+        ("model-train",    "Bring your own",        "model-train"),
     ]),
     ("Reference", "reference", [
-        ("data-formats",   "Formats de donnees",    "data-formats"),
-        ("validation",     "Methode de validation", None),
-        ("glossary",       "Glossaire",             "glossary"),
+        ("data-formats",   "Data formats",    "data-formats"),
+        ("validation",     "Validation method", None),
+        ("glossary",       "Glossary",             "glossary"),
     ]),
 ]
 
@@ -120,7 +120,7 @@ def rail_html(active_slug):
     rows = ['<aside class="doc-rail" id="docRail">',
             '  <div class="doc-rail-search">',
             '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
-            '    <input type="search" placeholder="Filtrer la doc…" aria-label="Filtrer la documentation" />',
+            '    <input type="search" placeholder="Filter documentation…" aria-label="Filter documentationumentation" />',
             '  </div>',
             '  <div class="doc-rail-inner">',
             '    <div class="doc-rail-track"></div>',
@@ -145,7 +145,7 @@ def toc_html(content):
     heads = re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', content, re.S)
     if not heads:
         return ''
-    rows = ['<aside class="doc-toc" id="docToc">', '  <h5>Sur cette page</h5>']
+    rows = ['<aside class="doc-toc" id="docToc">', '  <h5>On this page</h5>']
     for hid, htxt in heads:
         rows.append(f'  <a href="#{hid}">{html.escape(re.sub(r"<[^>]+>", "", htxt).strip())}</a>')
     rows.append('</aside>')
@@ -161,11 +161,11 @@ def page_html(slug, title, group, content, prev_p, next_p, shell):
     desc = re.sub(r'<[^>]+>', '', content)[:155].strip().replace('"', "'")
     pager = ['<nav class="doc-pager">']
     if prev_p:
-        pager.append(f'  <a href="/docs/{prev_p[0]}/"><div class="dir">&larr; Precedent</div><div class="ttl">{html.escape(prev_p[1])}</div></a>')
+        pager.append(f'  <a href="/docs/{prev_p[0]}/"><div class="dir">&larr; Previous</div><div class="ttl">{html.escape(prev_p[1])}</div></a>')
     else:
         pager.append('  <span></span>')
     if next_p:
-        pager.append(f'  <a class="next" href="/docs/{next_p[0]}/"><div class="dir">Suivant &rarr;</div><div class="ttl">{html.escape(next_p[1])}</div></a>')
+        pager.append(f'  <a class="next" href="/docs/{next_p[0]}/"><div class="dir">Next &rarr;</div><div class="ttl">{html.escape(next_p[1])}</div></a>')
     else:
         pager.append('  <span></span>')
     pager.append('</nav>')
@@ -173,7 +173,7 @@ def page_html(slug, title, group, content, prev_p, next_p, shell):
     main = f'''<div class="doc-shell">
 {rail_html(slug)}
   <main class="doc-main">
-    <div class="doc-crumbs"><a href="/docs/">Docs</a> &middot; {html.escape(group)}</div>
+    <div class="doc-crumbs"><a href="/docs/">Docs</a> / {html.escape(group)}</div>
     <h1>{html.escape(title)}</h1>
 {content}
 {chr(10).join(pager)}
