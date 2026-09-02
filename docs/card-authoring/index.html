@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ecrire une card — Signal Studio Docs</title>
+<title>Ecrire une card — Signal Studio Docs — beta</title>
 <meta name="description" content="If you can write a Python function, you can write a card. Create a folder with a card.json describing the I/O and params, and a run.py exposing a run(ctx)" />
 <link rel="canonical" href="https://eeg.studio/docs/card-authoring/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
@@ -136,12 +136,18 @@
 <link rel="stylesheet" href="/assets/css/docs.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 </head>
-<body>
+<body class="has-beta-bar">
+
+<div class="beta-bar">
+  <b>Beta</b>
+  <span>Signal Studio est en beta publique&nbsp;: utilisable, mais encore en mouvement.</span>
+  <a href="/download/" class="hide-sm">Rejoindre la beta</a>
+</div>
 <nav class="topnav scrolled">
   <div class="nav-inner">
     <a href="/" class="brand">
       <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
-      <span><b>signal studio</b> <span class="v">/ 0.9</span></span>
+      <span><b>signal studio</b> <span class="v">/ 0.9</span> <span class="beta-tag">beta</span></span>
     </a>
     <ul class="nav-links">
       <li><a href="/download/">Downloads</a></li>
@@ -151,11 +157,12 @@
       <li><a href="/workflows/">Workflows</a></li>
       <li><a href="/extensions/">Extensions</a></li>
       <li><a href="/instruments/">Instruments</a></li>
+      <li><a href="/publish/">Publish</a></li>
       <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
-      <a class="btn btn-primary" href="/download/">Download</a>
+      <a class="btn btn-primary" href="/download/">Rejoindre la beta</a>
     </div>
   </div>
 </nav>
@@ -255,7 +262,7 @@
         <h5>Software</h5>
         <ul>
           <li><a href="/software/">Features</a></li>
-          <li><a href="/download/">Download</a></li>
+          <li><a href="/download/">Rejoindre la beta</a></li>
           <li><a href="/changelog/">Changelog</a></li>
           <li><a href="/faq/">FAQ</a></li>
           <li><a href="/changelog/#roadmap">Roadmap</a></li>

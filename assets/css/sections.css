@@ -395,3 +395,76 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 .app-signal-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .app-signal-legend .dot-blue { background: var(--blue); }
 .app-signal-legend .dot-red  { background: #c0392b; }
+
+/* ==========================================================
+   MODE BETA
+   ----------------------------------------------------------
+   Signal Studio est en beta publique. Le site doit le dire
+   partout, clairement, sans s'en excuser : c'est une
+   information utile pour un chercheur qui decide s'il met
+   son analyse dessus.
+   ========================================================== */
+
+/* --- le bandeau en haut de chaque page --- */
+.beta-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+  background: var(--ink, #16171a);
+  color: #f2f0ea;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: -0.005em;
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; padding: 7px 16px; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,.14);
+}
+.beta-bar b {
+  font-weight: 600;
+  background: #d99b1e; color: #16171a;
+  padding: 1px 7px; border-radius: 3px;
+  letter-spacing: .06em; font-size: 10.5px;
+  text-transform: uppercase;
+}
+.beta-bar a { color: #a8c0f0; text-decoration: underline; text-underline-offset: 2px; }
+.beta-bar a:hover { color: #fff; }
+.beta-bar .hide-sm { display: inline; }
+
+/* la nav et les heros descendent sous le bandeau */
+body.has-beta-bar nav.topnav { top: 33px; }
+body.has-beta-bar { padding-top: 33px; }
+
+@media (max-width: 760px) {
+  .beta-bar { font-size: 11px; padding: 6px 12px; }
+  .beta-bar .hide-sm { display: none; }
+}
+
+/* --- pastille beta, reutilisable --- */
+.beta-tag {
+  display: inline-flex; align-items: center;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: .1em; text-transform: uppercase;
+  background: rgba(217,155,30,.14);
+  border: 1px solid rgba(217,155,30,.42);
+  color: #8a6412;
+  padding: 2px 7px; border-radius: 3px;
+  vertical-align: middle;
+}
+.brand .beta-tag { margin-left: 6px; }
+
+/* --- encart d'avertissement, sur download et software --- */
+.beta-notice {
+  border: 1px solid rgba(217,155,30,.4);
+  background: rgba(217,155,30,.07);
+  border-radius: var(--r-md);
+  padding: 18px 22px;
+  margin: 24px 0;
+  max-width: 74ch;
+}
+.beta-notice h4 {
+  font-family: var(--sans); font-size: 15px; font-weight: 600;
+  color: var(--ink); margin: 0 0 8px;
+  display: flex; align-items: center; gap: 9px;
+}
+.beta-notice p { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin: 0 0 8px; }
+.beta-notice p:last-child { margin-bottom: 0; }
+.beta-notice ul { margin: 8px 0 0 20px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.beta-notice li { margin-bottom: 4px; }

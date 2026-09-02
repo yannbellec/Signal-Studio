@@ -214,13 +214,19 @@ async function latestRelease(env, ctx, channel = 'stable') {
   let manifest = null;
   if (repo) {
     try {
-      const url = channel === 'stable'
-        ? `https://api.github.com/repos/${repo}/releases/latest`
-        : `https://api.github.com/repos/${repo}/releases?per_page=10`;
+      // Pendant la beta, une pre-release EST la version courante.
+      // L'endpoint /releases/latest de GitHub exclut les pre-releases,
+      // donc on liste et on prend la plus recente non-brouillon.
+      const url = `https://api.github.com/repos/${repo}/releases?per_page=20`;
       const r = await fetch(url, { headers: ghHeaders(env) });
       if (r.ok) {
         let rel = await r.json();
-        if (Array.isArray(rel)) rel = rel.find(x => x.prerelease) || rel[0];
+        if (Array.isArray(rel)) {
+          const live = rel.filter(x => !x.draft);
+          rel = channel === 'beta'
+            ? (live.find(x => x.prerelease) || live[0])
+            : live[0];
+        }
         if (rel) {
           manifest = manifestFromGithubRelease(rel);
           manifest = await attachChecksums(manifest, rel, env);
@@ -307,8 +313,23 @@ function escapeXml(s) {
 
 const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin']);
 
+const MK_FIELDS = [
+  'icon_path','display_name','publisher','unique_id','readme','changelog',
+  'repo_url','homepage','issues_url','license','min_app','submitted_at',
+  'approved','review_note','rating_sum','rating_count',
+];
+
 function rowToItem(r) {
-  return {
+  const extra = {};
+  for (const f of MK_FIELDS) if (r[f] !== undefined) extra[f] = r[f];
+  for (const f of ['screenshots','categories','platforms','dependencies']) {
+    if (r[f] !== undefined) extra[f] = safeJson(r[f], []);
+  }
+  extra.rating = r.rating_count ? +(r.rating_sum / r.rating_count).toFixed(2) : null;
+  extra.icon_url = r.icon_path
+    ? (/^https?:\/\//i.test(r.icon_path) ? r.icon_path : '/api/files/' + r.icon_path)
+    : null;
+  return Object.assign(extra, {
     id: r.id, kind: r.kind, slug: r.slug, version: r.version,
     name: r.name, summary: r.summary, description: r.description,
     tags: safeJson(r.tags, []),
@@ -320,7 +341,7 @@ function rowToItem(r) {
     url: /^https?:\/\//i.test(r.storage_path)
       ? r.storage_path
       : '/api/files/' + r.storage_path,
-  };
+  });
 }
 
 function safeJson(s, fallback) {
@@ -533,27 +554,35 @@ export async function onRequest(context) {
 
       if (kind && !KINDS.has(kind)) return bad('unknown kind');
 
-      let user = null;
-      if (mine) {
-        user = await verifyClerk(request, env);
-        if (!user) return bad('sign in required', 401);
-      }
+      // Le public ne voit que ce qui est approuve. Un auteur voit ses
+      // propres soumissions en attente, et un admin voit tout.
+      const status = url.searchParams.get('status');   // pending | rejected | all
+      let user = await verifyClerk(request, env);
+      if (mine && !user) return bad('sign in required', 401);
+      const admin = isAdmin(user, env);
+      const seeAll = admin || (mine && !!user);
 
       let sql, binds = [];
       if (q) {
         // FTS5 match, then join back for the full row
         sql = `SELECT c.* FROM catalog_fts f
                JOIN catalog c ON c.rowid = f.rowid
-               WHERE catalog_fts MATCH ?1 AND c.published = 1`;
+               WHERE catalog_fts MATCH ?1 AND c.published = 1
+                 AND (c.approved = 1 OR ?VIS = 1)`;
         binds.push(q.replace(/["']/g, ' ') + '*');
+        sql = sql.replace('?VIS', seeAll ? '1' : '0');
         if (kind) { sql += ` AND c.kind = ?${binds.length + 1}`; binds.push(kind); }
         if (mine) { sql += ` AND c.author_id = ?${binds.length + 1}`; binds.push(user.id); }
+        if (status && admin) { sql += ` AND c.approved = ${status === 'pending' ? 0 : status === 'rejected' ? -1 : 'c.approved'}`; }
         sql += ` ORDER BY c.${sort} LIMIT ?${binds.length + 1}`;
         binds.push(limit);
       } else {
-        sql = `SELECT * FROM catalog WHERE published = 1`;
+        sql = `SELECT * FROM catalog WHERE published = 1 AND (approved = 1 OR ?VIS = 1)`;
         if (kind) { sql += ` AND kind = ?${binds.length + 1}`; binds.push(kind); }
         if (mine) { sql += ` AND author_id = ?${binds.length + 1}`; binds.push(user.id); }
+        sql = sql.replace('?VIS', seeAll ? '1' : '0');
+        if (status === 'pending')  sql += ' AND approved = 0';
+        if (status === 'rejected') sql += ' AND approved = -1';
         sql += ` ORDER BY ${sort} LIMIT ?${binds.length + 1}`;
         binds.push(limit);
       }
@@ -583,20 +612,37 @@ export async function onRequest(context) {
         return bad('that slug belongs to another author', 409);
       }
 
+      // slug editeur : stable, derive du compte, jamais choisi par le client
+      const pub = slugify(b.publisher || user.name || user.id).slice(0, 40);
+      const arr = (v, n) => JSON.stringify(Array.isArray(v) ? v.slice(0, n) : []);
+
       try {
         await env.DB.prepare(
           `INSERT INTO catalog
              (id, kind, slug, version, name, summary, description, tags,
-              author_id, author_name, storage_path, file_name, file_size, sha256)
-           VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)`
+              author_id, author_name, storage_path, file_name, file_size, sha256,
+              icon_path, display_name, publisher, unique_id, readme, changelog,
+              screenshots, categories, repo_url, homepage, issues_url, license,
+              min_app, platforms, dependencies, approved)
+           VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,
+                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,0)`
         ).bind(
           id, b.kind, slug, version, String(b.name).slice(0, 160),
           String(b.summary || '').slice(0, 400),
           String(b.description || '').slice(0, 20000),
-          JSON.stringify(Array.isArray(b.tags) ? b.tags.slice(0, 12) : []),
+          arr(b.tags, 12),
           user.id, user.name,
           String(b.storage_path || ''), String(b.file_name || ''),
-          parseInt(b.file_size || 0, 10) || 0, String(b.sha256 || '')
+          parseInt(b.file_size || 0, 10) || 0, String(b.sha256 || ''),
+          String(b.icon_path || ''),
+          String(b.display_name || user.name || '').slice(0, 120),
+          pub, pub + '.' + slug,
+          String(b.readme || '').slice(0, 60000),
+          String(b.changelog || '').slice(0, 20000),
+          arr(b.screenshots, 8), arr(b.categories, 6),
+          String(b.repo_url || ''), String(b.homepage || ''),
+          String(b.issues_url || ''), String(b.license || ''),
+          String(b.min_app || ''), arr(b.platforms, 4), arr(b.dependencies, 20)
         ).run();
       } catch (e) {
         if (String(e.message || '').includes('UNIQUE')) {
@@ -626,6 +672,9 @@ export async function onRequest(context) {
 
     if (method === 'PATCH') {
       const b = await request.json().catch(() => ({}));
+      // Une modification de contenu par l'auteur repasse en attente.
+      // Un admin peut editer sans declencher ce retour.
+      const requeue = !isAdmin(user, env);
       await env.DB.prepare(
         `UPDATE catalog SET
            name = COALESCE(?2, name),
@@ -633,13 +682,36 @@ export async function onRequest(context) {
            description = COALESCE(?4, description),
            tags = COALESCE(?5, tags),
            published = COALESCE(?6, published),
+           readme = COALESCE(?7, readme),
+           changelog = COALESCE(?8, changelog),
+           icon_path = COALESCE(?9, icon_path),
+           screenshots = COALESCE(?10, screenshots),
+           categories = COALESCE(?11, categories),
+           repo_url = COALESCE(?12, repo_url),
+           homepage = COALESCE(?13, homepage),
+           issues_url = COALESCE(?14, issues_url),
+           license = COALESCE(?15, license),
+           min_app = COALESCE(?16, min_app),
+           platforms = COALESCE(?17, platforms),
+           dependencies = COALESCE(?18, dependencies),
+           display_name = COALESCE(?19, display_name),
+           approved = CASE WHEN ?20 = 1 THEN 0 ELSE approved END,
            updated_at = datetime('now')
          WHERE id = ?1`
       ).bind(
         id,
         b.name ?? null, b.summary ?? null, b.description ?? null,
         b.tags ? JSON.stringify(b.tags) : null,
-        b.published === undefined ? null : (b.published ? 1 : 0)
+        b.published === undefined ? null : (b.published ? 1 : 0),
+        b.readme ?? null, b.changelog ?? null, b.icon_path ?? null,
+        b.screenshots ? JSON.stringify(b.screenshots) : null,
+        b.categories ? JSON.stringify(b.categories) : null,
+        b.repo_url ?? null, b.homepage ?? null, b.issues_url ?? null,
+        b.license ?? null, b.min_app ?? null,
+        b.platforms ? JSON.stringify(b.platforms) : null,
+        b.dependencies ? JSON.stringify(b.dependencies) : null,
+        b.display_name ?? null,
+        requeue ? 1 : 0
       ).run();
       const next = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
       return json({ ok: true, item: rowToItem(next) });
@@ -845,6 +917,149 @@ export async function onRequest(context) {
       return json(results || []);
     }
     return bad('unknown procedure: ' + name, 404);
+  }
+
+  /* ---- /api/admin/queue --------------------------------- */
+  /* La file de moderation. Reservee aux comptes d'ADMIN_IDS. */
+  if (seg(0) === 'admin' && seg(1) === 'queue') {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('reserve aux administrateurs', 403);
+
+    const state = url.searchParams.get('state') || 'pending';
+    const flag = state === 'approved' ? 1 : state === 'rejected' ? -1 : 0;
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM catalog WHERE approved = ?1 ORDER BY submitted_at DESC LIMIT 200`
+    ).bind(flag).all();
+
+    const counts = await env.DB.prepare(
+      `SELECT
+         SUM(CASE WHEN approved = 0  THEN 1 ELSE 0 END) AS pending,
+         SUM(CASE WHEN approved = 1  THEN 1 ELSE 0 END) AS approved,
+         SUM(CASE WHEN approved = -1 THEN 1 ELSE 0 END) AS rejected
+       FROM catalog`
+    ).first();
+
+    return json({ ok: true, state, counts, items: (results || []).map(rowToItem) });
+  }
+
+  /* ---- /api/admin/review/:id ---------------------------- */
+  if (seg(0) === 'admin' && seg(1) === 'review' && seg(2) && method === 'POST') {
+    const user = await verifyClerk(request, env);
+    if (!isAdmin(user, env)) return bad('reserve aux administrateurs', 403);
+
+    const b = await request.json().catch(() => ({}));
+    const decision = b.decision;                    // approve | reject | requeue
+    const flag = decision === 'approve' ? 1 : decision === 'reject' ? -1 : 0;
+    if (!['approve', 'reject', 'requeue'].includes(decision)) return bad('decision inconnue');
+
+    await env.DB.prepare(
+      `UPDATE catalog SET approved = ?2, review_note = ?3,
+                          reviewed_by = ?4, reviewed_at = datetime('now')
+       WHERE id = ?1`
+    ).bind(seg(2), flag, String(b.note || '').slice(0, 2000), user.id).run();
+
+    await env.DB.prepare(
+      `INSERT INTO moderation_log (actor_id, action, target, note) VALUES (?1,?2,?3,?4)`
+    ).bind(user.id, decision, seg(2), String(b.note || '')).run();
+
+    // L'auteur est prevenu dans ses notifications.
+    const row = await env.DB.prepare(`SELECT author_id, name FROM catalog WHERE id = ?1`)
+                            .bind(seg(2)).first();
+    if (row) {
+      const msg = decision === 'approve'
+        ? `« ${row.name} » a ete approuve et est maintenant public.`
+        : decision === 'reject'
+          ? `« ${row.name} » a ete refuse. ${b.note || ''}`.trim()
+          : `« ${row.name} » est repasse en attente de relecture.`;
+      await env.DB.prepare(
+        `INSERT INTO notifications (id, user_id, actor_name, kind, body)
+         VALUES (lower(hex(randomblob(16))), ?1, 'Moderation', 'review', ?2)`
+      ).bind(row.author_id, msg).run().catch(() => {});
+    }
+
+    return json({ ok: true, approved: flag });
+  }
+
+  /* ---- /api/reviews/:itemId ----------------------------- */
+  if (seg(0) === 'reviews' && seg(1)) {
+    const itemId = seg(1);
+
+    if (method === 'GET') {
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM reviews WHERE item_id = ?1 AND hidden = 0 ORDER BY created_at DESC LIMIT 100`
+      ).bind(itemId).all();
+      return json({ ok: true, items: results || [] });
+    }
+
+    const user = await verifyClerk(request, env);
+    if (!user) return bad('sign in required', 401);
+
+    if (method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const rating = Math.max(1, Math.min(5, parseInt(b.rating, 10) || 0));
+      if (!rating) return bad('une note de 1 a 5 est requise');
+      await env.DB.prepare(
+        `INSERT INTO reviews (id, item_id, author_id, author_name, rating, body)
+         VALUES (?1,?2,?3,?4,?5,?6)
+         ON CONFLICT(item_id, author_id) DO UPDATE SET
+           rating = excluded.rating, body = excluded.body, created_at = datetime('now')`
+      ).bind(uuid(), itemId, user.id, user.name, rating,
+             String(b.body || '').slice(0, 4000)).run();
+      return json({ ok: true }, 201);
+    }
+
+    if (method === 'DELETE') {
+      await env.DB.prepare(`DELETE FROM reviews WHERE item_id = ?1 AND author_id = ?2`)
+                  .bind(itemId, user.id).run();
+      return json({ ok: true });
+    }
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/publishers/:slug ---------------------------- */
+  if (seg(0) === 'publishers') {
+    if (seg(1) && method === 'GET') {
+      const row = await env.DB.prepare(`SELECT * FROM publishers WHERE slug = ?1`)
+                              .bind(seg(1)).first();
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM catalog WHERE publisher = ?1 AND approved = 1 AND published = 1
+         ORDER BY downloads DESC LIMIT 100`
+      ).bind(seg(1)).all();
+      return json({ ok: true, publisher: row || null, items: (results || []).map(rowToItem) });
+    }
+    if (method === 'POST' || method === 'PATCH') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const b = await request.json().catch(() => ({}));
+      const slug = slugify(b.slug || b.display_name || user.name || user.id).slice(0, 40);
+      await env.DB.prepare(
+        `INSERT INTO publishers (id, slug, display_name, bio, affiliation, website, orcid, avatar)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
+         ON CONFLICT(id) DO UPDATE SET
+           display_name = excluded.display_name, bio = excluded.bio,
+           affiliation = excluded.affiliation, website = excluded.website,
+           orcid = excluded.orcid, avatar = excluded.avatar`
+      ).bind(user.id, slug, String(b.display_name || user.name || '').slice(0, 120),
+             String(b.bio || '').slice(0, 2000), String(b.affiliation || '').slice(0, 200),
+             String(b.website || '').slice(0, 300), String(b.orcid || '').slice(0, 40),
+             user.img || '').run();
+      const row = await env.DB.prepare(`SELECT * FROM publishers WHERE id = ?1`).bind(user.id).first();
+      return json({ ok: true, publisher: row });
+    }
+  }
+
+  /* ---- /api/stats --------------------------------------- */
+  /* Ce que la page marketplace affiche en tete. Rien d'invente. */
+  if (seg(0) === 'stats') {
+    const byKind = await env.DB.prepare(
+      `SELECT kind, COUNT(*) AS n, SUM(downloads) AS dl
+       FROM catalog WHERE approved = 1 AND published = 1 GROUP BY kind`
+    ).all();
+    const authors = await env.DB.prepare(
+      `SELECT COUNT(DISTINCT author_id) AS n FROM catalog WHERE approved = 1`
+    ).first();
+    return json({ ok: true, by_kind: byKind.results || [], authors: authors ? authors.n : 0 },
+                 200, { 'cache-control': 'public, max-age=120' });
   }
 
   /* ---- /api/me ------------------------------------------ */
