@@ -3,16 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Pipeline model — Signal Studio Docs - beta</title>
-<meta name="description" content="Data flows left-to-right through phases. A typical EEG pipeline:
-    
-      
-        
-        
-          Raw EEG
-          Filter
-          ICA
-          E" />
+<title>Pipeline model - Signal Studio Docs - beta</title>
+<meta name="description" content="This page is still to be written." />
 <link rel="canonical" href="https://eeg.studio/docs/wf-pipeline/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,16 +13,8 @@
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Pipeline model — Signal Studio Docs" />
-<meta property="og:description" content="Data flows left-to-right through phases. A typical EEG pipeline:
-    
-      
-        
-        
-          Raw EEG
-          Filter
-          ICA
-          E" />
+<meta property="og:title" content="Pipeline model - Signal Studio Docs" />
+<meta property="og:description" content="This page is still to be written." />
 <meta property="og:url" content="https://eeg.studio/docs/wf-pipeline/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -185,10 +169,21 @@
 
 <div class="doc-shell">
 <aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Language">
+      <option value="en" selected>English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
   <div class="doc-rail-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="search" placeholder="Filter documentation…" aria-label="Filter documentationumentation" />
+    <input type="search" id="docSearch" placeholder="Filter documentation…" aria-label="Search the documentation" />
   </div>
+  <div id="docResults" class="doc-results" hidden></div>
   <div class="doc-rail-inner">
     <div class="doc-rail-track"></div>
     <div class="doc-rail-dot"></div>
@@ -201,6 +196,7 @@
         <a href="/docs/overview/">Overview</a>
         <a href="/docs/install/">Installation</a>
         <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
     <div class="doc-group" data-group="cards">
@@ -211,7 +207,7 @@
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-catalog/">Card catalogue</a>
+        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
       </div>
@@ -240,6 +236,18 @@
         <a href="/docs/model-train/">Bring your own</a>
       </div>
     </div>
+    <div class="doc-group" data-group="cookbook">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cookbook
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
+        <a href="/docs/recipe-line-noise/">Removing line noise</a>
+        <a href="/docs/recipe-drift/">Handling slow drift</a>
+        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -248,7 +256,10 @@
       <div class="doc-group-body">
         <a href="/docs/data-formats/">Data formats</a>
         <a href="/docs/validation/">Validation method</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+        <a href="/docs/errors/">Error codes</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -256,39 +267,15 @@
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Workflows</div>
     <h1>Pipeline model</h1>
-<p>Data flows left-to-right through phases. A typical EEG pipeline:</p>
-    <div class="diagram">
-      <svg viewBox="0 0 660 120" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
-        <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
-        <g font-size="11" fill="#0d0d0c" text-anchor="middle">
-          <rect x="10"  y="44" width="92" height="34" rx="9" fill="#fff" stroke="#e0d9c5"/><text x="56"  y="65">Raw EEG</text>
-          <rect x="130" y="44" width="92" height="34" rx="9" fill="#fff" stroke="#e0d9c5"/><text x="176" y="65">Filter</text>
-          <rect x="250" y="44" width="92" height="34" rx="9" fill="#fff" stroke="#e0d9c5"/><text x="296" y="65">ICA</text>
-          <rect x="370" y="44" width="92" height="34" rx="9" fill="#fff" stroke="#e0d9c5"/><text x="416" y="65">Epoching</text>
-          <rect x="490" y="44" width="92" height="34" rx="9" fill="#eff3fd" stroke="#1d4ed8"/><text x="536" y="65" fill="#1d4ed8">Model</text>
-        </g>
-        <g stroke="#1d4ed8" stroke-width="2">
-          <line x1="102" y1="61" x2="128" y2="61" marker-end="url(#a2)"/>
-          <line x1="222" y1="61" x2="248" y2="61" marker-end="url(#a2)"/>
-          <line x1="342" y1="61" x2="368" y2="61" marker-end="url(#a2)"/>
-          <line x1="462" y1="61" x2="488" y2="61" marker-end="url(#a2)"/>
-        </g>
-        <text x="330" y="22" font-size="9" fill="#a09c92" text-anchor="middle" letter-spacing="2">PHASES RESOLVED AUTOMATICALLY FROM run.phase</text>
-      </svg>
-    </div>
-    <p>The Workflow Library (rail → <b>Workflows</b>) ships 5 one-click pipelines that drop a full chain onto the canvas. Each requires an EEG or Dataset source already present (except Motor Imagery, which lays down a complete FBCSP workflow).</p>
-    <table class="spec">
-      <tr><th>Workflow</th><th>Chain placed on the canvas</th></tr>
-      <tr><td><code>preprocess</code><br>Standard Preprocessing</td><td>Notch → High Pass → Low Pass → CAR → ICA</td></tr>
-      <tr><td><code>erp</code><br>Standard ERP</td><td>Epoching → Baseline Correction → Averaging → ERP Monitor</td></tr>
-      <tr><td><code>timefreq</code><br>Time-Frequency</td><td>Epoching → Morlet TFR + Monitor → PSD Welch + Monitor</td></tr>
-      <tr><td><code>resting</code><br>Resting State</td><td>High Pass → CAR → (reorder Epoching) → PSD Welch + Monitor</td></tr>
-      <tr><td><code>motor_imagery</code><br>BCI</td><td>Full FBCSP workflow</td></tr>
-    </table>
+<p>This page is still to be written.</p>
 <nav class="doc-pager">
   <a href="/docs/workflows/"><div class="dir">&larr; Previous</div><div class="ttl">The canvas</div></a>
   <a class="next" href="/docs/wf-exec/"><div class="dir">Next &rarr;</div><div class="ttl">Execution and caching</div></a>
 </nav>
+    <div class="doc-foot">
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
+      <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+    </div>
     <div data-thread="docs/wf-pipeline"></div>
   </main>
 
@@ -327,6 +314,7 @@
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -336,6 +324,7 @@
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>

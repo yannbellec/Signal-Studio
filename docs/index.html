@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Documentation - Signal Studio - beta</title>
-<meta name="description" content="Cards, workflows, models, formats de donnees et methode de validation. Une page par composant." />
+<meta name="description" content="One page per component. The rail on the left follows where you are, and every page links to the next, so the documentation also reads end to end." />
 <link rel="canonical" href="https://eeg.studio/docs/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Documentation - Signal Studio" />
-<meta property="og:description" content="Cards, workflows, models, formats de donnees et methode de validation. Une page par composant." />
+<meta property="og:description" content="One page per component. The rail on the left follows where you are, and every page links to the next, so the documentation also reads end to end." />
 <meta property="og:url" content="https://eeg.studio/docs/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -130,6 +130,7 @@
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -168,22 +169,34 @@
 
 <div class="doc-shell">
 <aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Language">
+      <option value="en" selected>English</option>
+      <option value="fr">Français</option>
+    </select>
+  </div>
   <div class="doc-rail-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="search" placeholder="Filter documentation…" aria-label="Filter documentation" />
+    <input type="search" id="docSearch" placeholder="Filter documentation…" aria-label="Search the documentation" />
   </div>
+  <div id="docResults" class="doc-results" hidden></div>
   <div class="doc-rail-inner">
     <div class="doc-rail-track"></div>
     <div class="doc-rail-dot"></div>
     <div class="doc-group" data-group="start">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Prise en main
+        Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Vue d&#x27;ensemble</a>
+        <a href="/docs/overview/">Overview</a>
         <a href="/docs/install/">Installation</a>
         <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
     <div class="doc-group" data-group="cards">
@@ -192,11 +205,11 @@
         Cards
       </button>
       <div class="doc-group-body">
-        <a href="/docs/cards/">Qu&#x27;est-ce qu&#x27;une card</a>
-        <a href="/docs/card-anatomy/">Anatomie d&#x27;une card</a>
-        <a href="/docs/card-catalog/">Catalogue des cards</a>
-        <a href="/docs/card-authoring/">Ecrire une card</a>
-        <a href="/docs/card-skins/">Habiller une card</a>
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/card-reference/">Card reference</a>
+        <a href="/docs/card-authoring/">Authoring a card</a>
+        <a href="/docs/card-skins/">Skinning a card</a>
       </div>
     </div>
     <div class="doc-group" data-group="workflows">
@@ -205,10 +218,10 @@
         Workflows
       </button>
       <div class="doc-group-body">
-        <a href="/docs/workflows/">Le canvas</a>
-        <a href="/docs/wf-pipeline/">Modele de pipeline</a>
-        <a href="/docs/wf-exec/">Execution et cache</a>
-        <a href="/docs/wf-share/">Sauver et partager</a>
+        <a href="/docs/workflows/">The canvas</a>
+        <a href="/docs/wf-pipeline/">Pipeline model</a>
+        <a href="/docs/wf-exec/">Execution and caching</a>
+        <a href="/docs/wf-share/">Saving and sharing</a>
       </div>
     </div>
     <div class="doc-group" data-group="models">
@@ -217,10 +230,22 @@
         Models
       </button>
       <div class="doc-group-body">
-        <a href="/docs/models/">La couche modele</a>
-        <a href="/docs/model-catalog/">Catalogue des modeles</a>
-        <a href="/docs/model-io/">Entrees et sorties</a>
-        <a href="/docs/model-train/">Amener le sien</a>
+        <a href="/docs/models/">The model layer</a>
+        <a href="/docs/model-catalog/">Model catalogue</a>
+        <a href="/docs/model-io/">Inputs and outputs</a>
+        <a href="/docs/model-train/">Bring your own</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cookbook">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cookbook
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
+        <a href="/docs/recipe-line-noise/">Removing line noise</a>
+        <a href="/docs/recipe-drift/">Handling slow drift</a>
+        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
@@ -229,9 +254,12 @@
         Reference
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/">Formats de donnees</a>
-        <a href="/docs/validation/">Methode de validation</a>
-        <a href="/docs/glossary/">Glossaire</a>
+        <a href="/docs/data-formats/">Data formats</a>
+        <a href="/docs/validation/">Validation method</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -239,52 +267,63 @@
   <main class="doc-main">
     <div class="doc-crumbs">Docs</div>
     <h1>Documentation</h1>
-    <p class="doc-lede">Une page par composant. Le rail de gauche suit ou tu es ;
-       chaque page se termine par un lien vers la suivante, donc la doc se lit
-       aussi d'un bout a l'autre.</p>
+    <p class="doc-lede">One page per component. The rail on the left follows where you are, and every page links to the next, so the documentation also reads end to end.</p>
     <div class="doc-hub">
   <section class="doc-hub-group">
-    <h2>Prise en main</h2>
+    <h2>Getting started</h2>
     <ul>
-      <li><a href="/docs/overview/">Vue d&#x27;ensemble</a></li>
+      <li><a href="/docs/overview/">Overview</a></li>
       <li><a href="/docs/install/">Installation</a></li>
       <li><a href="/docs/concepts/">Concepts</a></li>
+      <li><a href="/docs/first-pipeline/">Your first pipeline</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
     <h2>Cards</h2>
     <ul>
-      <li><a href="/docs/cards/">Qu&#x27;est-ce qu&#x27;une card</a></li>
-      <li><a href="/docs/card-anatomy/">Anatomie d&#x27;une card</a></li>
-      <li><a href="/docs/card-catalog/">Catalogue des cards</a></li>
-      <li><a href="/docs/card-authoring/">Ecrire une card</a></li>
-      <li><a href="/docs/card-skins/">Habiller une card</a></li>
+      <li><a href="/docs/cards/">What a card is</a></li>
+      <li><a href="/docs/card-anatomy/">Anatomy of a card</a></li>
+      <li><a href="/docs/card-reference/">Card reference</a></li>
+      <li><a href="/docs/card-authoring/">Authoring a card</a></li>
+      <li><a href="/docs/card-skins/">Skinning a card</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
     <h2>Workflows</h2>
     <ul>
-      <li><a href="/docs/workflows/">Le canvas</a></li>
-      <li><a href="/docs/wf-pipeline/">Modele de pipeline</a></li>
-      <li><a href="/docs/wf-exec/">Execution et cache</a></li>
-      <li><a href="/docs/wf-share/">Sauver et partager</a></li>
+      <li><a href="/docs/workflows/">The canvas</a></li>
+      <li><a href="/docs/wf-pipeline/">Pipeline model</a></li>
+      <li><a href="/docs/wf-exec/">Execution and caching</a></li>
+      <li><a href="/docs/wf-share/">Saving and sharing</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
     <h2>Models</h2>
     <ul>
-      <li><a href="/docs/models/">La couche modele</a></li>
-      <li><a href="/docs/model-catalog/">Catalogue des modeles</a></li>
-      <li><a href="/docs/model-io/">Entrees et sorties</a></li>
-      <li><a href="/docs/model-train/">Amener le sien</a></li>
+      <li><a href="/docs/models/">The model layer</a></li>
+      <li><a href="/docs/model-catalog/">Model catalogue</a></li>
+      <li><a href="/docs/model-io/">Inputs and outputs</a></li>
+      <li><a href="/docs/model-train/">Bring your own</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2>Cookbook</h2>
+    <ul>
+      <li><a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a></li>
+      <li><a href="/docs/recipe-line-noise/">Removing line noise</a></li>
+      <li><a href="/docs/recipe-drift/">Handling slow drift</a></li>
+      <li><a href="/docs/recipe-tf/">Time-frequency on long recordings</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
     <h2>Reference</h2>
     <ul>
-      <li><a href="/docs/data-formats/">Formats de donnees</a></li>
-      <li><a href="/docs/validation/">Methode de validation</a></li>
-      <li><a href="/docs/glossary/">Glossaire</a></li>
+      <li><a href="/docs/data-formats/">Data formats</a></li>
+      <li><a href="/docs/validation/">Validation method</a></li>
+      <li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li>
+      <li><a href="/docs/errors/">Error codes</a></li>
+      <li><a href="/docs/glossary/">Glossary</a></li>
+      <li><a href="/docs/migration/">Migration guides</a></li>
     </ul>
   </section>
     </div>
@@ -324,6 +363,7 @@
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -333,6 +373,7 @@
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>
@@ -344,6 +385,7 @@
   </div>
 </footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 </body>
 </html>

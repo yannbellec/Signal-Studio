@@ -136,6 +136,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="has-beta-bar">
 
@@ -220,7 +221,32 @@
     </div>
   </div>
 
-  <div class="forum-toolbar">
+  <div class="forum-search-bar">
+        <input type="search" id="fSearch" placeholder="Search the forum…" aria-label="Search the forum" />
+        <select id="fCat">
+          <option value="">All categories</option>
+          <option value="general">General</option>
+          <option value="help">Help</option>
+          <option value="cards">Cards</option>
+          <option value="workflows">Workflows</option>
+          <option value="bugs">Bugs</option>
+          <option value="showcase">Showcase</option>
+          <option value="meta">Meta</option>
+        </select>
+        <select id="fState">
+          <option value="">Any state</option>
+          <option value="open">Unresolved</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select id="fSort">
+          <option value="recent">Recent activity</option>
+          <option value="new">Newest</option>
+          <option value="top">Most voted</option>
+          <option value="unanswered">Unanswered</option>
+        </select>
+        <a class="btn btn-secondary" href="/conduct/" style="border-radius:3px">Code of conduct</a>
+      </div>
+      <div class="forum-toolbar">
     <input type="text" class="forum-search" id="searchInput" placeholder="Search posts…" />
     <div class="forum-sort">
       <button class="pill active" id="sortNew">Newest</button>
@@ -250,6 +276,9 @@
 <!-- Le client Supabase est remplace par un shim qui parle a /api sur cette
      meme origine. Le code de la page en dessous est inchange.
      Voir assets/js/pgrest-shim.js et DATABASE.md. -->
+<script src="/assets/js/mk-common.js"></script>
+<script src="/assets/js/md-editor.js"></script>
+<script src="/assets/js/forum.js"></script>
 <script src="/assets/js/pgrest-shim.js"></script>
 <script>
 (function () {

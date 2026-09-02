@@ -1,0 +1,30 @@
+{
+  "note": "Small, openly licensed recordings so that someone can try Signal Studio without their own data. Each one is the input to a cookbook recipe.",
+  "datasets": [
+    {"id": "ccep-demo", "name": "CCEP single subject",
+     "summary": "One subject, 144 intracranial contacts, single-pulse stimulation at 12 sites.",
+     "size_mb": 84, "format": "BIDS", "channels": 144, "sfreq": 2048, "minutes": 22,
+     "licence": "CC0", "source": "OpenNeuro ds004457",
+     "source_url": "https://openneuro.org/datasets/ds004457",
+     "recipe": "recipe-ccep-soz",
+     "note": "Trimmed to one session. The clinically labelled seizure onset zone is included, which is what makes the recipe checkable."},
+    {"id": "eeg-rest", "name": "Resting-state EEG",
+     "summary": "64-channel scalp EEG, eyes open and eyes closed, five minutes each.",
+     "size_mb": 31, "format": "BrainVision", "channels": 64, "sfreq": 1024, "minutes": 10,
+     "licence": "CC-BY-4.0", "source": "Derived from a public resting-state corpus",
+     "recipe": "recipe-line-noise",
+     "note": "Contains visible 50 Hz line noise on purpose, so the notch recipe has something to remove."},
+    {"id": "erp-oddball", "name": "Auditory oddball",
+     "summary": "32-channel EEG, standard and deviant tones, 400 trials.",
+     "size_mb": 18, "format": "EDF+", "channels": 32, "sfreq": 512, "minutes": 12,
+     "licence": "CC-BY-4.0", "source": "Public ERP teaching set",
+     "recipe": "recipe-drift",
+     "note": "Has slow drift and a handful of genuinely bad trials, which is the point."},
+    {"id": "seeg-long", "name": "Long sEEG segment",
+     "summary": "Two hours of continuous stereo-EEG, 96 contacts, for testing throughput.",
+     "size_mb": 420, "format": "EDF", "channels": 96, "sfreq": 1024, "minutes": 120,
+     "licence": "CC0", "source": "Public epilepsy monitoring corpus",
+     "recipe": "recipe-tf",
+     "note": "Large on purpose. Use it to find out what your machine can do before you commit to a long analysis."}
+  ]
+}

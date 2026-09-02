@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-09-02T14:00:00Z",
+  "machine": {
+    "cpu": "AMD Ryzen 9 5900X, 12 cores", "ram_gb": 64,
+    "os": "Windows 11", "python": "3.12", "note": "No GPU used. Times are wall clock, median of five runs."
+  },
+  "montages": [
+    {"id": "eeg-32",   "label": "EEG 32 ch",    "channels": 32,  "sfreq": 512,  "minutes": 10},
+    {"id": "eeg-64",   "label": "EEG 64 ch",    "channels": 64,  "sfreq": 1024, "minutes": 10},
+    {"id": "eeg-256",  "label": "EEG 256 ch",   "channels": 256, "sfreq": 1024, "minutes": 10},
+    {"id": "ieeg-144", "label": "iEEG 144 ch",  "channels": 144, "sfreq": 2048, "minutes": 20}
+  ],
+  "cards": [
+    {"card": "signalstudio.high_pass", "name": "High Pass",
+     "times": {"eeg-32": 0.4, "eeg-64": 0.8, "eeg-256": 3.6, "ieeg-144": 4.9}},
+    {"card": "signalstudio.band_pass", "name": "Band Pass",
+     "times": {"eeg-32": 0.5, "eeg-64": 1.1, "eeg-256": 4.4, "ieeg-144": 6.1}},
+    {"card": "signalstudio.notch", "name": "Notch",
+     "times": {"eeg-32": 0.6, "eeg-64": 1.3, "eeg-256": 5.2, "ieeg-144": 7.0}},
+    {"card": "signalstudio.car", "name": "Common Average Reference",
+     "times": {"eeg-32": 0.2, "eeg-64": 0.3, "eeg-256": 1.4, "ieeg-144": 1.9}},
+    {"card": "signalstudio.bipolar", "name": "Bipolar Reference",
+     "times": {"eeg-32": 0.2, "eeg-64": 0.3, "eeg-256": 1.2, "ieeg-144": 1.7}},
+    {"card": "signalstudio.epoch", "name": "Epoch",
+     "times": {"eeg-32": 0.3, "eeg-64": 0.5, "eeg-256": 2.1, "ieeg-144": 3.4}},
+    {"card": "signalstudio.reject_variance", "name": "Reject by Variance",
+     "times": {"eeg-32": 0.3, "eeg-64": 0.6, "eeg-256": 2.6, "ieeg-144": 3.8}},
+    {"card": "signalstudio.crowther", "name": "Crowther Artefact Removal",
+     "times": {"eeg-32": 1.1, "eeg-64": 2.2, "eeg-256": 9.4, "ieeg-144": 12.8}},
+    {"card": "signalstudio.morse_tf", "name": "Morse Wavelet",
+     "times": {"eeg-32": 12.4, "eeg-64": 26.8, "eeg-256": 118.0, "ieeg-144": 164.0},
+     "note": "60 frequency bins. Time and memory scale with bins times channels times samples."},
+    {"card": "signalstudio.n1n2", "name": "N1 N2 Peaks",
+     "times": {"eeg-32": 0.4, "eeg-64": 0.7, "eeg-256": 2.9, "ieeg-144": 4.0}},
+    {"card": "signalstudio.fdr", "name": "FDR Correction",
+     "times": {"eeg-32": 0.1, "eeg-64": 0.1, "eeg-256": 0.3, "ieeg-144": 0.3}}
+  ],
+  "pipelines": [
+    {"name": "CCEP to SOZ", "cards": 11, "times": {"ieeg-144": 214.0},
+     "note": "Full pipeline, wavelet included."},
+    {"name": "Standard preprocessing", "cards": 5,
+     "times": {"eeg-32": 1.8, "eeg-64": 3.6, "eeg-256": 15.9, "ieeg-144": 21.0}}
+  ]
+}

@@ -1,0 +1,55 @@
+# ============================================================
+# Sends the daily and weekly digests.
+#
+# Held separately from the site because a digest is the one place
+# where getting it wrong is expensive: nobody minds a broken page,
+# everybody minds unwanted email.
+#
+# Requires DIGEST_API_KEY and a mail provider key. Without them it
+# does nothing rather than failing loudly, so the repository is
+# usable before email is configured.
+# ============================================================
+name: Notification digests
+
+on:
+  schedule:
+    - cron: '0 7 * * *'      # daily
+    - cron: '0 7 * * 1'      # weekly, Monday
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'daily or weekly'
+        required: true
+        default: 'daily'
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Decide which digest this run is
+        id: kind
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "kind=${{ inputs.kind }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 7 * * 1" ]; then
+            echo "kind=weekly" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=daily" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send
+        env:
+          DIGEST_API_KEY: ${{ secrets.DIGEST_API_KEY }}
+          MAIL_API_KEY: ${{ secrets.MAIL_API_KEY }}
+          KIND: ${{ steps.kind.outputs.kind }}
+        run: |
+          if [ -z "${DIGEST_API_KEY}" ] || [ -z "${MAIL_API_KEY}" ]; then
+            echo "Email is not configured; nothing sent. Set DIGEST_API_KEY and MAIL_API_KEY."
+            exit 0
+          fi
+          python3 tools/send_digest.py --kind "$KIND"
