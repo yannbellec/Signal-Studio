@@ -93,6 +93,13 @@
     if (!slugTouched) $('f-slug').value = M.slugify($('f-name').value);
   });
 
+  /* L'avertissement n'apparait que pour une extension : c'est le seul
+     type qui livre du code executable. */
+  $('f-kind').addEventListener('change', function () {
+    var w = $('pubExtWarn');
+    if (w) w.style.display = $('f-kind').value === 'extension' ? 'flex' : 'none';
+  });
+
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
 

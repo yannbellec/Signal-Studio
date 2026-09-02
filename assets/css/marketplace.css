@@ -266,3 +266,32 @@
 .adm-detail dt { font-family: var(--mono); font-size: 11.5px; color: var(--ink-4); }
 .adm-detail dd { color: var(--ink-2); word-break: break-word; }
 .adm-note { width: 100%; margin-top: 12px; padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 3px; font-family: var(--sans); font-size: 13.5px; }
+
+/* ==========================================================
+   Avertissement de securite sur les fiches
+   ----------------------------------------------------------
+   Une extension execute du code Python avec les droits de
+   l'utilisateur. Ca doit se lire avant le bouton, pas apres.
+   ========================================================== */
+.mk-security {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: 1px solid rgba(192,57,43,.28);
+  background: rgba(192,57,43,.05);
+  border-radius: 3px;
+  padding: 13px 16px;
+  margin: 18px 0;
+  font-size: 13.5px; line-height: 1.6; color: var(--ink-2);
+  max-width: 74ch;
+}
+.mk-security svg { width: 17px; height: 17px; flex: none; color: #c0392b; margin-top: 2px; }
+.mk-security b { color: var(--ink); font-weight: 600; }
+.mk-security a { color: var(--blue); }
+
+/* type d'entree, sur la tuile et la fiche */
+.mk-kind {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-3); border: 1px solid var(--line);
+  padding: 1px 6px; border-radius: 3px; background: var(--bg-soft);
+}
+.mk-kind.is-extension { color: #7a5c14; border-color: rgba(217,155,30,.42); background: rgba(217,155,30,.10); }

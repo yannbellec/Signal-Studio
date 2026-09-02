@@ -18,6 +18,20 @@
   var id = q.get('id'), slug = q.get('slug');
   var current = null;
 
+  /* Une extension execute du Python avec les droits de l'utilisateur.
+     L'avertissement se lit avant le bouton de telechargement, jamais apres. */
+  function security(it) {
+    if (it.kind !== 'extension') return '';
+    return '<div class="mk-security">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+        '<path d="M12 3 3 7v6c0 4.5 3.8 8.7 9 10 5.2-1.3 9-5.5 9-10V7l-9-4Z"/>' +
+        '<path d="M12 9v4M12 16h.01"/></svg>' +
+      '<div><b>Extensions run with your permissions.</b> This one can read and ' +
+      'write your files and access the network. Install it only if you trust ' +
+      'its author. <a href="/extensions/authoring/">How extensions work</a></div>' +
+    '</div>';
+  }
+
   function banner(it) {
     if (it.approved === 1) return '';
     if (it.approved === -1) {
@@ -49,7 +63,7 @@
     var tags = (it.tags || []).map(function (t) { return '<span>' + M.esc(t) + '</span>'; }).join('');
 
     root.innerHTML =
-    banner(it) +
+    banner(it) + security(it) +
     '<nav class="doc-crumbs"><a href="/extensions/">Marketplace</a> &middot; ' +
       M.esc(it.kind) + ' &middot; ' + M.esc(it.name) + '</nav>' +
 
