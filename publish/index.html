@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Publier sur le marketplace - Signal Studio - beta</title>
+<title>Publish to the marketplace - Signal Studio - beta</title>
 <meta name="description" content="Formulaire complet de publication : identite, fichier, description, compatibilite et liens. Chaque soumission passe en relecture." />
 <link rel="canonical" href="https://eeg.studio/publish/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Publier sur le marketplace - Signal Studio" />
+<meta property="og:title" content="Publish to the marketplace - Signal Studio" />
 <meta property="og:description" content="Formulaire complet de publication : identite, fichier, description, compatibilite et liens. Chaque soumission passe en relecture." />
 <meta property="og:url" content="https://eeg.studio/publish/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
@@ -168,97 +168,103 @@
 
 <div class="pub-shell">
   <nav class="doc-crumbs"><a href="/extensions/">Extensions</a> / Publier</nav>
-  <h1 style="font-size:32px;font-weight:400;letter-spacing:-0.03em;margin-bottom:8px">Publier sur le marketplace</h1>
+  <h1 style="font-size:32px;font-weight:400;letter-spacing:-0.03em;margin-bottom:8px">Publish to the marketplace</h1>
   <p style="color:var(--ink-2);max-width:70ch;margin-bottom:28px">
-    Tout ce qui est marque d'un <span style="color:#c0392b">*</span> est obligatoire.
-    Une fois soumise, la publication part en relecture : elle reste visible pour toi,
-    dans <a class="link" href="/account/">ton compte</a>, avec l'etiquette
-    <b>en attente</b>, et devient publique une fois approuvee.
+    Everything marked with a <span style="color:#c0392b">*</span> is required.
+    Once submitted, your entry goes to review. It stays visible to you in <a class="link" href="/account/">your account</a> with a <b>pending</b> label, and becomes public once approved.
   </p>
 
   <div class="pub-steps" id="pubSteps">
-    <div class="pub-step" data-step="identity"><div class="n">01</div><div class="t">Identite</div></div>
-    <div class="pub-step" data-step="file"><div class="n">02</div><div class="t">Fichier</div></div>
+    <div class="pub-step" data-step="identity"><div class="n">01</div><div class="t">Identity</div></div>
+    <div class="pub-step" data-step="file"><div class="n">02</div><div class="t">File</div></div>
     <div class="pub-step" data-step="content"><div class="n">03</div><div class="t">Description</div></div>
-    <div class="pub-step" data-step="compat"><div class="n">04</div><div class="t">Compatibilite</div></div>
-    <div class="pub-step" data-step="links"><div class="n">05</div><div class="t">Liens</div></div>
+    <div class="pub-step" data-step="compat"><div class="n">04</div><div class="t">Compatibility</div></div>
+    <div class="pub-step" data-step="links"><div class="n">05</div><div class="t">Links</div></div>
   </div>
 
   <div class="pub-layout">
     <form id="pubForm" novalidate>
 
-      <fieldset class="pub-fieldset"><legend>01 - Identite</legend>
+      <fieldset class="pub-fieldset"><legend>01 - Identity</legend>
         <div class="pub-fields">
           <div class="pub-field">
-            <label for="f-name">Nom<span class="req">*</span></label>
+            <label for="f-name">Name<span class="req">*</span></label>
             <input type="text" id="f-name" maxlength="120" placeholder="Spectral Entropy" required />
-            <div class="hint">Le nom affiche en tete de la fiche et dans les resultats de recherche.</div>
-            <div class="err">Un nom est obligatoire.</div>
+            <div class="hint">Shown at the top of the entry and in search results.</div>
+            <div class="err">Un nom is required.</div>
           </div>
           <div class="pub-grid-2">
             <div class="pub-field">
               <label for="f-kind">Type<span class="req">*</span></label>
               <select id="f-kind" required>
-                <option value="">Choisir…</option>
-                <option value="card">Card - une etape de traitement</option>
-                <option value="workflow">Workflow - un graphe complet</option>
-                <option value="extension">Extension - un ensemble de cards</option>
-                <option value="model">Modele - des poids entraines</option>
-                <option value="skin">Habillage - une facade visuelle</option>
+                <option value="">Choose…</option>
+                <option value="card">Card - a processing step on the canvas</option>
+                <option value="workflow">Workflow - a complete graph</option>
+                <option value="extension">Extension - adds a panel to the interface</option>
+                <option value="model">Model - trained weights</option>
+                <option value="skin">Skin - a visual faceplate</option>
               </select>
-              <div class="err">Choisis un type.</div>
+              <div class="err">Pick a type.</div>
+              <div id="pubExtWarn" class="mk-security" style="display:none;margin-top:12px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 7v6c0 4.5 3.8 8.7 9 10 5.2-1.3 9-5.5 9-10V7l-9-4Z"/><path d="M12 9v4M12 16h.01"/></svg>
+                <div><b>You are publishing runnable code.</b> Extensions execute
+                  Python with the user's permissions. Say plainly in your
+                  description what your extension does and which services it
+                  contacts. Submissions that reach a service they did not declare
+                  are rejected. <a href="/extensions/authoring/">Authoring guide</a></div>
+              </div>
             </div>
             <div class="pub-field">
               <label for="f-version">Version<span class="req">*</span></label>
               <input type="text" id="f-version" value="1.0.0" pattern="[0-9]+\.[0-9]+\.[0-9]+" required />
-              <div class="hint">Trois nombres, comme 1.0.0. Une version publiee ne peut plus etre remplacee.</div>
-              <div class="err">Format attendu : 1.0.0</div>
+              <div class="hint">Three numbers, like 1.0.0. A published version cannot be replaced.</div>
+              <div class="err">Expected format: 1.0.0</div>
             </div>
           </div>
           <div class="pub-field">
-            <label for="f-slug">Identifiant<span class="req">*</span></label>
+            <label for="f-slug">Identifier<span class="req">*</span></label>
             <input type="text" id="f-slug" maxlength="64" placeholder="spectral-entropy" required />
-            <div class="hint">Minuscules et tirets. Il apparait dans l'adresse de la fiche et ne changera plus.
-              Identifiant complet : <code id="uidPrev">editeur.identifiant</code></div>
-            <div class="err">Minuscules, chiffres et tirets uniquement.</div>
+            <div class="hint">Lowercase and hyphens. It appears in the entry URL and never changes.
+              Full identifier: <code id="uidPrev">editeur.identifiant</code></div>
+            <div class="err">Lowercase letters, digits and hyphens only.</div>
           </div>
           <div class="pub-field">
-            <label for="f-display">Nom du developpeur<span class="req">*</span></label>
+            <label for="f-display">Developer name<span class="req">*</span></label>
             <input type="text" id="f-display" maxlength="120" placeholder="Yann Bellec - UAB" required />
-            <div class="hint">Affiche sous le nom, avec un lien vers ta page editeur.</div>
-            <div class="err">Indique sous quel nom tu publies.</div>
+            <div class="hint">Shown under the name, linking to your publisher page.</div>
+            <div class="err">Say which name you publish under.</div>
           </div>
           <div class="pub-field">
-            <label>Icone<span class="req">*</span></label>
+            <label>Icon<span class="req">*</span></label>
             <div class="pub-icon-pick">
               <div class="pub-icon-prev" id="iconPrev"><span style="font-family:var(--mono);color:var(--ink-4)">128</span></div>
               <div style="flex:1">
                 <input type="file" id="f-icon" accept="image/png,image/jpeg,image/svg+xml" style="font-size:13px" />
-                <div class="hint">PNG ou SVG carre, 128&times;128 minimum. C'est ce qui apparait dans la grille du marketplace.</div>
+                <div class="hint">Square PNG or SVG, 128x128 minimum. This is what appears in the marketplace grid.</div>
               </div>
             </div>
-            <div class="err">Une icone est obligatoire.</div>
+            <div class="err">Une icone is required.</div>
           </div>
           <div class="pub-field">
-            <label for="f-summary">Resume<span class="req">*</span></label>
+            <label for="f-summary">Summary<span class="req">*</span></label>
             <input type="text" id="f-summary" maxlength="200" placeholder="Entropie spectrale par canal sur une bande reglable." required />
-            <div class="hint">Une phrase, 200 caracteres au plus. <span id="sumCount">0</span>/200</div>
-            <div class="err">Un resume est obligatoire.</div>
+            <div class="hint">One sentence, 200 characters at most. <span id="sumCount">0</span>/200</div>
+            <div class="err">Un resume is required.</div>
           </div>
         </div>
       </fieldset>
 
-      <fieldset class="pub-fieldset"><legend>02 - Fichier</legend>
+      <fieldset class="pub-fieldset"><legend>02 - File</legend>
         <div class="pub-fields">
           <div class="pub-field">
-            <label>Paquet<span class="req">*</span></label>
+            <label>Package<span class="req">*</span></label>
             <div class="pub-drop" id="pubDrop">
-              <div class="big">Depose le fichier ici, ou clique pour choisir</div>
-              <div class="small">Une card est un dossier zippe contenant <code>card.json</code> et <code>run.py</code>. 200 Mo maximum.</div>
+              <div class="big">Drop the file here, or click to choose</div>
+              <div class="small">A card is a zipped folder containing <code>card.json</code> et <code>run.py</code>. 200 MB maximum.</div>
               <input type="file" id="f-file" hidden accept=".zip,.sbuilder,.json,.pt,.onnx,.safetensors" />
             </div>
             <div id="fileRow" style="display:none;margin-top:10px"></div>
-            <div class="err">Un fichier est obligatoire.</div>
+            <div class="err">Un fichier is required.</div>
           </div>
         </div>
       </fieldset>
@@ -266,80 +272,80 @@
       <fieldset class="pub-fieldset"><legend>03 - Description</legend>
         <div class="pub-fields">
           <div class="pub-field">
-            <label for="f-readme">Description longue<span class="req">*</span></label>
+            <label for="f-readme">Full description<span class="req">*</span></label>
             <textarea id="f-readme" rows="14" required placeholder="## Ce que ca fait&#10;&#10;Explique la methode, les parametres, et ce que la sortie represente.&#10;&#10;## Parametres&#10;&#10;- `fmin` - borne basse en Hz&#10;- `fmax` - borne haute en Hz&#10;&#10;## Reference&#10;&#10;Cite l'article ou l'implementation dont ca s'inspire."></textarea>
-            <div class="hint">Markdown leger : titres, listes, <code>code</code>, <b>gras</b>. C'est l'onglet Details de ta fiche. 300 caracteres au minimum.</div>
-            <div class="err">Une description d'au moins 300 caracteres est obligatoire.</div>
+            <div class="hint">Light markdown: headings, lists, <code>code</code>, <b>gras</b>. This is the Details tab of your entry. 300 characters minimum.</div>
+            <div class="err">Une description d'au moins 300 caracteres is required.</div>
           </div>
           <div class="pub-field">
-            <label for="f-changelog">Notes de version</label>
+            <label for="f-changelog">Release notes</label>
             <textarea id="f-changelog" rows="5" placeholder="1.0.0 - premiere publication."></textarea>
-            <div class="hint">Ce qui a change depuis la version precedente.</div>
+            <div class="hint">What changed since the previous version.</div>
           </div>
           <div class="pub-field">
-            <label for="f-tags">Mots-cles</label>
+            <label for="f-tags">Tags</label>
             <input type="text" id="f-tags" placeholder="entropie, spectral, features, ieeg" />
-            <div class="hint">Separes par des virgules, douze au plus.</div>
+            <div class="hint">Comma separated, twelve at most.</div>
           </div>
           <div class="pub-field">
             <label for="f-cats">Categories</label>
             <input type="text" id="f-cats" placeholder="preprocessing, analysis" />
-            <div class="hint">Rubriques du marketplace, six au plus.</div>
+            <div class="hint">Marketplace sections, six at most.</div>
           </div>
         </div>
       </fieldset>
 
-      <fieldset class="pub-fieldset"><legend>04 - Compatibilite</legend>
+      <fieldset class="pub-fieldset"><legend>04 - Compatibility</legend>
         <div class="pub-fields">
           <div class="pub-grid-2">
             <div class="pub-field">
-              <label for="f-minapp">Version minimale de Signal Studio<span class="req">*</span></label>
+              <label for="f-minapp">Minimum Signal Studio version<span class="req">*</span></label>
               <input type="text" id="f-minapp" value="0.9.0" placeholder="0.9.0" required />
-              <div class="err">Indique une version minimale.</div>
+              <div class="err">Give a minimum version.</div>
             </div>
             <div class="pub-field">
               <label for="f-license">Licence<span class="req">*</span></label>
               <select id="f-license" required>
-                <option value="">Choisir…</option>
+                <option value="">Choose…</option>
                 <option>MIT</option><option>BSD-3-Clause</option><option>Apache-2.0</option>
-                <option>GPL-3.0</option><option>CC-BY-4.0</option><option>Proprietaire</option>
+                <option>GPL-3.0</option><option>CC-BY-4.0</option><option>Proprietary</option>
               </select>
-              <div class="err">Une licence est obligatoire.</div>
+              <div class="err">Une licence is required.</div>
             </div>
           </div>
           <div class="pub-field">
-            <label>Plateformes<span class="req">*</span></label>
+            <label>Platforms<span class="req">*</span></label>
             <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px" id="platBoxes">
               <label style="font-weight:400"><input type="checkbox" value="windows" checked /> Windows</label>
               <label style="font-weight:400"><input type="checkbox" value="macos" checked /> macOS</label>
               <label style="font-weight:400"><input type="checkbox" value="linux" /> Linux</label>
             </div>
-            <div class="err">Coche au moins une plateforme.</div>
+            <div class="err">Tick at least one platform.</div>
           </div>
           <div class="pub-field">
-            <label for="f-deps">Dependances</label>
+            <label for="f-deps">Dependencies</label>
             <input type="text" id="f-deps" placeholder="signalstudio.band_pass>=1.0, numpy>=1.24" />
-            <div class="hint">Cards ou paquets Python requis, separes par des virgules.</div>
+            <div class="hint">Required cards or Python packages, comma separated.</div>
           </div>
         </div>
       </fieldset>
 
-      <fieldset class="pub-fieldset"><legend>05 - Liens</legend>
+      <fieldset class="pub-fieldset"><legend>05 - Links</legend>
         <div class="pub-fields">
           <div class="pub-grid-2">
             <div class="pub-field">
-              <label for="f-repo">Depot du code</label>
+              <label for="f-repo">Source repository</label>
               <input type="url" id="f-repo" placeholder="https://github.com/…" />
             </div>
             <div class="pub-field">
-              <label for="f-home">Page d'accueil</label>
+              <label for="f-home">Homepage</label>
               <input type="url" id="f-home" placeholder="https://…" />
             </div>
           </div>
           <div class="pub-field">
-            <label for="f-issues">Signalement de bugs</label>
+            <label for="f-issues">Bug reports</label>
             <input type="url" id="f-issues" placeholder="https://github.com/…/issues" />
-            <div class="hint">Affiche dans la colonne Ressources de ta fiche.</div>
+            <div class="hint">Shown in the Resources column of your entry.</div>
           </div>
         </div>
       </fieldset>
@@ -347,24 +353,24 @@
 
     <aside class="pub-side">
       <div class="pub-preview">
-        <div class="lg">Avant de soumettre</div>
+        <div class="lg">Before you submit</div>
         <ul class="pub-checklist" id="pubCheck">
-          <li data-k="name"><span class="mark">○</span> Nom</li>
+          <li data-k="name"><span class="mark">○</span> Name</li>
           <li data-k="kind"><span class="mark">○</span> Type</li>
-          <li data-k="slug"><span class="mark">○</span> Identifiant</li>
-          <li data-k="display"><span class="mark">○</span> Developpeur</li>
-          <li data-k="icon"><span class="mark">○</span> Icone</li>
-          <li data-k="summary"><span class="mark">○</span> Resume</li>
-          <li data-k="file"><span class="mark">○</span> Fichier</li>
+          <li data-k="slug"><span class="mark">○</span> Identifier</li>
+          <li data-k="display"><span class="mark">○</span> Developer</li>
+          <li data-k="icon"><span class="mark">○</span> Icon</li>
+          <li data-k="summary"><span class="mark">○</span> Summary</li>
+          <li data-k="file"><span class="mark">○</span> File</li>
           <li data-k="readme"><span class="mark">○</span> Description</li>
-          <li data-k="minapp"><span class="mark">○</span> Version minimale</li>
+          <li data-k="minapp"><span class="mark">○</span> Minimum version</li>
           <li data-k="license"><span class="mark">○</span> Licence</li>
-          <li data-k="platforms"><span class="mark">○</span> Plateformes</li>
+          <li data-k="platforms"><span class="mark">○</span> Platforms</li>
         </ul>
       </div>
       <div class="pub-submit">
-        <button class="btn btn-primary" id="pubGo" type="button">Soumettre a la relecture</button>
-        <button class="btn btn-secondary" id="pubDraft" type="button">Enregistrer un brouillon</button>
+        <button class="btn btn-primary" id="pubGo" type="button">Submit for review</button>
+        <button class="btn btn-secondary" id="pubDraft" type="button">Save a draft</button>
       </div>
       <p class="pub-note" id="pubStatus">
         Ta soumission arrive avec l'etiquette <b>en attente</b>. Elle n'apparait
