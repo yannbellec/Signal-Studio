@@ -1,5 +1,5 @@
 /* ============================================================
-   discussion.js — la section commentaires
+   discussion.js - la section commentaires
 
    Le meme fil que la page community, monte sous une page de
    doc ou une fiche du marketplace. Meme API, meme base : un
@@ -64,7 +64,7 @@
         '<div class="composer">' +
           '<textarea rows="3" placeholder="Une question ou une remarque sur cette page…"></textarea>' +
           '<div class="composer-row">' +
-            '<button class="btn btn-primary" type="button">Publier</button>' +
+            '<button class="btn btn-primary" type="button">Publish</button>' +
             '<span class="count">Visible par tout le monde, sous ton nom de compte.</span>' +
           '</div>' +
         '</div>' +
