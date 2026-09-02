@@ -32,6 +32,25 @@
     '</div>';
   }
 
+  function stateBanners(it) {
+    var out = '';
+    if (it.deprecated) {
+      out += '<div class="mk-banner rejected"><b>Deprecated.</b> ' +
+        (it.deprecated_note ? M.esc(it.deprecated_note) + ' ' : '') +
+        (it.superseded_by
+          ? 'Use <a class="link" href="/extensions/item/?id=' + encodeURIComponent(it.superseded_by) + '">the replacement</a> instead.'
+          : 'The author no longer maintains it.') + '</div>';
+    }
+    if (it.visibility === 'draft') {
+      out += '<div class="mk-banner pending"><b>Draft.</b> Only you can see this. ' +
+        'Set it to public in your account when it is ready.</div>';
+    } else if (it.visibility === 'unlisted') {
+      out += '<div class="mk-banner pending"><b>Unlisted.</b> Reachable by direct link, ' +
+        'but it never appears in the catalogue or in search.</div>';
+    }
+    return out;
+  }
+
   function banner(it) {
     if (it.approved === 1) return '';
     if (it.approved === -1) {
@@ -42,6 +61,37 @@
     return '<div class="mk-banner pending"><b>Awaiting review.</b> ' +
            'Cette fiche n\'apparait pas encore dans le marketplace public. ' +
            'Tu la vois parce que tu en es l\'auteur ou moderateur.</div>';
+  }
+
+  /* Matrice de compatibilite : ce qui marche, ce qui ne marche pas,
+     compare a la version courante de l'application. */
+  var APP_VERSION = '0.9.0';
+  function cmpVer(a, b) {
+    var A = String(a || '0').split('.').map(Number), B = String(b || '0').split('.').map(Number);
+    for (var i = 0; i < 3; i++) { if ((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) - (B[i] || 0); }
+    return 0;
+  }
+  function compat(it) {
+    var minOk = !it.min_app || cmpVer(APP_VERSION, it.min_app) >= 0;
+    var maxOk = !it.max_app || cmpVer(APP_VERSION, it.max_app) <= 0;
+    var rows = [
+      ['Signal Studio', (it.min_app ? '&ge; ' + M.esc(it.min_app) : 'any') +
+        (it.max_app ? ' and &le; ' + M.esc(it.max_app) : ''),
+        minOk && maxOk],
+      ['Windows', (it.platforms || []).indexOf('windows') !== -1 ? 'supported' : 'not declared',
+        (it.platforms || []).indexOf('windows') !== -1],
+      ['macOS', (it.platforms || []).indexOf('macos') !== -1 ? 'supported' : 'not declared',
+        (it.platforms || []).indexOf('macos') !== -1],
+      ['Linux', (it.platforms || []).indexOf('linux') !== -1 ? 'supported' : 'not declared',
+        (it.platforms || []).indexOf('linux') !== -1],
+    ];
+    return '<table class="mk-compat">' + rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="' + (r[2] ? 'mk-ok' : 'mk-no') + '">' +
+        (r[2] ? '&check; ' : '&mdash; ') + r[1] + '</td></tr>';
+    }).join('') + '</table>' +
+    (minOk && maxOk ? '' :
+      '<div style="font-size:12px;color:#a3341f;margin-top:8px;line-height:1.5">' +
+      'Your current release (' + APP_VERSION + ') does not satisfy this requirement.</div>');
   }
 
   function links(it) {
@@ -63,7 +113,7 @@
     var tags = (it.tags || []).map(function (t) { return '<span>' + M.esc(t) + '</span>'; }).join('');
 
     root.innerHTML =
-    banner(it) + security(it) +
+    banner(it) + stateBanners(it) + security(it) +
     '<nav class="doc-crumbs"><a href="/extensions/">Marketplace</a> &middot; ' +
       M.esc(it.kind) + ' &middot; ' + M.esc(it.name) + '</nav>' +
 
@@ -72,8 +122,8 @@
       '<div>' +
         '<h1 class="mk-name">' + M.esc(it.name) + '</h1>' +
         '<div class="mk-pub">' +
-          '<a href="/extensions/?q=' + encodeURIComponent(it.publisher || '') + '"><b>' +
-            M.esc(it.display_name || it.author_name || 'Anonyme') + '</b></a>' +
+          '<a href="/publisher/?slug=' + encodeURIComponent(it.publisher || '') + '"><b>' +
+            M.esc(it.display_name || it.author_name || 'Anonymous') + '</b></a>' +
           '<span>|</span><span>' + M.n(it.downloads) + ' installs</span>' +
           '<span>|</span><span>' + M.stars(it.rating) +
             (it.rating_count ? ' (' + it.rating_count + ')' : ' (no reviews)') + '</span>' +
@@ -106,14 +156,17 @@
       '<aside class="mk-side">' +
         (cats ? '<section><h5>Categories</h5><div class="mk-tags">' + cats + '</div></section>' : '') +
         (tags ? '<section><h5>Tags</h5><div class="mk-tags">' + tags + '</div></section>' : '') +
-        '<section><h5>Works with</h5><dl>' +
-          '<dt>version</dt><dd>Signal Studio &ge; ' + M.esc(it.min_app || '0.9.0') + '</dd>' +
-          '<dt>systems</dt><dd>' + M.esc((it.platforms || ['-']).join(', ')) + '</dd>' +
-        '</dl></section>' +
+        '<section><h5>Works with</h5>' + compat(it) + '</section>' +
         ((it.dependencies || []).length
-          ? '<section><h5>Dependencies</h5><div class="mk-tags">' +
-            it.dependencies.map(function (d) { return '<span>' + M.esc(d) + '</span>'; }).join('') +
-            '</div></section>' : '') +
+          ? '<section><h5>Requires</h5><div class="mk-deps">' +
+            it.dependencies.map(function (d) {
+              var parts = String(d).split(/(>=|==|>)/);
+              return '<div class="mk-dep"><span>' + M.esc(parts[0].trim()) + '</span>' +
+                (parts.length > 2 ? '<span class="v">' + M.esc(parts[1] + parts[2]) + '</span>' : '') +
+              '</div>';
+            }).join('') + '</div>' +
+            '<div style="font-size:12px;color:var(--ink-4);margin-top:8px;line-height:1.5">' +
+            'These must be installed for this entry to run.</div></section>' : '') +
         '<section><h5>Resources</h5>' + links(it) + '</section>' +
         '<section><h5>Details</h5><dl>' +
           '<dt>version</dt><dd>' + M.esc(it.version) + '</dd>' +
@@ -124,7 +177,7 @@
             M.esc(it.unique_id || (it.publisher + '.' + it.slug)) + '</code></dd>' +
           '<dt>size</dt><dd>' + M.size(it.file_size) + '</dd>' +
           '<dt>licence</dt><dd>' + M.esc(it.license || '-') + '</dd>' +
-          '<dt>report</dt><dd><a class="link" href="/community/">Report abuse</a></dd>' +
+          '<dt>report</dt><dd><a class="link" href="#" id="mkReport">Report a problem</a></dd>' +
         '</dl></section>' +
         (it.sha256 ? '<section><h5>Checksum</h5><dl><dt>sha256</dt><dd><code style="font-size:10px">' +
           M.esc(it.sha256) + '</code></dd></dl></section>' : '') +
@@ -174,7 +227,9 @@
     /* --- Questions --- */
     '<div class="mk-panel" data-panel="talk">' +
       '<div data-thread="item/' + M.esc(it.unique_id || it.id) + '"></div>' +
-    '</div>';
+    '</div>' +
+
+    '<section id="mkRelated" style="margin-top:56px;padding-top:34px;border-top:1px solid var(--line)"></section>';
 
     root.querySelectorAll('.mk-tab').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -196,23 +251,69 @@
 
     loadVersions(it);
     loadReviews(it);
+    loadRelated(it);
+    bindReport(it);
   }
 
   async function loadVersions(it) {
     var tb = document.getElementById('mkVersions');
     try {
-      var rows = await fetch('/api/db/catalog?slug=eq.' + encodeURIComponent(it.slug) +
-                             '&order=version.desc&limit=50').then(function (r) { return r.json(); });
-      if (!Array.isArray(rows) || !rows.length) rows = [it];
-      tb.innerHTML = rows.map(function (v) {
-        var u = /^https?:/i.test(v.storage_path || '') ? v.storage_path : '/api/files/' + v.storage_path;
-        return '<tr><td><b>' + M.esc(v.version) + '</b></td><td>' + M.date(v.updated_at) + '</td>' +
-               '<td>' + M.size(v.file_size) + '</td><td>' + M.badge(v.approved) + '</td>' +
-               '<td><a class="link" href="' + M.esc(u) + '" download>download</a></td></tr>';
+      var r = await M.api('/catalog/' + encodeURIComponent(it.id) + '/versions');
+      var rows = r.items && r.items.length ? r.items : [it];
+      tb.innerHTML = rows.map(function (v, i) {
+        var current = v.id === it.id;
+        return '<tr' + (current ? ' class="mk-ver-current"' : '') + '>' +
+          '<td><b>' + M.esc(v.version) + '</b>' +
+            (current ? ' <span style="font-family:var(--mono);font-size:10px;color:var(--blue)">viewing</span>' : '') +
+            (i === 0 && !v.deprecated ? ' <span style="font-family:var(--mono);font-size:10px;color:#2e7d32">latest</span>' : '') +
+            (v.deprecated ? ' <span class="mk-deprecated">deprecated</span>' : '') + '</td>' +
+          '<td>' + M.date(v.updated_at) + '</td>' +
+          '<td>' + M.size(v.file_size) + '</td>' +
+          '<td>' + M.esc(v.min_app ? '&ge; ' + v.min_app : '-') + '</td>' +
+          '<td>' + (current ? '<span style="color:var(--ink-4)">current</span>'
+                            : '<a class="link" href="/extensions/item/?id=' + encodeURIComponent(v.id) + '">open</a>') +
+          '</td></tr>';
       }).join('');
     } catch (e) {
       tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-3)">History unavailable.</td></tr>';
     }
+  }
+
+  /* ---------- entrees liees ---------- */
+  async function loadRelated(it) {
+    var box = document.getElementById('mkRelated');
+    if (!box) return;
+    try {
+      var r = await M.api('/catalog/' + encodeURIComponent(it.id) + '/related');
+      var items = (r.items || []).filter(function (x) { return x.id !== it.id; });
+      if (!items.length) { box.style.display = 'none'; return; }
+      box.innerHTML = '<h2 style="font-size:21px;font-weight:400;margin:0 0 14px;letter-spacing:-0.02em">Related</h2>' +
+        '<div class="mk-grid">' + items.map(function (x) {
+          return '<a class="mk-tile" href="/extensions/item/?id=' + encodeURIComponent(x.id) + '">' +
+            M.icon(x, 'mk-tile-icon') +
+            '<div class="mk-tile-name">' + M.esc(x.name) + '</div>' +
+            '<div class="mk-tile-pub">' + M.esc(x.display_name || x.author_name || '') + '</div>' +
+            '<div class="mk-tile-meta"><span>' + M.esc(x.kind) + '</span>' +
+            '<span class="mk-dl">' + M.n(x.downloads) + '</span></div></a>';
+        }).join('') + '</div>';
+    } catch (e) { box.style.display = 'none'; }
+  }
+
+  /* ---------- signalement ---------- */
+  function bindReport(it) {
+    var link = document.getElementById('mkReport');
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!M.user()) { M.requireSignIn(); return; }
+      var reason = prompt('What is the problem?\n\nmalware / broken / misleading / licence / other');
+      if (!reason) return;
+      var detail = prompt('Anything more we should know? (optional)') || '';
+      M.api('/catalog/' + encodeURIComponent(it.id) + '/report',
+            { method: 'POST', body: { reason: reason, detail: detail } })
+        .then(function () { alert('Reported. A moderator will look at it.'); })
+        .catch(function (err) { alert(err.message); });
+    });
   }
 
   async function loadReviews(it) {
@@ -224,6 +325,7 @@
       box.innerHTML = items.length ? items.map(function (v) {
         return '<div class="mk-review"><div class="mk-review-head">' +
           '<b>' + M.esc(v.author_name) + '</b>' + M.stars(v.rating) +
+          (v.verified ? '<span class="mk-verified-review">installed it</span>' : '') +
           '<span>' + M.date(v.created_at) + '</span></div>' +
           '<div style="color:var(--ink-2);line-height:1.6">' + M.esc(v.body).replace(/\n/g, '<br />') + '</div></div>';
       }).join('') : '<p style="color:var(--ink-3)">Aucun reviews pour le moment.</p>';
