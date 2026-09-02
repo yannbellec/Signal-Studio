@@ -197,6 +197,7 @@
         min_app: $('f-minapp').value.trim(),
         max_app: ($('f-maxapp') ? $('f-maxapp').value.trim() : ''),
         visibility: ($('f-visibility') ? $('f-visibility').value : 'public'),
+        org_slug: ($('f-org') ? $('f-org').value : ''),
         license: $('f-license').value,
         platforms: platforms(),
         dependencies: list($('f-deps').value),
@@ -232,6 +233,22 @@
     Object.keys(d).forEach(function (k) { var el = $(k); if (el) el.value = d[k]; });
     if (Object.keys(d).length) slugTouched = true;
   } catch (e) {}
+
+  /* Les organisations dont on est membre alimentent le selecteur. */
+  M.onClerk(async function () {
+    var sel = $('f-org');
+    if (sel && !sel.dataset.filled) {
+      sel.dataset.filled = '1';
+      try {
+        var r = await M.api('/orgs');
+        (r.items || []).forEach(function (o) {
+          var opt = document.createElement('option');
+          opt.value = o.slug; opt.textContent = o.name;
+          sel.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+  });
 
   M.onClerk(function () {
     var u = M.user();

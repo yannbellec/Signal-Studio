@@ -1,0 +1,103 @@
+/* ==========================================================
+   science.css - validation, benchmarks, formats, datasets,
+   roadmap. The pages that carry the claims.
+   ========================================================== */
+
+/* ---------- bandeau de validation ---------- */
+.val-banner {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 18px 22px; margin-bottom: 26px;
+  border-radius: var(--r-md); border: 1px solid;
+}
+.val-banner.ok  { background: rgba(46,125,50,.06); border-color: rgba(46,125,50,.32); }
+.val-banner.bad { background: #fdf3f1; border-color: #e8c4be; }
+.val-big {
+  font-family: var(--mono); font-size: 30px; font-variant-numeric: tabular-nums;
+  line-height: 1; color: var(--ink);
+}
+.val-banner.ok .val-big  { color: #2e7d32; }
+.val-banner.bad .val-big { color: #a3341f; }
+.val-banner b { display: block; font-size: 15px; margin-bottom: 3px; }
+.val-banner .small { font-size: 12.5px; color: var(--ink-3); }
+
+.val-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 7px; vertical-align: middle;
+}
+.val-dot.pass { background: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,.14); }
+.val-dot.fail { background: #a3341f; box-shadow: 0 0 0 3px rgba(163,52,31,.14); }
+
+/* ---------- matrice des formats ---------- */
+.fmt-full, .fmt-read, .fmt-partial, .fmt-planned, .fmt-none {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 3px; white-space: nowrap;
+}
+.fmt-full    { color: #2e7d32; background: rgba(46,125,50,.09); border: 1px solid rgba(46,125,50,.3); }
+.fmt-read    { color: var(--blue); background: rgba(29,78,216,.07); border: 1px solid rgba(29,78,216,.28); }
+.fmt-partial { color: #7a5c14; background: rgba(217,155,30,.10); border: 1px solid rgba(217,155,30,.4); }
+.fmt-planned { color: var(--ink-3); background: var(--bg-soft); border: 1px dashed var(--line-2); }
+.fmt-none    { color: var(--ink-4); background: transparent; border: 1px solid var(--line); }
+
+/* ---------- jeux de donnees ---------- */
+.ds-card {
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg-card); padding: 22px; margin-bottom: 14px;
+}
+.ds-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+.ds-head h3 { font-size: 18px; margin: 0 0 4px; }
+.ds-meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+.ds-licence {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  padding: 2px 8px; border-radius: 3px; flex: none;
+  color: #2e7d32; background: rgba(46,125,50,.08); border: 1px solid rgba(46,125,50,.28);
+}
+.ds-card p { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin-bottom: 8px; max-width: 72ch; }
+.ds-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* ---------- feuille de route ---------- */
+.rm-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 26px 0; }
+.rm-col { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; }
+.rm-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.rm-col-head h3 { font-size: 15px; margin: 0; font-weight: 600; }
+.rm-n { font-family: var(--mono); font-size: 11px; color: var(--ink-4); }
+.rm-col > p { margin-bottom: 12px; font-size: 12px; }
+.rm-item {
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--r-xs); padding: 12px 13px; margin-bottom: 8px;
+}
+.rm-id { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 5px; }
+.rm-item h4 { font-size: 14px; margin: 0 0 5px; font-weight: 600; }
+.rm-item p { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin: 0; }
+.rm-ver { font-family: var(--mono); font-size: 10.5px; color: #2e7d32; margin-top: 7px; }
+
+/* ---------- changelog ---------- */
+.cl-entry { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-card); padding: 22px; margin-bottom: 14px; }
+.cl-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.cl-ver { font-size: 22px; font-weight: 500; margin: 0; }
+.cl-semver {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 3px;
+}
+.cl-semver.major { color: #a3341f; background: #fdf3f1; border: 1px solid #e8c4be; }
+.cl-semver.minor { color: var(--blue); background: rgba(29,78,216,.07); border: 1px solid rgba(29,78,216,.28); }
+.cl-semver.patch { color: var(--ink-3); background: var(--bg-soft); border: 1px solid var(--line); }
+.cl-breaking {
+  display: flex; gap: 10px; align-items: flex-start;
+  border: 1px solid #e8c4be; background: #fdf3f1; border-radius: var(--r-xs);
+  padding: 11px 14px; margin: 12px 0; font-size: 13.5px; color: var(--ink-2);
+}
+.cl-breaking b { color: #a3341f; }
+
+/* ---------- citation ---------- */
+.cite-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 22px 0 0; }
+.cite-tab {
+  padding: 9px 15px; border: 0; background: none; cursor: pointer;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+}
+.cite-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.cite-panel { display: none; padding-top: 16px; }
+.cite-panel.active { display: block; }
+
+@media (max-width: 1000px) { .rm-board { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .rm-board { grid-template-columns: 1fr; } .ds-head { flex-direction: column; } }

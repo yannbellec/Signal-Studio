@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Cite Signal Studio - beta</title>
-<meta name="description" content="How to cite Signal Studio and the pipelines you ran with it, in BibTeX, RIS, APA and other formats." />
+<meta name="description" content="BibTeX, RIS, APA and CITATION.cff for Signal Studio, plus how to describe the pipeline you ran." />
 <link rel="canonical" href="https://eeg.studio/cite/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Cite Signal Studio" />
-<meta property="og:description" content="How to cite Signal Studio and the pipelines you ran with it, in BibTeX, RIS, APA and other formats." />
+<meta property="og:description" content="BibTeX, RIS, APA and CITATION.cff for Signal Studio, plus how to describe the pipeline you ran." />
 <meta property="og:url" content="https://eeg.studio/cite/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -134,9 +134,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/assets/css/marketplace.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
+<link rel="stylesheet" href="/assets/css/marketplace.css" />
+<link rel="stylesheet" href="/assets/css/science.css" />
 </head>
 <body class="has-beta-bar">
 
@@ -172,77 +173,112 @@
   <nav class="doc-crumbs">Cite</nav>
   <h1 style="font-size:38px;font-weight:400;letter-spacing:-0.03em;margin-bottom:14px">Citing Signal Studio</h1>
   <p class="doc-lede" style="max-width:68ch">
-    If Signal Studio was part of an analysis you publish, cite the version you
-    actually ran. Software changes, and a citation without a version number does
-    not let anyone reproduce your work.
+    Cite the version you actually ran. Software changes, and a citation without a
+    version does not let anyone reproduce your work.
   </p>
 
   <div class="beta-notice">
-    <h4>Cite the version, not the project</h4>
-    <p>Find the exact version in <b>Help / About</b>, or in the pipeline file you
-      saved. Archive the pipeline file alongside your data: it records which
-      cards ran, at which versions, with which parameters. That file is what
-      makes your analysis reproducible, and it is worth depositing with your
-      dataset.</p>
+    <h4>Cite the version, and archive the pipeline</h4>
+    <p>Find the exact version in <b>Help / About</b>. Archive the pipeline file
+      alongside your data: it records which cards ran, at which versions, with
+      which parameters. That file is what makes the analysis reproducible, and it
+      belongs in your supplementary material.</p>
   </div>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">BibTeX</h2>
-  <div class="code-block"><div class="code-head"><div class="code-head-left"><span>signalstudio.bib</span></div>
-    <span class="code-head-right"><button class="act-btn" data-copy="bib">copy</button></span></div>
-<pre class="code-body" id="bib" style="margin:0">@software{signalstudio,
-  title    = {Signal Studio: a node-based workspace for EEG, sEEG and iEEG},
-  author   = {NeuraCrypt},
-  year     = {2026},
-  version  = {0.9.0},
-  url      = {https://eeg.studio},
-  note     = {Software}
-}</pre></div>
+  <div class="cite-tabs" id="citeTabs">
+    <button class="cite-tab active" data-c="bib">BibTeX</button>
+    <button class="cite-tab" data-c="ris">RIS</button>
+    <button class="cite-tab" data-c="apa">APA</button>
+    <button class="cite-tab" data-c="cff">CITATION.cff</button>
+  </div>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">RIS</h2>
-  <div class="code-block"><div class="code-head"><div class="code-head-left"><span>signalstudio.ris</span></div>
-    <span class="code-head-right"><button class="act-btn" data-copy="ris">copy</button></span></div>
-<pre class="code-body" id="ris" style="margin:0">TY  - COMP
+  <div class="cite-panel active" data-c="bib">
+    <div class="code-block"><div class="code-head"><div class="code-head-left"><span>signalstudio.bib</span></div>
+      <span class="code-head-right"><a class="link" href="/cite/signalstudio.bib" download>download</a></span></div>
+<pre class="code-body" style="margin:0" id="bib">@software{signalstudio,
+  title     = {Signal Studio: a node-based workspace for EEG, sEEG and iEEG},
+  author    = {{NeuraCrypt}},
+  year      = {2026},
+  version   = {0.9.0},
+  url       = {https://eeg.studio},
+  publisher = {NeuraCrypt},
+  note      = {Computer software}
+}</pre></div>
+  </div>
+
+  <div class="cite-panel" data-c="ris">
+    <div class="code-block"><div class="code-head"><div class="code-head-left"><span>signalstudio.ris</span></div>
+      <span class="code-head-right"><a class="link" href="/cite/signalstudio.ris" download>download</a></span></div>
+<pre class="code-body" style="margin:0" id="ris">TY  - COMP
 TI  - Signal Studio: a node-based workspace for EEG, sEEG and iEEG
 AU  - NeuraCrypt
 PY  - 2026
 ET  - 0.9.0
+PB  - NeuraCrypt
 UR  - https://eeg.studio
-ER  -</pre></div>
+ER  - </pre></div>
+  </div>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">APA</h2>
-  <div class="code-block"><div class="code-head"><div class="code-head-left"><span>apa.txt</span></div>
-    <span class="code-head-right"><button class="act-btn" data-copy="apa">copy</button></span></div>
-<pre class="code-body" id="apa" style="margin:0">NeuraCrypt. (2026). Signal Studio: a node-based workspace for EEG,
+  <div class="cite-panel" data-c="apa">
+    <div class="code-block"><div class="code-head"><div class="code-head-left"><span>apa.txt</span></div></div>
+<pre class="code-body" style="margin:0" id="apa">NeuraCrypt. (2026). Signal Studio: a node-based workspace for EEG,
     sEEG and iEEG (Version 0.9.0) [Computer software].
     https://eeg.studio</pre></div>
+  </div>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">In the methods section</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">
-    A citation alone rarely tells a reader what you did. Name the steps and their
-    settings, the way you would for any other method. For example:
-  </p>
+  <div class="cite-panel" data-c="cff">
+    <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">The repository carries a <code>CITATION.cff</code>, which GitHub reads to
+      offer a citation button, and which reference managers can import directly.</p>
+    <div class="code-block"><div class="code-head"><div class="code-head-left"><span>CITATION.cff</span></div>
+      <span class="code-head-right"><a class="link" href="/CITATION.cff" download>download</a></span></div>
+<pre class="code-body" style="margin:0" id="cff">cff-version: 1.2.0
+title: "Signal Studio: a node-based workspace for EEG, sEEG and iEEG"
+type: software
+authors:
+  - name: "NeuraCrypt"
+version: "0.9.0"
+date-released: "2026-09-02"
+url: "https://eeg.studio"</pre></div>
+  </div>
+
+  <h2 id="doi" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">DOI</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Signal Studio does not have a DOI yet. Archiving each release on Zenodo to
+    mint one is on the <a class="link" href="/roadmap/">roadmap</a> as R-006. Until
+    that lands, cite the version and the URL, which is what the entries above do.</p>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Once it exists, every release will get its own DOI pointing at an archived
+    copy, so a citation will resolve even if this site does not. That is the whole
+    reason to do it.</p>
+
+  <h2 id="methods" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">In the methods section</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">A citation alone rarely tells a reader what you did. Name the steps and
+    their settings, the way you would for any other method.</p>
   <div class="callout"><div>
     Preprocessing was performed in Signal Studio 0.9.0 (NeuraCrypt, 2026). Signals
     were re-referenced to a bipolar montage, band-pass filtered between 1 and 40 Hz
     with a Hamming-windowed FIR filter, and epoched from -500 to 1000 ms around
     stimulation onset. Trials exceeding four standard deviations of the channel
-    variance were rejected. The complete pipeline file is available in the
+    variance were rejected. Each processing step was validated against MNE-Python
+    1.8.0 on the same recording; agreement figures are published at
+    eeg.studio/validation. The complete pipeline file is available in the
     supplementary material.
   </div></div>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">That last sentence but one is worth keeping. It is the part that lets a
+    reviewer check the claim rather than take it on trust, and the
+    <a class="link" href="/validation/">validation dashboard</a> is public
+    precisely so it can be cited.</p>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Citing a card or a workflow</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">
-    Cards published by other people are their work. If a community card did
-    something substantial in your analysis, cite it separately: the marketplace
-    page for each entry lists its author, version and unique identifier.
-  </p>
+  <h2 id="cards" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Citing a card or a workflow</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Cards published by other people are their work. If a community card did
+    something substantial in your analysis, cite it separately: its marketplace page
+    lists the author, the version and the unique identifier, which is what a
+    citation needs.</p>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">A note on the DOI</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">
-    Signal Studio does not have a DOI yet. Archiving a release on Zenodo to mint
-    one is planned. Until then, cite the version and the URL, which is what the
-    entries above do.
-  </p>
+  <h2 id="datasets" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Citing the data</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">If you used one of the <a class="link" href="/datasets/">example
+    datasets</a>, cite the original source rather than us. Each one names where it
+    came from and under which licence.</p>
+
+  <div data-thread="page/cite"></div>
 </div>
 
 <footer class="site-footer">
@@ -278,6 +314,7 @@ ER  -</pre></div>
           <li><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a></li>
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -287,6 +324,7 @@ ER  -</pre></div>
           <li><a href="/cite/">Cite Signal Studio</a></li>
           <li><a href="/press/">Press kit</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/api/feed.xml">RSS feed</a></li>
           <li><a href="/api/feed.xml">RSS feed</a></li>
         </ul>
       </div>
@@ -298,6 +336,7 @@ ER  -</pre></div>
   </div>
 </footer>
 <script src="/assets/js/cite.js"></script>
+<script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>

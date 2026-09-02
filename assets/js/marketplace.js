@@ -157,7 +157,24 @@
         (cats ? '<section><h5>Categories</h5><div class="mk-tags">' + cats + '</div></section>' : '') +
         (tags ? '<section><h5>Tags</h5><div class="mk-tags">' + tags + '</div></section>' : '') +
         '<section><h5>Works with</h5>' + compat(it) + '</section>' +
-        ((it.dependencies || []).length
+        (it.kind === 'workflow' && (it.dependencies || []).length
+          ? '<section><h5>Reproducibility</h5>' +
+            '<div style="font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-bottom:10px">' +
+            'This workflow ran with these exact card versions. Installing them ' +
+            'reproduces the analysis, not an approximation of it.</div>' +
+            '<div class="mk-deps" data-reproducibility>' +
+            it.dependencies.map(function (d) {
+              var m = String(d).match(/^(.+?)\s*(>=|==|>)\s*(.+)$/);
+              var name = m ? m[1].trim() : String(d).trim();
+              var ver = m ? m[3].trim() : '';
+              return '<div class="mk-dep">' +
+                '<a class="link" href="/extensions/?q=' + encodeURIComponent(name) + '">' +
+                M.esc(name) + '</a>' +
+                (ver ? '<span class="v">' + M.esc(ver) + '</span>' : '<span class="v">any</span>') +
+              '</div>';
+            }).join('') + '</div></section>'
+          : '') +
+        ((it.dependencies || []).length && it.kind !== 'workflow'
           ? '<section><h5>Requires</h5><div class="mk-deps">' +
             it.dependencies.map(function (d) {
               var parts = String(d).split(/(>=|==|>)/);
