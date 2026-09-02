@@ -1,14 +1,13 @@
 /* ============================================================
-   changelog.js - the real release history
+   changelog.js - the release history, read from GitHub.
 
-   Reads the GitHub releases of NeuraCrypt/signalstudio-releases
-   through our own API, so the page can never drift from what is
-   actually published. The layout stays as designed; only the
-   content comes from the feed.
+   Marks the semantic version step by comparing each release to the
+   one before it, and lifts any line starting with BREAKING: into its
+   own box.
    ============================================================ */
 (function () {
   'use strict';
-  var box = document.querySelector('[data-changelog]');
+  var box = document.getElementById('clList');
   if (!box) return;
 
   var REPO = 'https://github.com/NeuraCrypt/signalstudio-releases';
@@ -22,10 +21,31 @@
     var d = new Date(s);
     return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   }
-  function size(b) {
-    if (!b) return '';
-    return (b / 1048576).toFixed(0) + ' MB';
+  function size(b) { return b ? (b / 1048576).toFixed(0) + ' MB' : ''; }
+
+  function parts(v) {
+    return String(v || '0').replace(/^v/, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
   }
+
+  /* Le pas de version se deduit en comparant a la release precedente. */
+  function step(cur, prev) {
+    if (!prev) return 'minor';
+    var a = parts(cur), b = parts(prev);
+    if (a[0] !== b[0]) return 'major';
+    if (a[1] !== b[1]) return 'minor';
+    return 'patch';
+  }
+
+  /* Les lignes BREAKING: sortent du corps et vont dans leur propre encadre. */
+  function splitBreaking(notes) {
+    var breaking = [], rest = [];
+    String(notes || '').split('\n').forEach(function (line) {
+      var m = line.match(/^\s*[-*]?\s*BREAKING:\s*(.+)$/i);
+      if (m) breaking.push(m[1].trim()); else rest.push(line);
+    });
+    return { breaking: breaking, rest: rest.join('\n') };
+  }
+
   function md(src) {
     return esc(src || '').split(/\n{2,}/).map(function (b) {
       b = b.trim();
@@ -40,29 +60,35 @@
     }).join('').replace(/`([^`]+)`/g, '<code>$1</code>');
   }
 
-  function entry(rel) {
+  function entry(rel, prev) {
+    var sp = step(rel.version, prev && prev.version);
+    var split = splitBreaking(rel.notes);
     var win = (rel.assets || []).filter(function (a) { return a.platform === 'windows'; });
     var mac = (rel.assets || []).filter(function (a) { return a.platform === 'macos'; });
 
     function dl(list, label) {
-      if (!list.length) {
-        return '<span class="chip" style="opacity:.6">' + label + ': not published</span>';
-      }
+      if (!list.length) return '<span class="chip" style="opacity:.6">' + label + ': not published</span>';
       return list.map(function (a) {
-        return '<a class="btn btn-secondary" style="border-radius:3px" href="' +
-          esc(a.url) + '" download>' + label + ' ' + esc(a.ext || '') +
-          ' <span style="opacity:.65">' + size(a.size) + '</span></a>';
+        return '<a class="btn btn-secondary" style="border-radius:3px" href="' + esc(a.url) +
+          '" download>' + label + ' <span style="opacity:.65">' + size(a.size) + '</span></a>';
       }).join(' ');
     }
 
-    return '<article style="border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg-card);padding:24px;margin-bottom:16px">' +
-      '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px">' +
-        '<h3 style="font-size:22px;margin:0">' + esc(rel.version || rel.tag) + '</h3>' +
+    return '<article class="cl-entry">' +
+      '<div class="cl-head">' +
+        '<h3 class="cl-ver">' + esc(rel.version || rel.tag) + '</h3>' +
+        '<span class="cl-semver ' + sp + '">' + sp + '</span>' +
         (rel.channel === 'beta' ? '<span class="beta-word">beta</span>' : '') +
         '<span style="font-family:var(--mono);font-size:12px;color:var(--ink-3)">' + date(rel.published_at) + '</span>' +
         '<a class="link small" style="margin-left:auto" href="' + esc(rel.notes_url || REPO) + '" rel="noopener">On GitHub</a>' +
       '</div>' +
-      '<div style="color:var(--ink-2);line-height:1.65;font-size:14.5px">' + md(rel.notes) + '</div>' +
+      (split.breaking.length
+        ? '<div class="cl-breaking"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;color:#a3341f;margin-top:1px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>' +
+          '<div><b>Breaking change.</b><ul style="margin:6px 0 0 18px">' +
+          split.breaking.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') +
+          '</ul></div></div>'
+        : '') +
+      '<div style="color:var(--ink-2);line-height:1.65;font-size:14.5px">' + md(split.rest) + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">' +
         dl(win, 'Windows') + ' ' + dl(mac, 'macOS') +
       '</div>' +
@@ -73,14 +99,13 @@
     .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then(function (rel) {
       if (!rel || rel.ok === false) throw new Error('empty');
-      box.innerHTML = entry(rel) +
+      box.innerHTML = entry(rel, null) +
         '<p style="color:var(--ink-3);font-size:13.5px;margin-top:18px">' +
-        'Every release, with its notes and installers, is published on ' +
+        'Every release, with its notes and installers, is on ' +
         '<a class="link" href="' + REPO + '/releases" rel="noopener">GitHub</a>.</p>';
     })
     .catch(function () {
-      box.innerHTML =
-        '<div class="cat-empty"><b>Release history unavailable.</b>' +
+      box.innerHTML = '<div class="cat-empty"><b>Release history unavailable.</b>' +
         '<span>The feed is not answering. You can read it directly on GitHub.</span>' +
         '<a class="btn btn-secondary" href="' + REPO + '/releases" rel="noopener">Open on GitHub</a></div>';
     });

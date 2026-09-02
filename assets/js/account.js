@@ -1,30 +1,47 @@
 /* ============================================================
-   account.js - le tableau de bord du compte
+   account.js - the account dashboard
 
-   Branche pour de vrai : mes cards, mes workflows, mes
-   extensions, mes modeles, mes habillages, le profil publisher
-   et les notifications. Tout vient de l'API ; ce qui n'existe
-   pas se dit vide au lieu de rester en chargement.
+   Nine tabs. The tab is taken from the URL hash, so the links in
+   the user menu land on the right one instead of always opening
+   the overview. That was the bug: the menu pointed at relative
+   .html files that do not exist.
    ============================================================ */
 (function () {
   'use strict';
   var M = window.MK;
   var body = document.getElementById('accBody');
-  if (!body) return;
+  if (!body || !M) return;
 
   var KINDS = { card: 'card', workflow: 'workflow', extension: 'extension',
-                model: 'model', skin: 'habillage' };
-  var mine = [];
-  var me = null;
-  var tab = 'overview';
+                model: 'model', skin: 'skin' };
+  var mine = [], me = null, tab = 'overview';
+
+  /* ---------- the tab comes from the hash ---------- */
+  function tabFromHash() {
+    var h = (location.hash || '').replace('#', '');
+    var known = ['overview', 'card', 'workflow', 'extension', 'model', 'skin',
+                 'profile', 'orgs', 'tokens', 'notifs', 'privacy'];
+    return known.indexOf(h) !== -1 ? h : 'overview';
+  }
+
+  function selectTab(t) {
+    tab = t;
+    document.querySelectorAll('.acc-tab').forEach(function (x) {
+      x.classList.toggle('active', x.getAttribute('data-tab') === t);
+    });
+    if (location.hash.replace('#', '') !== t) {
+      history.replaceState(null, '', t === 'overview' ? location.pathname : '#' + t);
+    }
+    paint();
+  }
 
   function gate(msg) {
     body.innerHTML = '<div class="cat-empty"><b>' + msg + '</b>' +
       '<button class="btn btn-primary" onclick="Clerk.openSignIn()">Sign in</button></div>';
   }
 
+  /* ================= publications ================= */
   function itemRow(it) {
-    var kind = KINDS[it.kind] || it.kind;
     return '<div class="acc-item">' +
       M.icon(it, 'acc-thumb') +
       '<div>' +
@@ -35,15 +52,14 @@
             ? ' <span class="mk-vis ' + M.esc(it.visibility) + '">' + M.esc(it.visibility) + '</span>' : '') +
           (it.deprecated ? ' <span class="mk-deprecated">deprecated</span>' : '') +
         '</div>' +
-        '<div class="acc-item-sub">' + M.esc(kind) + ' / v' + M.esc(it.version) + ' / ' +
-          M.n(it.downloads) + ' installs / ' + M.size(it.file_size) +
+        '<div class="acc-item-sub">' + M.esc(KINDS[it.kind] || it.kind) + ' / v' + M.esc(it.version) +
+          ' / ' + M.n(it.downloads) + ' installs / ' + M.size(it.file_size) +
           ' / updated ' + M.date(it.updated_at) +
           (it.approved === -1 && it.review_note
             ? ' / <span style="color:#a3341f">' + M.esc(it.review_note) + '</span>' : '') +
         '</div>' +
       '</div>' +
       '<div class="acc-item-acts">' +
-        '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View</a>' +
         '<select class="btn btn-secondary" data-vis="' + M.esc(it.id) + '" style="padding:5px 8px">' +
           ['public', 'unlisted', 'draft'].map(function (v) {
             return '<option value="' + v + '"' + (it.visibility === v ? ' selected' : '') + '>' + v + '</option>';
@@ -55,7 +71,7 @@
     '</div>';
   }
 
-  function bindDelete() {
+  function bindItemActions() {
     body.querySelectorAll('[data-vis]').forEach(function (sel) {
       sel.addEventListener('change', async function () {
         try {
@@ -69,7 +85,6 @@
       b.addEventListener('click', async function () {
         var on = b.textContent.trim() === 'Deprecate';
         var note = on ? (prompt('Why is this deprecated? (shown to users)') || '') : '';
-        if (on && note === null) return;
         try {
           await M.api('/catalog/' + encodeURIComponent(b.getAttribute('data-dep')),
                       { method: 'PATCH', body: { deprecated: on, deprecated_note: note } });
@@ -79,10 +94,10 @@
     });
     body.querySelectorAll('[data-del]').forEach(function (b) {
       b.addEventListener('click', async function () {
-        var id = b.getAttribute('data-del');
-        if (!confirm('Delete definitivement cette publication ? Le fichier est efface aussi.')) return;
+        if (!confirm('Permanently delete this publication? The file is deleted too.')) return;
         b.disabled = true;
-        try { await M.api('/catalog/' + encodeURIComponent(id), { method: 'DELETE' }); await load(); }
+        try { await M.api('/catalog/' + encodeURIComponent(b.getAttribute('data-del')),
+                          { method: 'DELETE' }); await load(); }
         catch (e) { b.disabled = false; alert(e.message); }
       });
     });
@@ -92,44 +107,40 @@
     var items = mine.filter(function (x) { return x.kind === kind; });
     if (!items.length) {
       body.innerHTML = '<div class="cat-empty">' +
-        '<b>Tu n\'as encore rien publie dans cette categorie.</b>' +
-        '<span>Une publication passe en relecture avant d\'apparaitre dans le marketplace.</span>' +
+        '<b>You have not published anything in this category yet.</b>' +
+        '<span>A submission goes through review before it appears in the marketplace.</span>' +
         '<a class="btn btn-primary" href="/publish/">Publish</a></div>';
       return;
     }
     body.innerHTML = items.map(itemRow).join('');
-    bindDelete();
+    bindItemActions();
   }
 
   function renderOverview() {
     if (!mine.length) {
-      body.innerHTML = '<div class="cat-empty">' +
-        '<b>Rien de publie pour l\'instant.</b>' +
+      body.innerHTML = '<div class="cat-empty"><b>Nothing published yet.</b>' +
         '<span>Cards, workflows, models or skins: everything goes through the same publishing page.</span>' +
         '<a class="btn btn-primary" href="/publish/">Publish</a></div>';
       return;
     }
     var pending = mine.filter(function (x) { return x.approved === 0; });
     var rejected = mine.filter(function (x) { return x.approved === -1; });
-    var html = '';
-    if (pending.length) {
-      html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Pending de relecture</h2>' +
-              pending.map(itemRow).join('') + '<div style="height:24px"></div>';
-    }
-    if (rejected.length) {
-      html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Rejected</h2>' +
-              rejected.map(itemRow).join('') + '<div style="height:24px"></div>';
-    }
     var live = mine.filter(function (x) { return x.approved === 1; });
+    var html = '';
+    if (pending.length) html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Awaiting review</h2>' +
+      pending.map(itemRow).join('') + '<div style="height:24px"></div>';
+    if (rejected.length) html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Rejected</h2>' +
+      rejected.map(itemRow).join('') + '<div style="height:24px"></div>';
     html += '<h2 style="font-size:17px;font-weight:500;margin:0 0 12px">Live</h2>' +
-            (live.length ? live.map(itemRow).join('')
-                         : '<p style="color:var(--ink-3)">Aucune publication approvede pour l\'instant.</p>');
+      (live.length ? live.map(itemRow).join('')
+                   : '<p style="color:var(--ink-3)">No approved publication yet.</p>');
     body.innerHTML = html;
-    bindDelete();
+    bindItemActions();
   }
 
+  /* ================= profile ================= */
   async function renderProfile() {
-    body.innerHTML = '<div class="mk-loading">Loading du profil&hellip;</div>';
+    body.innerHTML = '<div class="mk-loading">Loading the profile…</div>';
     var p = {};
     try {
       var slug = M.slugify(me.fullName || me.username || me.id);
@@ -137,24 +148,57 @@
       p = r.publisher || {};
     } catch (e) {}
 
+    function f(id, label, val, hint, type) {
+      return '<div class="pub-field"><label for="' + id + '">' + label + '</label>' +
+        '<input type="' + (type || 'text') + '" id="' + id + '" value="' + M.esc(val || '') + '" />' +
+        (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+    }
+
     body.innerHTML = '<div class="acc-form">' +
-      '<div class="pub-field"><label>Display name</label>' +
-        '<input type="text" id="p-name" value="' + M.esc(p.display_name || me.fullName || me.username || '') + '" />' +
-        '<div class="hint">C\'est le nom qui apparait sous chaque publication.</div></div>' +
-      '<div class="pub-field"><label>Affiliation</label>' +
-        '<input type="text" id="p-aff" value="' + M.esc(p.affiliation || '') + '" placeholder="University of Alabama at Birmingham" /></div>' +
-      '<div class="pub-field"><label>Bio</label>' +
-        '<textarea id="p-bio" rows="5" placeholder="Ce sur quoi tu travailles, et ce que tu publies ici.">' + M.esc(p.bio || '') + '</textarea></div>' +
-      '<div class="pub-grid-2">' +
-        '<div class="pub-field"><label>Website</label><input type="url" id="p-web" value="' + M.esc(p.website || '') + '" /></div>' +
-        '<div class="pub-field"><label>ORCID</label><input type="text" id="p-orcid" value="' + M.esc(p.orcid || '') + '" placeholder="0000-0000-0000-0000" /></div>' +
+      '<div style="display:flex;gap:18px;align-items:flex-start;margin-bottom:22px">' +
+        '<div class="acc-avatar" style="width:88px;height:88px">' +
+          (p.avatar || me.imageUrl
+            ? '<img src="' + M.esc(p.avatar || me.imageUrl) + '" alt="" />'
+            : M.esc((me.fullName || '?').slice(0, 1).toUpperCase())) + '</div>' +
+        '<div style="flex:1">' +
+          f('p-avatar', 'Avatar URL', p.avatar || me.imageUrl || '',
+            'Leave empty to use the picture from your sign-in account.', 'url') +
+        '</div>' +
       '</div>' +
-      '<button class="btn btn-primary" id="p-save" style="border-radius:3px">Save</button>' +
-      '<span id="p-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>' +
+
+      f('p-name', 'Display name', p.display_name || me.fullName || me.username || '',
+        'The name shown under everything you publish.') +
+      f('p-aff', 'Affiliation', p.affiliation, 'University, hospital or company.') +
+      '<div class="pub-field"><label for="p-bio">Bio</label>' +
+        '<textarea id="p-bio" rows="5" placeholder="What you work on, and what you publish here.">' +
+        M.esc(p.bio || '') + '</textarea>' +
+        '<div class="hint">Shown on your publisher page. Plain text.</div></div>' +
+
+      '<div class="pub-grid-2">' +
+        f('p-web', 'Website', p.website, '', 'url') +
+        f('p-github', 'GitHub username', p.github, 'Without the @.') +
+      '</div>' +
+      '<div class="pub-grid-2">' +
+        f('p-orcid', 'ORCID', p.orcid, 'Format 0000-0000-0000-0000.') +
+        f('p-loc', 'Location', p.location, 'City and country, if you want it shown.') +
+      '</div>' +
+      f('p-pronouns', 'Pronouns', p.pronouns, 'Optional.') +
+
+      '<div style="display:flex;gap:10px;align-items:center;margin-top:8px">' +
+        '<button class="btn btn-primary" id="p-save" style="border-radius:3px">Save</button>' +
+        (p.slug ? '<a class="btn btn-secondary" style="border-radius:3px" href="/publisher/?slug=' +
+          encodeURIComponent(p.slug) + '">View public page</a>' : '') +
+        '<span id="p-msg" style="font-size:13px;color:var(--ink-3)"></span>' +
+      '</div>' +
     '</div>';
 
     document.getElementById('p-save').addEventListener('click', async function () {
       var msg = document.getElementById('p-msg');
+      var orcid = document.getElementById('p-orcid').value.trim();
+      if (orcid && !/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(orcid)) {
+        msg.innerHTML = '<b style="color:#c0392b">ORCID should look like 0000-0000-0000-0000.</b>';
+        return;
+      }
       msg.textContent = 'Saving…';
       try {
         await M.api('/publishers', { method: 'POST', body: {
@@ -162,29 +206,335 @@
           affiliation: document.getElementById('p-aff').value,
           bio: document.getElementById('p-bio').value,
           website: document.getElementById('p-web').value,
-          orcid: document.getElementById('p-orcid').value,
+          github: document.getElementById('p-github').value,
+          orcid: orcid,
+          location: document.getElementById('p-loc').value,
+          pronouns: document.getElementById('p-pronouns').value,
+          avatar: document.getElementById('p-avatar').value,
         }});
         msg.textContent = 'Saved.';
       } catch (e) { msg.textContent = e.message; }
     });
   }
 
+  /* ================= API tokens ================= */
+  async function renderTokens() {
+    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    var items = [];
+    try { items = (await M.api('/tokens')).items || []; }
+    catch (e) {
+      body.innerHTML = '<div class="cat-empty cat-err"><b>Tokens unavailable.</b></div>';
+      return;
+    }
+
+    body.innerHTML =
+      '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:18px">' +
+      'A token lets a script or a CI job publish on your behalf, without your ' +
+      'password. Send it as <code>Authorization: Bearer ss_…</code>.</p>' +
+
+      '<div class="beta-notice" style="margin-bottom:22px">' +
+        '<h4>A token is shown once</h4>' +
+        '<p>Only its SHA-256 is stored, so if someone reads the database they cannot ' +
+        'use what they find. It also means we can never send you a lost token: ' +
+        'revoke it and make another. Treat it like a password, and never commit it ' +
+        'to a repository.</p></div>' +
+
+      '<div id="tokNew"></div>' +
+
+      '<div class="acc-form" style="margin-bottom:26px">' +
+        '<div class="pub-grid-2">' +
+          '<div class="pub-field"><label for="t-name">Name</label>' +
+            '<input type="text" id="t-name" placeholder="CI publishing" />' +
+            '<div class="hint">So you know which one to revoke later.</div></div>' +
+          '<div class="pub-field"><label for="t-exp">Expires</label>' +
+            '<select id="t-exp">' +
+              '<option value="90">In 90 days</option>' +
+              '<option value="365">In a year</option>' +
+              '<option value="0">Never</option>' +
+            '</select>' +
+            '<div class="hint">A token that never expires is one you will forget about.</div></div>' +
+        '</div>' +
+        '<div class="pub-field"><label>Scopes</label>' +
+          '<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px" id="t-scopes">' +
+            '<label style="font-weight:400"><input type="checkbox" value="publish" checked /> publish</label>' +
+            '<label style="font-weight:400"><input type="checkbox" value="read" /> read</label>' +
+          '</div>' +
+          '<div class="hint">Give the least it needs. A publishing token does not need to read.</div></div>' +
+        '<button class="btn btn-primary" id="t-create" style="border-radius:3px">Create token</button>' +
+      '</div>' +
+
+      (items.length
+        ? items.map(function (t) {
+            return '<div class="tok-row' + (t.revoked ? ' revoked' : '') + '">' +
+              '<div><div class="tok-name">' + M.esc(t.name) +
+                (t.revoked ? ' <span class="mk-deprecated">revoked</span>' : '') +
+                (t.scopes || []).map(function (sc) {
+                  return ' <span class="tok-scope">' + M.esc(sc) + '</span>'; }).join('') +
+              '</div>' +
+              '<div class="tok-meta">' + M.esc(t.prefix) + '… / created ' + M.date(t.created_at) +
+                (t.last_used ? ' / last used ' + M.date(t.last_used) : ' / never used') +
+                (t.expires_at ? ' / expires ' + M.date(t.expires_at) : ' / no expiry') +
+              '</div></div>' +
+              (t.revoked ? '<span></span>'
+                : '<button class="btn btn-secondary" data-revoke="' + M.esc(t.id) +
+                  '" style="border-radius:3px">Revoke</button>') +
+            '</div>';
+          }).join('')
+        : '<p style="color:var(--ink-3)">No tokens yet.</p>');
+
+    document.getElementById('t-create').addEventListener('click', async function () {
+      var name = document.getElementById('t-name').value.trim();
+      if (!name) { alert('Give the token a name.'); return; }
+      var scopes = Array.prototype.slice.call(
+        document.querySelectorAll('#t-scopes input:checked')).map(function (b) { return b.value; });
+      try {
+        var r = await M.api('/tokens', { method: 'POST', body: {
+          name: name, scopes: scopes,
+          expires_days: parseInt(document.getElementById('t-exp').value, 10) }});
+        document.getElementById('tokNew').innerHTML =
+          '<div class="tok-new"><h4>Token created. Copy it now.</h4>' +
+          '<p style="font-size:13.5px;color:var(--ink-2);margin:0">This is the only time it is shown.</p>' +
+          '<div class="tok-value"><span id="tokVal">' + M.esc(r.token) + '</span>' +
+          '<button id="tokCopy">copy</button></div></div>';
+        document.getElementById('tokCopy').addEventListener('click', function () {
+          navigator.clipboard.writeText(r.token);
+          this.textContent = 'copied';
+        });
+        document.getElementById('t-name').value = '';
+        setTimeout(function () { renderTokens(); }, 60000);
+      } catch (e) { alert(e.message); }
+    });
+
+    body.querySelectorAll('[data-revoke]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        if (!confirm('Revoke this token? Anything using it stops working immediately.')) return;
+        try { await M.api('/tokens/' + encodeURIComponent(b.getAttribute('data-revoke')),
+                          { method: 'DELETE' }); renderTokens(); }
+        catch (e) { alert(e.message); }
+      });
+    });
+  }
+
+  /* ================= organisations ================= */
+  async function renderOrgs() {
+    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    var items = [];
+    try { items = (await M.api('/orgs')).items || []; }
+    catch (e) {
+      body.innerHTML = '<div class="cat-empty cat-err"><b>Organisations unavailable.</b></div>';
+      return;
+    }
+
+    body.innerHTML =
+      '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:18px">' +
+      'An organisation lets a lab publish under one name instead of under whoever ' +
+      'happened to press the button. Work stays attributed to the lab when people ' +
+      'come and go, which is usually what you want in research.</p>' +
+
+      (items.length ? items.map(function (o) {
+        return '<div class="org-row">' +
+          '<div class="org-avatar">' + (o.avatar
+            ? '<img src="' + M.esc(o.avatar) + '" alt="" />'
+            : M.esc(o.name.slice(0, 1).toUpperCase())) + '</div>' +
+          '<div><div class="tok-name">' + M.esc(o.name) +
+            ' <span class="org-role ' + M.esc(o.role) + '">' + M.esc(o.role) + '</span>' +
+            (o.verified ? ' <span class="pub-verified">verified</span>' : '') + '</div>' +
+            '<div class="tok-meta">' + M.esc(o.slug) +
+              (o.ror ? ' / ROR ' + M.esc(o.ror) : '') + '</div></div>' +
+          '<div style="display:flex;gap:6px">' +
+            '<a class="btn btn-secondary" style="border-radius:3px" href="/org/?slug=' +
+              encodeURIComponent(o.slug) + '">Open</a>' +
+            (o.role === 'owner' || o.role === 'admin'
+              ? '<button class="btn btn-secondary" data-invite="' + M.esc(o.slug) +
+                '" style="border-radius:3px">Invite</button>' : '') +
+          '</div></div>';
+      }).join('') : '<p style="color:var(--ink-3)">You are not in any organisation.</p>') +
+
+      '<div class="acc-form" style="margin-top:26px">' +
+        '<h3 style="font-size:16px;margin-bottom:12px">Create one</h3>' +
+        '<div class="pub-grid-2">' +
+          '<div class="pub-field"><label for="o-name">Name</label>' +
+            '<input type="text" id="o-name" placeholder="NSPM Lab, UAB" /></div>' +
+          '<div class="pub-field"><label for="o-ror">ROR identifier</label>' +
+            '<input type="text" id="o-ror" placeholder="https://ror.org/…" />' +
+            '<div class="hint">The registry identifier of your institution, if it has one.</div></div>' +
+        '</div>' +
+        '<div class="pub-field"><label for="o-bio">Description</label>' +
+          '<textarea id="o-bio" rows="3" placeholder="What the lab works on."></textarea></div>' +
+        '<div class="pub-field"><label for="o-web">Website</label>' +
+          '<input type="url" id="o-web" placeholder="https://…" /></div>' +
+        '<button class="btn btn-primary" id="o-create" style="border-radius:3px">Create organisation</button>' +
+        '<span id="o-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>' +
+      '</div>';
+
+    document.getElementById('o-create').addEventListener('click', async function () {
+      var name = document.getElementById('o-name').value.trim();
+      if (!name) { alert('Give the organisation a name.'); return; }
+      var msg = document.getElementById('o-msg');
+      msg.textContent = 'Creating…';
+      try {
+        await M.api('/orgs', { method: 'POST', body: {
+          name: name, ror: document.getElementById('o-ror').value,
+          bio: document.getElementById('o-bio').value,
+          website: document.getElementById('o-web').value }});
+        renderOrgs();
+      } catch (e) { msg.textContent = e.message; }
+    });
+
+    body.querySelectorAll('[data-invite]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var email = prompt('Email address to invite:');
+        if (!email) return;
+        var role = confirm('Make them an admin? Cancel for a plain member.') ? 'admin' : 'member';
+        try {
+          await M.api('/orgs/' + encodeURIComponent(b.getAttribute('data-invite')) + '/members',
+                      { method: 'POST', body: { email: email, role: role } });
+          alert('Invited. They join by signing in and accepting from their account.');
+        } catch (e) { alert(e.message); }
+      });
+    });
+  }
+
+  /* ================= notifications ================= */
   async function renderNotifs() {
-    body.innerHTML = '<div class="mk-loading">Loading&hellip;</div>';
+    body.innerHTML = '<div class="mk-loading">Loading…</div>';
     try {
       var rows = await M.api('/db/notifications?order=created_at.desc&limit=60');
       body.innerHTML = (rows && rows.length)
         ? rows.map(function (nf) {
             return '<div class="acc-notif' + (nf.read ? '' : ' unread') + '">' +
-              M.esc(nf.body || '') +
-              '<div class="when">' + M.esc(nf.actor_name || '') + ' / ' + M.date(nf.created_at) + '</div></div>';
+              M.esc(nf.body || '') + '<div class="when">' + M.esc(nf.actor_name || '') +
+              ' / ' + M.date(nf.created_at) + '</div></div>';
           }).join('')
-        : '<div class="cat-empty"><b>No notifications.</b><span>Review decisions and replies to your messages land here.</span></div>';
+        : '<div class="cat-empty"><b>No notifications.</b>' +
+          '<span>Review decisions and replies to your messages land here.</span></div>';
     } catch (e) {
       body.innerHTML = '<div class="cat-empty cat-err"><b>Notifications are not answering.</b></div>';
     }
   }
 
+  /* ================= data and privacy ================= */
+  async function renderPrivacy() {
+    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    var events = [];
+    try { events = (await M.api('/account/events')).items || []; } catch (e) {}
+
+    body.innerHTML =
+      '<h3 style="font-size:17px;margin:0 0 10px">What we hold</h3>' +
+      '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:14px">' +
+      'Your publisher profile, what you published, your forum posts and replies, ' +
+      'your votes and reviews, what you installed while signed in, your ' +
+      'notifications, your organisations and your tokens. Recordings you analyse ' +
+      'never leave your machine and are not in this list, because we never receive ' +
+      'them.</p>' +
+      '<a class="btn btn-primary" style="border-radius:3px" href="/api/account/export" download>' +
+      'Download everything as JSON</a>' +
+
+      '<h3 style="font-size:17px;margin:34px 0 10px">Recent account activity</h3>' +
+      (events.length
+        ? '<div style="border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:var(--bg-card)">' +
+          events.map(function (e) {
+            return '<div class="acc-event"><span class="when">' + M.date(e.at) + '</span>' +
+              '<span class="kind">' + M.esc(e.kind) + '</span>' +
+              '<span>' + M.esc(e.detail || '') + '</span></div>';
+          }).join('') + '</div>'
+        : '<p style="color:var(--ink-3)">Nothing recorded yet.</p>') +
+
+      '<h3 style="font-size:17px;margin:34px 0 10px">Email notifications</h3>' +
+      '<div id="notifPrefs" class="acc-form"><div class="mk-loading">Loading…</div></div>' +
+
+      '<h3 style="font-size:17px;margin:34px 0 10px">Signed-in sessions</h3>' +
+      '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:12px">' +
+      'Sessions are held by Clerk, which handles sign-in. Open the account panel to ' +
+      'see every device currently signed in and to sign them out.</p>' +
+      '<button class="btn btn-secondary" id="sess-open" style="border-radius:3px">Manage sessions</button> ' +
+      '<button class="btn btn-secondary" id="sess-all" style="border-radius:3px">Sign out everywhere</button>' +
+
+      '<div class="danger-zone">' +
+        '<h4>Delete this account</h4>' +
+        '<p>This removes your profile, your tokens, your votes, reviews, install ' +
+        'history and notifications. It cannot be undone.</p>' +
+        '<p>Forum posts and replies are <b>kept but detached</b>: they show as ' +
+        '[deleted] instead of disappearing, because removing them would gut ' +
+        'conversations other people took part in.</p>' +
+        '<p><label style="font-weight:400;font-size:13.5px">' +
+          '<input type="checkbox" id="del-keep" /> Keep what I published in the ' +
+          'marketplace, under [deleted]. Uncheck to remove it entirely.</label></p>' +
+        '<button class="btn btn-danger" id="del-go">Delete my account</button>' +
+      '</div>';
+
+    /* ---- preferences de notification ---- */
+    (async function () {
+      var host = document.getElementById('notifPrefs');
+      var pr = {};
+      try { pr = (await M.api('/notify/prefs')).prefs || {}; } catch (e) {}
+      host.innerHTML =
+        '<div class="pub-field"><label for="n-email">Email address</label>' +
+          '<input type="text" id="n-email" value="' + M.esc(pr.email || '') + '" ' +
+          'placeholder="' + M.esc((me.primaryEmailAddress && me.primaryEmailAddress.emailAddress) || '') + '" />' +
+          '<div class="hint">Only used for what you tick below. Leave empty to use ' +
+          'the address on your sign-in account.</div></div>' +
+        '<div class="pub-field"><label for="n-digest">Digest</label>' +
+          '<select id="n-digest">' +
+            ['off:Never', 'daily:Once a day', 'weekly:Once a week'].map(function (o) {
+              var v = o.split(':')[0];
+              return '<option value="' + v + '"' + ((pr.digest || 'weekly') === v ? ' selected' : '') +
+                     '>' + o.split(':')[1] + '</option>';
+            }).join('') + '</select>' +
+          '<div class="hint">A summary of what happened on threads you take part in.</div></div>' +
+        '<div class="pub-field"><label>Send me an email when</label>' +
+          '<div style="display:grid;gap:7px;font-size:14px">' +
+            '<label style="font-weight:400"><input type="checkbox" id="n-reply"' +
+              (pr.on_reply === 0 ? '' : ' checked') + ' /> someone replies to me</label>' +
+            '<label style="font-weight:400"><input type="checkbox" id="n-mention"' +
+              (pr.on_mention === 0 ? '' : ' checked') + ' /> someone mentions me</label>' +
+            '<label style="font-weight:400"><input type="checkbox" id="n-review"' +
+              (pr.on_review === 0 ? '' : ' checked') + ' /> one of my submissions is reviewed</label>' +
+          '</div></div>' +
+        '<button class="btn btn-primary" id="n-save" style="border-radius:3px">Save preferences</button>' +
+        '<span id="n-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>';
+
+      document.getElementById('n-save').addEventListener('click', async function () {
+        var msg = document.getElementById('n-msg');
+        msg.textContent = 'Saving…';
+        try {
+          await M.api('/notify/prefs', { method: 'POST', body: {
+            email: document.getElementById('n-email').value,
+            digest: document.getElementById('n-digest').value,
+            on_reply: document.getElementById('n-reply').checked,
+            on_mention: document.getElementById('n-mention').checked,
+            on_review: document.getElementById('n-review').checked,
+          }});
+          msg.textContent = 'Saved.';
+        } catch (e) { msg.textContent = e.message; }
+      });
+    })();
+
+    document.getElementById('sess-open').addEventListener('click', function () {
+      if (window.Clerk && window.Clerk.openUserProfile) window.Clerk.openUserProfile();
+      else alert('Sign-in is still loading. Try again in a moment.');
+    });
+    document.getElementById('sess-all').addEventListener('click', async function () {
+      if (!confirm('Sign out on every device, including this one?')) return;
+      try { await window.Clerk.signOut({ sessionId: undefined }); location.href = '/'; }
+      catch (e) { alert('Could not sign out everywhere: ' + e.message); }
+    });
+
+    document.getElementById('del-go').addEventListener('click', async function () {
+      var typed = prompt('This cannot be undone.\n\nType DELETE to confirm:');
+      if (typed !== 'DELETE') return;
+      try {
+        await M.api('/account', { method: 'DELETE', body: {
+          confirm: 'DELETE',
+          keep_published: document.getElementById('del-keep').checked }});
+        alert('Your account data has been removed. Signing you out.');
+        if (window.Clerk) await window.Clerk.signOut();
+        location.href = '/';
+      } catch (e) { alert(e.message); }
+    });
+  }
+
+  /* ================= stats and routing ================= */
   function stats() {
     var el = document.getElementById('accStats');
     var dl = mine.reduce(function (a, x) { return a + (x.downloads || 0); }, 0);
@@ -192,8 +542,7 @@
     var live = mine.filter(function (x) { return x.approved === 1; }).length;
     var rated = mine.filter(function (x) { return x.rating_count; });
     var avg = rated.length
-      ? (rated.reduce(function (a, x) { return a + x.rating; }, 0) / rated.length).toFixed(1)
-      : '-';
+      ? (rated.reduce(function (a, x) { return a + x.rating; }, 0) / rated.length).toFixed(1) : '-';
     el.innerHTML =
       '<div class="acc-stat"><div class="v">' + mine.length + '</div><div class="k">publications</div></div>' +
       '<div class="acc-stat"><div class="v">' + live + '</div><div class="k">live</div></div>' +
@@ -203,9 +552,15 @@
   }
 
   function paint() {
+    // Le hash peut changer avant que la session soit resolue. Sans ce
+    // garde, renderProfile lisait me.imageUrl sur null.
+    if (!me) { gate('Sign in to access your account.'); return; }
     if (tab === 'overview') return renderOverview();
     if (tab === 'profile')  return renderProfile();
+    if (tab === 'orgs')     return renderOrgs();
+    if (tab === 'tokens')   return renderTokens();
     if (tab === 'notifs')   return renderNotifs();
+    if (tab === 'privacy')  return renderPrivacy();
     renderList(tab);
   }
 
@@ -216,24 +571,21 @@
       stats();
       paint();
     } catch (e) {
-      if (e.status === 401) { gate('Sign in pour voir tes publications.'); return; }
+      if (e.status === 401) { gate('Sign in to see your publications.'); return; }
       body.innerHTML = '<div class="cat-empty cat-err"><b>The catalogue is not answering.</b>' +
         '<button class="btn btn-secondary" onclick="location.reload()">Try again</button></div>';
     }
   }
 
   document.querySelectorAll('.acc-tab').forEach(function (t) {
-    t.addEventListener('click', function () {
-      document.querySelectorAll('.acc-tab').forEach(function (x) { x.classList.remove('active'); });
-      t.classList.add('active');
-      tab = t.getAttribute('data-tab');
-      paint();
-    });
+    t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
   });
+  window.addEventListener('hashchange', function () { selectTab(tabFromHash()); });
 
   M.onClerk(async function () {
     me = M.user();
-    if (!me) { gate('Sign in pour acceder a ton compte.'); return; }
+    if (!me) { gate('Sign in to access your account.'); return; }
+
     document.getElementById('accName').textContent = me.fullName || me.username || 'My account';
     document.getElementById('accSub').textContent =
       (me.primaryEmailAddress ? me.primaryEmailAddress.emailAddress + ' / ' : '') + me.id;
@@ -250,6 +602,13 @@
       }
     } catch (e) {}
 
-    if (!body.dataset.loaded) { body.dataset.loaded = '1'; load(); }
+    if (!body.dataset.loaded) {
+      body.dataset.loaded = '1';
+      tab = tabFromHash();
+      document.querySelectorAll('.acc-tab').forEach(function (x) {
+        x.classList.toggle('active', x.getAttribute('data-tab') === tab);
+      });
+      load();
+    }
   });
 })();

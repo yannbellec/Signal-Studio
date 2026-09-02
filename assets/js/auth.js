@@ -135,9 +135,15 @@
           '</div>' +
         '</div>' +
         '<div class="ss-user-menu-body">' +
-          '<a href="profile.html"    class="ss-menu-item">' + ico('user') + 'My profile</a>' +
-          '<a href="workflows.html"  class="ss-menu-item">' + ico('grid') + 'My workflows</a>' +
-          '<a href="extensions.html" class="ss-menu-item">' + ico('plug') + 'My extensions</a>' +
+          /* Chemins ABSOLUS. En relatif, depuis /docs/card/band-pass/ le
+             lien partait sur /docs/card/band-pass/profile.html, qui
+             n'existe pas, et Pages renvoyait a l'accueil. Le hash ouvre
+             directement le bon onglet du compte. */
+          '<a href="/account/#profile"    class="ss-menu-item">' + ico('user') + 'My profile</a>' +
+          '<a href="/account/#workflow"   class="ss-menu-item">' + ico('grid') + 'My workflows</a>' +
+          '<a href="/account/#extension"  class="ss-menu-item">' + ico('plug') + 'My extensions</a>' +
+          '<a href="/account/#card"       class="ss-menu-item">' + ico('grid') + 'My cards</a>' +
+          '<a href="/account/#tokens"     class="ss-menu-item">' + ico('plug') + 'API tokens</a>' +
         '</div>' +
         '<div class="ss-user-menu-footer">' +
           '<button class="ss-menu-item ss-menu-signout">' + ico('out') + 'Sign out</button>' +
