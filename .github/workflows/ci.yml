@@ -1,0 +1,126 @@
+# ============================================================
+# Checks on every push and pull request.
+#
+# The point of each: catch the class of mistake that is invisible
+# in review but obvious to a visitor. A dead link, a page that
+# does not parse, a bundle that doubled in size, a layout that
+# broke on a page nobody opened.
+# ============================================================
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- links and structure ----------
+  links:
+    name: Links and anchors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+
+      - name: Rebuild the generated pages
+        run: |
+          python3 tools/build_docs.py
+          python3 tools/build_science.py
+          python3 tools/build_changelog.py
+
+      - name: Fail on any dead link or broken anchor
+        run: python3 check_site.py
+
+      - name: Fail if a generated page was committed stale
+        run: |
+          # Les pages generees ne doivent jamais diverger de leurs
+          # sources : si le rebuild ci-dessus a change quelque chose,
+          # quelqu'un a edite une page a la main.
+          if ! git diff --quiet -- docs/ validation/ benchmarks/ formats/ datasets/ roadmap/ changelog/; then
+            echo "::error::Generated pages are out of date. Run the build scripts and commit."
+            git diff --stat
+            exit 1
+          fi
+
+  # ---------- HTML validity ----------
+  html:
+    name: HTML validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install -g vnu-jar html-validate
+
+      - name: Validate a representative sample
+        run: |
+          # Toutes les pages seraient long et redondant : les pages
+          # generees partagent un gabarit. On valide une par famille.
+          npx html-validate \
+            index.html download/index.html extensions/index.html \
+            publish/index.html account/index.html community/index.html \
+            docs/index.html docs/card/band-pass/index.html \
+            validation/index.html privacy/index.html \
+            --formatter stylish || exit 1
+
+  # ---------- Lighthouse budget ----------
+  lighthouse:
+    name: Lighthouse budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8080 &
+          sleep 3
+
+      - name: Run Lighthouse against the budget
+        run: |
+          npm install -g @lhci/cli
+          lhci autorun --config=.lighthouserc.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+
+  # ---------- visual regression ----------
+  visual:
+    name: Visual regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+
+      - name: Install Playwright
+        run: |
+          pip install playwright pillow
+          playwright install --with-deps chromium
+
+      - name: Capture and compare
+        run: |
+          python3 -m http.server 8080 &
+          sleep 3
+          python3 tools/visual_check.py --base http://localhost:8080 \
+                                        --baseline tests/visual/baseline \
+                                        --out tests/visual/current
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diff
+          path: tests/visual/current/

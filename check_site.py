@@ -6,6 +6,15 @@ import re, pathlib, sys
 API_PREFIX = "/api/"
 
 
+# Pages dont le hash selectionne un onglet en JS plutot qu'une ancre
+# de document. Chercher un id correspondant n'aurait pas de sens.
+TAB_HASH = ("/account/", "/extensions/", "/admin/")
+
+
+def is_tab_hash(page_url: str) -> bool:
+    return any(page_url.startswith(t) for t in TAB_HASH)
+
+
 def is_api(url: str) -> bool:
     """Routes servies par functions/, pas par un fichier sur le disque."""
     return url.startswith(API_PREFIX)
@@ -65,6 +74,8 @@ for page in pages:
             tids = set(re.findall(r'id="([a-zA-Z0-9_-]+)"',
                                   strip_comments(tp.read_text(encoding="utf-8"))))
             if frag not in tids:
+                if is_tab_hash(target_page):
+                    continue
                 errors.append(f"[ANCRE MORTE] {rel} -> {target_page}#{frag}")
         else:
             if frag not in ids:

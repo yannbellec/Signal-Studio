@@ -262,6 +262,23 @@
       M.api('/catalog/' + encodeURIComponent(it.id) + '/download', { method: 'POST' }).catch(function () {});
     });
 
+    /* Le bouton d'edition n'apparait que pour l'auteur ou un
+       moderateur. Le controle qui compte est cote serveur ; ceci
+       evite seulement d'afficher un bouton qui echouerait. */
+    M.api('/me').then(function (who) {
+      var me = who.user;
+      if (!me) return;
+      if (me.id === it.author_id || me.admin) {
+        var eb = document.getElementById('mkEdit');
+        if (eb) {
+          eb.style.display = '';
+          eb.addEventListener('click', function () {
+            if (window.ItemEditor) ItemEditor.open(it, function () { location.reload(); });
+          });
+        }
+      }
+    }).catch(function () {});
+
     var s = document.createElement('script');
     s.src = '/assets/js/discussion.js';
     document.body.appendChild(s);
@@ -328,8 +345,8 @@
       var detail = prompt('Anything more we should know? (optional)') || '';
       M.api('/catalog/' + encodeURIComponent(it.id) + '/report',
             { method: 'POST', body: { reason: reason, detail: detail } })
-        .then(function () { alert('Reported. A moderator will look at it.'); })
-        .catch(function (err) { alert(err.message); });
+        .then(function () { (window.Toast ? Toast.info('Reported. A moderator will look at it.') : alert('Reported. A moderator will look at it.')); })
+        .catch(function (err) { (window.Toast ? Toast.error('That did not work', { detail: err.message }) : alert(err.message)); });
     });
   }
 
@@ -374,12 +391,12 @@
         });
       });
       formBox.querySelector('.btn').addEventListener('click', async function () {
-        if (!pick) { alert('Pick a rating from 1 to 5.'); return; }
+        if (!pick) { (window.Toast ? Toast.info('Pick a rating from 1 to 5.') : alert('Pick a rating from 1 to 5.')); return; }
         try {
           await M.api('/reviews/' + encodeURIComponent(it.id), { method: 'POST',
             body: { rating: pick, body: formBox.querySelector('textarea').value } });
           location.reload();
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
   }

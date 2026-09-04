@@ -1,0 +1,105 @@
+# ============================================================
+# Weekly D1 export, kept as a build artefact.
+#
+# This exists because Time Travel lives in the same Cloudflare
+# account as the database. If the account is lost, so is the
+# thing meant to recover it.
+#
+# The restore is verified monthly, automatically, because a
+# procedure nobody runs is a procedure nobody knows is broken.
+# ============================================================
+name: Database backup
+
+on:
+  schedule:
+    - cron: '17 3 * * 0'       # weekly export
+    - cron: '17 4 1 * *'       # monthly restore verification
+  workflow_dispatch:
+    inputs:
+      verify:
+        description: 'Also verify the restore'
+        type: boolean
+        default: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - run: npm install -g wrangler@latest
+
+      - name: Export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p backups
+          wrangler d1 export signalstudio --remote --output backups/signalstudio.sql
+          LINES=$(wc -l < backups/signalstudio.sql)
+          echo "$LINES lines"
+          # Un export vide passerait silencieusement et donnerait
+          # l'illusion d'une sauvegarde pendant des mois.
+          if [ "$LINES" -lt 10 ]; then
+            echo "::error::Export has $LINES lines. That is not a backup."
+            exit 1
+          fi
+          gzip backups/signalstudio.sql
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup-${{ github.run_number }}
+          path: backups/*.gz
+          retention-days: 90
+
+      - name: Verify the restore
+        if: github.event.schedule == '17 4 1 * *' || inputs.verify
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          TMP="verify-$(date -u +%Y%m%d%H%M)"
+          gunzip -c backups/signalstudio.sql.gz > /tmp/restore.sql
+
+          wrangler d1 create "$TMP"
+          wrangler d1 execute "$TMP" --remote --file=/tmp/restore.sql --yes
+
+          echo "Row counts after restore:"
+          wrangler d1 execute "$TMP" --remote --command \
+            "SELECT 'catalog' AS t, COUNT(*) AS n FROM catalog
+             UNION ALL SELECT 'posts', COUNT(*) FROM posts
+             UNION ALL SELECT 'publishers', COUNT(*) FROM publishers;" --json \
+            | tee /tmp/counts.json
+
+          # Le test qui compte : les tables existent-elles avec des
+          # lignes ? Un fichier qui s'importe sans erreur mais produit
+          # une base vide n'est pas une sauvegarde restaurable.
+          python3 - <<'PY'
+          import json, sys
+          rows = json.load(open('/tmp/counts.json'))[0]['results']
+          for r in rows:
+              print(f"  {r['t']}: {r['n']}")
+          if all(r['n'] == 0 for r in rows):
+              print('::error::Restored database is empty.')
+              sys.exit(1)
+          PY
+
+          wrangler d1 delete "$TMP" --yes
+          echo "Restore verified and the copy removed."
+
+      - name: Say something if this failed
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo,
+              title: 'Database backup failed',
+              body: `The scheduled backup or its verification failed.\n\n` +
+                    `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}\n\n` +
+                    `A backup that fails silently is worse than none, so this is an issue rather than a log line.`,
+              labels: ['ops', 'backup'],
+            });

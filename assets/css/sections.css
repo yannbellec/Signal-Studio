@@ -483,3 +483,30 @@ body.has-beta-bar { padding-top: 33px; }
   color: var(--ink-3); font-weight: 400; text-transform: lowercase; letter-spacing: .06em;
 }
 .beta-bar b { display: none; }
+
+/* ==========================================================
+   Bannière de consentement
+   ----------------------------------------------------------
+   N'apparaît pas aujourd'hui : aucun cookie non essentiel n'est
+   posé, donc rien à demander. Prête pour le jour où.
+   ========================================================== */
+.cookie-bar {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 400;
+  max-width: 720px; margin: 0 auto;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--ink); color: #ecebe6;
+  border-radius: var(--r-md);
+  box-shadow: 0 10px 40px rgba(0,0,0,.24);
+  font-size: 13.5px; line-height: 1.55;
+}
+.cookie-text { flex: 1; min-width: 260px; }
+.cookie-text b { color: #fff; }
+.cookie-text .link { color: #a8c0f0; }
+.cookie-acts { display: flex; gap: 8px; flex: none; }
+.cookie-acts .btn { border-radius: 3px; }
+.cookie-acts .btn-secondary {
+  background: transparent; border-color: rgba(255,255,255,.24); color: #ecebe6;
+}
+.cookie-acts .btn-secondary:hover { background: rgba(255,255,255,.1); }
+@media (max-width: 560px) { .cookie-acts { width: 100%; } .cookie-acts .btn { flex: 1; justify-content: center; } }

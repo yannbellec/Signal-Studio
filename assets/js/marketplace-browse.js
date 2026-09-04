@@ -123,7 +123,8 @@
   var filtering = false;
 
   async function load() {
-    rows.innerHTML = '<div class="mk-loading">Loading the catalogue…</div>';
+    if (window.Skeleton) Skeleton.tiles(rows, 10);
+    else rows.innerHTML = '<div class="mk-loading">Loading…</div>';
     writeUrl();
     try {
       var r = await M.api(query());

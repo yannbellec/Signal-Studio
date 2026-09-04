@@ -91,7 +91,8 @@
             M.esc(it.display_name || it.author_name) + ' / ' + M.date(it.submitted_at) + '</div>' +
         '</div>' +
         '<div class="adm-acts">' +
-          '<button class="btn btn-secondary" data-act="toggle">Review</button>' + acts +
+          '<button class="btn btn-secondary" data-act="toggle">Review</button>' +
+          '<button class="btn btn-secondary" data-edit="' + M.esc(it.id) + '">Edit</button>' + acts +
         '</div>' +
       '</div>' + detail(it) +
     '</article>';
@@ -112,13 +113,14 @@
       load();
     } catch (e) {
       el.style.opacity = '1';
-      alert(e.message);
+      (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message));
     }
   }
 
   /* ---------- signalements ---------- */
   async function loadReports() {
-    list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(list, 4);
+    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
     try {
       var r = await M.api('/admin/reports?state=open');
       var items = r.items || [];
@@ -149,7 +151,7 @@
             await M.api('/admin/reports/' + encodeURIComponent(el.getAttribute('data-report')),
                         { method: 'POST', body: { state: b.getAttribute('data-rep'), resolution: note } });
             loadReports();
-          } catch (e) { alert(e.message); }
+          } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
         });
       });
     } catch (e) {
@@ -159,7 +161,8 @@
 
   /* ---------- journal d'audit ---------- */
   async function loadLog() {
-    list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(list, 4);
+    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
     try {
       var r = await M.api('/admin/log');
       var items = r.items || [];
@@ -179,10 +182,126 @@
     }
   }
 
+  /* ---------- erreurs ---------- */
+  async function loadErrors() {
+    if (window.Skeleton) Skeleton.rows(list, 4);
+    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    try {
+      var r = await M.api('/errors?sort=count');
+      var items = r.items || [];
+      var t = r.totals || {};
+      document.querySelector('.adm-tab[data-state="errors"] .n').textContent = t.open || 0;
+
+      list.innerHTML =
+        '<div class="val-banner ' + (items.length ? 'bad' : 'ok') + '" style="margin-bottom:18px">' +
+          '<div class="val-big">' + (t.open || 0) + '</div>' +
+          '<div><b>' + (items.length ? 'Open error groups' : 'No open errors') + '</b>' +
+          '<div class="small">' + M.n(t.occurrences || 0) + ' occurrences in total. ' +
+          'Identical errors are counted, not duplicated.</div></div></div>' +
+        (items.length ? items.map(function (e) {
+          return '<article class="adm-item" data-err="' + M.esc(e.id) + '">' +
+            '<div class="adm-item-head">' +
+              '<div class="adm-thumb"><span class="ph">' + (e.count > 9 ? '!' : e.count) + '</span></div>' +
+              '<div><div class="adm-title">' + M.esc(e.message) + '</div>' +
+                '<div class="adm-sub">' + M.esc(e.side) + ' / ' + M.esc(e.kind) + ' / ' +
+                  M.esc(e.page || '-') + ' / ' + M.esc(e.ua_family || '') +
+                  ' / ' + e.count + '&times; / last ' + M.date(e.at) + '</div>' +
+                (e.stack ? '<pre style="margin-top:10px;font-size:11px;color:var(--ink-3);' +
+                  'white-space:pre-wrap;max-height:120px;overflow:auto">' +
+                  M.esc(e.stack.slice(0, 900)) + '</pre>' : '') +
+              '</div>' +
+              '<div class="adm-acts"><button class="btn btn-secondary" data-fixed="' +
+                M.esc(e.id) + '">Mark fixed</button></div>' +
+            '</div></article>';
+        }).join('') : '<div class="cat-empty"><b>Nothing is failing.</b>' +
+          '<span>Client and worker errors would appear here.</span></div>');
+
+      list.querySelectorAll('[data-fixed]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          try {
+            await M.api('/errors/' + encodeURIComponent(b.getAttribute('data-fixed')),
+                        { method: 'PATCH', body: { resolved: true } });
+            loadErrors();
+          } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
+        });
+      });
+    } catch (e) {
+      list.innerHTML = '<div class="cat-empty cat-err"><b>Error log unavailable.</b></div>';
+    }
+  }
+
+  /* ---------- toutes les entrees, editables ----------
+     La file de relecture ne montre qu'un etat a la fois. Ici on
+     atteint n'importe quelle entree, approuvee ou non, pour la
+     corriger. C'est ce qui manquait : l'API l'autorisait deja,
+     rien ne permettait de le faire. */
+  async function loadAll(q) {
+    var bar = document.getElementById('admSearch');
+    if (bar) bar.style.display = '';
+    if (window.Skeleton) Skeleton.rows(list, 6);
+    try {
+      var r = await M.api('/catalog?mine=1&all=1&limit=300&sort=recent' +
+                          (q ? '&q=' + encodeURIComponent(q) : ''));
+      var items = r.items || [];
+      document.querySelector('.adm-tab[data-state="all"] .n').textContent = items.length;
+
+      list.innerHTML = items.length ? items.map(function (it) {
+        return '<article class="adm-item" data-id="' + M.esc(it.id) + '">' +
+          '<div class="adm-item-head">' +
+            M.icon(it, 'adm-thumb') +
+            '<div><div class="adm-title">' + M.esc(it.name) + ' ' + M.badge(it.approved) +
+              (it.visibility && it.visibility !== 'public'
+                ? ' <span class="mk-vis ' + M.esc(it.visibility) + '">' + M.esc(it.visibility) + '</span>' : '') +
+              (it.deprecated ? ' <span class="mk-deprecated">deprecated</span>' : '') +
+            '</div>' +
+            '<div class="adm-sub">' + M.esc(it.kind) + ' / v' + M.esc(it.version) + ' / ' +
+              M.esc(it.display_name || it.author_name) + ' / ' + M.n(it.downloads) + ' installs' +
+              (it.report_count ? ' / <span style="color:#a3341f">' + it.report_count + ' reports</span>' : '') +
+            '</div></div>' +
+            '<div class="adm-acts">' +
+              '<button class="btn btn-primary" data-edit="' + M.esc(it.id) + '">Edit</button>' +
+              '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View</a>' +
+              '<button class="btn btn-secondary danger" data-del="' + M.esc(it.id) + '">Delete</button>' +
+            '</div>' +
+          '</div></article>';
+      }).join('') : '<div class="cat-empty"><b>Nothing published yet.</b></div>';
+
+      bindEdit();
+      list.querySelectorAll('[data-del]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          if (!confirm('Delete this entry permanently? The file goes too.')) return;
+          try {
+            await M.api('/catalog/' + encodeURIComponent(b.getAttribute('data-del')), { method: 'DELETE' });
+            Toast.ok('Deleted'); loadAll(q);
+          } catch (e) { Toast.error('Could not delete', { detail: e.message }); }
+        });
+      });
+    } catch (e) {
+      list.innerHTML = '<div class="cat-empty cat-err"><b>Could not load the catalogue.</b></div>';
+    }
+  }
+
+  function bindEdit() {
+    list.querySelectorAll('[data-edit]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (window.ItemEditor) {
+          ItemEditor.open(b.getAttribute('data-edit'), function () { load(); });
+        }
+      });
+    });
+  }
+
   async function load() {
+    var bar = document.getElementById('admSearch');
+    if (bar) bar.style.display = state === 'all' ? '' : 'none';
+    if (state === 'all') return loadAll(document.getElementById('admQ') ?
+                                        document.getElementById('admQ').value.trim() : '');
+    if (state === 'errors') return loadErrors();
     if (state === 'reports') return loadReports();
     if (state === 'log') return loadLog();
-    list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(list, 4);
+    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
     try {
       var r = await M.api('/admin/queue?state=' + state);
       var c = r.counts || {};
@@ -198,6 +317,7 @@
           (state === 'pending' ? 'Aucune publication n\'attend de relecture.'
                                : 'No entry in this state.') + '</span></div>';
 
+      bindEdit();
       list.querySelectorAll('.adm-item').forEach(function (el) {
         el.querySelectorAll('[data-act]').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -225,6 +345,15 @@
       load();
     });
   });
+
+  var adminQ = document.getElementById('admQ');
+  if (adminQ) {
+    var t = null;
+    adminQ.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { if (state === 'all') loadAll(adminQ.value.trim()); }, 260);
+    });
+  }
 
   M.onClerk(function () {
     if (!M.user()) {
