@@ -5,8 +5,9 @@
 /* Applique le theme avant le premier rendu. Doit rester en ligne et
    synchrone : un fichier externe arriverait apres le premier peint,
    et la page clignoterait en clair. */
-(function(){try{var m=localStorage.getItem('ss-theme');
-if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();
+(function(){try{var m=localStorage.getItem('ss-theme')||'light';
+document.documentElement.setAttribute('data-theme',m);}catch(e){
+document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -106,17 +107,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
 <!-- ====================== PLATFORM CARDS ====================== -->
 <section style="padding: 20px 0 100px">
   <div class="container">
-      <div class="beta-notice">
-  <h4><span class="beta-word">beta</span> What "beta" means here</h4>
-  <p>Signal Studio runs on real recordings today, and every card is checked against an independent reference implementation. But the software is still moving, and you should know that before putting an analysis that matters on it:</p>
-  <ul>
-    <li>The pipeline file format can change between versions.</li>
-    <li>Some features are incomplete, and bugs remain to be found.</li>
-    <li>Only the Windows build is published so far. macOS follows.</li>
-    <li>The installer is not signed yet, so Windows shows a warning on first launch.</li>
-  </ul>
-  <p>Record the exact version you ran and archive your pipeline file next to your data. That is the only way to reproduce the same analysis later.</p>
-</div>
+      
 
     <div id="dlChannels"></div>
       <div class="platform-grid reveal">
@@ -127,7 +118,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
         </div>
         <h3>macOS</h3>
         <div class="ver" data-asset-meta>v0.9.2 / Universal / 184 MB</div>
-        <p>Native build for Apple Silicon (M1/M2/M3/M4) and Intel Macs. Notarized, signed, ready to drag-and-drop into Applications.</p>
+        <p>Universal build for Apple Silicon and Intel Macs. Not published yet: packaging and notarisation are in progress.</p>
         <a class="btn btn-primary" href="/download/" data-asset-link download>
           <svg viewBox="0 0 14 14" fill="none"><path d="M7 2v8m0 0L3.5 7M7 10l3.5-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download .dmg
@@ -141,7 +132,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
         </div>
         <h3>Windows</h3>
         <div class="ver" data-asset-meta>v0.9.2 / x64 / 192 MB</div>
-        <p>Native x64 build for Windows 10 and 11. Signed installer, Start menu shortcut, file-association handlers for all formats.</p>
+        <p>Native x64 build for Windows 10 and 11. Start menu shortcut and file-association handlers. The installer is not code-signed yet, so Windows shows a warning on first launch.</p>
         <a class="btn btn-primary" href="/download/" data-asset-link download>
           <svg viewBox="0 0 14 14" fill="none"><path d="M7 2v8m0 0L3.5 7M7 10l3.5-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download .msi
@@ -155,7 +146,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
         </div>
         <h3>Linux</h3>
         <div class="ver" data-asset-meta>v0.9.2 / AppImage / 188 MB</div>
-        <p>AppImage runs on any modern distro. No install required. Also available as .deb, .rpm, and via Flatpak.</p>
+        <p>Compiles on Linux, but is not packaged or tested across distributions yet. Say on the forum if you would use it.</p>
         <a class="btn btn-primary" href="/download/" data-asset-link download>
           <svg viewBox="0 0 14 14" fill="none"><path d="M7 2v8m0 0L3.5 7M7 10l3.5-3M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Download AppImage

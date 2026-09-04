@@ -64,7 +64,7 @@ ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
 # le vrai catalogue.
 # ============================================================
 [env.preview]
-name = "signastudio-staging"
+name = "signastudio-preview"
 
 [env.preview.vars]
 CLERK_ISSUER = "https://clerk.eeg.studio"

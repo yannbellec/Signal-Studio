@@ -134,6 +134,7 @@
 
     box.innerHTML =
       '<div class="pane-bar"><b>' + esc(rel.version) + '</b>' +
+        (rel.channel ? '<span class="cl-semver patch">' + esc(rel.channel) + '</span>' : '') +
         '<span>' + date(rel.published_at) + '</span>' +
         '<span class="right"><a class="link" href="' + esc(rel.notes_url || '#') +
         '" rel="noopener">On GitHub</a></span></div>' +

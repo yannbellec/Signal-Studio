@@ -720,8 +720,8 @@ _model = None
 def run(ctx):
     global _model
     if _model is None:
-        # Charge une fois : le cache d'execution rappelle run()
-        # a chaque changement de parametre en amont.
+        # Loaded once: the execution cache calls run() again
+        # on every upstream parameter change.
         _model = torch.load(Path(__file__).parent / "weights.pt")
         _model.eval()
 

@@ -5,13 +5,14 @@
 /* Applique le theme avant le premier rendu. Doit rester en ligne et
    synchrone : un fichier externe arriverait apres le premier peint,
    et la page clignoterait en clair. */
-(function(){try{var m=localStorage.getItem('ss-theme');
-if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();
+(function(){try{var m=localStorage.getItem('ss-theme')||'light';
+document.documentElement.setAttribute('data-theme',m);}catch(e){
+document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Publish to the marketplace - Signal Studio - beta</title>
-<meta name="description" content="Formulaire complet de publication : identite, fichier, description, compatibilite et liens. Chaque soumission passe en relecture." />
+<meta name="description" content="The full publishing form: identity, file, description, compatibility and links. Every submission goes through review." />
 <link rel="canonical" href="https://eeg.studio/publish/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,7 +22,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Publish to the marketplace - Signal Studio" />
-<meta property="og:description" content="Formulaire complet de publication : identite, fichier, description, compatibilite et liens. Chaque soumission passe en relecture." />
+<meta property="og:description" content="The full publishing form: identity, file, description, compatibility and links. Every submission goes through review." />
 <meta property="og:url" content="https://eeg.studio/publish/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -183,7 +184,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
 
 <main id="main">
 <div class="pub-shell">
-  <nav class="doc-crumbs"><a href="/extensions/">Extensions</a> / Publier</nav>
+  <nav class="doc-crumbs"><a href="/extensions/">Extensions</a> / Publish</nav>
   <h1 style="font-size:32px;font-weight:400;letter-spacing:-0.03em;margin-bottom:8px">Publish to the marketplace</h1>
   <p style="color:var(--ink-2);max-width:70ch;margin-bottom:28px">
     Everything marked with a <span style="color:#c0392b">*</span> is required.
@@ -207,7 +208,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
             <label for="f-name">Name<span class="req">*</span></label>
             <input type="text" id="f-name" maxlength="120" placeholder="Spectral Entropy" required />
             <div class="hint">Shown at the top of the entry and in search results.</div>
-            <div class="err">Un nom is required.</div>
+            <div class="err">A name is required.</div>
           </div>
           <div class="pub-grid-2">
             <div class="pub-field">
@@ -265,13 +266,13 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
                 <div class="hint">Square PNG or SVG, 128x128 minimum. This is what appears in the marketplace grid.</div>
               </div>
             </div>
-            <div class="err">Une icone is required.</div>
+            <div class="err">An icon is required.</div>
           </div>
           <div class="pub-field">
             <label for="f-summary">Summary<span class="req">*</span></label>
             <input type="text" id="f-summary" maxlength="200" placeholder="Entropie spectrale par canal sur une bande reglable." required />
             <div class="hint">One sentence, 200 characters at most. <span id="sumCount">0</span>/200</div>
-            <div class="err">Un resume is required.</div>
+            <div class="err">A summary is required.</div>
           </div>
         </div>
       </fieldset>
@@ -286,7 +287,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
               <input type="file" id="f-file" hidden accept=".zip,.sbuilder,.json,.pt,.onnx,.safetensors" />
             </div>
             <div id="fileRow" style="display:none;margin-top:10px"></div>
-            <div class="err">Un fichier is required.</div>
+            <div class="err">A file is required.</div>
           </div>
         </div>
       </fieldset>
@@ -297,7 +298,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
             <label for="f-readme">Full description<span class="req">*</span></label>
             <textarea id="f-readme" rows="14" required placeholder="## Ce que ca fait&#10;&#10;Explique la methode, les parametres, et ce que la sortie represente.&#10;&#10;## Parametres&#10;&#10;- `fmin` - borne basse en Hz&#10;- `fmax` - borne haute en Hz&#10;&#10;## Reference&#10;&#10;Cite l'article ou l'implementation dont ca s'inspire."></textarea>
             <div class="hint">Light markdown: headings, lists, <code>code</code>, <b>gras</b>. This is the Details tab of your entry. 300 characters minimum.</div>
-            <div class="err">Une description d'au moins 300 caracteres is required.</div>
+            <div class="err">A description of at least 300 characters is required.</div>
           </div>
           <div class="pub-field">
             <label for="f-changelog">Release notes</label>
@@ -332,7 +333,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
                 <option>MIT</option><option>BSD-3-Clause</option><option>Apache-2.0</option>
                 <option>GPL-3.0</option><option>CC-BY-4.0</option><option>Proprietary</option>
               </select>
-              <div class="err">Une licence is required.</div>
+              <div class="err">A licence is required.</div>
             </div>
           </div>
           <div class="pub-field">
@@ -411,9 +412,8 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
         <button class="btn btn-secondary" id="pubDraft" type="button">Save a draft</button>
       </div>
       <p class="pub-note" id="pubStatus">
-        Ta soumission arrive avec l'etiquette <b>en attente</b>. Elle n'apparait
-        dans le marketplace public qu'apres relecture. Tu es prevenu dans tes
-        notifications dans les deux cas.
+        Ta soumission arrive with the label <b>en attente</b>. Elle n'apparait
+        It only appears in the public marketplace after review. You are notified either way.
       </p>
     </aside>
   </div>

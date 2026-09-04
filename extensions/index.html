@@ -5,12 +5,13 @@
 /* Applique le theme avant le premier rendu. Doit rester en ligne et
    synchrone : un fichier externe arriverait apres le premier peint,
    et la page clignoterait en clair. */
-(function(){try{var m=localStorage.getItem('ss-theme');
-if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();
+(function(){try{var m=localStorage.getItem('ss-theme')||'light';
+document.documentElement.setAttribute('data-theme',m);}catch(e){
+document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Extensions pour Signal Studio - beta</title>
+<title>Extensions for Signal Studio - beta</title>
 <meta name="description" content="Cards, workflows, modeles et habillages publies par la communaute. Chaque entree a sa fiche detaillee." />
 <link rel="canonical" href="https://eeg.studio/extensions/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
@@ -20,7 +21,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Extensions pour Signal Studio" />
+<meta property="og:title" content="Extensions for Signal Studio" />
 <meta property="og:description" content="Cards, workflows, modeles et habillages publies par la communaute. Chaque entree a sa fiche detaillee." />
 <meta property="og:url" content="https://eeg.studio/extensions/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
@@ -183,7 +184,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
 <main id="main">
 <div class="mk-browse" id="mkBrowse">
   <div class="mk-browse-head">
-    <h1>Extensions pour Signal Studio</h1>
+    <h1>Extensions for Signal Studio</h1>
     <form class="mk-searchbar" id="mkSearch" onsubmit="return false">
       <input type="search" id="mkQ" placeholder="Search cards, workflows, extensions, models…" aria-label="Search" />
       <button type="submit" aria-label="Search">

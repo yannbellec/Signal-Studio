@@ -5,8 +5,9 @@
 /* Applique le theme avant le premier rendu. Doit rester en ligne et
    synchrone : un fichier externe arriverait apres le premier peint,
    et la page clignoterait en clair. */
-(function(){try{var m=localStorage.getItem('ss-theme');
-if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();
+(function(){try{var m=localStorage.getItem('ss-theme')||'light';
+document.documentElement.setAttribute('data-theme',m);}catch(e){
+document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -105,17 +106,7 @@ if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m)
 <!-- ====================== BIG PREVIEW ====================== -->
 <section class="section" style="padding-top:40px">
   <div class="container">
-      <div class="beta-notice">
-  <h4><span class="beta-word">beta</span> What "beta" means here</h4>
-  <p>Signal Studio runs on real recordings today, and every card is checked against an independent reference implementation. But the software is still moving, and you should know that before putting an analysis that matters on it:</p>
-  <ul>
-    <li>The pipeline file format can change between versions.</li>
-    <li>Some features are incomplete, and bugs remain to be found.</li>
-    <li>Only the Windows build is published so far. macOS follows.</li>
-    <li>The installer is not signed yet, so Windows shows a warning on first launch.</li>
-  </ul>
-  <p>Record the exact version you ran and archive your pipeline file next to your data. That is the only way to reproduce the same analysis later.</p>
-</div>
+      
 
     <div class="software-preview-wrap reveal">
       <div class="app-frame">

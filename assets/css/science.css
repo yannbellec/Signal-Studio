@@ -182,3 +182,68 @@
   .dl-channels { width: 100%; }
   .dl-channel { flex: 1; align-items: center; }
 }
+
+/* ==========================================================
+   Panneaux encadrés
+   ----------------------------------------------------------
+   Utilisés par « Verify what you downloaded » et « What changed »
+   sur la page téléchargement. Le balisage existait, les styles
+   non : les deux blocs s'affichaient sans cadre, en texte nu.
+   ========================================================== */
+.pane {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.pane-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+}
+.pane-bar b { color: var(--ink); font-weight: 600; letter-spacing: .02em; }
+.pane-bar .right { margin-left: auto; }
+.pane-body { padding: 16px 18px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.pane-body > *:last-child { margin-bottom: 0; }
+.pane-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+  font-size: 12.5px; color: var(--ink-3);
+}
+.pane-foot code {
+  font-family: var(--mono); font-size: 11.5px;
+  background: var(--bg); padding: 1px 6px; border-radius: 3px;
+  border: 1px solid var(--line);
+}
+
+/* Le tableau des empreintes est déjà encadré par le panneau :
+   il ne doit pas ajouter le sien. */
+.pane .sum-table { border: 0; }
+.pane .sum-table th:first-child,
+.pane .sum-table td:first-child { padding-left: 16px; }
+.pane .sum-table th:last-child,
+.pane .sum-table td:last-child { padding-right: 16px; }
+
+/* En-tête de section avec une action à droite. */
+.head-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.head-row h2 {
+  font-size: 26px; font-weight: 400; letter-spacing: -0.02em; margin: 0;
+}
+.head-row .lede { max-width: 68ch; color: var(--ink-2); line-height: 1.6; }
+.head-row .btn { flex: none; }
+.mt-8 { margin-top: 8px; }
+
+/* Les notes de version dans le panneau. */
+#dlNotes .pane-body h3 { font-size: 15px; margin: 14px 0 6px; }
+#dlNotes .pane-body h3:first-child { margin-top: 0; }
+#dlNotes .cl-breaking { margin-top: 0; }
+
+:root[data-theme="dark"] .pane { background: var(--bg-card); border-color: var(--line); }
+:root[data-theme="dark"] .pane-bar,
+:root[data-theme="dark"] .pane-foot { background: var(--bg-soft); border-color: var(--line); }
