@@ -64,6 +64,7 @@
           ['public', 'unlisted', 'draft'].map(function (v) {
             return '<option value="' + v + '"' + (it.visibility === v ? ' selected' : '') + '>' + v + '</option>';
           }).join('') + '</select>' +
+        '<button class="btn btn-primary" data-edit="' + M.esc(it.id) + '">Edit</button>' +
         '<button class="btn btn-secondary" data-dep="' + M.esc(it.id) + '">' +
           (it.deprecated ? 'Undeprecate' : 'Deprecate') + '</button>' +
         '<button class="btn btn-secondary" data-del="' + M.esc(it.id) + '">Delete</button>' +
@@ -72,13 +73,18 @@
   }
 
   function bindItemActions() {
+    body.querySelectorAll('[data-edit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (window.ItemEditor) ItemEditor.open(b.getAttribute('data-edit'), load);
+      });
+    });
     body.querySelectorAll('[data-vis]').forEach(function (sel) {
       sel.addEventListener('change', async function () {
         try {
           await M.api('/catalog/' + encodeURIComponent(sel.getAttribute('data-vis')),
                       { method: 'PATCH', body: { visibility: sel.value } });
           await load();
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
     body.querySelectorAll('[data-dep]').forEach(function (b) {
@@ -89,7 +95,7 @@
           await M.api('/catalog/' + encodeURIComponent(b.getAttribute('data-dep')),
                       { method: 'PATCH', body: { deprecated: on, deprecated_note: note } });
           await load();
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
     body.querySelectorAll('[data-del]').forEach(function (b) {
@@ -98,7 +104,7 @@
         b.disabled = true;
         try { await M.api('/catalog/' + encodeURIComponent(b.getAttribute('data-del')),
                           { method: 'DELETE' }); await load(); }
-        catch (e) { b.disabled = false; alert(e.message); }
+        catch (e) { b.disabled = false; (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
   }
@@ -219,7 +225,8 @@
 
   /* ================= API tokens ================= */
   async function renderTokens() {
-    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(body, 4);
+    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
     var items = [];
     try { items = (await M.api('/tokens')).items || []; }
     catch (e) {
@@ -284,7 +291,7 @@
 
     document.getElementById('t-create').addEventListener('click', async function () {
       var name = document.getElementById('t-name').value.trim();
-      if (!name) { alert('Give the token a name.'); return; }
+      if (!name) { (window.Toast ? Toast.info('Give the token a name.') : alert('Give the token a name.')); return; }
       var scopes = Array.prototype.slice.call(
         document.querySelectorAll('#t-scopes input:checked')).map(function (b) { return b.value; });
       try {
@@ -302,7 +309,7 @@
         });
         document.getElementById('t-name').value = '';
         setTimeout(function () { renderTokens(); }, 60000);
-      } catch (e) { alert(e.message); }
+      } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
     });
 
     body.querySelectorAll('[data-revoke]').forEach(function (b) {
@@ -310,14 +317,15 @@
         if (!confirm('Revoke this token? Anything using it stops working immediately.')) return;
         try { await M.api('/tokens/' + encodeURIComponent(b.getAttribute('data-revoke')),
                           { method: 'DELETE' }); renderTokens(); }
-        catch (e) { alert(e.message); }
+        catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
   }
 
   /* ================= organisations ================= */
   async function renderOrgs() {
-    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(body, 4);
+    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
     var items = [];
     try { items = (await M.api('/orgs')).items || []; }
     catch (e) {
@@ -369,7 +377,7 @@
 
     document.getElementById('o-create').addEventListener('click', async function () {
       var name = document.getElementById('o-name').value.trim();
-      if (!name) { alert('Give the organisation a name.'); return; }
+      if (!name) { (window.Toast ? Toast.info('Give the organisation a name.') : alert('Give the organisation a name.')); return; }
       var msg = document.getElementById('o-msg');
       msg.textContent = 'Creating…';
       try {
@@ -389,15 +397,16 @@
         try {
           await M.api('/orgs/' + encodeURIComponent(b.getAttribute('data-invite')) + '/members',
                       { method: 'POST', body: { email: email, role: role } });
-          alert('Invited. They join by signing in and accepting from their account.');
-        } catch (e) { alert(e.message); }
+          (window.Toast ? Toast.info('Invited. They join by signing in and accepting from their account.') : alert('Invited. They join by signing in and accepting from their account.'));
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
   }
 
   /* ================= notifications ================= */
   async function renderNotifs() {
-    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(body, 4);
+    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
     try {
       var rows = await M.api('/db/notifications?order=created_at.desc&limit=60');
       body.innerHTML = (rows && rows.length)
@@ -415,7 +424,8 @@
 
   /* ================= data and privacy ================= */
   async function renderPrivacy() {
-    body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    if (window.Skeleton) Skeleton.rows(body, 4);
+    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
     var events = [];
     try { events = (await M.api('/account/events')).items || []; } catch (e) {}
 
@@ -512,7 +522,7 @@
 
     document.getElementById('sess-open').addEventListener('click', function () {
       if (window.Clerk && window.Clerk.openUserProfile) window.Clerk.openUserProfile();
-      else alert('Sign-in is still loading. Try again in a moment.');
+      else (window.Toast ? Toast.info('Sign-in is still loading. Try again in a moment.') : alert('Sign-in is still loading. Try again in a moment.'));
     });
     document.getElementById('sess-all').addEventListener('click', async function () {
       if (!confirm('Sign out on every device, including this one?')) return;
@@ -527,10 +537,10 @@
         await M.api('/account', { method: 'DELETE', body: {
           confirm: 'DELETE',
           keep_published: document.getElementById('del-keep').checked }});
-        alert('Your account data has been removed. Signing you out.');
+        (window.Toast ? Toast.info('Your account data has been removed. Signing you out.') : alert('Your account data has been removed. Signing you out.'));
         if (window.Clerk) await window.Clerk.signOut();
         location.href = '/';
-      } catch (e) { alert(e.message); }
+      } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
     });
   }
 

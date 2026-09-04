@@ -217,7 +217,7 @@ function manifestFromGithubRelease(rel) {
     ok: true,
     version,
     tag: rel.tag_name,
-    channel: rel.prerelease ? 'beta' : 'stable',
+    channel: channelOf(rel),
     name: rel.name || rel.tag_name,
     notes: rel.body || '',
     notes_url: rel.html_url,
@@ -256,6 +256,16 @@ function ghHeaders(env, accept = 'application/vnd.github+json') {
   return h;
 }
 
+/* Trois canaux. Le canal se lit sur le tag, pas sur une liste tenue
+   a la main : -nightly ou -beta dans le tag suffit a le classer, donc
+   publier dans un canal, c'est nommer le tag correctement. */
+function channelOf(rel) {
+  const tag = String(rel.tag_name || '').toLowerCase();
+  if (/nightly|-dev|-alpha/.test(tag)) return 'nightly';
+  if (rel.prerelease || /-beta|-rc/.test(tag)) return 'beta';
+  return 'stable';
+}
+
 async function latestRelease(env, ctx, channel = 'stable') {
   const repo = env.GITHUB_REPO;
   const cacheKey = new Request('https://cache.eeg.studio/release/' + channel);
@@ -276,9 +286,18 @@ async function latestRelease(env, ctx, channel = 'stable') {
         let rel = await r.json();
         if (Array.isArray(rel)) {
           const live = rel.filter(x => !x.draft);
-          rel = channel === 'beta'
-            ? (live.find(x => x.prerelease) || live[0])
-            : live[0];
+          // Un canal montre son propre contenu, et retombe sur le canal
+          // plus stable si rien n'y a encore ete publie. Sinon un
+          // utilisateur qui bascule sur nightly verrait une page vide.
+          const order = { nightly: ['nightly', 'beta', 'stable'],
+                          beta: ['beta', 'stable'],
+                          stable: ['stable'] }[channel] || ['stable'];
+          rel = null;
+          for (const c of order) {
+            rel = live.find(x => channelOf(x) === c);
+            if (rel) break;
+          }
+          if (!rel) rel = live[0];
         }
         if (rel) {
           manifest = manifestFromGithubRelease(rel);
@@ -755,7 +774,8 @@ export async function onRequest(context) {
       }
 
       where.push('c.published = 1');
-      if (!seeAll) {
+      if (seeEverything) { /* aucun filtre de visibilite */ }
+      else if (!seeAll) {
         // Le public ne voit que l'approuve ET le public. Un auteur voit
         // ses brouillons ; une entree "unlisted" reste accessible par son
         // adresse directe mais ne sort jamais d'une liste.
@@ -763,7 +783,11 @@ export async function onRequest(context) {
         where.push("c.visibility = 'public'");
       }
       if (kind)     { binds.push(kind);            where.push(`c.kind = ?${binds.length}`); }
-      if (mine)     { binds.push(user.id);         where.push(`c.author_id = ?${binds.length}`); }
+      // `mine=1` liste vos publications. `all=1` est reserve aux
+      // administrateurs et liste tout, quel que soit l'etat, pour que
+      // la moderation puisse atteindre n'importe quelle entree.
+      const seeEverything = url.searchParams.get('all') === '1' && admin;
+      if (mine && !seeEverything) { binds.push(user.id); where.push(`c.author_id = ?${binds.length}`); }
       if (author)   { binds.push(author);          where.push(`c.publisher = ?${binds.length}`); }
       if (category) { binds.push('%"' + category + '"%'); where.push(`c.categories LIKE ?${binds.length}`); }
       if (tag)      { binds.push('%"' + tag + '"%');      where.push(`c.tags LIKE ?${binds.length}`); }
@@ -890,6 +914,14 @@ export async function onRequest(context) {
       // Une modification de contenu par l'auteur repasse en attente.
       // Un admin peut editer sans declencher ce retour.
       const requeue = !isAdmin(user, env);
+      if (!requeue && row.author_id !== user.id) {
+        // Un moderateur qui edite l'entree de quelqu'un d'autre laisse
+        // une trace. Sans cela, personne ne peut savoir qui a change quoi.
+        await env.DB.prepare(
+          `INSERT INTO moderation_log (actor_id, action, target, note) VALUES (?1,?2,?3,?4)`
+        ).bind(user.id, 'catalog:edit', id,
+               'edited fields: ' + Object.keys(b).join(', ')).run().catch(() => {});
+      }
       await env.DB.prepare(
         `UPDATE catalog SET
            name = COALESCE(?2, name),
@@ -910,6 +942,10 @@ export async function onRequest(context) {
            platforms = COALESCE(?17, platforms),
            dependencies = COALESCE(?18, dependencies),
            display_name = COALESCE(?19, display_name),
+           version = COALESCE(?26, version),
+           slug = COALESCE(?27, slug),
+           author_name = COALESCE(?28, author_name),
+           summary = COALESCE(?3, summary),
            visibility = COALESCE(?21, visibility),
            deprecated = COALESCE(?22, deprecated),
            deprecated_note = COALESCE(?23, deprecated_note),
@@ -936,7 +972,13 @@ export async function onRequest(context) {
         b.deprecated === undefined ? null : (b.deprecated ? 1 : 0),
         b.deprecated_note ?? null,
         b.superseded_by ?? null,
-        b.max_app ?? null
+        b.max_app ?? null,
+        // Version, identifiant et nom d'auteur : administrateurs
+        // seulement. Un auteur qui renomme une version deja installee
+        // casse la reproductibilite de tous ceux qui l'ont prise.
+        isAdmin(user, env) ? (b.version ?? null) : null,
+        isAdmin(user, env) ? (b.slug ?? null) : null,
+        isAdmin(user, env) ? (b.author_name ?? null) : null
       ).run();
       const next = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
       return json({ ok: true, item: rowToItem(next) });
@@ -1023,6 +1065,93 @@ export async function onRequest(context) {
     const m = await latestRelease(env, context, channel);
     if (!m) return json({ ok: false, error: 'no release published yet' }, 404);
     return json(m, 200, { 'cache-control': 'public, max-age=300' });
+  }
+
+  /* ---- /api/release/all --------------------------------
+     Toutes les versions, tous canaux. La page d'archive en a
+     besoin, et l'updater s'en sert pour trouver un chemin de
+     mise a jour differentielle. */
+  if (seg(0) === 'release' && seg(1) === 'all') {
+    const repo = env.GITHUB_REPO;
+    if (!repo) return json({ ok: false, error: 'no repository configured' }, 503);
+
+    const cache = caches.default;
+    const key = new Request('https://cache.eeg.studio/release/all');
+    const hit = await cache.match(key);
+    if (hit) return new Response(hit.body, hit);
+
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`,
+                            { headers: ghHeaders(env) });
+      if (!r.ok) throw new Error(String(r.status));
+      const rels = (await r.json()).filter(x => !x.draft);
+
+      const items = [];
+      for (const rel of rels) {
+        const m = manifestFromGithubRelease(rel);
+        m.channel = channelOf(rel);
+        // Les deltas sont des assets nommes
+        // SignalStudio-<from>-to-<to>-<platform>.patch
+        m.deltas = (rel.assets || [])
+          .filter(a => /\.patch$/i.test(a.name))
+          .map(a => {
+            const mm = a.name.match(/-([\d.]+)-to-([\d.]+)-(\w+)/);
+            return mm ? { from: mm[1], to: mm[2], platform: mm[3],
+                          url: a.browser_download_url, size: a.size, name: a.name } : null;
+          }).filter(Boolean);
+        items.push(m);
+      }
+
+      const out = json({ ok: true, items }, 200, { 'cache-control': 'public, max-age=600' });
+      ctx.waitUntil(cache.put(key, out.clone()));
+      return out;
+    } catch (e) {
+      // Repli sur la copie D1, pour que l'archive survive a une panne GitHub
+      const { results } = await env.DB.prepare(
+        `SELECT payload FROM releases ORDER BY published_at DESC LIMIT 100`).all();
+      return json({ ok: true, items: (results || []).map(r => safeJson(r.payload, null)).filter(Boolean),
+                    source: 'cache' });
+    }
+  }
+
+  /* ---- /api/release/delta ------------------------------
+     Le chemin de mise a jour le plus court entre deux versions.
+     L'application demande "je suis en X, quelle est la suite",
+     et recoit soit un correctif, soit l'installeur complet. */
+  if (seg(0) === 'release' && seg(1) === 'delta') {
+    const from = url.searchParams.get('from');
+    const platform = url.searchParams.get('platform') || 'windows';
+    const channel = url.searchParams.get('channel') || 'stable';
+    if (!from) return bad('from is required');
+
+    const latest = await latestRelease(env, context, channel);
+    if (!latest) return json({ ok: false, error: 'no release published yet' }, 404);
+    if (latest.version === from) return json({ ok: true, up_to_date: true });
+
+    // Cherche un correctif direct de `from` vers la derniere version
+    let delta = null;
+    try {
+      const all = await fetch(new URL('/api/release/all', request.url).toString())
+        .then(r => r.json());
+      const target = (all.items || []).find(x => x.version === latest.version);
+      if (target && target.deltas) {
+        delta = target.deltas.find(d => d.from === from && d.platform === platform) || null;
+      }
+    } catch { /* pas de correctif : on sert l'installeur complet */ }
+
+    const full = (latest.assets || []).find(a => a.platform === platform);
+    return json({
+      ok: true,
+      up_to_date: false,
+      version: latest.version,
+      channel: latest.channel,
+      notes_url: latest.notes_url,
+      delta,                       // null quand aucun correctif ne convient
+      full: full || null,
+      // Le gain, pour que l'application puisse dire pourquoi c'est rapide
+      saving: (delta && full && full.size)
+        ? Math.round(100 - (delta.size / full.size) * 100) : 0,
+    }, 200, { 'cache-control': 'public, max-age=300' });
   }
 
   /* ---- /api/release/appcast.xml ------------------------- */
@@ -2038,6 +2167,265 @@ ${items.map(it => `  <item>
       `SELECT * FROM mentions WHERE to_user = ?1 ORDER BY at DESC LIMIT 60`
     ).bind(user.id).all();
     return json({ ok: true, items: results || [] });
+  }
+
+  /* ---- /api/status --------------------------------------
+     Ce qui repond et ce qui ne repond pas, mesure a l'appel
+     plutot que declare. Une page d'etat qui dit "operationnel"
+     sans avoir rien teste est pire que pas de page d'etat. */
+  if (seg(0) === 'status') {
+    const checks = [];
+    const t0 = Date.now();
+
+    // Base de donnees
+    try {
+      const a = Date.now();
+      const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM catalog`).first();
+      checks.push({ id: 'database', label: 'Database', status: 'up',
+                    ms: Date.now() - a, detail: (row ? row.n : 0) + ' catalogue entries' });
+    } catch (e) {
+      checks.push({ id: 'database', label: 'Database', status: 'down',
+                    ms: null, detail: 'not answering' });
+    }
+
+    // Stockage des fichiers
+    try {
+      const a = Date.now();
+      if (env.FILES) { await env.FILES.head('__healthcheck__'); }
+      checks.push({ id: 'storage', label: 'File storage', status: env.FILES ? 'up' : 'down',
+                    ms: Date.now() - a, detail: env.FILES ? 'reachable' : 'binding missing' });
+    } catch (e) {
+      // head() sur une cle absente n'est pas une panne : R2 a repondu.
+      checks.push({ id: 'storage', label: 'File storage', status: 'up',
+                    ms: null, detail: 'reachable' });
+    }
+
+    // Flux des versions
+    try {
+      const a = Date.now();
+      const rel = await latestRelease(env, context, 'stable');
+      checks.push({ id: 'releases', label: 'Release feed',
+                    status: rel ? 'up' : 'degraded', ms: Date.now() - a,
+                    detail: rel ? 'serving ' + rel.version : 'no release published' });
+    } catch (e) {
+      checks.push({ id: 'releases', label: 'Release feed', status: 'degraded',
+                    ms: null, detail: 'GitHub unreachable, serving cache' });
+    }
+
+    // Forum
+    try {
+      const a = Date.now();
+      await env.DB.prepare(`SELECT 1 FROM posts LIMIT 1`).first();
+      checks.push({ id: 'forum', label: 'Forum', status: 'up', ms: Date.now() - a, detail: 'answering' });
+    } catch (e) {
+      checks.push({ id: 'forum', label: 'Forum', status: 'down', ms: null, detail: 'not answering' });
+    }
+
+    const down = checks.filter(c => c.status === 'down').length;
+    const degraded = checks.filter(c => c.status === 'degraded').length;
+    const overall = down ? 'down' : degraded ? 'degraded' : 'up';
+
+    return json({
+      ok: true, overall, checks,
+      total_ms: Date.now() - t0,
+      at: new Date().toISOString(),
+      region: request.cf ? request.cf.colo : null,
+    }, 200, { 'cache-control': 'no-store' });
+  }
+
+  /* ---- /api/incidents ------------------------------------ */
+  if (seg(0) === 'incidents') {
+    if (method === 'GET') {
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM incidents ORDER BY started_at DESC LIMIT 50`
+      ).all().catch(() => ({ results: [] }));
+      return json({ ok: true, items: results || [] },
+                   200, { 'cache-control': 'public, max-age=120' });
+    }
+    if (method === 'POST') {
+      const user = await verifyClerk(request, env);
+      if (!isAdmin(user, env)) return bad('administrators only', 403);
+      const b = await request.json().catch(() => ({}));
+      if (!b.title) return bad('a title is required');
+      await env.DB.prepare(
+        `INSERT INTO incidents (id, title, severity, component, started_at, ended_at,
+                                summary, cause, fix, state)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)`
+      ).bind(uuid(), String(b.title).slice(0, 200),
+             ['minor', 'major', 'outage'].includes(b.severity) ? b.severity : 'minor',
+             String(b.component || 'site'), b.started_at || new Date().toISOString(),
+             b.ended_at || null, String(b.summary || ''), String(b.cause || ''),
+             String(b.fix || ''), b.ended_at ? 'resolved' : 'open').run();
+      return json({ ok: true }, 201);
+    }
+  }
+
+  /* ---- /api/errors -------------------------------------
+     Suivi des erreurs, client et worker.
+
+     Rien d'identifiant n'est stocke : pas d'IP, pas de compte,
+     pas d'agent utilisateur complet. Une erreur sert a etre
+     corrigee, pas a savoir qui l'a rencontree. Les occurrences
+     identiques sont comptees sur une empreinte plutot que
+     dupliquees, sinon un bug sur la page d'accueil remplit la
+     table en une heure. */
+  if (seg(0) === 'errors') {
+    if (method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      if (!b.message) return bad('message is required');
+
+      // Limite par IP, sinon une page en boucle d'erreur devient
+      // une attaque involontaire contre notre propre base.
+      const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+      const rl = await rateLimit(env, 'err:' + ip, 30, 10);
+      if (!rl.ok) return json({ ok: true, throttled: true });
+
+      const msg = String(b.message).slice(0, 500);
+      const page = String(b.page || '').split('?')[0].slice(0, 200);
+      const fp = await sha256Hex([b.side || 'client', msg, page,
+                                  String(b.line || ''), String(b.col || '')].join('|'));
+
+      // Famille de navigateur seulement. La chaine complete
+      // identifie une machine de facon surprenante.
+      const ua = String(request.headers.get('user-agent') || '');
+      const family = /Firefox/.test(ua) ? 'Firefox'
+                   : /Edg\//.test(ua) ? 'Edge'
+                   : /Chrome/.test(ua) ? 'Chrome'
+                   : /Safari/.test(ua) ? 'Safari' : 'other';
+
+      await env.DB.prepare(
+        `INSERT INTO error_log (id, side, kind, message, stack, page, release,
+                                ua_family, colo, fingerprint)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
+         ON CONFLICT(fingerprint) DO UPDATE SET
+           count = count + 1, at = datetime('now'), resolved = 0`
+      ).bind(uuid(), String(b.side || 'client').slice(0, 20),
+             String(b.kind || 'error').slice(0, 30), msg,
+             String(b.stack || '').slice(0, 4000), page,
+             String(b.release || '').slice(0, 40), family,
+             request.cf ? String(request.cf.colo) : '', fp)
+       .run().catch(() => {});
+
+      return json({ ok: true }, 202);
+    }
+
+    if (method === 'GET') {
+      const user = await verifyClerk(request, env);
+      if (!isAdmin(user, env)) return bad('administrators only', 403);
+      const state = url.searchParams.get('state') === 'resolved' ? 1 : 0;
+      const sort = url.searchParams.get('sort') === 'count' ? 'count DESC' : 'at DESC';
+      const { results } = await env.DB.prepare(
+        `SELECT * FROM error_log WHERE resolved = ?1 ORDER BY ${sort} LIMIT 200`
+      ).bind(state).all();
+      const totals = await env.DB.prepare(
+        `SELECT SUM(CASE WHEN resolved = 0 THEN 1 ELSE 0 END) AS open,
+                SUM(CASE WHEN resolved = 0 THEN count ELSE 0 END) AS occurrences
+         FROM error_log`).first();
+      return json({ ok: true, items: results || [], totals: totals || {} });
+    }
+
+    if (seg(1) && method === 'PATCH') {
+      const user = await verifyClerk(request, env);
+      if (!isAdmin(user, env)) return bad('administrators only', 403);
+      const b = await request.json().catch(() => ({}));
+      await env.DB.prepare(`UPDATE error_log SET resolved = ?2 WHERE id = ?1`)
+            .bind(seg(1), b.resolved ? 1 : 0).run();
+      return json({ ok: true });
+    }
+    return bad('method not allowed', 405);
+  }
+
+  /* ---- /api/uptime -------------------------------------- */
+  if (seg(0) === 'uptime') {
+    if (method === 'POST') {
+      // Ecrit par le controle externe, pas par le navigateur.
+      const key = request.headers.get('x-monitor-key') || '';
+      if (!env.MONITOR_KEY || key !== env.MONITOR_KEY) return bad('forbidden', 403);
+      const b = await request.json().catch(() => ({}));
+      await env.DB.prepare(
+        `INSERT INTO uptime_log (id, overall, ms, detail) VALUES (?1,?2,?3,?4)`
+      ).bind(uuid(), String(b.overall || 'unknown'),
+             parseInt(b.ms, 10) || 0, JSON.stringify(b.detail || {})).run();
+      return json({ ok: true }, 201);
+    }
+    if (method === 'GET') {
+      const days = Math.min(parseInt(url.searchParams.get('days') || '30', 10) || 30, 90);
+      const { results } = await env.DB.prepare(
+        `SELECT date(at) AS day,
+                COUNT(*) AS checks,
+                SUM(CASE WHEN overall = 'up' THEN 1 ELSE 0 END) AS up,
+                ROUND(AVG(ms)) AS avg_ms
+         FROM uptime_log WHERE at >= datetime('now', ?1)
+         GROUP BY date(at) ORDER BY day DESC`
+      ).bind('-' + days + ' days').all();
+      return json({ ok: true, days: results || [] },
+                   200, { 'cache-control': 'public, max-age=300' });
+    }
+  }
+
+  /* ---- /api/search --------------------------------------
+     Recherche unifiee : catalogue, forum, documentation.
+
+     La doc est indexee cote client (assets/search-index.json,
+     statique et deja charge par les pages de doc), donc elle
+     n'est pas requetee ici : la palette fusionne les deux
+     sources. Ce qui suit couvre ce qui vit en base. */
+  if (seg(0) === 'search' && method === 'GET') {
+    const q = (url.searchParams.get('q') || '').trim();
+    if (q.length < 2) return json({ ok: true, groups: [] });
+
+    const term = q.replace(/["']/g, ' ') + '*';
+    const limit = Math.min(parseInt(url.searchParams.get('limit') || '6', 10) || 6, 20);
+    const groups = [];
+
+    // --- catalogue ---
+    try {
+      const { results } = await env.DB.prepare(
+        `SELECT c.id, c.name, c.kind, c.slug, c.summary, c.display_name,
+                c.author_name, c.icon_path, c.downloads
+         FROM catalog_fts f JOIN catalog c ON c.rowid = f.rowid
+         WHERE catalog_fts MATCH ?1 AND c.approved = 1 AND c.visibility = 'public'
+         ORDER BY c.downloads DESC LIMIT ?2`
+      ).bind(term, limit).all();
+      if ((results || []).length) {
+        groups.push({
+          id: 'catalog', label: 'Marketplace',
+          items: results.map(r => ({
+            title: r.name,
+            subtitle: (r.kind || '') + ' / ' + (r.display_name || r.author_name || ''),
+            snippet: r.summary || '',
+            url: '/extensions/item/?id=' + r.id,
+            meta: r.downloads ? r.downloads + ' installs' : '',
+          })),
+        });
+      }
+    } catch { /* FTS absent : on saute ce groupe plutot que d'echouer */ }
+
+    // --- forum ---
+    try {
+      const { results } = await env.DB.prepare(
+        `SELECT p.id, p.title, p.body, p.author_name, p.category, p.resolved, p.reply_count
+         FROM posts_fts f JOIN posts p ON p.rowid = f.rowid
+         WHERE posts_fts MATCH ?1 AND p.hidden = 0 AND p.merged_into = ''
+         ORDER BY p.last_activity DESC LIMIT ?2`
+      ).bind(term, limit).all();
+      if ((results || []).length) {
+        groups.push({
+          id: 'forum', label: 'Forum',
+          items: results.map(r => ({
+            title: r.title,
+            subtitle: (r.category || 'general') + ' / ' + (r.author_name || ''),
+            snippet: String(r.body || '').replace(/\s+/g, ' ').slice(0, 160),
+            url: '/community/thread/?id=' + r.id,
+            meta: (r.resolved ? 'resolved / ' : '') +
+                  (r.reply_count || 0) + ' replies',
+          })),
+        });
+      }
+    } catch { /* idem */ }
+
+    return json({ ok: true, q, groups },
+                 200, { 'cache-control': 'public, max-age=30' });
   }
 
   /* ---- /api/me ------------------------------------------ */

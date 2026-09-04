@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>
+/* Applique le theme avant le premier rendu. Doit rester en ligne et
+   synchrone : un fichier externe arriverait apres le premier peint,
+   et la page clignoterait en clair. */
+(function(){try{var m=localStorage.getItem('ss-theme');
+if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Crowther Artefact Removal - Signal Studio Docs - beta</title>
@@ -131,13 +138,16 @@
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
+<link rel="stylesheet" href="/assets/css/ui.css" />
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/assets/css/fonts.css" />
+<link rel="stylesheet" href="/assets/css/dark.css" />
 </head>
 <body class="has-beta-bar">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <div class="beta-bar">
   <span>Signal Studio is in public beta. Usable, but still moving.</span>
@@ -146,7 +156,7 @@
 <nav class="topnav scrolled">
   <div class="nav-inner">
     <a href="/" class="brand">
-      <img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" />
+      <picture><source srcset="/assets/img/logo.webp" type="image/webp" /><picture><source srcset="/assets/img/logo.webp" type="image/webp" /><img class="brand-img" src="/assets/img/logo.png" alt="Signal Studio" width="512" height="512" fetchpriority="high" / / /></picture></picture>
       <span><b>signal studio</b> <span class="v">/ 0.9</span> <span class="beta-word">beta</span></span>
     </a>
     <ul class="nav-links">
@@ -161,12 +171,15 @@
       <li><a href="/community/">Community</a></li>
     </ul>
     <div class="nav-right">
+      <button class="nav-search-btn" onclick="if(window.Palette)Palette.open()" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="k">&#8984;K</span></button>
       <a class="btn btn-secondary" href="#" data-open-auth>Sign in</a>
       <a class="btn btn-primary" href="/beta/">Join the beta</a>
     </div>
   </div>
 </nav>
 
+
+<main id="main">
 <div class="doc-shell">
 <aside class="doc-rail" id="docRail">
   <div class="doc-switchers">
@@ -335,6 +348,8 @@
 </aside>
 </div>
 
+</main>
+
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-top">
@@ -349,6 +364,10 @@
           <li><a href="/software/">Overview</a></li>
           <li><a href="/beta/">Join the beta</a></li>
           <li><a href="/changelog/">Changelog</a></li>
+          <li><a href="/download/archive/">Version archive</a></li>
+          <li><a href="/download/packages/">Packages and Docker</a></li>
+          <li><a href="/download/archive/">Version archive</a></li>
+          <li><a href="/download/packages/">Packages and Docker</a></li>
           <li><a href="/faq/">FAQ</a></li>
         </ul>
       </div>
@@ -369,6 +388,7 @@
           <li><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a></li>
           <li><a href="/community/">Forum</a></li>
           <li><a href="/conduct/">Code of conduct</a></li>
+          <li><a href="/conduct/">Code of conduct</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -384,13 +404,34 @@
       </div>
     </div>
     <div class="footer-bot">
-      <div>Open science / open source / no ads / no trackers</div>
-      <div><a href="/faq/#privacy">Privacy</a> / <a href="/faq/#licence">Terms</a></div>
+      <div>Open science / no ads / no trackers / nothing leaves your machine</div>
+      <div>
+        <a href="/privacy/">Privacy</a> /
+        <a href="/terms/">Terms</a> /
+        <a href="/security/">Security</a> /
+        <a href="/data-location/">Data location</a> /
+        <a href="/gdpr/">GDPR</a> /
+        <a href="/accessibility/">Accessibility</a> /
+        <a href="/status/">Status</a>
+      </div>
     </div>
   </div>
 </footer>
 <script src="/assets/js/docs-nav.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cookies.js"></script>
+<script src="/assets/js/errors.js"></script>
+<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
+     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
+     Aucune banniere de consentement n'est requise pour cela. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
+<script src="/assets/js/toast.js"></script>
+<script src="/assets/js/skeleton.js"></script>
+<script src="/assets/js/palette.js"></script>
+<script src="/assets/js/mobile-nav.js"></script>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/a11y.js"></script>
 </body>
 </html>

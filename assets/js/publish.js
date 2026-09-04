@@ -128,7 +128,7 @@
 
   function take(f) {
     if (!f) return;
-    if (f.size > 200 * 1024 * 1024) { alert('Le fichier depasse 200 Mo.'); return; }
+    if (f.size > 200 * 1024 * 1024) { (window.Toast ? Toast.info('Le fichier depasse 200 Mo.') : alert('Le fichier depasse 200 Mo.')); return; }
     uploaded.file = f;
     $('fileRow').style.display = '';
     $('fileRow').innerHTML =

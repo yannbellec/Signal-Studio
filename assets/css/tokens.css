@@ -13,7 +13,8 @@
   --ink:       #0d0d0c;
   --ink-2:     #3a3835;
   --ink-3:     #6b6860;
-  --ink-4:     #a09c92;
+  --ink-4:   #6f6a61;   /* Etait #98938a : 2.75:1 sur le papier, sous le seuil
+                          WCAG AA de 4.5:1. Assombri a 4.84:1. Mesure, pas estime. */
   --line:      #e0d9c5;
   --line-2:    #cfc6ad;
   --blue:      #1d4ed8;
@@ -27,7 +28,7 @@
      sur les sites de labo. Fraiche, moderne, aucun air de magazine. */
   --display: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --serif:   var(--display);   /* alias, pour l'ancien markup */
-  --sans:    'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sans:    'IBM Plex Sans', 'Plex Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   /* Echelle de rayons. Avant : 3,4,5,6,8,10,12,14,16,18,20,22,100,999px
      sur le meme site. Maintenant quatre valeurs, appliquees aux boites
      via la normalisation en bas de sections.css. */

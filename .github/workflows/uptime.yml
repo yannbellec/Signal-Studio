@@ -1,0 +1,130 @@
+# ============================================================
+# Availability monitoring.
+#
+# Runs from GitHub rather than from Cloudflare on purpose: a check
+# that runs on the infrastructure it is checking reports "up" right
+# up until the moment it stops reporting at all.
+#
+# Every 10 minutes. Opens an issue on failure, and closes it when
+# things recover, so the alert has a lifecycle rather than being a
+# notification nobody acts on.
+# ============================================================
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the endpoints
+        id: check
+        run: |
+          set +e
+          FAILED=""
+
+          check() {
+            local name="$1" url="$2" expect="$3"
+            local code body start end ms
+            start=$(date +%s%3N)
+            body=$(curl -sS --max-time 15 -w '\n%{http_code}' \
+                   -H 'user-agent: SignalStudio-monitor/1.0' "$url")
+            end=$(date +%s%3N)
+            ms=$((end - start))
+            code=$(echo "$body" | tail -1)
+            if [ "$code" != "200" ]; then
+              echo "::warning::$name returned $code"
+              FAILED="$FAILED $name(HTTP $code)"
+              return
+            fi
+            if [ -n "$expect" ] && ! echo "$body" | grep -q "$expect"; then
+              echo "::warning::$name answered 200 but without '$expect'"
+              FAILED="$FAILED $name(bad body)"
+              return
+            fi
+            echo "$name ok in ${ms}ms"
+            echo "${name}_ms=$ms" >> "$GITHUB_OUTPUT"
+          }
+
+          # Une page qui renvoie 200 avec un corps vide est en panne
+          # sans le dire : on verifie le contenu, pas seulement le code.
+          check home     "https://eeg.studio/"                    "Signal Studio"
+          check api      "https://eeg.studio/api/status"          '"ok":true'
+          check catalog  "https://eeg.studio/api/catalog?limit=1" '"ok":true'
+          check release  "https://eeg.studio/api/release/latest"  '"version"'
+          check download "https://eeg.studio/download/"           "Join the beta"
+
+          if [ -n "$FAILED" ]; then
+            echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
+            echo "status=down" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=up" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Record the result
+        if: env.MONITOR_KEY != ''
+        env:
+          MONITOR_KEY: ${{ secrets.MONITOR_KEY }}
+        run: |
+          curl -sS -X POST https://eeg.studio/api/uptime \
+            -H "x-monitor-key: $MONITOR_KEY" \
+            -H 'content-type: application/json' \
+            -d "{\"overall\":\"${{ steps.check.outputs.status }}\",\"ms\":${{ steps.check.outputs.api_ms || 0 }}}" \
+            || true
+
+      - name: Open or update an incident issue
+        if: steps.check.outputs.status == 'down'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const failed = '${{ steps.check.outputs.failed }}';
+            const title = 'Uptime: eeg.studio is not answering';
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'uptime',
+            });
+            const body = `Automated check failed at ${new Date().toISOString()}.\n\n` +
+                         `Failing: ${failed}\n\n` +
+                         `Status page: https://eeg.studio/status/`;
+            if (open.length) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: open[0].number, body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo,
+                title, body, labels: ['uptime', 'incident'],
+              });
+            }
+
+      - name: Close the incident when it recovers
+        if: steps.check.outputs.status == 'up'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo,
+              state: 'open', labels: 'uptime',
+            });
+            for (const issue of open) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `Recovered at ${new Date().toISOString()}. Closing.\n\n` +
+                      `Write it up on the status page if users were affected.`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: issue.number, state: 'closed',
+              });
+            }

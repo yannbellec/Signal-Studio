@@ -1,0 +1,39 @@
+# winget manifest. Submit to microsoft/winget-pkgs once the
+# installer is code-signed: winget verifies the signature, and an
+# unsigned submission is rejected on review.
+#
+# Regenerate the InstallerSha256 from the published SHA256SUMS,
+# never by hashing a local build: the point is to describe what
+# people will actually download.
+PackageIdentifier: NeuraCrypt.SignalStudio
+PackageVersion: 0.9.0
+PackageName: Signal Studio
+Publisher: NeuraCrypt
+PublisherUrl: https://eeg.studio
+PackageUrl: https://eeg.studio/download/
+License: Proprietary
+LicenseUrl: https://eeg.studio/faq/#licence
+ShortDescription: A node-based workspace for EEG, sEEG and iEEG
+Description: >-
+  Signal Studio is a desktop workspace for analysing neural recordings.
+  Each processing step is a card you open, adjust and inspect, and each
+  built-in card is validated against an independent reference
+  implementation.
+Moniker: signal-studio
+Tags:
+  - eeg
+  - ieeg
+  - neuroscience
+  - signal-processing
+  - research
+Installers:
+  - Architecture: x64
+    InstallerType: wix
+    InstallerUrl: https://github.com/NeuraCrypt/signalstudio-releases/releases/download/v0.9.0/SignalStudio-0.9.0-windows-x64.msi
+    InstallerSha256: PUT_THE_PUBLISHED_SHA256_HERE
+    Scope: machine
+    InstallModes:
+      - interactive
+      - silent
+ManifestType: singleton
+ManifestVersion: 1.6.0

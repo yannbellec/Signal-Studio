@@ -297,6 +297,480 @@ def load_hand_written():
     Written here rather than in the source page because they did not
     exist before."""
     HAND_WRITTEN.update({
+        "overview": ("""<p class="doc-lede">Signal Studio is a workspace for analysing neural
+recordings where every step of the analysis can be opened, adjusted and checked.</p>
+
+<h2 id="idea">The idea</h2>
+<p>Most analysis pipelines are scripts. A script works, but its decisions are
+invisible: which window function, which transition width, whether the filter ran
+before or after epoching. Those decisions change results, and they are buried in
+function arguments spread across several files.</p>
+<p>Here, each step is a <b>card</b> on a canvas. Every parameter that affects the
+output is on the card, visible, with its resolved value. Open the gears view and
+you see the operations inside.</p>
+
+<h2 id="pipeline">A pipeline is a file</h2>
+<p>Wiring cards together produces a graph, and the graph is a file you can save,
+send and re-open. Handing it to a colleague hands them the analysis, not a
+description of it. Archive it next to your data and the run is reproducible.</p>
+
+<h2 id="validated">Cards are checked</h2>
+<p>Every built-in card is compared against an independent implementation computed
+separately in Python, on a real recording, before it is accepted. The agreement
+figures are published on the <a class="link" href="/validation/">validation
+dashboard</a>. A card that merely runs is not validated.</p>
+
+<h2 id="local">It runs on your machine</h2>
+<p>No account is needed to install or use it. Recordings never leave the machine;
+there is no code path that uploads one. See
+<a class="link" href="/data-location/">data location</a> if your institution needs
+that in writing.</p>
+
+<h2 id="next">Where to go next</h2>
+<p><a class="link" href="/docs/install/">Install it</a>, then follow
+<a class="link" href="/docs/first-pipeline/">your first pipeline</a>. If you would
+rather read first, <a class="link" href="/docs/concepts/">concepts</a> explains the
+vocabulary.</p>""", "Overview"),
+
+        "install": ("""<p class="doc-lede">Windows today, macOS in progress. Nothing else is
+required: the interpreter and every dependency ship inside the installer.</p>
+
+<h2 id="windows">Windows</h2>
+<p>Download the <code>.msi</code> from the
+<a class="link" href="/download/">download page</a> and run it. The installer is
+about 486 MB because it carries a complete Python environment; that is why you do
+not have to install anything else.</p>
+<div class="callout"><div><b>Windows will warn you on first launch.</b> The installer
+is not code-signed yet, so SmartScreen shows "unrecognised app". Click "More info"
+then "Run anyway". You can confirm you have the real file by comparing its SHA-256
+against the one published on the download page.</div></div>
+
+<h2 id="macos">macOS</h2>
+<p>Not published yet. The code compiles; packaging, signing and notarisation
+remain. Tracked as R-001 on the <a class="link" href="/roadmap/">roadmap</a>.</p>
+
+<h2 id="linux">Linux</h2>
+<p>Compiles, but is not packaged or tested across distributions. If you would use
+it, say so on the <a class="link" href="/community/">forum</a>: that is what moves
+R-010.</p>
+
+<h2 id="python">You do not need Python installed</h2>
+<p>A bundled environment ships with the application, isolated from anything else on
+your machine. It will not conflict with your conda environments, and your
+environments will not be used.</p>
+
+<h2 id="where">Where things are installed</h2>
+<table class="spec">
+  <tr><th>Application</th><td><code>C:\\Program Files\\Signal Studio</code></td></tr>
+  <tr><th>Your cards</th><td><code>%APPDATA%\\Signal Studio\\cards\\user\\</code></td></tr>
+  <tr><th>Your workflows</th><td><code>%APPDATA%\\Signal Studio\\workflows\\user\\</code></td></tr>
+  <tr><th>Extensions</th><td><code>%APPDATA%\\Signal Studio\\extensions\\user\\</code></td></tr>
+</table>
+
+<h2 id="updates">Updates</h2>
+<p>The application checks once a day and offers an update when one exists. It never
+installs anything without asking. Turn it off by blocking <code>eeg.studio</code>;
+the software handles the failure silently.</p>""", "Installation"),
+
+        "concepts": ("""<p class="doc-lede">Six words that mean something specific here. Worth
+five minutes before anything else.</p>
+
+<h2 id="card">Card</h2>
+<p>One processing step. A folder with a manifest declaring its ports and its
+parameters, and an implementation. A band-pass filter is a card; so is an epoching
+step, a feature extractor, or a plot.</p>
+
+<h2 id="port">Port</h2>
+<p>A typed connection point. Inputs accept data, outputs produce it. Types are
+checked when you wire: connecting <code>Epochs</code> to a port that only takes
+<code>Raw</code> is refused with
+<a class="link" href="/docs/errors/SS-E010/">SS-E010</a> rather than failing
+halfway through a run.</p>
+
+<h2 id="canvas">Canvas</h2>
+<p>The surface where cards are placed and wired. The arrangement is the pipeline.</p>
+
+<h2 id="gears">Gears view</h2>
+<p>Opens a single card and shows the operations inside it, with every value
+resolved. Where the card says <code>transition: auto</code>, the gears view says
+<code>auto to 413 taps</code>. This is the part most people find most useful, and
+it is the reason the software exists.</p>
+
+<h2 id="workflow">Workflow</h2>
+<p>A saved graph. The file records which cards ran, at which versions, with which
+parameters. Opening it reproduces the analysis rather than approximating it.</p>
+
+<h2 id="resolved">Resolved values</h2>
+<p>Many parameters accept "auto". Auto is convenient and invisible, which is a bad
+combination in an analysis. Everywhere a value resolves, the resolved number is
+shown next to the setting, so what actually ran is never a mystery.</p>""", "Concepts"),
+
+        "cards": ("""<p class="doc-lede">A card is one processing step, and everything that
+changes its output is on its face.</p>
+
+<h2 id="rule">The rule the built-in cards follow</h2>
+<div class="callout"><div>Anything that changes the result appears as a parameter. A
+value hard-coded in the implementation is treated as a bug, because it is invisible
+to whoever reads the pipeline later.</div></div>
+
+<h2 id="anatomy">What a card is made of</h2>
+<table class="spec">
+  <tr><th>Manifest</th><td><code>card.json</code>: identity, ports, parameters. Also draws the card, so there is no separate interface to write</td></tr>
+  <tr><th>Implementation</th><td>Usually <code>run.py</code>, a single function receiving a context</td></tr>
+  <tr><th>Panel</th><td>Optional <code>panel.html</code> for a custom editor</td></tr>
+</table>
+
+<h2 id="where">Where they come from</h2>
+<p>Built-in cards ship with the application and are validated. Community cards come
+from the <a class="link" href="/extensions/">marketplace</a>, reviewed before
+publication but not run through the validation harness. Your own cards live in your
+user directory and appear in the palette without a build step.</p>
+
+<h2 id="reference">Every card, listed</h2>
+<p>The <a class="link" href="/docs/card-reference/">card reference</a> is generated
+from the manifests, so it cannot drift from the software. Each card has a page with
+its ports, its parameters, its defaults and its validation figures.</p>""", "What a card is"),
+
+        "card-anatomy": ("""<p class="doc-lede">What is inside a card, and how the manifest
+becomes the thing you see on the canvas.</p>
+
+<h2 id="folder">The folder</h2>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>band_pass/</span></div></div>
+<pre class="code-body" style="margin:0">card.json      identity, ports, parameters
+run.py         the implementation
+panel.html     optional custom editor
+icon.svg       optional</pre></div>
+
+<h2 id="manifest">The manifest draws the card</h2>
+<p>There is no separate interface to build. A parameter declared as
+<code>float</code> with a unit renders as a numeric field with that unit; an
+<code>enum</code> renders as a dropdown. Declaring it is what makes it appear.</p>
+<p>The full schema is in the <a class="link" href="/sdk/">SDK reference</a>.</p>
+
+<h2 id="run">The implementation</h2>
+<p>One function, <code>run(ctx)</code>. The context carries the resolved inputs and
+parameters, plus helpers for building outputs and reporting progress.</p>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div>
+<pre class="code-body" style="margin:0">def run(ctx):
+    x = ctx.inputs["in"]
+    low  = ctx.params["l_freq"]
+    high = ctx.params["h_freq"]
+    return { "out": x.filter(low, high) }</pre></div>
+
+<h2 id="gears">Why the gears view matters</h2>
+<p>The card face shows what you set. The gears view shows what the software
+resolved from it: the filter order, the number of taps, the actual transition
+width. Those are the numbers you need when a reviewer asks what you did, and they
+are usually the ones nobody can find.</p>
+
+<h2 id="phases">Execution phases</h2>
+<p>Each card declares a phase, which determines ordering and caching. Loading,
+spatial preprocessing, temporal preprocessing, epoching, analysis, visualisation.
+The engine sorts the graph by phase before running it, so a filter cannot
+accidentally run after epoching because of where it sits on screen.</p>""",
+                         "Anatomy of a card"),
+
+        "card-authoring": ("""<p class="doc-lede">Writing your own card takes a manifest and a
+Python file. There is no build step and no plugin API beyond what is on this
+page.</p>
+
+<h2 id="start">Start from the template</h2>
+<p>The application ships with a template at
+<code>Resources/cards/user/_template/</code>. Copy it into your user cards
+directory, rename it, and it appears in the palette on reload.</p>
+
+<h2 id="manifest">Declare everything that matters</h2>
+<p>The single rule: <b>anything that changes the result goes in
+<code>params</code></b>. A threshold hard-coded in your Python is invisible to
+whoever opens your pipeline in a year, including you.</p>
+<p>Field by field, the schema is in the <a class="link" href="/sdk/">SDK
+reference</a>.</p>
+
+<h2 id="errors">Fail usefully</h2>
+<p>Raise a normal Python exception. The message reaches the interface and the run
+log, so write it for someone who can act on it: which parameter, which channel,
+what was expected. "Invalid input" helps nobody.</p>
+
+<h2 id="validate">Check it against something</h2>
+<p>Before publishing, compare your output against a reference computed another way
+on a real recording. Not against an earlier version of your own card, which only
+proves it has not changed. The <a class="link" href="/docs/validation/">validation
+method</a> describes how the built-in cards are checked.</p>
+
+<h2 id="publish">Publishing</h2>
+<p>Zip the folder so <code>card.json</code> is at the root, then submit it on the
+<a class="link" href="/publish/">publishing page</a>. Submissions are reviewed
+before appearing publicly.</p>""", "Authoring a card"),
+
+        "card-skins": ("""<p class="doc-lede">A skin replaces the editor of an existing card
+without touching what it computes.</p>
+
+<h2 id="why">What a skin is for</h2>
+<p>Some cards have parameters that are easier to set on a picture than in a list: a
+montage, a frequency band, a time window. A skin gives that card a custom editor
+while leaving the card, its validation and its output untouched.</p>
+<div class="callout"><div>A skin cannot change what a card computes. It changes how
+you set the parameters, nothing else. That separation is deliberate: a visual
+faceplate should never silently alter a result.</div></div>
+
+<h2 id="declare">Declaring one</h2>
+<p>A skin is a card manifest with <code>role: "skin"</code>, a
+<code>targets</code> list naming the cards it applies to, and a
+<code>ui.richEditor</code> block pointing at its HTML.</p>
+
+<h2 id="install">Installing</h2>
+<p>Skins install like cards, into the same user directory, and are distributed
+through the marketplace under the <b>skin</b> type.</p>""", "Skinning a card"),
+
+        "workflows": ("""<p class="doc-lede">The canvas is where cards are wired into a
+pipeline. The arrangement is the analysis.</p>
+
+<h2 id="wiring">Wiring</h2>
+<p>Drag a card from the palette, then drag from an output port to an input port.
+Types are checked as you connect: an incompatible pair is refused immediately
+rather than at run time.</p>
+
+<h2 id="order">Order is by phase, not by position</h2>
+<p>Cards run in phase order, then in dependency order. Moving a card on screen
+never changes when it runs. This avoids the failure where a pipeline works because
+of where things happen to sit.</p>
+
+<h2 id="running">Running</h2>
+<p><b>Ctrl/Cmd + R</b> runs everything; <b>Ctrl/Cmd + Shift + R</b> runs from the
+selected card. Results are cached per card, so changing one parameter re-runs that
+card and what depends on it, not the whole graph.</p>
+
+<h2 id="inspect">Inspecting</h2>
+<p>Click any output port to open the visualiser at that point. You can look at what
+enters and leaves every card, which is the fastest way to find where a pipeline
+went wrong.</p>
+
+<h2 id="shortcuts">Keyboard</h2>
+<p>The full list is in <a class="link" href="/docs/shortcuts/">keyboard
+shortcuts</a>.</p>""", "The canvas"),
+
+        "wf-pipeline": ("""<p class="doc-lede">What a pipeline file contains, and why that
+matters more than it sounds.</p>
+
+<h2 id="contents">What is in the file</h2>
+<table class="spec">
+  <tr><th>Cards</th><td>Which ones, at which versions</td></tr>
+  <tr><th>Parameters</th><td>Every value, as set, not as resolved</td></tr>
+  <tr><th>Connections</th><td>The graph</td></tr>
+  <tr><th>Layout</th><td>Positions on the canvas, so it looks the same when reopened</td></tr>
+</table>
+<p>It does not contain your data, or any path to it. A pipeline is portable
+because it describes the analysis and nothing about the machine it ran on.</p>
+
+<h2 id="versions">Card versions are recorded</h2>
+<p>Opening a pipeline that uses a card you do not have gives
+<a class="link" href="/docs/errors/SS-E040/">SS-E040</a> naming the card, so you can
+install it. Opening one saved with a newer version of a card you do have gives
+<a class="link" href="/docs/errors/SS-E041/">SS-E041</a>.</p>
+
+<h2 id="repro">Why archive it</h2>
+<p>The pipeline file is what makes a published analysis checkable. Deposit it with
+your data and a reviewer can run exactly what you ran. See
+<a class="link" href="/cite/">how to cite</a>.</p>
+
+<div class="callout"><div>During the beta the file format can still change between
+versions. Record the version you ran, from <b>Help then About</b>, alongside the
+file.</div></div>""", "Pipeline model"),
+
+        "wf-exec": ("""<p class="doc-lede">How a graph becomes a run, and why the second run
+is faster.</p>
+
+<h2 id="order">Ordering</h2>
+<p>The engine sorts by execution phase, then topologically within each phase. A
+cycle is refused with <a class="link" href="/docs/errors/SS-E011/">SS-E011</a>
+rather than hanging.</p>
+
+<h2 id="cache">Caching</h2>
+<p>Each card's output is cached against a key built from its inputs and its
+resolved parameters. Change one parameter and only that card and its dependants
+re-run. Change nothing and nothing runs.</p>
+<p>This is why a long time-frequency step costs you once rather than on every
+adjustment downstream of it.</p>
+
+<h2 id="progress">Progress and cancelling</h2>
+<p>Cards report progress while they run, and <b>Escape</b> stops the current run.
+Partial results already cached are kept.</p>
+
+<h2 id="memory">When it runs out of memory</h2>
+<p>The usual culprit is time-frequency output, which is trials by channels by
+frequencies by samples. <a class="link" href="/docs/errors/SS-E060/">SS-E060</a>
+explains what to reduce first, and
+<a class="link" href="/docs/recipe-tf/">the recipe</a> works through it.</p>""",
+                    "Execution and caching"),
+
+        "wf-share": ("""<p class="doc-lede">A pipeline is a file. Sharing one is sending
+it.</p>
+
+<h2 id="save">Saving</h2>
+<p><b>Ctrl/Cmd + S</b>. The file carries the graph, the parameters and the card
+versions.</p>
+
+<h2 id="colleague">Sending it to someone</h2>
+<p>They open it and get your analysis. If they lack a card it names, the message
+says which one and they install it from the marketplace.</p>
+
+<h2 id="publish">Publishing it</h2>
+<p>Submit it on the <a class="link" href="/publish/">publishing page</a> with type
+<b>workflow</b>. Declare the cards it depends on and their minimum versions: the
+entry page then shows a reproducibility block listing exactly what to install.</p>
+
+<h2 id="paper">With a paper</h2>
+<p>Deposit the file as supplementary material and name the Signal Studio version in
+your methods. That combination is what lets a reader reproduce rather than
+approximate. See <a class="link" href="/cite/">how to cite</a>.</p>
+
+<h2 id="careful">Before you publish one</h2>
+<div class="callout"><div>Check it for identifiers. File paths and channel names in
+a saved pipeline can carry a patient identifier without you noticing.</div></div>""",
+                     "Saving and sharing"),
+
+        "models": ("""<p class="doc-lede">Models are cards that carry trained weights instead
+of a fixed calculation.</p>
+
+<h2 id="same">They are cards</h2>
+<p>A model has ports, parameters and a manifest like any other card. The difference
+is that its behaviour comes from a file of weights, which is versioned and
+distributed with it.</p>
+
+<h2 id="why">Why they are separate in the marketplace</h2>
+<p>Weights are large, they cannot be read the way a Python file can, and their
+provenance matters more. Listing them as their own type makes that visible rather
+than burying a 200 MB opaque file among the filters.</p>
+
+<h2 id="care">What to check before using one</h2>
+<ul>
+  <li>What it was trained on, and whether that resembles your recordings.</li>
+  <li>Whether the author published the training procedure.</li>
+  <li>What it does when given something outside its training distribution. Most
+    models answer confidently rather than refusing.</li>
+</ul>
+<div class="callout"><div>A model that has not been validated on data like yours is
+a hypothesis, not a measurement. That is not a reason to avoid one; it is a reason
+to say so in your methods.</div></div>""", "The model layer"),
+
+        "model-catalog": ("""<p class="doc-lede">Models published to the marketplace, and what
+their pages tell you.</p>
+
+<h2 id="browse">Browsing</h2>
+<p>Filter the <a class="link" href="/extensions/">marketplace</a> by
+type <b>model</b>. Each entry carries its author, its version, its size and its
+checksum.</p>
+
+<h2 id="read">What to read first</h2>
+<table class="spec">
+  <tr><th>Description</th><td>What it predicts, and from what</td></tr>
+  <tr><th>Training data</th><td>Which recordings, how many subjects, which montage</td></tr>
+  <tr><th>Compatibility</th><td>Sampling rate and channel count it expects</td></tr>
+  <tr><th>Dependencies</th><td>Cards that must run before it</td></tr>
+</table>
+
+<h2 id="none">If the catalogue is empty</h2>
+<p>It may well be. The project is new, and a model nobody has published is better
+than a model nobody validated. Publishing yours is welcome; the
+<a class="link" href="/publish/">publishing page</a> asks for the training
+description precisely so that it is not optional.</p>""", "Model catalogue"),
+
+        "model-io": ("""<p class="doc-lede">What goes into a model card and what comes
+out.</p>
+
+<h2 id="inputs">Inputs</h2>
+<p>Usually <code>Epochs</code>, sometimes <code>Raw</code> or a
+<code>Table</code> of features. The manifest declares which, and the type check
+refuses the wrong one before anything runs.</p>
+
+<h2 id="shape">Shape matters</h2>
+<p>A model trained on 64 channels at 256 Hz will accept 128 channels at 1024 Hz
+without complaining and return nonsense. Model cards should declare their expected
+sampling rate and channel count as parameters, and refuse when they do not
+match.</p>
+<div class="callout"><div>If a model card you install does not check this, that is
+worth reporting to its author. Silent acceptance of the wrong shape is the most
+common way a model produces a confident wrong answer.</div></div>
+
+<h2 id="outputs">Outputs</h2>
+<table class="spec">
+  <tr><th><code>Table</code></th><td>One row per trial or per channel, with the prediction and usually a confidence</td></tr>
+  <tr><th><code>Matrix</code></th><td>Channel by channel, for connectivity or similarity models</td></tr>
+  <tr><th><code>Epochs</code></th><td>When the model transforms rather than classifies</td></tr>
+</table>
+
+<h2 id="confidence">On confidence values</h2>
+<p>A confidence is a number the model produces, not a probability that it is right.
+Treat it as a ranking, not as a calibrated measure, unless the author says
+otherwise and shows the calibration.</p>""", "Inputs and outputs"),
+
+        "model-train": ("""<p class="doc-lede">Using your own trained model inside a
+pipeline.</p>
+
+<h2 id="wrap">Wrap it in a card</h2>
+<p>Signal Studio does not train models. It runs them. Put your weights file
+alongside a card that loads it and exposes whatever you want adjustable as
+parameters.</p>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div>
+<pre class="code-body" style="margin:0">import torch
+from pathlib import Path
+
+_model = None
+
+def run(ctx):
+    global _model
+    if _model is None:
+        # Charge une fois : le cache d'execution rappelle run()
+        # a chaque changement de parametre en amont.
+        _model = torch.load(Path(__file__).parent / "weights.pt")
+        _model.eval()
+
+    x = ctx.inputs["in"].get_data()
+    with torch.no_grad():
+        y = _model(torch.from_numpy(x).float()).numpy()
+    return { "out": ctx.table(prediction=y) }</pre></div>
+
+<h2 id="size">Weights are large</h2>
+<p>The marketplace accepts files up to 200 MB. Above that, host the weights
+elsewhere and have the card download them on first use, stating clearly in the
+description that it will.</p>
+
+<h2 id="declare">Declare what it expects</h2>
+<p>Sampling rate, channel count, montage, preprocessing. Then check them in
+<code>run()</code> and raise a clear error when they do not match. A model that
+accepts anything is a model that will be misused.</p>""", "Bring your own"),
+
+        "data-formats": ("""<p class="doc-lede">What Signal Studio opens, and what to do when
+yours is not on the list.</p>
+
+<h2 id="matrix">The full matrix</h2>
+<p>Read and write support for each format, with its real limitations, is on the
+<a class="link" href="/formats/">formats page</a>. It is generated from one file, so
+it cannot drift from what the loaders actually do.</p>
+
+<h2 id="common">In short</h2>
+<table class="spec">
+  <tr><th>Fully supported</th><td>BIDS, EDF and EDF+, BrainVision, FIF, EEGLAB</td></tr>
+  <tr><th>Read only</th><td>Nihon Kohden, Blackrock, Persyst</td></tr>
+  <tr><th>Partial</th><td>Natus, and CSV which cannot carry a sampling rate</td></tr>
+  <tr><th>Planned</th><td>NWB, Micromed</td></tr>
+</table>
+
+<h2 id="bids">BIDS</h2>
+<p>Sidecar JSON, <code>channels.tsv</code> and <code>events.tsv</code> are read, so
+event labels and channel types arrive without you declaring them. This is the
+format to use if you have the choice.</p>
+
+<h2 id="missing">If yours is missing</h2>
+<p>Convert with MNE-Python, which reads more formats than any single application
+does, or write a loader card. A reader is one of the simplest cards to write, and
+publishing it saves the next person with the same recorder.</p>
+
+<h2 id="csv">A note on CSV</h2>
+<p>CSV can be read, but nothing in the file carries the sampling rate or the
+channel layout, so you must declare both on the loader card. If you have any other
+option, take it.</p>""", "Data formats"),
+
         "first-pipeline": ('''<p class="doc-lede">A guided walk from an empty canvas to a filtered,
 epoched recording. Each step is checked off as you go, and the progress is kept
 if you leave and come back.</p>

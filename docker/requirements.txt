@@ -1,0 +1,10 @@
+# Pinned exactly. A reproduction that resolves "latest" is not a
+# reproduction. These are the versions the validation harness runs
+# against; see /validation/ for the agreement figures.
+mne==1.8.0
+numpy==1.26.4
+scipy==1.14.1
+statsmodels==0.14.2
+h5py==3.11.0
+pandas==2.2.3
+scikit-learn==1.5.2

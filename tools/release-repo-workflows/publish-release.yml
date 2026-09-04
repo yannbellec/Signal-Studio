@@ -67,6 +67,31 @@ jobs:
         run: python3 ../tools/sign_release.py dist --out dist/signatures.json
         continue-on-error: false
 
+      - name: Build differential patches against the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          pip install bsdiff4
+          # La release precedente, quelle qu'elle soit. S'il n'y en a
+          # pas, il n'y a rien a diff : on sort sans echouer.
+          PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 5 \
+                 --json tagName --jq '.[].tagName' | grep -v "^$TAG$" | head -1 || true)
+          if [ -z "$PREV" ]; then echo "no previous release"; exit 0; fi
+          mkdir -p prev && cd prev
+          gh release download "$PREV" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.msi' --pattern '*.dmg' --clobber || true
+          cd ..
+          for new in dist/*.msi dist/*.dmg; do
+            [ -f "$new" ] || continue
+            base=$(basename "$new"); plat=$(echo "$base" | grep -oE 'windows|macos')
+            old=$(ls prev/*"$plat"* 2>/dev/null | head -1 || true)
+            [ -n "$old" ] || continue
+            python3 ../tools/make_delta.py "$old" "$new" --out dist/ || true
+          done
+
       - name: Attach the manifests
         env:
           GH_TOKEN: ${{ github.token }}
@@ -75,6 +100,7 @@ jobs:
           set -euo pipefail
           cd dist
           gh release upload "$TAG" SHA256SUMS signatures.json \
+            $(ls *.patch *.patch.json 2>/dev/null || true) \
             --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Tell the website to refresh

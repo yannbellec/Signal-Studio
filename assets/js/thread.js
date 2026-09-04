@@ -147,7 +147,7 @@
                       { method: 'POST', body: { body: text, parent_id: parentId } });
           clear();
           await load();
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       },
     });
   }
@@ -173,7 +173,7 @@
           b.classList.toggle('on', r.voted);
           var n = b.querySelector('span');
           n.textContent = Math.max(0, (+n.textContent || 0) + (r.voted ? 1 : -1));
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
 
@@ -185,7 +185,7 @@
           await M.api('/forum/posts/' + encodeURIComponent(id) + '/accept',
                       { method: 'POST', body: { reply_id: already ? '' : rid } });
           await load();
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
 
@@ -196,7 +196,7 @@
           await M.api('/forum/moderate/hide-reply/' + encodeURIComponent(b.getAttribute('data-hide-reply')),
                       { method: 'POST', body: { reason: prompt('Reason (logged):') || '' } });
           await load();
-        } catch (e) { alert(e.message); }
+        } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
       });
     });
 
@@ -217,8 +217,8 @@
     try {
       await M.api('/forum/moderate/ban/' + encodeURIComponent(userId),
                   { method: 'POST', body: { reason: reason, days: parseInt(days, 10) || 0 } });
-      alert('Done.');
-    } catch (e) { alert(e.message); }
+      (window.Toast ? Toast.info('Done.') : alert('Done.'));
+    } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
   }
 
   async function moderate(action) {
@@ -241,7 +241,7 @@
                   { method: 'POST', body: body });
       if (action === 'merge' || action === 'hide') { location.href = '/community/'; return; }
       await load();
-    } catch (e) { alert(e.message); }
+    } catch (e) { (window.Toast ? Toast.error('That did not work', { detail: e.message }) : alert(e.message)); }
   }
 
   async function load() {

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Chocolatey package. Like winget, this waits on code signing:
+  Chocolatey's moderation checks the installer, and an unsigned
+  one draws a warning that never goes away.
+-->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>signal-studio</id>
+    <version>0.9.0</version>
+    <packageSourceUrl>https://github.com/NeuraCrypt/signalstudio-releases</packageSourceUrl>
+    <owners>NeuraCrypt</owners>
+    <title>Signal Studio</title>
+    <authors>NeuraCrypt</authors>
+    <projectUrl>https://eeg.studio</projectUrl>
+    <iconUrl>https://eeg.studio/assets/img/logo.png</iconUrl>
+    <licenseUrl>https://eeg.studio/faq/#licence</licenseUrl>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <bugTrackerUrl>https://github.com/NeuraCrypt/signalstudio-releases/issues</bugTrackerUrl>
+    <docsUrl>https://eeg.studio/docs/</docsUrl>
+    <tags>eeg ieeg neuroscience signal-processing research</tags>
+    <summary>A node-based workspace for EEG, sEEG and iEEG</summary>
+    <description>
+Signal Studio is a desktop workspace for analysing neural recordings.
+Each processing step is a card you open, adjust and inspect, and each
+built-in card is validated against an independent reference
+implementation on real recordings.
+
+Pipelines are files: an analysis can be handed to a colleague and re-run
+exactly rather than approximately.
+    </description>
+    <releaseNotes>https://eeg.studio/changelog/</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

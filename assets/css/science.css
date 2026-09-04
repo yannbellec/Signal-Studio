@@ -101,3 +101,84 @@
 
 @media (max-width: 1000px) { .rm-board { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px)  { .rm-board { grid-template-columns: 1fr; } .ds-head { flex-direction: column; } }
+
+/* ==========================================================
+   Téléchargements : canaux, empreintes, archive
+   ========================================================== */
+.dl-channels {
+  display: flex; gap: 0; border: 1px solid var(--line);
+  border-radius: 3px; overflow: hidden; width: fit-content; margin-bottom: 22px;
+}
+.dl-channel {
+  padding: 9px 18px; border: 0; border-right: 1px solid var(--line);
+  background: var(--bg-card); cursor: pointer;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink-2);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+}
+.dl-channel:last-child { border-right: 0; }
+.dl-channel:hover { background: var(--bg-soft); }
+.dl-channel.active { background: var(--blue); color: #fff; }
+.dl-channel .sub { font-size: 10px; opacity: .7; }
+
+.dl-note {
+  border: 1px solid; border-radius: 3px; padding: 12px 16px;
+  margin-bottom: 20px; font-size: 13.5px; line-height: 1.6; max-width: 74ch;
+}
+.dl-note.stable  { border-color: rgba(46,125,50,.3); background: rgba(46,125,50,.05); color: var(--ink-2); }
+.dl-note.beta    { border-color: rgba(217,155,30,.4); background: rgba(217,155,30,.07); color: var(--ink-2); }
+.dl-note.nightly { border-color: #e8c4be; background: #fdf3f1; color: var(--ink-2); }
+.dl-note b { color: var(--ink); }
+
+.sum-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sum-table th {
+  text-align: left; font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4);
+  padding: 9px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line);
+}
+.sum-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sum-table tr:last-child td { border-bottom: 0; }
+.sum-hash {
+  font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+  word-break: break-all; display: flex; align-items: flex-start; gap: 8px;
+}
+.sum-copy {
+  flex: none; font-family: var(--mono); font-size: 10px;
+  padding: 2px 7px; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--bg-card); color: var(--ink-3); cursor: pointer;
+}
+.sum-copy:hover { border-color: var(--blue); color: var(--blue); }
+.sum-copy.done { color: #2e7d32; border-color: rgba(46,125,50,.3); }
+
+.arc-row {
+  display: grid; grid-template-columns: 120px 90px minmax(0,1fr) auto;
+  gap: 14px; align-items: center; padding: 13px 16px;
+  border: 1px solid var(--line); border-radius: 3px;
+  background: var(--bg-card); margin-bottom: 8px;
+}
+.arc-ver { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+.arc-assets { display: flex; gap: 6px; flex-wrap: wrap; }
+.arc-asset {
+  font-family: var(--mono); font-size: 11px; padding: 3px 8px;
+  border: 1px solid var(--line); border-radius: 3px;
+  background: var(--bg-soft); color: var(--ink-2); text-decoration: none;
+}
+.arc-asset:hover { border-color: var(--blue); color: var(--blue); }
+.arc-notes { font-size: 13px; color: var(--ink-3); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 14px; margin: 20px 0; }
+.pkg-card { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-card); padding: 18px 20px; }
+.pkg-card h3 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.pkg-card .status {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 3px;
+}
+.pkg-card .status.ready { color: #2e7d32; background: rgba(46,125,50,.08); border: 1px solid rgba(46,125,50,.28); }
+.pkg-card .status.soon  { color: var(--ink-3); background: var(--bg-soft); border: 1px dashed var(--line-2); }
+.pkg-card p { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; margin: 8px 0; }
+
+@media (max-width: 800px) {
+  .arc-row { grid-template-columns: 1fr; }
+  .dl-channels { width: 100%; }
+  .dl-channel { flex: 1; align-items: center; }
+}
