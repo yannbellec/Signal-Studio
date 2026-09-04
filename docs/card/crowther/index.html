@@ -5,8 +5,9 @@
 /* Applique le theme avant le premier rendu. Doit rester en ligne et
    synchrone : un fichier externe arriverait apres le premier peint,
    et la page clignoterait en clair. */
-(function(){try{var m=localStorage.getItem('ss-theme');
-if(m==='dark'||m==='light')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();
+(function(){try{var m=localStorage.getItem('ss-theme')||'light';
+document.documentElement.setAttribute('data-theme',m);}catch(e){
+document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />

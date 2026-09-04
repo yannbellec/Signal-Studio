@@ -14,10 +14,12 @@
   'use strict';
 
   var KEY = 'ss-theme';
-  var ORDER = ['system', 'light', 'dark'];
+  // Clair d'abord : c'est le defaut du site. "system" reste
+  // disponible, en troisieme position, pour qui le veut.
+  var ORDER = ['light', 'dark', 'system'];
 
   function stored() {
-    try { return localStorage.getItem(KEY) || 'system'; } catch (e) { return 'system'; }
+    try { return localStorage.getItem(KEY) || 'light'; } catch (e) { return 'light'; }
   }
 
   function apply(mode, animate) {
@@ -26,8 +28,9 @@
       root.classList.add('theme-switching');
       setTimeout(function () { root.classList.remove('theme-switching'); }, 240);
     }
-    if (mode === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', mode);
+    // Toujours pose, y compris pour "system" : le CSS distingue les
+    // trois etats, et l'absence d'attribut vaut clair.
+    root.setAttribute('data-theme', mode);
     try { localStorage.setItem(KEY, mode); } catch (e) {}
     label();
   }

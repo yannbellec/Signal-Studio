@@ -39,9 +39,12 @@
   color-scheme: dark;
 }
 
-/* Le réglage du système, quand personne n'a choisi explicitement. */
+/* Le réglage du système ne s'applique QUE si la personne a choisi
+   "system" explicitement. Le défaut du site est clair : un visiteur
+   dont la machine est en sombre ne doit pas découvrir un site sombre
+   sans l'avoir demandé. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="system"] {
     --bg: #16171a; --bg-soft: #1c1e22; --bg-card: #202329; --bg-tint: #1b2233;
     --ink: #e8e6e1; --ink-2: #b9b6ae; --ink-3: #8f8b83; --ink-4: #74716a;
     --line: #2b2f36; --line-2: #3a3f47;
@@ -53,7 +56,7 @@
 /* ---------- ce qui ne suit pas les variables ---------- */
 
 :root[data-theme="dark"] .beta-bar,
-:root:not([data-theme="light"]) .beta-bar {
+:root[data-theme="system"] .beta-bar {
   background: #0f1013;
   border-bottom-color: #2b2f36;
 }
@@ -140,8 +143,8 @@
 .theme-btn .icon-dark, :root[data-theme="dark"] .theme-btn .icon-light { display: none; }
 :root[data-theme="dark"] .theme-btn .icon-dark { display: block; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-btn .icon-light { display: none; }
-  :root:not([data-theme="light"]) .theme-btn .icon-dark  { display: block; }
+  :root[data-theme="system"] .theme-btn .icon-light { display: none; }
+  :root[data-theme="system"] .theme-btn .icon-dark  { display: block; }
 }
 
 /* La transition ne s'applique qu'au basculement volontaire, jamais
@@ -204,13 +207,13 @@
    codée en dur : elle reste crème sur un fond sombre si on ne la
    reprend pas. */
 :root[data-theme="dark"] nav.topnav.scrolled,
-:root:not([data-theme="light"]) nav.topnav.scrolled {
+:root[data-theme="system"] nav.topnav.scrolled {
   background: rgba(28, 30, 34, .86);
   border-bottom-color: var(--line);
   backdrop-filter: blur(12px);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) nav.topnav.scrolled {
+  :root[data-theme="system"] nav.topnav.scrolled {
     background: rgba(28, 30, 34, .86);
     border-bottom-color: var(--line);
   }

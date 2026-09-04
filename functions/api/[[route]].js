@@ -762,6 +762,10 @@ export async function onRequest(context) {
       if (mine && !user) return bad('sign in required', 401);
       const admin = isAdmin(user, env);
       const seeAll = admin || (mine && !!user);
+      // `all=1` est reserve aux administrateurs : la file de moderation
+      // doit pouvoir atteindre n'importe quelle entree, quel que soit
+      // son etat de visibilite.
+      const seeEverything = url.searchParams.get('all') === '1' && admin;
 
       let sql, binds = [];
       const where = [];
@@ -786,7 +790,6 @@ export async function onRequest(context) {
       // `mine=1` liste vos publications. `all=1` est reserve aux
       // administrateurs et liste tout, quel que soit l'etat, pour que
       // la moderation puisse atteindre n'importe quelle entree.
-      const seeEverything = url.searchParams.get('all') === '1' && admin;
       if (mine && !seeEverything) { binds.push(user.id); where.push(`c.author_id = ?${binds.length}`); }
       if (author)   { binds.push(author);          where.push(`c.publisher = ?${binds.length}`); }
       if (category) { binds.push('%"' + category + '"%'); where.push(`c.categories LIKE ?${binds.length}`); }
