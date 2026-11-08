@@ -133,3 +133,8 @@ main>.cp-head:first-child,main>div:first-child>.cp-head:first-child{padding-top:
 .cp-two>*{min-width:0}
 @media (max-width:900px){.cp-two{grid-template-columns:minmax(0,1fr)}}
 .cp-table code{word-break:break-all}
+.cp-dl-h{font-size:20px;font-weight:400;margin:0;color:var(--ink);font-family:var(--sans)}
+.cp-body a,.cp-note a,.cp-feed a,.cp-switch-note a{text-decoration:underline}
+#dlChannels{min-height:88px}
+#dlFiles{min-height:104px}
+#dlNotes{min-height:96px}
