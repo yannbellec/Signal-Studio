@@ -272,5 +272,15 @@
     }
   });
 
+  /* Le champ de recherche de l'en-tete ouvre la palette, avec ce qui
+     a deja ete tape. */
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-palette-input]').forEach(function (f) {
+      function go(e) { if (e) e.preventDefault(); var q = f.value; f.value = ''; f.blur(); show(q); }
+      f.addEventListener('focus', function () { go(); });
+      f.addEventListener('input', function () { go(); });
+    });
+  });
+
   window.Palette = { open: show, close: close };
 })();

@@ -225,6 +225,9 @@ def rewrite(path: pathlib.Path, rel: str, check: bool):
 
 
 def main():
+    # Remplace par tools/apply_mockup.py (en-tete et pied de la maquette).
+    # Ce script reecrirait le <head> sans la feuille mockup.css.
+    print("superseded: use python3 tools/apply_mockup.py"); return 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()

@@ -149,9 +149,9 @@ window.MDEditor = (function () {
     /* ---- images : collage, glisser-deposer, bouton ---- */
     async function attach(file) {
       if (!file || !/^image\//.test(file.type)) return;
-      if (file.size > 8 * 1024 * 1024) { alert('Images must be under 8 MB.'); return; }
+      if (file.size > 8 * 1024 * 1024) { (window.Toast ? Toast.error : alert)('Images must be under 8 MB.'); return; }
       var user = window.Clerk && window.Clerk.user;
-      if (!user) { alert('Sign in to attach an image.'); return; }
+      if (!user) { (window.Toast ? Toast.error : alert)('Sign in to attach an image.'); return; }
 
       var mark = '![uploading…]()';
       var at = ta.selectionStart;
@@ -171,7 +171,7 @@ window.MDEditor = (function () {
         ta.value = ta.value.replace(mark, '![' + file.name + '](/api/files/' + j.key + ')');
       } catch (e) {
         ta.value = ta.value.replace(mark, '');
-        alert('That image could not be attached.');
+        (window.Toast ? Toast.error : alert)('That image could not be attached.');
       }
     }
 
