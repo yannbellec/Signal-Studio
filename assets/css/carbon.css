@@ -196,3 +196,30 @@ table.spec th,.doc-main table th{font-family:var(--sans)!important;text-transfor
 .cat-thumb *{color:var(--ink-3)!important}
 .final-cta h2 .serif-italic,.final-cta h2 em{font-family:var(--sans)!important;font-style:normal!important;color:inherit!important}
 .section-head,.section-head h2,.section-head p{margin-left:0!important;margin-right:0!important;text-align:left!important}
+/* ---- sweep: the last pieces of the old look, everywhere ---- */
+:root{--tg-green:#0e6027;--tg-green-bg:#a7f0ba;--tg-blue:#0043ce;--tg-blue-bg:#d0e2ff;--tg-red:#a2191f;--tg-red-bg:#ffd7d9;--tg-gray:#393939;--tg-gray-bg:#e0e0e0;--tg-purple:#6929c4;--tg-purple-bg:#e8daff;--nt-bg:#f4f4f4;--nt-info:#0043ce;--nt-info-bg:#edf5ff;--nt-warn:#f1c21b;--nt-warn-bg:#fcf4d6;--nt-ok:#24a148;--nt-ok-bg:#defbe6;--nt-err:#da1e28;--nt-err-bg:#fff1f1}
+:root[data-theme="dark"]{--tg-green:#a7f0ba;--tg-green-bg:#044317;--tg-blue:#d0e2ff;--tg-blue-bg:#002d9c;--tg-red:#ffd7d9;--tg-red-bg:#750e13;--tg-gray:#e0e0e0;--tg-gray-bg:#525252;--tg-purple:#e8daff;--tg-purple-bg:#491d8b;--nt-info:#4589ff;--nt-info-bg:#262626;--nt-warn:#f1c21b;--nt-warn-bg:#262626;--nt-ok:#42be65;--nt-ok-bg:#262626;--nt-err:#fa4d56;--nt-err-bg:#262626}
+@media (prefers-color-scheme:dark){:root[data-theme="system"]{--tg-green:#a7f0ba;--tg-green-bg:#044317;--tg-blue:#d0e2ff;--tg-blue-bg:#002d9c;--tg-red:#ffd7d9;--tg-red-bg:#750e13;--tg-gray:#e0e0e0;--tg-gray-bg:#525252;--tg-purple:#e8daff;--tg-purple-bg:#491d8b;--nt-info:#4589ff;--nt-info-bg:#262626;--nt-warn:#f1c21b;--nt-warn-bg:#262626;--nt-ok:#42be65;--nt-ok-bg:#262626;--nt-err:#fa4d56;--nt-err-bg:#262626}}
+/* content is never hidden behind a scroll animation */
+.reveal,.reveal.in{opacity:1!important;transform:none!important;transition:none!important}
+/* Carbon tags */
+.err-sev,.fmt-full,.fmt-read,.fmt-partial,.fmt-planned,.fmt-none,.cl-semver,.ds-licence,.th-badge,.post-cat,.post-kind-tag,.status.soon{display:inline-flex!important;align-items:center;height:24px;padding:0 8px!important;border:0!important;border-radius:24px!important;font-family:var(--sans)!important;font-size:12px!important;font-weight:400!important;letter-spacing:.32px!important;text-transform:none!important;line-height:1!important;white-space:nowrap;box-shadow:none!important;background:var(--tg-gray-bg)!important;color:var(--tg-gray)!important}
+.fmt-full,.ds-licence,.th-badge.resolved{background:var(--tg-green-bg)!important;color:var(--tg-green)!important}
+.fmt-read,.cl-semver.minor,.th-badge.pinned{background:var(--tg-blue-bg)!important;color:var(--tg-blue)!important}
+.err-sev.error,.cl-semver.major,.th-badge.locked{background:var(--tg-red-bg)!important;color:var(--tg-red)!important}
+.fmt-partial,.err-sev.warning,.fmt-planned{background:var(--tg-purple-bg)!important;color:var(--tg-purple)!important}
+.err-sev.info{background:var(--tg-blue-bg)!important;color:var(--tg-blue)!important}
+/* Carbon inline notifications */
+.beta-notice,.dl-note,.val-banner{border:0!important;border-left:3px solid var(--nt-info)!important;border-radius:0!important;background:var(--nt-info-bg)!important;box-shadow:none!important;color:var(--ink)!important}
+.beta-notice,.dl-note.beta{border-left-color:var(--nt-warn)!important;background:var(--nt-warn-bg)!important}
+.dl-note.nightly,.val-banner.bad{border-left-color:var(--nt-err)!important;background:var(--nt-err-bg)!important}
+.dl-note.stable,.val-banner.ok{border-left-color:var(--nt-ok)!important;background:var(--nt-ok-bg)!important}
+.val-banner .btn{border-radius:0!important}
+.val-big{font-weight:300!important}
+/* flat leftovers */
+.val-dot{box-shadow:none!important}
+.wf-author-dot{background:var(--blue)!important;color:#fff!important}
+.pub-fieldset,.pub-preview,.pub-steps,.adm-tabs,.forum-sort,.vote-btn,.act-btn,.acc-avatar,.composer,.post,.composer-gate{border-radius:0!important;box-shadow:none!important}
+.composer-gate{border:0!important;padding:0!important;background:transparent!important;text-align:left!important}
+.forum-search-bar select,.composer select{font-family:var(--sans)!important}
+.pub-drop,.pub-icon-prev,.pillars-grid,.software-shot,.err-links a,.err-grid a{border-radius:0!important;box-shadow:none!important}
