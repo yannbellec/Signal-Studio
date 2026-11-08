@@ -131,7 +131,13 @@ function splitSql(sql) {
   return out;
 }
 
-const env = { DB: d1(db), FILES: r2(), CLERK_ISSUER: ISSUER, ADMIN_IDS: ADMIN, GITHUB_REPO: 'example/none' };
+// Pages serves static files through env.ASSETS; here, from the repo.
+const ASSETS = { async fetch(req) {
+  const u = new URL(req.url); let f = join(ROOT, decodeURIComponent(u.pathname));
+  if (f.endsWith('/')) f = join(f, 'index.html');
+  try { return new Response(readFileSync(f)); } catch { return new Response('not found', { status: 404 }); }
+} };
+const env = { ASSETS, DB: d1(db), FILES: r2(), CLERK_ISSUER: ISSUER, ADMIN_IDS: ADMIN, GITHUB_REPO: 'example/none' };
 const api = await import(pathToFileURL(join(ROOT, 'functions/api/[[route]].js')).href);
 const mw = await import(pathToFileURL(join(ROOT, 'functions/_middleware.js')).href);
 
@@ -173,6 +179,10 @@ await expect('GET /catalog?q=&sort=rating', call('GET', '/catalog?q=filter&sort=
 await expect('GET /collections', call('GET', '/collections'), 200);
 await expect('GET /stats', call('GET', '/stats'), 200);
 await expect('GET /catalog/health', call('GET', '/catalog/health'), 200);
+
+// Static files under /api/ are served, not swallowed by the Function.
+await expect('GET /api/docs/ (static page)', call('GET', '/docs/'), (r) => r.status === 200 && String(r.body).includes('<title>'));
+await expect('GET /api/validation.json (static)', call('GET', '/validation.json'), 200);
 
 // Signed out writes are refused, never crash
 await expect('POST /catalog signed out', call('POST', '/catalog', { body: { kind: 'card', name: 'x' } }), 401);

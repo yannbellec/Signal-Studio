@@ -718,6 +718,14 @@ export async function onRequest(context) {
   const method = request.method.toUpperCase();
   const seg = (i) => parts[i] || '';
 
+  // Deux fichiers statiques vivent sous /api/ : la page de doc de
+  // l'API et le rapport de validation. La Function attrape tout
+  // /api/*, donc sans ceci les deux repondaient 404 (le lien "API
+  // docs" du pied de page sur les 154 pages, et "Raw JSON").
+  if ((seg(0) === 'docs' || seg(0) === 'validation.json') && (method === 'GET' || method === 'HEAD')) {
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+  }
+
   if (!env.DB) return bad('database binding missing', 503);
 
   /* ---- /api/catalog/health ------------------------------- */
