@@ -69,7 +69,7 @@
           '</div>' +
         '</div>' +
         '<div class="forum-list">' +
-          (list || '<div class="forum-empty">Personne n\'a encore ecrit ici. Ouvre le fil.</div>') +
+          (list || '<div class="forum-empty">Nobody has written here yet. Start the thread.</div>') +
         '</div>' +
       '</div>';
 
@@ -104,8 +104,8 @@
     } catch (e) {
       mount.innerHTML =
         '<div class="discussion-head"><h2>Discussion</h2></div>' +
-        '<div class="forum-error"><b>Le fil n\'est pas joignable.</b>' +
-        'Ta connexion ou la notre. Rien n\'a ete perdu.</div>';
+        '<div class="forum-error"><b>The thread is not answering.</b>' +
+        'Your connection or ours. Nothing has been lost.</div>';
     }
   }
 

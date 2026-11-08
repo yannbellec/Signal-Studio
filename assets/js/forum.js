@@ -88,5 +88,7 @@
     if (el) el.addEventListener('change', function () { state[pair[1]] = el.value; load(); });
   });
 
+  // La page community rafraichit la liste apres un nouveau fil.
+  window.ForumList = { reload: load };
   load();
 })();

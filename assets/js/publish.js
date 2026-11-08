@@ -54,8 +54,8 @@
     });
     $('pubGo').disabled = done < total;
     $('pubGo').textContent = done < total
-      ? 'Soumettre (' + done + '/' + total + ')'
-      : 'Soumettre a la relecture';
+      ? 'Submit (' + done + '/' + total + ')'
+      : 'Submit for review';
 
     // les etapes se marquent au fur et a mesure
     var groups = {
@@ -128,13 +128,13 @@
 
   function take(f) {
     if (!f) return;
-    if (f.size > 200 * 1024 * 1024) { (window.Toast ? Toast.info('Le fichier depasse 200 Mo.') : alert('Le fichier depasse 200 Mo.')); return; }
+    if (f.size > 200 * 1024 * 1024) { (window.Toast ? Toast.info('The file is over 200 MB.') : alert('The file is over 200 MB.')); return; }
     uploaded.file = f;
     $('fileRow').style.display = '';
     $('fileRow').innerHTML =
       '<div class="pub-file-row"><span class="grow">' + M.esc(f.name) + '</span>' +
       '<span>' + M.size(f.size) + '</span>' +
-      '<button type="button" class="act-btn" id="rmFile">retirer</button></div>';
+      '<button type="button" class="act-btn" id="rmFile">remove</button></div>';
     $('rmFile').addEventListener('click', function () {
       uploaded.file = null; $('fileRow').style.display = 'none'; refresh();
     });
@@ -145,7 +145,7 @@
   async function upload(file, key) {
     var h = await M.headers({ 'content-type': file.type || 'application/octet-stream' });
     var r = await fetch('/api/files/' + key, { method: 'PUT', headers: h, body: file });
-    if (!r.ok) throw new Error('Le televersement a echoue (' + r.status + ').');
+    if (!r.ok) throw new Error('Upload failed (' + r.status + ').');
     return r.json();
   }
 
@@ -161,7 +161,7 @@
     var first = markInvalid();
     if (first || !RULES.icon() || !RULES.file() || !RULES.platforms()) {
       if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      $('pubStatus').innerHTML = '<b style="color:#c0392b">Il manque des champs obligatoires.</b>';
+      $('pubStatus').innerHTML = '<b style="color:#c0392b">Some required fields are missing.</b>';
       return;
     }
 
@@ -173,13 +173,13 @@
     var base = 'u/' + u.id + '/' + kind + '/' + slug + '/' + version + '/';
 
     try {
-      $('pubStatus').textContent = "Televersement de l'icone…";
+      $('pubStatus').textContent = 'Uploading the icon…';
       var ic = await upload(uploaded.icon, base + 'icon-' + uploaded.icon.name.replace(/[^\w.-]/g, '_'));
 
-      $('pubStatus').textContent = 'Televersement du paquet…';
+      $('pubStatus').textContent = 'Uploading the package…';
       var fl = await upload(uploaded.file, base + uploaded.file.name.replace(/[^\w.-]/g, '_'));
 
-      $('pubStatus').textContent = 'Saving de la fiche…';
+      $('pubStatus').textContent = 'Saving the entry…';
       var res = await M.api('/catalog', { method: 'POST', body: {
         kind: kind, slug: slug, version: version,
         name: $('f-name').value.trim(),
@@ -207,8 +207,8 @@
       }});
 
       $('pubStatus').innerHTML =
-        '<b style="color:#2e7d32">Soumis.</b> Ta publication est <b>pending</b> de relecture. ' +
-        'Tu la retrouves dans <a class="link" href="/account/">ton compte</a>.';
+        '<b style="color:#24a148">Submitted.</b> Your entry is <b>pending</b> review. ' +
+        'You can find it in <a class="link" href="/account/">your account</a>.';
       setTimeout(function () {
         location.href = '/extensions/item/?id=' + encodeURIComponent(res.item.id);
       }, 1600);
@@ -226,7 +226,7 @@
       d[el.id] = el.value;
     });
     try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) {}
-    $('pubStatus').innerHTML = '<b>Brouillon enregistre</b> dans cet onglet. Les fichiers ne sont pas conserves.';
+    $('pubStatus').innerHTML = '<b>Draft saved</b> in this tab. Files are not kept.';
   });
   try {
     var d = JSON.parse(sessionStorage.getItem(DRAFT) || '{}');
