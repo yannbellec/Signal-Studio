@@ -48,6 +48,19 @@ jobs:
             exit 1
           fi
 
+  # ---------- the API against a real database ----------
+  api:
+    name: API against the schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Publish, edit, post and read back on SQLite built from backend/d1
+        # Un INSERT avec un "?" de trop peu est du SQL valide : seule
+        # l'execution le montre. C'est ce qui a casse Publish en 500.
+        run: node --no-warnings tools/api_smoke.mjs
+
   # ---------- HTML validity ----------
   html:
     name: HTML validation
