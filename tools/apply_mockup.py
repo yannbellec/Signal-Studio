@@ -68,12 +68,12 @@ def header(active):
         for h, l in TABS)
     return f'''<header class="site-header">
   <nav class="hdr-inner" aria-label="Main">
-    <a class="brand" href="/" aria-label="Signal Studio, home"><img src="/assets/img/logo.png" alt="" width="24" height="24" /><span>Signal Studio</span></a>
+    <a class="brand" href="/" aria-label="Signal Studio, home"><img src="/assets/img/logo.png" alt="" width="24" height="24"><span>Signal Studio</span></a>
     <div class="tabs">
 {tabs}
     </div>
     <div class="hdr-right">
-      <label class="search"><span class="sr">Search</span>{I_SEARCH}<input type="search" placeholder="Search docs and cards" data-palette-input autocomplete="off" /></label>
+      <label class="search"><span class="sr">Search</span>{I_SEARCH}<input type="search" placeholder="Search docs and cards" data-palette-input autocomplete="off"></label>
       <a class="icon-btn" href="{GITHUB}" rel="noopener" aria-label="GitHub" title="GitHub">{I_GH}</a>
       <a class="icon-btn" href="#" data-open-auth aria-label="Sign in" title="Sign in">{I_USER}</a>
       <a class="btn btn-primary btn-sm" href="/download/">{I_DOWN}<span>Download</span></a>
@@ -83,14 +83,14 @@ def header(active):
 
 
 FOOTER = '''<footer class="site-footer"><div class="wrap foot">
-  <div class="foot-brand"><img src="/assets/img/logo.png" alt="" width="20" height="20" /><span>Signal Studio</span><p class="muted">The visual workspace for neural data.</p></div>
+  <div class="foot-brand"><img src="/assets/img/logo.png" alt="" width="20" height="20"><span>Signal Studio</span><p class="muted">The visual workspace for neural data.</p></div>
   <div><p class="side-label">Product</p><a href="/download/">Download</a><a href="/beta/">Beta</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a><a href="/software/">The interface</a><a href="/download/archive/">Version archive</a><a href="/download/packages/">Packages and Docker</a><a href="/faq/">FAQ</a></div>
   <div><p class="side-label">Learn</p><a href="/docs/">Docs</a><a href="/docs/card-reference/">Card reference</a><a href="/validation/">Validation</a><a href="/cite/">Cite</a><a href="/sdk/">SDK reference</a><a href="/api/docs/">API docs</a><a href="/benchmarks/">Benchmarks</a><a href="/formats/">Formats</a><a href="/datasets/">Example datasets</a><a href="/publications/">Publications</a></div>
   <div><p class="side-label">Community</p><a href="/extensions/">Marketplace</a><a href="/community/">Forum</a><a href="https://github.com/NeuraCrypt/signalstudio-releases/releases" rel="noopener">GitHub</a><a href="/conduct/">Code of conduct</a><a href="/cards/">Cards</a><a href="/workflows/">Workflows</a><a href="/instruments/">Instruments</a><a href="/publish/">Publish</a><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a><a href="/about/">About</a><a href="/press/">Press kit</a><a href="/api/feed.xml">RSS feed</a></div>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>'''
 
-CSS_LINK = '<link rel="stylesheet" href="/assets/css/mockup.css" />'
+CSS_LINK = '<link rel="stylesheet" href="/assets/css/mockup.css">'
 
 
 def active_for(rel):
@@ -119,6 +119,7 @@ def rewrite(src, active):
         out = re.sub(r'(?s)<header class="site-header">.*?</header>', new_header, out, count=1)
     out = re.sub(r'(?s)<footer class="site-footer">.*?</footer>', FOOTER, out, count=1)
     # the mockup stylesheet, loaded last so it wins
+    out = out.replace('<link rel="stylesheet" href="/assets/css/mockup.css" />', CSS_LINK)
     if CSS_LINK not in out and "</head>" in out:
         out = out.replace("</head>", CSS_LINK + "\n</head>", 1)
     return out
