@@ -222,7 +222,7 @@ const PATHS = ['account', 'account/events', 'account/export', 'admin/log', 'admi
   'forum/bans', `forum/moderate/${postId}`, 'forum/posts', `forum/posts/${postId}`, `forum/posts/${postId}/accept`,
   'forum/replies/none/vote', 'incidents', 'me', 'mentions', 'notify/prefs', 'notify/unsubscribe', 'orgs', 'orgs/org-smoke',
   'publishers', 'publishers/me', 'publishers/smoke-author', 'release', 'release/latest', 'release/all', 'release/delta?from=0.8.0',
-  `reviews/${itemId}`, 'rpc/none', 'search?q=smoke', 'stats', 'status', 'tokens', 'uptime'];
+  `reviews/${itemId}`, 'rpc/none', 'rpc/forum_stats', 'rpc/post_reply_counts', 'rpc/unanswered_posts', 'search?q=smoke', 'stats', 'status', 'tokens', 'uptime'];
 for (const path of PATHS) {
   for (const m of ['GET', 'POST', 'PUT', 'PATCH']) {
     for (const who of [USER, ADMIN, null]) {
@@ -235,6 +235,26 @@ for (const path of [`forum/posts/${postId}`, 'orgs/org-smoke', 'tokens/none', 'a
   await expect(`DELETE /${path}`, call('DELETE', '/' + path, { as: USER, body: {} }), no5xx);
 }
 if (id) await expect('DELETE /catalog/:id (author)', call('DELETE', '/catalog/' + id, { as: USER }), 200);
+
+// Procedures the pages call must exist (a 404 here left the forum stats bar empty).
+// Every name the pages pass to .rpc('...') or /api/rpc/..., read from the files.
+const rpcNames = new Set(['unanswered_posts']);
+(function scan(d) {
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    if (['.git', 'node_modules', 'functions', 'tools', 'backend'].includes(e.name)) continue;
+    const f = join(d, e.name);
+    if (e.isDirectory()) scan(f);
+    else if (/\.(html|js)$/.test(e.name)) {
+      const t = readFileSync(f, 'utf8');
+      for (const m of t.matchAll(/\.rpc\(\s*['"]([a-z_]+)['"]|\/api\/rpc\/([a-z_]+)/g)) rpcNames.add(m[1] || m[2]);
+    }
+  }
+})(ROOT);
+for (const name of rpcNames) {
+  await expect('POST /rpc/' + name, call('POST', '/rpc/' + name, { body: { p_id: postId } }), 200);
+}
+const fs1 = await call('POST', '/rpc/forum_stats', { body: {} });
+if (!(Array.isArray(fs1.body) && fs1.body[0] && 'total_members' in fs1.body[0])) { failed++; console.log('FAIL forum_stats shape', JSON.stringify(fs1.body)); }
 
 // Anything logged as a worker error during the run is a crash we missed.
 const crashes = db.prepare(`SELECT message, page FROM error_log WHERE side = 'worker'`).all();
