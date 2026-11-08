@@ -17,6 +17,9 @@ can be deleted safely.
 """
 
 import html
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from icons import icon  # noqa: E402
 import json
 import pathlib
 import re
@@ -1203,7 +1206,7 @@ def hub_html(shell, lang, seq):
             f'      <li><a href="/docs/{pref}{s}/">{html.escape(ten if lang == "en" else tfr)}</a></li>'
             for s, ten, tfr, _ in items)
         cards_blocks.append(f'''  <section class="doc-hub-group">
-    <h2>{html.escape(label)}</h2>
+    <h2>{icon(gid)}{html.escape(label)}</h2>
     <ul>
 {links}
     </ul>

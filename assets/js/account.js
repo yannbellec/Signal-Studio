@@ -462,9 +462,10 @@
       var rows = await M.api('/db/notifications?order=created_at.desc&limit=60');
       body.innerHTML = (rows && rows.length)
         ? rows.map(function (nf) {
-            return '<div class="acc-notif' + (nf.read ? '' : ' unread') + '">' +
+            var link = nf.link && nf.link.charAt(0) === '/' ? nf.link : '';
+            return '<' + (link ? 'a href="' + M.esc(link) + '"' : 'div') + ' class="acc-notif' + (nf.read ? '' : ' unread') + '">' +
               M.esc(nf.body || '') + '<div class="when">' + M.esc(nf.actor_name || '') +
-              ' / ' + M.date(nf.created_at) + '</div></div>';
+              ' / ' + M.date(nf.created_at) + (link ? ' / open' : '') + '</div></' + (link ? 'a' : 'div') + '>';
           }).join('')
         : '<div class="cat-empty"><b>No notifications.</b>' +
           '<span>Review decisions and replies to your messages land here.</span></div>';

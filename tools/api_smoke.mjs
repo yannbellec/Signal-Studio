@@ -219,6 +219,17 @@ await expect('GET /catalog?kind=card as author lists own pending', call('GET', '
   (r) => r.status === 200 && r.body.items.some(i => i.slug === 'smoke-card-2' && i.approved === 0));
 await expect('GET /catalog?kind=card as someone else hides it', call('GET', '/catalog?kind=card', { as: 'user_other' }),
   (r) => r.status === 200 && !r.body.items.some(i => i.slug === 'smoke-card-2'));
+// Moderators hear about it: a notification that links to the queue.
+await expect('new entry notifies the moderators', call('GET', '/db/notifications?order=created_at.desc&limit=20', { as: ADMIN }),
+  (r) => r.status === 200 && Array.isArray(r.body) && r.body.some(n => /Smoke card 2/.test(n.body) && n.link === '/admin/'));
+await expect('the moderator menu count sees it', call('GET', '/admin/queue?state=pending', { as: ADMIN }),
+  (r) => r.status === 200 && r.body.counts.pending >= 1);
+// A moderator's own entry needs no second moderator: public at once.
+await expect('POST /catalog by a moderator is approved', call('POST', '/catalog', { as: ADMIN, body: {
+  kind: 'card', slug: 'smoke-admin-card', version: '1.0.0', name: 'Admin card', storage_path: 'u/a', file_size: 3, sha256: 'ab' } }),
+  (r) => r.status === 201 && r.body.item.approved === 1);
+await expect('...and visitors see it', call('GET', '/catalog?kind=card'),
+  (r) => r.status === 200 && r.body.items.some(i => i.slug === 'smoke-admin-card'));
 await expect('POST /catalog same version again', call('POST', '/catalog', { as: USER, body: { kind: 'card', slug: 'smoke-card', version: '1.0.0', name: 'Smoke card' } }), 409);
 await expect('POST /catalog unknown kind', call('POST', '/catalog', { as: USER, body: { kind: 'nope', name: 'x' } }), 400);
 

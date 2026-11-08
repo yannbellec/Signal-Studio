@@ -560,7 +560,7 @@ const TABLES = {
   replies:       { cols: ['id','created_at','post_id','author_id','author_name','author_img','body','hidden'],
                    insert: ['post_id','body'], owner: 'author_id' },
   votes:         { cols: ['post_id','author_id'], insert: ['post_id'], owner: 'author_id' },
-  notifications: { cols: ['id','created_at','user_id','actor_name','kind','post_id','reply_id','body','read'],
+  notifications: { cols: ['id','created_at','user_id','actor_name','kind','post_id','reply_id','body','read','link'],
                    insert: [], owner: 'user_id' },
   reports:       { cols: ['id','created_at','reporter','target_kind','target_id','reason','resolved'],
                    insert: ['target_kind','target_id','reason'], owner: 'reporter' },
@@ -710,6 +710,41 @@ async function tableRoute(table, request, env, url, parts) {
 /* ============================================================
    ROUTER
    ============================================================ */
+
+
+/* ---------- moderators are told about new entries ------------
+   Every new entry waits for a moderator. Two ways to know:
+   1. always: a notification for each id of ADMIN_IDS, shown in
+      the account menu next to the "Moderation" link;
+   2. if a mail key is set: one email to ADMIN_EMAIL (comma list),
+      sent through Resend (RESEND_API_KEY). Without the key the
+      email part does nothing. */
+async function notifyModerators(env, row, origin) {
+  if (!row) return;
+  const ids = String(env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const body = `New ${row.kind} waiting for review: « ${row.name} » ${row.version || ''} by ${row.display_name || row.author_name || 'someone'}.`.replace(/\s+\./, '.');
+  for (const uid of ids) {
+    await env.DB.prepare(
+      `INSERT INTO notifications (id, user_id, actor_name, kind, body, link)
+       VALUES (lower(hex(randomblob(16))), ?1, 'Moderation', 'review', ?2, '/admin/')`
+    ).bind(uid, body).run().catch(() => {});
+  }
+  const to = String(env.ADMIN_EMAIL || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!env.RESEND_API_KEY || !to.length) return;
+  const link = (origin || 'https://eeg.studio') + '/admin/';
+  const esc = v => String(v || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      from: env.MAIL_FROM || 'Signal Studio <moderation@eeg.studio>',
+      to,
+      subject: `[Signal Studio] To review: ${row.name}`,
+      text: body + '\n\nApprove or reject it here: ' + link,
+      html: `<p>${esc(body)}</p><p><a href="${link}">Open the review queue</a></p>`,
+    }),
+  });
+}
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -880,7 +915,7 @@ export async function onRequest(context) {
               screenshots, categories, repo_url, homepage, issues_url, license,
               min_app, max_app, platforms, dependencies, visibility, scan_status, org_slug, approved)
            VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,
-                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,0)`
+                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,?34)`
         ).bind(
           id, b.kind, slug, version, String(b.name).slice(0, 160),
           String(b.summary || '').slice(0, 400),
@@ -900,7 +935,9 @@ export async function onRequest(context) {
           String(b.min_app || ''), String(b.max_app || ''),
           arr(b.platforms, 4), arr(b.dependencies, 20),
           ['public','unlisted','draft'].includes(b.visibility) ? b.visibility : 'public',
-          String(b.scan_status || 'pending'), String(b.org_slug || '')
+          String(b.scan_status || 'pending'), String(b.org_slug || ''),
+          // a moderator's own entry needs no second moderator
+          isAdmin(user, env) ? 1 : 0
         ).run();
       } catch (e) {
         if (String(e.message || '').includes('UNIQUE')) {
@@ -910,6 +947,10 @@ export async function onRequest(context) {
       }
 
       const row = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
+      if (!isAdmin(user, env)) {
+        const job = notifyModerators(env, row, url.origin).catch(() => {});
+        if (context.waitUntil) context.waitUntil(job); else await job;
+      }
       return json({ ok: true, item: rowToItem(row) }, 201);
     }
 
