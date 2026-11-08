@@ -127,7 +127,7 @@
           '<span>|</span><span>' + M.n(it.downloads) + ' installs</span>' +
           '<span>|</span><span>' + M.stars(it.rating) +
             (it.rating_count ? ' (' + it.rating_count + ')' : ' (no reviews)') + '</span>' +
-          '<span>|</span><span class="mk-free">GRATUIT</span>' +
+          '<span>|</span><span class="mk-free">Free</span>' +
           (it.license ? '<span>|</span><span>' + M.esc(it.license) + '</span>' : '') +
         '</div>' +
         '<p class="mk-summary">' + M.esc(it.summary || '') + '</p>' +
@@ -149,6 +149,11 @@
     /* --- Details --- */
     '<div class="mk-panel active" data-panel="details"><div class="mk-body">' +
       '<div class="mk-content">' +
+        ((it.screenshots || []).length
+          ? '<div class="mk-gallery">' + it.screenshots.map(function (u) {
+              var src = /^(https?:)?\//.test(u) ? u : '/api/files/' + u;
+              return '<a href="' + M.esc(src) + '" target="_blank" rel="noopener"><img src="' + M.esc(src) + '" alt="Screenshot of ' + M.esc(it.name) + '" loading="lazy" /></a>';
+            }).join('') + '</div>' : '') +
         (it.readme ? M.md(it.readme)
                    : (it.description ? M.md(it.description)
                                      : '<p>No description yet.</p>')) +

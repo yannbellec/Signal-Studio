@@ -88,7 +88,11 @@
   }
   function me(){
     var u=window.Clerk&&window.Clerk.user;
-    return u?{id:u.id,name:u.username||u.fullName||'Anonymous'}:null;
+    if(!u) return null;
+    var mail=u.primaryEmailAddress&&u.primaryEmailAddress.emailAddress;
+    // The name shown on what you publish. Never "Anonymous" unless you
+    // choose it: the publish form lets you change it or hide it.
+    return {id:u.id, name:u.fullName||u.username||(mail?mail.split('@')[0]:'')||''};
   }
 
   /* ── API ─────────────────────────────────────────────────
@@ -148,7 +152,7 @@
     return API + '/files/' + c.storage_path;
   }
 
-  async function uploadFile(file, kind, slug, version) {
+  async function uploadFile(file, kind, slug, version, asName) {
     var buf = await file.arrayBuffer();
     var hash = await sha256Hex(buf);
     var user = me();
@@ -156,7 +160,8 @@
 
     // Keys are namespaced by user id; the server refuses any other
     // prefix, so one author cannot overwrite another's file.
-    var path = 'u/' + user.id + '/' + kind + '/' + slug + '/' + version + '/' + file.name;
+    var path = 'u/' + user.id + '/' + kind + '/' + slug + '/' + version + '/' +
+      (asName || String(file.name).replace(/[^\w.-]/g, '_'));
 
     var r = await apiFetch('/files/' + path, {
       method: 'PUT',
@@ -243,7 +248,7 @@
     return new Promise(function(resolve){
       var el=document.createElement('div');
       el.className='cat-modal open';
-      el.innerHTML='<div class="cat-modal-box cat-confirm"><h3>'+esc(title)+'</h3><p>'+body+'</p>'+
+      el.innerHTML='<div class="cat-modal-box cat-confirm"><p class="cat-modal-label">'+(danger?'Danger':'Confirm')+'</p><h3>'+esc(title)+'</h3><p>'+body+'</p>'+
         '<div class="cat-modal-foot"><span></span><div class="cat-modal-btns">'+
         '<button class="btn btn-secondary c-no">Cancel</button>'+
         '<button class="btn '+(danger?'cat-btn-danger':'btn-primary')+' c-yes">'+(danger?'Delete':'Confirm')+'</button>'+
@@ -256,10 +261,37 @@
     });
   }
 
-  /* ── Card markup ─────────────────────────────────────────── */
+  /* ── Card markup ─────────────────────────────────────────
+     The mockup's marketplace row: a 40 px glyph (or the image the
+     author uploaded), name, publisher, description, then downloads,
+     version and category. */
+  var IC = {
+    down: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg>',
+    tag:  '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5.6L14 8.4 8.4 14 2 7.6zm1.3 1.3v3.8l5.1 5.1 3.8-3.8-5.1-5.1zM5.2 4.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="currentColor"/></svg>'
+  };
+  function tagsOf(c){
+    var t=c.tags; if(typeof t==='string'){try{t=JSON.parse(t);}catch(e){t=[];}}
+    if(t&&t.length) return t;
+    return ((c.metadata||{}).tags)||[];
+  }
+  function catOf(c){
+    var k=c.categories; if(typeof k==='string'){try{k=JSON.parse(k);}catch(e){k=[];}}
+    return (k&&k[0]) || ((c.metadata||{}).category) || '';
+  }
+  function authorOf(c){ return c.display_name || c.author_name || 'Anonymous'; }
+  function glyph(c){
+    if(c.icon_url) return '<span class="glyph glyph-img" aria-hidden="true"><img src="'+esc(c.icon_url)+'" alt="" loading="lazy" /></span>';
+    var n=String(c.name||'?'), h=0;
+    for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))%997;
+    var ab=n.split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();
+    return '<span class="glyph g'+(h%5)+'" aria-hidden="true">'+esc(ab)+'</span>';
+  }
+
   function render(group,cfg,owned){
-    var c=group.latest, m=c.metadata||{};
-    var tags=(m.tags||[]).slice(0,3).map(function(t){return '<span class="wf-tag">'+esc(t)+'</span>';}).join('');
+    var c=group.latest;
+    var cat=catOf(c);
+    var tags=tagsOf(c).slice(0,4).map(function(t){
+      return '<span class="tag '+(/^style:/.test(t)?'tag-new':'tag-cat')+'">'+esc(t.replace(/^style:/,''))+'</span>';}).join('');
     var multi=group.versions.length>1;
 
     var ownerBar = owned ? (
@@ -274,27 +306,33 @@
     var vTable = owned && multi ? (
       '<div class="cat-vers" hidden><table class="cat-vtable"><tbody>'+
         group.versions.map(function(v,i){
-          return '<tr><td><code>'+esc(v.version)+'</code>'+(i===0?' <span class="cat-latest">latest</span>':'')+'</td>'+
-            '<td>'+fmtSize(v.file_size)+'</td><td>&#8595; '+(v.downloads||0)+'</td>'+
+          return '<tr><td><code>'+esc(v.version)+'</code>'+(i===0?' <span class="tag tag-new">latest</span>':'')+'</td>'+
+            '<td>'+fmtSize(v.file_size)+'</td><td>'+IC.down+' '+(v.downloads||0)+'</td>'+
             '<td>'+esc(fmtDate(v.updated_at))+'</td>'+
             '<td class="cat-vact"><button class="cat-mini cat-mini-danger" data-delver="'+v.id+'">Delete</button></td></tr>';
         }).join('')+
       '</tbody></table></div>') : '';
 
-    return '<article class="wf-card cat-card'+(owned?' cat-card-own':'')+'">'+
-      '<div class="wf-thumb cat-thumb"><span class="wf-thumb-label">'+esc(m.category||cfg.badge)+'</span></div>'+
-      '<div class="wf-body">'+
-        '<div class="wf-tags">'+tags+'</div>'+
-        '<h4>'+esc(c.name)+'</h4>'+
-        '<p>'+esc(c.description)+'</p>'+
-        '<div class="wf-meta">'+
-          '<div class="wf-meta-left"><span class="wf-author-dot">'+esc(initials(c.author_name))+'</span>'+
-            '<span>'+esc(c.author_name)+'</span></div>'+
-          '<div class="wf-meta-right"><span>v '+esc(c.version)+'</span>'+
-            '<span title="downloads">&#8595; '+group.downloads+'</span></div>'+
+    return '<article class="ext cat-card'+(owned?' cat-card-own':'')+'">'+
+      glyph(c)+
+      '<div class="ext-body">'+
+        '<h3 class="ext-name">'+esc(c.name)+
+          (c.approved===0?' <span class="tag tag-wait" title="Only you and the moderators see it until it is approved.">Pending review</span>':'')+
+          (c.approved===-1?' <span class="tag tag-red" title="'+esc(c.review_note||'')+'">Rejected</span>':'')+
+          (c.visibility&&c.visibility!=='public'?' <span class="tag tag-cat">'+esc(c.visibility)+'</span>':'')+
+        '</h3>'+
+        '<div class="ext-pub">'+esc(authorOf(c))+'</div>'+
+        (c.description?'<p class="ext-desc">'+esc(c.description)+'</p>':'')+
+        '<div class="ext-meta">'+
+          '<span title="downloads">'+IC.down+group.downloads+'</span>'+
+          '<span class="mono">v'+esc(c.version)+'</span>'+
+          (cat?'<span class="tag tag-cat">'+esc(cat)+'</span>':'')+
+          tags+
         '</div>'+
-        '<button class="btn btn-secondary cat-dl" data-id="'+c.id+'">Download'+
-          (c.file_size?' &middot; '+fmtSize(c.file_size):'')+'</button>'+
+        '<div class="ext-actions">'+
+          '<button class="btn btn-primary btn-sm cat-dl" data-id="'+c.id+'">'+IC.down+
+            '<span>Download'+(c.file_size?' &middot; '+fmtSize(c.file_size):'')+'</span></button>'+
+        '</div>'+
         ownerBar + vTable +
       '</div>'+
     '</article>';
@@ -309,6 +347,7 @@
     var rows=[], user=null, mineOnly=false;
 
     var grid=root.querySelector('.cat-grid');
+    grid.classList.add('ext-grid');
     var count=root.querySelector('.cat-count');
     var search=root.querySelector('.cat-search');
     var pubBtn=root.querySelector('.cat-publish');
@@ -423,115 +462,223 @@
       }catch(e){ toast(e.message,'err'); }
     }
 
+    /* ── Shared modal parts (Carbon modal) ──────────────────
+       Same fields in the three windows, so publishing, editing and
+       adding a version ask the same things in the same place. */
+    var IMG_ACCEPT='image/png,image/jpeg,image/webp,image/svg+xml';
+    var LICENSES=['MIT','Apache-2.0','BSD-3-Clause','GPL-3.0','LGPL-3.0','MPL-2.0','CC-BY-4.0','CC0-1.0','Proprietary'];
+
+    function modal(label,title,sub,body,primary,danger){
+      var el=document.createElement('div');
+      el.className='cat-modal open';
+      el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+      el.innerHTML='<div class="cat-modal-box">'+
+        '<button class="cat-modal-x" aria-label="Close">&times;</button>'+
+        '<p class="cat-modal-label">'+esc(label)+'</p>'+
+        '<h3 class="cat-modal-title">'+title+'</h3>'+
+        '<p class="cat-modal-sub">'+sub+'</p>'+
+        body+
+        '<div class="cat-modal-foot"><span class="cat-status" role="status"></span><div class="cat-modal-btns">'+
+          '<button class="btn btn-secondary m-cancel">Cancel</button>'+
+          '<button class="btn '+(danger?'cat-btn-danger':'btn-primary')+' m-ok">'+esc(primary)+'</button>'+
+        '</div></div></div>';
+      document.body.appendChild(el);
+      function close(){ document.removeEventListener('keydown',onKey); el.remove(); }
+      function onKey(e){ if(e.key==='Escape') close(); }
+      document.addEventListener('keydown',onKey);
+      el.querySelector('.cat-modal-x').addEventListener('click',close);
+      el.querySelector('.m-cancel').addEventListener('click',close);
+      el.addEventListener('click',function(e){if(e.target===el)close();});
+      var first=el.querySelector('input:not([type=file]):not([type=checkbox]),textarea');
+      if(first) setTimeout(function(){first.focus();},30);
+      return {el:el, close:close, status:function(t){el.querySelector('.cat-status').textContent=t||'';},
+              ok:el.querySelector('.m-ok')};
+    }
+
+    /* Image shown on the card and in the app's Market. */
+    function imageField(current){
+      return '<div class="cm-img">'+
+        '<div class="cm-img-prev">'+(current?'<img src="'+esc(current)+'" alt="" />':'No image')+'</div>'+
+        '<div class="cm-img-txt"><b>Image (optional)</b><span>PNG, JPEG, WebP or SVG, square, 2 MB max. Shown on the card.</span>'+
+          '<div class="cm-img-btns">'+
+            '<button type="button" class="btn btn-secondary btn-sm cm-img-pick">'+(current?'Replace image':'Choose image')+'</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm cm-img-rm"'+(current?'':' hidden')+'>Remove</button>'+
+          '</div>'+
+          '<input type="file" class="cm-img-file" accept="'+IMG_ACCEPT+'" hidden />'+
+        '</div></div>';
+    }
+    function wireImage(el,st){
+      var state={file:null, removed:false};
+      var inp=el.querySelector('.cm-img-file'), prev=el.querySelector('.cm-img-prev'),
+          pick=el.querySelector('.cm-img-pick'), rm=el.querySelector('.cm-img-rm');
+      pick.addEventListener('click',function(){inp.click();});
+      inp.addEventListener('change',function(){
+        var f=inp.files[0]; if(!f) return;
+        if(!/^image\//.test(f.type)){ st('That file is not an image.'); return; }
+        if(f.size>2*1024*1024){ st('The image must be under 2 MB.'); inp.value=''; return; }
+        st('');
+        state.file=f; state.removed=false;
+        prev.innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="" />';
+        pick.textContent='Replace image'; rm.hidden=false;
+      });
+      rm.addEventListener('click',function(){
+        state.file=null; state.removed=true; inp.value='';
+        prev.textContent='No image'; pick.textContent='Choose image'; rm.hidden=true;
+      });
+      return state;
+    }
+
+    /* Who the item is credited to: your name, another name (a lab,
+       a team), or nobody. Stored as display_name; the account id
+       behind it never changes, so ownership is unaffected. */
+    function authorField(name,anon){
+      return '<p class="cm-sec">Publish as</p>'+
+        '<label class="cat-full">Author name shown on the card'+
+          '<input class="m-author" maxlength="120" value="'+esc(anon?'':name)+'" placeholder="Your name or your lab"'+(anon?' disabled':'')+' /></label>'+
+        '<label class="cm-row"><input type="checkbox" class="m-anon"'+(anon?' checked':'')+' /> Publish anonymously (shown as &ldquo;Anonymous&rdquo;)</label>';
+    }
+    function wireAuthor(el,fallback){
+      var inp=el.querySelector('.m-author'), box=el.querySelector('.m-anon');
+      var kept=inp.value||fallback||'';
+      box.addEventListener('change',function(){
+        if(box.checked){ kept=inp.value; inp.value=''; inp.disabled=true; }
+        else { inp.disabled=false; inp.value=kept||fallback||''; inp.focus(); }
+      });
+      return function(){ return box.checked ? 'Anonymous' : (inp.value.trim()||fallback||'Anonymous'); };
+    }
+
+    function detailFields(c,prefix){
+      c=c||{};
+      var lic=c.license||'';
+      return '<div class="cat-fields">'+
+          (kind==='skin'
+            ? '<label>Card it skins<input class="m-cat" value="'+esc(catOf(c))+'" placeholder="Bandpass Filter" /></label>'
+            : '<label>Category<input class="m-cat" value="'+esc(catOf(c))+'" placeholder="Filter" /></label>')+
+          '<label>Tags<input class="m-tags" value="'+esc(tagsOf(c).filter(function(t){return !/^style:/.test(t);}).join(', '))+'" placeholder="filter, wavelet" /></label>'+
+        '</div>'+
+        (kind==='skin' ? (function(){
+          var cur=(tagsOf(c).filter(function(t){return /^style:/.test(t);})[0]||'style:vst3').slice(6);
+          return '<label class="cat-full">Style<select class="m-style">'+
+            [['vst3','VST3'],['modular','Modular'],['minimal','Minimal'],['retro','Retro']].map(function(o){
+              return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';}).join('')+
+            '</select></label>';
+        })() : '')+
+        '<label class="cat-full">Description<textarea class="m-desc" rows="4" placeholder="What it does, and what it expects as input.">'+esc(c.description||'')+'</textarea></label>'+
+        '<div class="cat-fields">'+
+          '<label>Licence<select class="m-lic"><option value="">Not stated</option>'+
+            LICENSES.map(function(l){return '<option'+(l===lic?' selected':'')+'>'+l+'</option>';}).join('')+'</select></label>'+
+          '<label>Source repository<input class="m-repo" type="url" value="'+esc(c.repo_url||'')+'" placeholder="https://github.com/…" /></label>'+
+        '</div>';
+    }
+    function readDetails(el){
+      var cat=el.querySelector('.m-cat').value.trim();
+      var tags=el.querySelector('.m-tags').value.split(',').map(function(s){return s.trim();}).filter(Boolean).slice(0,11);
+      var sty=el.querySelector('.m-style');
+      if(sty) tags.push('style:'+sty.value);
+      return {
+        description:el.querySelector('.m-desc').value.trim(),
+        tags:tags, categories:cat?[cat]:[],
+        license:el.querySelector('.m-lic').value,
+        repo_url:el.querySelector('.m-repo').value.trim(),
+        // kept for older readers of metadata
+        metadata:{category:cat, tags:tags}
+      };
+    }
+    function safeName(n){ return String(n).replace(/[^\w.-]/g,'_'); }
+
+    function dropZone(el,label){
+      var drop=el.querySelector('.cat-drop'), input=drop.querySelector('input[type=file]');
+      drop.addEventListener('click',function(){input.click();});
+      drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}});
+      drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
+      drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
+      drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change'));});
+      input.addEventListener('change',function(){
+        var f=input.files[0];
+        drop.querySelector('span').textContent=f?f.name+' · '+fmtSize(f.size):label;
+        drop.classList.toggle('has',!!f);
+      });
+      return input;
+    }
+    function dropHtml(label){
+      return '<div class="cat-drop" tabindex="0" role="button"><input type="file" hidden accept="'+esc(cfg.accept)+'" />'+
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 15h1.4V6.4l3 3 1-1L8 3.7 3.3 8.4l1 1 3-3zM2 1h12v1.4H2z" fill="currentColor"/></svg>'+
+        '<span>'+esc(label)+'</span></div>';
+    }
+
     /* Metadata edits apply to every version, so one slug never shows
        under two different names depending on which version you hit. */
     function openEdit(x){
       if(!x) return;
-      var l=x.latest, m=l.metadata||{};
-      var el=document.createElement('div');
-      el.className='cat-modal open';
-      el.innerHTML='<div class="cat-modal-box">'+
-        '<button class="cat-modal-x">&times;</button>'+
-        '<h3 class="cat-modal-title">Edit details</h3>'+
-        '<p class="cat-modal-sub"><code>'+esc(x.slug)+'</code> &middot; applies to all '+
-          x.versions.length+' version'+(x.versions.length>1?'s':'')+'</p>'+
-        '<div class="cat-fields">'+
-          '<label>Display name<input class="e-name" value="'+esc(l.name)+'" /></label>'+
-          '<label>Category<input class="e-cat" value="'+esc(m.category||'')+'" /></label>'+
-        '</div>'+
-        '<label class="cat-full">Tags<input class="e-tags" value="'+esc((m.tags||[]).join(', '))+'" /></label>'+
-        '<label class="cat-full">Description<textarea class="e-desc" rows="4">'+esc(l.description||'')+'</textarea></label>'+
-        '<div class="cat-modal-foot"><span class="cat-status"></span><div class="cat-modal-btns">'+
-          '<button class="btn btn-secondary e-cancel">Cancel</button>'+
-          '<button class="btn btn-primary e-save">Save changes</button>'+
-        '</div></div></div>';
-      document.body.appendChild(el);
-      function close(){el.remove();}
-      el.querySelector('.cat-modal-x').addEventListener('click',close);
-      el.querySelector('.e-cancel').addEventListener('click',close);
-      el.addEventListener('click',function(e){if(e.target===el)close();});
-
-      el.querySelector('.e-save').addEventListener('click',async function(){
-        var st=el.querySelector('.cat-status');
-        var patch={
-          name:el.querySelector('.e-name').value.trim(),
-          description:el.querySelector('.e-desc').value.trim(),
-          metadata:{
-            category:el.querySelector('.e-cat').value.trim().toUpperCase(),
-            tags:el.querySelector('.e-tags').value.split(',').map(function(s){return s.trim();}).filter(Boolean)
-          }
-        };
-        if(!patch.name){st.textContent='Name cannot be empty.';return;}
-        st.textContent='Saving\u2026';
+      var l=x.latest;
+      var anon=authorOf(l)==='Anonymous';
+      var m=modal('Edit '+cfg.label,'Edit details',
+        '<code>'+esc(x.slug)+'</code> &middot; applies to all '+x.versions.length+' version'+(x.versions.length>1?'s':''),
+        '<label class="cat-full">Display name<input class="m-name" value="'+esc(l.name)+'" /></label>'+
+        imageField(l.icon_url)+
+        detailFields(l)+
+        authorField(anon?(user&&user.name):authorOf(l),anon),
+        'Save changes');
+      var img=wireImage(m.el,m.status);
+      var author=wireAuthor(m.el,user&&user.name);
+      m.ok.addEventListener('click',async function(){
+        var name=m.el.querySelector('.m-name').value.trim();
+        if(!name){m.status('Name cannot be empty.');return;}
+        var patch=Object.assign({name:name, display_name:author()},readDetails(m.el));
+        m.ok.disabled=true;
         try{
+          if(img.file){
+            m.status('Uploading the image…');
+            var up=await uploadFile(img.file,kind,x.slug,l.version,'icon-'+safeName(img.file.name));
+            patch.icon_path=up.path;
+          }else if(img.removed){ patch.icon_path=''; }
+          m.status('Saving…');
           for(var i=0;i<x.versions.length;i++){
             var u=await patchRow(x.versions[i].id,patch);
             var idx=rows.findIndex(function(r){return r.id===u.id;});
             if(idx>-1) rows[idx]=u;
           }
-          close(); paint(); toast('Details updated.');
-        }catch(e){ st.textContent=e.message; }
+          m.close(); paint(); toast('Details updated.');
+        }catch(e){ m.status(e.message); m.ok.disabled=false; }
       });
     }
 
     function openNewVersion(x){
       if(!x) return;
-      var el=document.createElement('div');
-      el.className='cat-modal open';
-      el.innerHTML='<div class="cat-modal-box">'+
-        '<button class="cat-modal-x">&times;</button>'+
-        '<h3 class="cat-modal-title">New version</h3>'+
-        '<p class="cat-modal-sub"><code>'+esc(x.slug)+'</code> &middot; latest is '+esc(x.latest.version)+'</p>'+
-        '<div class="cat-drop"><input type="file" hidden accept="'+esc(cfg.accept)+'" />'+
-          '<svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
-          '<span>Drop the new file or click to browse</span></div>'+
-        '<label class="cat-full">Version<input class="v-num" value="'+esc(bumpPatch(x.latest.version))+'" /></label>'+
-        '<label class="cat-full">What changed<textarea class="v-notes" rows="3" placeholder="Optional changelog."></textarea></label>'+
-        '<div class="cat-modal-foot"><span class="cat-status"></span><div class="cat-modal-btns">'+
-          '<button class="btn btn-secondary v-cancel">Cancel</button>'+
-          '<button class="btn btn-primary v-save">Publish version</button>'+
-        '</div></div></div>';
-      document.body.appendChild(el);
-      function close(){el.remove();}
-      el.querySelector('.cat-modal-x').addEventListener('click',close);
-      el.querySelector('.v-cancel').addEventListener('click',close);
-      el.addEventListener('click',function(e){if(e.target===el)close();});
-
-      var drop=el.querySelector('.cat-drop'), input=el.querySelector('input[type=file]');
-      drop.addEventListener('click',function(){input.click();});
-      drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
-      drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
-      drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');input.files=e.dataTransfer.files;show();});
-      input.addEventListener('change',show);
-      function show(){
-        var f=input.files[0];
-        drop.querySelector('span').textContent=f?f.name+' \u00b7 '+fmtSize(f.size):'Drop the new file or click to browse';
-        drop.classList.toggle('has',!!f);
-      }
-
-      el.querySelector('.v-save').addEventListener('click',async function(){
-        var st=el.querySelector('.cat-status');
-        var f=input.files[0], ver=el.querySelector('.v-num').value.trim();
-        if(!f){st.textContent='Pick a file.';return;}
-        if(!ver){st.textContent='Version is required.';return;}
-        if(x.versions.some(function(v){return v.version===ver;})){
-          st.textContent='Version '+ver+' already exists.';return;
-        }
-        st.textContent='Uploading\u2026';
+      var l=x.latest;
+      var m=modal('New version of '+l.name,'New version',
+        '<code>'+esc(x.slug)+'</code> &middot; latest is '+esc(l.version)+'. Name, image, author and details carry over.',
+        dropHtml('Drop the new file or click to browse')+
+        '<div class="cat-fields">'+
+          '<label>Version<input class="v-num" value="'+esc(bumpPatch(l.version))+'" /></label>'+
+          '<label>Minimum app version<input class="v-min" value="'+esc(l.min_app||'')+'" placeholder="0.9.0" /></label>'+
+        '</div>'+
+        '<label class="cat-full">What changed<textarea class="v-notes" rows="3" placeholder="Release notes, shown on the item page."></textarea></label>',
+        'Publish version');
+      var input=dropZone(m.el,'Drop the new file or click to browse');
+      m.ok.addEventListener('click',async function(){
+        var f=input.files[0], ver=m.el.querySelector('.v-num').value.trim();
+        if(!f){m.status('Pick a file.');return;}
+        if(!ver){m.status('Version is required.');return;}
+        if(x.versions.some(function(v){return v.version===ver;})){ m.status('Version '+ver+' already exists.');return; }
+        m.ok.disabled=true; m.status('Uploading…');
         try{
           var up=await uploadFile(f,kind,x.slug,ver);
-          var l=x.latest, m=l.metadata||{};
-          var notes=el.querySelector('.v-notes').value.trim();
+          var notes=m.el.querySelector('.v-notes').value.trim();
           var row=await insertRow({
             kind:kind, slug:x.slug, version:ver,
-            name:l.name, description:l.description||'',
-            author_id:user.id, author_name:user.name,
-            storage_path:up.path, file_size:up.size, sha256:up.sha256,
-            min_app_ver:l.min_app_ver||null,
-            metadata:Object.assign({},m,notes?{changelog:notes}:{})
+            name:l.name, summary:l.summary||'', description:l.description||'',
+            display_name:authorOf(l),
+            icon_path:l.icon_path||'',
+            tags:tagsOf(l), categories:catOf(l)?[catOf(l)]:[],
+            license:l.license||'', repo_url:l.repo_url||'',
+            min_app:m.el.querySelector('.v-min').value.trim()||l.min_app||'',
+            changelog:notes,
+            storage_path:up.path, file_name:f.name, file_size:up.size, sha256:up.sha256,
+            metadata:Object.assign({},l.metadata||{},notes?{changelog:notes}:{})
           });
-          rows.unshift(row); close(); paint(); toast('Version '+ver+' published.');
-        }catch(e){ st.textContent=e.message; }
+          rows.unshift(row); m.close(); paint(); toast('Version '+ver+' published'+(row&&row.approved===1?'.':'. It is public once a moderator approves it.'));
+        }catch(e){ m.status(e.message); m.ok.disabled=false; }
       });
     }
 
@@ -541,74 +688,56 @@
         if(window.Clerk) window.Clerk.openSignIn({afterSignInUrl:location.href});
         return;
       }
-      var el=document.createElement('div');
-      el.className='cat-modal open';
-      el.innerHTML='<div class="cat-modal-box">'+
-        '<button class="cat-modal-x">&times;</button>'+
-        '<h3 class="cat-modal-title">Publish '+(/^[aeiou]/i.test(cfg.label)?'an ':'a ')+cfg.label+'</h3>'+
-        '<p class="cat-modal-sub">'+esc(cfg.hint)+' Max 5 MB.</p>'+
-        '<div class="cat-drop"><input type="file" hidden accept="'+esc(cfg.accept)+'" />'+
-          '<svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
-          '<span>Drop a file or click to browse</span></div>'+
+      var m=modal('Publish','Publish '+(/^[aeiou]/i.test(cfg.label)?'an ':'a ')+cfg.label,
+        esc(cfg.hint)+' Max 5 MB. Need screenshots, platforms or a long readme? Use the <a href="/publish/">full publish form</a>.',
+        dropHtml('Drop a file or click to browse')+
         '<div class="cat-fields">'+
-          '<label>Display name<input class="f-name" /></label>'+
+          '<label>Display name<input class="m-name" /></label>'+
           '<label>Slug<input class="f-slug" /></label>'+
           '<label>Version<input class="f-version" placeholder="1.0.0" /></label>'+
-          '<label>Category<input class="f-cat" placeholder="FILTER" /></label>'+
+          '<label>Minimum app version<input class="f-min" placeholder="0.9.0" /></label>'+
         '</div>'+
-        '<label class="cat-full">Tags<input class="f-tags" placeholder="filter, wavelet" /></label>'+
-        '<label class="cat-full">Description<textarea class="f-desc" rows="3"></textarea></label>'+
-        '<div class="cat-modal-foot"><span class="cat-status"></span><div class="cat-modal-btns">'+
-          '<button class="btn btn-secondary p-cancel">Cancel</button>'+
-          '<button class="btn btn-primary p-save">Publish</button>'+
-        '</div></div></div>';
-      document.body.appendChild(el);
-      function close(){el.remove();}
-      el.querySelector('.cat-modal-x').addEventListener('click',close);
-      el.querySelector('.p-cancel').addEventListener('click',close);
-      el.addEventListener('click',function(e){if(e.target===el)close();});
-
-      var drop=el.querySelector('.cat-drop'), input=el.querySelector('input[type=file]');
-      drop.addEventListener('click',function(){input.click();});
-      drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
-      drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
-      drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');input.files=e.dataTransfer.files;show();});
-      input.addEventListener('change',show);
-      function show(){
+        imageField('')+
+        detailFields({})+
+        authorField(user.name,false),
+        'Publish');
+      var input=dropZone(m.el,'Drop a file or click to browse');
+      var img=wireImage(m.el,m.status);
+      var author=wireAuthor(m.el,user.name);
+      input.addEventListener('change',function(){
+        var f=input.files[0]; if(!f) return;
+        var base=f.name.replace(/\.[^.]+$/,'');
+        var s=m.el.querySelector('.f-slug'), n=m.el.querySelector('.m-name');
+        if(!s.value) s.value=base.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+        if(!n.value) n.value=base.replace(/[-_]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+      });
+      m.ok.addEventListener('click',async function(){
         var f=input.files[0];
-        drop.querySelector('span').textContent=f?f.name+' \u00b7 '+fmtSize(f.size):'Drop a file or click to browse';
-        drop.classList.toggle('has',!!f);
-        if(f){
-          var base=f.name.replace(/\.[^.]+$/,'');
-          var s=el.querySelector('.f-slug'), n=el.querySelector('.f-name');
-          if(!s.value) s.value=base.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-          if(!n.value) n.value=base.replace(/[-_]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
-        }
-      }
-
-      el.querySelector('.p-save').addEventListener('click',async function(){
-        var st=el.querySelector('.cat-status');
-        var f=input.files[0];
-        if(!f){st.textContent='Pick a file first.';return;}
-        var slug=el.querySelector('.f-slug').value.trim();
-        var name=el.querySelector('.f-name').value.trim();
-        var ver=el.querySelector('.f-version').value.trim()||'1.0.0';
-        if(!slug||!name){st.textContent='Name and slug are required.';return;}
-        st.textContent='Uploading\u2026';
+        if(!f){m.status('Pick a file first.');return;}
+        var slug=m.el.querySelector('.f-slug').value.trim();
+        var name=m.el.querySelector('.m-name').value.trim();
+        var ver=m.el.querySelector('.f-version').value.trim()||'1.0.0';
+        if(!slug||!name){m.status('Name and slug are required.');return;}
+        m.ok.disabled=true;
         try{
+          var icon='';
+          if(img.file){
+            m.status('Uploading the image…');
+            icon=(await uploadFile(img.file,kind,slug,ver,'icon-'+safeName(img.file.name))).path;
+          }
+          m.status('Uploading the file…');
           var up=await uploadFile(f,kind,slug,ver);
-          var row=await insertRow({
+          var d=readDetails(m.el);
+          var row=await insertRow(Object.assign(d,{
             kind:kind, slug:slug, version:ver, name:name,
-            description:el.querySelector('.f-desc').value.trim(),
-            author_id:user.id, author_name:user.name,
-            storage_path:up.path, file_size:up.size, sha256:up.sha256,
-            metadata:{
-              category:el.querySelector('.f-cat').value.trim().toUpperCase(),
-              tags:el.querySelector('.f-tags').value.split(',').map(function(s2){return s2.trim();}).filter(Boolean)
-            }
-          });
-          rows.unshift(row); close(); paint(); toast('Published.');
-        }catch(e){ st.textContent=e.message; }
+            summary:d.description.slice(0,200),
+            display_name:author(),
+            icon_path:icon,
+            min_app:m.el.querySelector('.f-min').value.trim(),
+            storage_path:up.path, file_name:f.name, file_size:up.size, sha256:up.sha256
+          }));
+          rows.unshift(row); m.close(); paint(); toast(row&&row.approved===1?'Published.':'Published. It shows here for you now, and for everyone once a moderator approves it.');
+        }catch(e){ m.status(e.message); m.ok.disabled=false; }
       });
     }
 
@@ -649,13 +778,17 @@
 
     /* Clerk may resolve after us; repaint when identity lands so owner
        controls appear without a reload. */
+    /* The list is read once as a visitor, often before Clerk is ready.
+       A visitor only gets approved entries, so your own entry waiting
+       for review never showed up. When you are known, read it again
+       with your token: you then see your pending entries too. */
     function syncUser(){
       var u=me();
       var changed=(u&&u.id)!==(user&&user.id);
       user=u;
-      if(changed && rows.length) paint();
+      if(changed) refresh();
     }
-    if(window.Clerk && window.Clerk.loaded){ syncUser(); refresh(); }
+    if(window.Clerk && window.Clerk.loaded){ user=me(); refresh(); }
     else{
       refresh();
       var tries=0;
