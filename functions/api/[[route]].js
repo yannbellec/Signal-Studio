@@ -864,7 +864,7 @@ export async function onRequest(context) {
               screenshots, categories, repo_url, homepage, issues_url, license,
               min_app, max_app, platforms, dependencies, visibility, scan_status, org_slug, approved)
            VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,
-                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,0)`
+                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,0)`
         ).bind(
           id, b.kind, slug, version, String(b.name).slice(0, 160),
           String(b.summary || '').slice(0, 400),
@@ -1477,6 +1477,10 @@ export async function onRequest(context) {
       if (!user) return bad('sign in required', 401);
       const b = await request.json().catch(() => ({}));
       const slug = slugify(b.slug || b.display_name || user.name || user.id).slice(0, 40);
+      // Un nom d'editeur appartient a qui l'a pris en premier. Sans ce
+      // test, la contrainte UNIQUE faisait tomber la requete en 500.
+      const taken = await env.DB.prepare(`SELECT id FROM publishers WHERE slug = ?1`).bind(slug).first();
+      if (taken && taken.id !== user.id) return bad('that publisher name is already taken', 409);
       await env.DB.prepare(
         `INSERT INTO publishers (id, slug, display_name, bio, affiliation, website,
                                  orcid, avatar, github, pronouns, location, updated_at)
