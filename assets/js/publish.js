@@ -13,7 +13,7 @@
   if (!form) return;
 
   var $ = function (id) { return document.getElementById(id); };
-  var uploaded = { file: null, icon: null };
+  var uploaded = { file: null, icon: null, shots: [] };
 
   /* ---- regles de validation, une par champ ---- */
   var RULES = {
@@ -107,11 +107,39 @@
   $('f-icon').addEventListener('change', function (e) {
     var f = e.target.files[0];
     if (!f) return;
-    if (f.size > 2 * 1024 * 1024) { alert("L'icone doit peser moins de 2 Mo."); return; }
+    if (f.size > 2 * 1024 * 1024) {
+      $('pubStatus').innerHTML = '<b class="pub-bad">The icon must be under 2 MB.</b>';
+      e.target.value = ''; return;
+    }
     uploaded.icon = f;
     var url = URL.createObjectURL(f);
     $('iconPrev').innerHTML = '<img src="' + url + '" alt="" />';
     refresh();
+  });
+
+  /* ---- captures d'ecran : jusqu'a 8, dans l'ordre choisi ---- */
+  function drawShots() {
+    $('shotList').innerHTML = uploaded.shots.map(function (f, i) {
+      return '<figure class="pub-shot"><img src="' + URL.createObjectURL(f) + '" alt="" />' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-shot-rm="' + i + '">Remove</button></figure>';
+    }).join('');
+    $('shotAdd').hidden = uploaded.shots.length >= 8;
+  }
+  $('shotAdd').addEventListener('click', function () { $('f-shots').click(); });
+  $('f-shots').addEventListener('change', function (e) {
+    var bad = [];
+    Array.prototype.forEach.call(e.target.files, function (f) {
+      if (uploaded.shots.length >= 8) return;
+      if (!/^image\//.test(f.type) || f.size > 2 * 1024 * 1024) { bad.push(f.name); return; }
+      uploaded.shots.push(f);
+    });
+    e.target.value = '';
+    $('pubStatus').innerHTML = bad.length ? '<b class="pub-bad">Not added (not an image, or over 2 MB): ' + M.esc(bad.join(', ')) + '</b>' : '';
+    drawShots();
+  });
+  $('shotList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-shot-rm]'); if (!b) return;
+    uploaded.shots.splice(+b.dataset.shotRm, 1); drawShots();
   });
 
   /* ---- paquet ---- */
@@ -161,7 +189,7 @@
     var first = markInvalid();
     if (first || !RULES.icon() || !RULES.file() || !RULES.platforms()) {
       if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      $('pubStatus').innerHTML = '<b style="color:#c0392b">Some required fields are missing.</b>';
+      $('pubStatus').innerHTML = '<b class="pub-bad">Some required fields are missing.</b>';
       return;
     }
 
@@ -179,6 +207,14 @@
       $('pubStatus').textContent = 'Uploading the package…';
       var fl = await upload(uploaded.file, base + uploaded.file.name.replace(/[^\w.-]/g, '_'));
 
+      var shots = [];
+      for (var si = 0; si < uploaded.shots.length; si++) {
+        $('pubStatus').textContent = 'Uploading screenshot ' + (si + 1) + ' of ' + uploaded.shots.length + '…';
+        var sf = uploaded.shots[si];
+        var sk = await upload(sf, base + 'shot-' + (si + 1) + '-' + sf.name.replace(/[^\w.-]/g, '_'));
+        shots.push('/api/files/' + sk.key);
+      }
+
       $('pubStatus').textContent = 'Saving the entry…';
       var res = await M.api('/catalog', { method: 'POST', body: {
         kind: kind, slug: slug, version: version,
@@ -190,6 +226,7 @@
         display_name: $('f-display').value.trim(),
         publisher: M.slugify($('f-display').value),
         icon_path: ic.key,
+        screenshots: shots,
         storage_path: fl.key, file_name: uploaded.file.name,
         file_size: fl.size, sha256: fl.sha256,
         tags: list($('f-tags').value).slice(0, 12),
@@ -207,14 +244,14 @@
       }});
 
       $('pubStatus').innerHTML =
-        '<b style="color:#24a148">Submitted.</b> Your entry is <b>pending</b> review. ' +
+        '<b class="pub-good">Submitted.</b> Your entry is <b>pending</b> review. ' +
         'You can find it in <a class="link" href="/account/">your account</a>.';
       setTimeout(function () {
         location.href = '/extensions/item/?id=' + encodeURIComponent(res.item.id);
       }, 1600);
     } catch (e) {
       btn.disabled = false;
-      $('pubStatus').innerHTML = '<b style="color:#c0392b">' + M.esc(e.message) + '</b>';
+      $('pubStatus').innerHTML = '<b class="pub-bad">' + M.esc(e.message) + '</b>';
     }
   });
 

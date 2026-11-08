@@ -161,16 +161,8 @@
     }
 
     body.innerHTML = '<div class="acc-form">' +
-      '<div style="display:flex;gap:18px;align-items:flex-start;margin-bottom:22px">' +
-        '<div class="acc-avatar" style="width:88px;height:88px">' +
-          (p.avatar || me.imageUrl
-            ? '<img src="' + M.esc(p.avatar || me.imageUrl) + '" alt="" />'
-            : M.esc((me.fullName || '?').slice(0, 1).toUpperCase())) + '</div>' +
-        '<div style="flex:1">' +
-          f('p-avatar', 'Avatar URL', p.avatar || me.imageUrl || '',
-            'Leave empty to use the picture from your sign-in account.', 'url') +
-        '</div>' +
-      '</div>' +
+      M.imageField('p-avatar', 'Avatar', p.avatar || me.imageUrl || '',
+        'Upload a picture, or paste its address. Leave empty to use the picture from your sign-in account.') +
 
       f('p-name', 'Display name', p.display_name || me.fullName || me.username || '',
         'The name shown under everything you publish.') +
@@ -191,12 +183,14 @@
       f('p-pronouns', 'Pronouns', p.pronouns, 'Optional.') +
 
       '<div style="display:flex;gap:10px;align-items:center;margin-top:8px">' +
-        '<button class="btn btn-primary" id="p-save" style="border-radius:3px">Save</button>' +
-        (p.slug ? '<a class="btn btn-secondary" style="border-radius:3px" href="/publisher/?slug=' +
+        '<button class="btn btn-primary" id="p-save">Save</button>' +
+        (p.slug ? '<a class="btn btn-secondary" href="/publisher/?slug=' +
           encodeURIComponent(p.slug) + '">View public page</a>' : '') +
         '<span id="p-msg" style="font-size:13px;color:var(--ink-3)"></span>' +
       '</div>' +
     '</div>';
+
+    M.bindImage('p-avatar', 'avatar');
 
     document.getElementById('p-save').addEventListener('click', async function () {
       var msg = document.getElementById('p-msg');
@@ -220,6 +214,52 @@
         }});
         msg.textContent = 'Saved.';
       } catch (e) { msg.textContent = e.message; }
+    });
+  }
+
+  /* Modifier une organisation : nom, description, site, ROR, logo.
+     Avant, une organisation creee ne pouvait plus etre changee, et
+     son logo ne pouvait pas etre ajoute du tout. */
+  function editOrg(o) {
+    var el = document.createElement('div');
+    el.className = 'cat-modal open';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="cat-modal-box">' +
+      '<button class="cat-modal-x" aria-label="Close">&times;</button>' +
+      '<p class="cat-modal-label">Organisation</p>' +
+      '<h3 class="cat-modal-title">Edit ' + M.esc(o.name) + '</h3>' +
+      '<p class="cat-modal-sub"><code>' + M.esc(o.slug) + '</code> &middot; the identifier does not change, so links keep working.</p>' +
+      '<div class="cm-body">' +
+        '<div class="pub-field"><label for="oe-name">Name</label><input type="text" id="oe-name" value="' + M.esc(o.name) + '" /></div>' +
+        '<div class="pub-field"><label for="oe-bio">Description</label><textarea id="oe-bio" rows="3">' + M.esc(o.bio || '') + '</textarea></div>' +
+        '<div class="pub-grid-2">' +
+          '<div class="pub-field"><label for="oe-web">Website</label><input type="url" id="oe-web" value="' + M.esc(o.website || '') + '" /></div>' +
+          '<div class="pub-field"><label for="oe-ror">ROR identifier</label><input type="text" id="oe-ror" value="' + M.esc(o.ror || '') + '" /></div>' +
+        '</div>' +
+        M.imageField('oe-logo', 'Logo', o.avatar || '', 'Square PNG, JPEG, WebP or SVG, 2 MB max.') +
+      '</div>' +
+      '<div class="cat-modal-foot"><span class="cat-status" role="status"></span><div class="cat-modal-btns">' +
+        '<button class="btn btn-secondary m-cancel">Cancel</button>' +
+        '<button class="btn btn-primary m-ok">Save changes</button>' +
+      '</div></div></div>';
+    document.body.appendChild(el);
+    var logo = M.bindImage('oe-logo', 'org');
+    function close() { el.remove(); }
+    el.querySelector('.cat-modal-x').addEventListener('click', close);
+    el.querySelector('.m-cancel').addEventListener('click', close);
+    el.addEventListener('click', function (e) { if (e.target === el) close(); });
+    el.querySelector('.m-ok').addEventListener('click', async function () {
+      var st = el.querySelector('.cat-status');
+      st.textContent = 'Saving…';
+      try {
+        await M.api('/orgs/' + encodeURIComponent(o.slug), { method: 'PATCH', body: {
+          name: el.querySelector('#oe-name').value.trim(),
+          bio: el.querySelector('#oe-bio').value,
+          website: el.querySelector('#oe-web').value.trim(),
+          ror: el.querySelector('#oe-ror').value.trim(),
+          avatar: logo() }});
+        close(); renderOrgs();
+      } catch (e) { st.textContent = e.message; }
     });
   }
 
@@ -267,7 +307,7 @@
             '<label style="font-weight:400"><input type="checkbox" value="read" /> read</label>' +
           '</div>' +
           '<div class="hint">Give the least it needs. A publishing token does not need to read.</div></div>' +
-        '<button class="btn btn-primary" id="t-create" style="border-radius:3px">Create token</button>' +
+        '<button class="btn btn-primary" id="t-create">Create token</button>' +
       '</div>' +
 
       (items.length
@@ -284,7 +324,7 @@
               '</div></div>' +
               (t.revoked ? '<span></span>'
                 : '<button class="btn btn-secondary" data-revoke="' + M.esc(t.id) +
-                  '" style="border-radius:3px">Revoke</button>') +
+                  '">Revoke</button>') +
             '</div>';
           }).join('')
         : '<p style="color:var(--ink-3)">No tokens yet.</p>');
@@ -350,11 +390,11 @@
             '<div class="tok-meta">' + M.esc(o.slug) +
               (o.ror ? ' / ROR ' + M.esc(o.ror) : '') + '</div></div>' +
           '<div style="display:flex;gap:6px">' +
-            '<a class="btn btn-secondary" style="border-radius:3px" href="/org/?slug=' +
+            '<a class="btn btn-secondary" href="/org/?slug=' +
               encodeURIComponent(o.slug) + '">Open</a>' +
             (o.role === 'owner' || o.role === 'admin'
-              ? '<button class="btn btn-secondary" data-invite="' + M.esc(o.slug) +
-                '" style="border-radius:3px">Invite</button>' : '') +
+              ? '<button class="btn btn-secondary" data-org-edit="' + M.esc(o.slug) + '">Edit</button>' +
+                '<button class="btn btn-secondary" data-invite="' + M.esc(o.slug) + '">Invite</button>' : '') +
           '</div></div>';
       }).join('') : '<p style="color:var(--ink-3)">You are not in any organisation.</p>') +
 
@@ -371,9 +411,19 @@
           '<textarea id="o-bio" rows="3" placeholder="What the lab works on."></textarea></div>' +
         '<div class="pub-field"><label for="o-web">Website</label>' +
           '<input type="url" id="o-web" placeholder="https://…" /></div>' +
-        '<button class="btn btn-primary" id="o-create" style="border-radius:3px">Create organisation</button>' +
+        M.imageField('o-logo', 'Logo', '', 'Square PNG, JPEG, WebP or SVG, 2 MB max. Shown next to everything the organisation publishes.') +
+        '<button class="btn btn-primary" id="o-create">Create organisation</button>' +
         '<span id="o-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>' +
       '</div>';
+
+    var orgLogo = M.bindImage('o-logo', 'org');
+
+    body.querySelectorAll('[data-org-edit]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var o = items.filter(function (x) { return x.slug === b.dataset.orgEdit; })[0];
+        if (o) editOrg(o);
+      });
+    });
 
     document.getElementById('o-create').addEventListener('click', async function () {
       var name = document.getElementById('o-name').value.trim();
@@ -384,7 +434,8 @@
         await M.api('/orgs', { method: 'POST', body: {
           name: name, ror: document.getElementById('o-ror').value,
           bio: document.getElementById('o-bio').value,
-          website: document.getElementById('o-web').value }});
+          website: document.getElementById('o-web').value,
+          avatar: orgLogo() }});
         renderOrgs();
       } catch (e) { msg.textContent = e.message; }
     });
@@ -437,7 +488,7 @@
       'notifications, your organisations and your tokens. Recordings you analyse ' +
       'never leave your machine and are not in this list, because we never receive ' +
       'them.</p>' +
-      '<a class="btn btn-primary" style="border-radius:3px" href="/api/account/export" download>' +
+      '<a class="btn btn-primary" href="/api/account/export" download>' +
       'Download everything as JSON</a>' +
 
       '<h3 style="font-size:17px;margin:34px 0 10px">Recent account activity</h3>' +
@@ -457,8 +508,8 @@
       '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:12px">' +
       'Sessions are held by Clerk, which handles sign-in. Open the account panel to ' +
       'see every device currently signed in and to sign them out.</p>' +
-      '<button class="btn btn-secondary" id="sess-open" style="border-radius:3px">Manage sessions</button> ' +
-      '<button class="btn btn-secondary" id="sess-all" style="border-radius:3px">Sign out everywhere</button>' +
+      '<button class="btn btn-secondary" id="sess-open">Manage sessions</button> ' +
+      '<button class="btn btn-secondary" id="sess-all">Sign out everywhere</button>' +
 
       '<div class="danger-zone">' +
         '<h4>Delete this account</h4>' +
@@ -501,7 +552,7 @@
             '<label style="font-weight:400"><input type="checkbox" id="n-review"' +
               (pr.on_review === 0 ? '' : ' checked') + ' /> one of my submissions is reviewed</label>' +
           '</div></div>' +
-        '<button class="btn btn-primary" id="n-save" style="border-radius:3px">Save preferences</button>' +
+        '<button class="btn btn-primary" id="n-save">Save preferences</button>' +
         '<span id="n-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>';
 
       document.getElementById('n-save').addEventListener('click', async function () {
@@ -527,7 +578,7 @@
     document.getElementById('sess-all').addEventListener('click', async function () {
       if (!confirm('Sign out on every device, including this one?')) return;
       try { await window.Clerk.signOut({ sessionId: undefined }); location.href = '/'; }
-      catch (e) { alert('Could not sign out everywhere: ' + e.message); }
+      catch (e) { (window.Toast ? Toast.error : alert)('Could not sign out everywhere: ' + e.message); }
     });
 
     document.getElementById('del-go').addEventListener('click', async function () {

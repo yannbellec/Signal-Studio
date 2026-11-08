@@ -22,11 +22,13 @@ P = 'style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14p
 
 
 def main():
-    body = f'''<div class="pub-shell">
-  <nav class="doc-crumbs">Changelog</nav>
-  <h1 style="font-size:38px;font-weight:400;letter-spacing:-0.03em;margin-bottom:14px">Changelog</h1>
-  <p class="doc-lede" style="max-width:68ch">Every release, read live from GitHub.
+    body = f'''<div class="page-head"><div class="wrap">
+  <p class="crumbs"><a href="/">Signal Studio</a> / <a href="/download/">Download</a> / Changelog</p>
+  <h1>Changelog</h1>
+  <p class="lede">Every release, read live from GitHub.
     Nothing here is retyped, so it cannot disagree with what is actually published.</p>
+</div></div>
+<div class="pub-shell">
 
   <div id="clList"><div class="mk-loading">Loading releases…</div></div>
 
@@ -65,7 +67,7 @@ def main():
 </div>'''
     build("changelog/index.html", "Changelog",
           "Every Signal Studio release, its version step, and any breaking change.",
-          body, css=("marketplace", "science"), js=("changelog", "discussion", "auth"))
+          body, css=("marketplace", "science"), js=("changelog", "discussion", "auth"), active="/download/")
     print("wrote changelog/index.html")
     return 0
 

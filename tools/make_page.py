@@ -6,11 +6,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def build(path, title, desc, body, css=(), js=(), active=None):
     shell = (ROOT / 'tools' / 'doc_shell.html').read_text(encoding='utf-8')
-    shell = shell.replace('<a href="/docs/" class="active">Docs</a>', '<a href="/docs/">Docs</a>')
+    cur = ' class="active" aria-current="page"'
+    shell = shell.replace(f'<a href="/docs/"{cur}>Docs</a>', '<a href="/docs/">Docs</a>')
     if active:
-        shell = shell.replace(f'<a href="{active}">', f'<a href="{active}" class="active">', 1)
+        shell = shell.replace(f'<a href="{active}">', f'<a href="{active}"{cur}>', 1)
     extra_css = '\n'.join(f'<link rel="stylesheet" href="/assets/css/{c}.css" />' for c in css)
-    shell = shell.replace('</head>', extra_css + '\n</head>')
+    # avant la feuille de la maquette, qui doit rester la derniere
+    mock = '<link rel="stylesheet" href="/assets/css/mockup.css" />'
+    if mock in shell:
+        shell = shell.replace(mock, extra_css + '\n' + mock, 1)
+    else:
+        shell = shell.replace('</head>', extra_css + '\n</head>')
     shell = shell.replace('<script src="/assets/js/docs-nav.js"></script>',
                           '\n'.join(f'<script src="/assets/js/{j}.js"></script>' for j in js))
     canon = 'https://eeg.studio/' + path.replace('index.html', '')

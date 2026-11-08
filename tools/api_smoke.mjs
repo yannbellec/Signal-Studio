@@ -204,6 +204,21 @@ await expect('POST /catalog (cards page)', call('POST', '/catalog', { as: USER, 
   kind: 'card', slug: 'smoke-card', version: '1.0.0', name: 'Smoke card', description: 'd',
   author_id: 'spoofed', author_name: 'spoofed', storage_path: 'u/x', file_size: 3, sha256: 'ab',
   min_app_ver: null, metadata: { a: 1 } } }), 201);
+// The new cards-page form: image, author shown, tags and category at the top level.
+await expect('POST /catalog (cards page, image + author + tags)', call('POST', '/catalog', { as: USER, body: {
+  kind: 'card', slug: 'smoke-card-2', version: '1.0.0', name: 'Smoke card 2', description: 'd',
+  display_name: 'NSPM Lab', icon_path: 'u/user_smoke_author/card/smoke-card-2/1.0.0/icon-a.png',
+  tags: ['filter'], categories: ['Filtering'], license: 'MIT', repo_url: 'https://example.org/r',
+  storage_path: 'u/x2', file_name: 'x.zip', file_size: 3, sha256: 'ab' } }),
+  (r) => r.status === 201 && r.body.item.display_name === 'NSPM Lab' && /icon-a\.png$/.test(r.body.item.icon_url || '')
+         && r.body.item.tags[0] === 'filter' && r.body.item.categories[0] === 'Filtering');
+// What you just published is pending: hidden from visitors, listed for you.
+await expect('GET /catalog?kind=card as visitor hides pending', call('GET', '/catalog?kind=card'),
+  (r) => r.status === 200 && !r.body.items.some(i => i.slug === 'smoke-card-2'));
+await expect('GET /catalog?kind=card as author lists own pending', call('GET', '/catalog?kind=card', { as: USER }),
+  (r) => r.status === 200 && r.body.items.some(i => i.slug === 'smoke-card-2' && i.approved === 0));
+await expect('GET /catalog?kind=card as someone else hides it', call('GET', '/catalog?kind=card', { as: 'user_other' }),
+  (r) => r.status === 200 && !r.body.items.some(i => i.slug === 'smoke-card-2'));
 await expect('POST /catalog same version again', call('POST', '/catalog', { as: USER, body: { kind: 'card', slug: 'smoke-card', version: '1.0.0', name: 'Smoke card' } }), 409);
 await expect('POST /catalog unknown kind', call('POST', '/catalog', { as: USER, body: { kind: 'nope', name: 'x' } }), 400);
 
@@ -225,6 +240,12 @@ const RICH = { title: 't', body: 'b', text: 'b', name: 'Org smoke', slug: 'org-s
   email: 'a@example.org', item_id: id, rating: 4, message: 'm', user_id: USER, collection_slug: 'getting-started-ccep',
   target: postId, scopes: ['publish'], note: 'n', approve: true, action: 'approve', vote: 1, value: 1,
   display_name: 'Smoke', bio: '', state: 'open', status: 'ok', prefs: { mentions: true }, keep_published: true };
+// Organisations: create with a logo, then edit it (owner yes, stranger no).
+await expect('POST /orgs with logo', call('POST', '/orgs', { as: USER, body: { name: 'Logo Lab', avatar: '/api/files/u/user_smoke_author/org/l.png' } }),
+  (r) => r.status === 201 && r.body.org.avatar.endsWith('l.png'));
+await expect('PATCH /orgs/:slug (owner)', call('PATCH', '/orgs/logo-lab', { as: USER, body: { name: 'Logo Lab 2', avatar: '/api/files/u/user_smoke_author/org/m.png' } }),
+  (r) => r.status === 200 && r.body.org.name === 'Logo Lab 2' && r.body.org.avatar.endsWith('m.png'));
+await expect('PATCH /orgs/:slug (stranger)', call('PATCH', '/orgs/logo-lab', { as: 'user_other', body: { name: 'x' } }), 403);
 const itemId = id || 'none';
 const PATHS = ['account', 'account/events', 'account/export', 'admin/log', 'admin/queue', 'admin/reports',
   `admin/review/${itemId}`, `admin/scan/${itemId}`, `catalog/${itemId}/download`, `catalog/${itemId}/related`,

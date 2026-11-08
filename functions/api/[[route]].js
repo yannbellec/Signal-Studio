@@ -791,8 +791,15 @@ export async function onRequest(context) {
         // Le public ne voit que l'approuve ET le public. Un auteur voit
         // ses brouillons ; une entree "unlisted" reste accessible par son
         // adresse directe mais ne sort jamais d'une liste.
-        where.push("c.approved = 1");
-        where.push("c.visibility = 'public'");
+        // Un auteur connecte voit aussi ses propres entrees en attente,
+        // sinon ce qu'il vient de publier semble avoir disparu.
+        if (user) {
+          binds.push(user.id);
+          where.push(`((c.approved = 1 AND c.visibility = 'public') OR c.author_id = ?${binds.length})`);
+        } else {
+          where.push("c.approved = 1");
+          where.push("c.visibility = 'public'");
+        }
       }
       if (kind)     { binds.push(kind);            where.push(`c.kind = ?${binds.length}`); }
       // `mine=1` liste vos publications. `all=1` est reserve aux
@@ -835,8 +842,9 @@ export async function onRequest(context) {
       }
 
       return json({ ok: true, items, facets, count: items.length },
-
-                   200, { 'cache-control': 'public, max-age=20' });
+                   // une reponse qui contient les entrees en attente d'un
+                   // compte ne doit jamais etre servie a quelqu'un d'autre
+                   200, { 'cache-control': user ? 'private, no-store' : 'public, max-age=20' });
     }
 
     if (method === 'POST') {
@@ -1839,10 +1847,10 @@ ${items.map(it => `  <item>
       const id = uuid();
       await env.DB.batch([
         env.DB.prepare(
-          `INSERT INTO orgs (id, slug, name, bio, website, ror, created_by)
-           VALUES (?1,?2,?3,?4,?5,?6,?7)`
+          `INSERT INTO orgs (id, slug, name, bio, website, ror, created_by, avatar)
+           VALUES (?1,?2,?3,?4,?5,?6,?7,?8)`
         ).bind(id, slug, String(b.name).slice(0, 120), String(b.bio || '').slice(0, 2000),
-               String(b.website || ''), String(b.ror || ''), user.id),
+               String(b.website || ''), String(b.ror || ''), user.id, String(b.avatar || '').slice(0, 500)),
         env.DB.prepare(
           `INSERT INTO org_members (org_id, user_id, role, name) VALUES (?1,?2,'owner',?3)`
         ).bind(id, user.id, user.name),
@@ -1850,6 +1858,33 @@ ${items.map(it => `  <item>
       await logAccount(env, user.id, 'org.create', slug);
       const row = await env.DB.prepare(`SELECT * FROM orgs WHERE id = ?1`).bind(id).first();
       return json({ ok: true, org: row }, 201);
+    }
+
+    /* modifier : nom, description, site, ROR, logo. L'identifiant ne
+       change pas, pour que les liens et les entrees publiees suivent. */
+    if (seg(1) && !seg(2) && method === 'PATCH') {
+      const user = await verifyClerk(request, env);
+      if (!user) return bad('sign in required', 401);
+      const org = await env.DB.prepare(`SELECT * FROM orgs WHERE slug = ?1`).bind(seg(1)).first();
+      if (!org) return bad('not found', 404);
+      const me = await env.DB.prepare(
+        `SELECT role FROM org_members WHERE org_id = ?1 AND user_id = ?2`
+      ).bind(org.id, user.id).first();
+      if (!isAdmin(user, env) && (!me || (me.role !== 'owner' && me.role !== 'admin'))) {
+        return bad('only owners and admins can edit the organisation', 403);
+      }
+      const b = await request.json().catch(() => ({}));
+      if (b.name !== undefined && !String(b.name).trim()) return bad('a name is required');
+      const opt = (v, n) => (v === undefined || v === null ? null : String(v).slice(0, n));
+      await env.DB.prepare(
+        `UPDATE orgs SET name = COALESCE(?2, name), bio = COALESCE(?3, bio),
+           website = COALESCE(?4, website), ror = COALESCE(?5, ror), avatar = COALESCE(?6, avatar)
+         WHERE id = ?1`
+      ).bind(org.id, opt(b.name, 120), opt(b.bio, 2000), opt(b.website, 500),
+             opt(b.ror, 200), opt(b.avatar, 500)).run();
+      await logAccount(env, user.id, 'org.edit', seg(1));
+      const row = await env.DB.prepare(`SELECT * FROM orgs WHERE id = ?1`).bind(org.id).first();
+      return json({ ok: true, org: row });
     }
 
     if (seg(1) && !seg(2) && method === 'GET') {
