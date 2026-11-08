@@ -344,14 +344,17 @@ PAGES = [
 
 def main():
     for path, title, desc, fn in PAGES:
-        body = f'''<div class="pub-shell">
-  <nav class="doc-crumbs">{html.escape(title)}</nav>
-  <h1 style="font-size:38px;font-weight:400;letter-spacing:-0.03em;margin-bottom:14px">{html.escape(title)}</h1>
+        body = f'''<div class="page-head"><div class="wrap">
+  <p class="crumbs"><a href="/">Signal Studio</a> / <a href="/docs/">Docs</a> / {html.escape(title)}</p>
+  <h1>{html.escape(title)}</h1>
+  <p class="lede">{html.escape(desc)}</p>
+</div></div>
+<div class="pub-shell">
 {fn()}
   <div data-thread="page/{path.split("/")[0]}"></div>
 </div>'''
         build(path, title, desc, body,
-              css=("marketplace", "science"), js=("discussion", "auth"))
+              css=("marketplace", "science"), js=("discussion", "auth"), active="/docs/")
         print("wrote", path)
 
     # The validation JSON is served as-is, so anyone can check the table.

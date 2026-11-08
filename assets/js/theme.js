@@ -14,12 +14,11 @@
   'use strict';
 
   var KEY = 'ss-theme';
-  // Clair d'abord : c'est le defaut du site. "system" reste
-  // disponible, en troisieme position, pour qui le veut.
-  var ORDER = ['light', 'dark', 'system'];
+  // "system" d'abord : le site suit le reglage clair/sombre de l'ordinateur.
+  var ORDER = ['system', 'light', 'dark'];
 
   function stored() {
-    try { return localStorage.getItem(KEY) || 'light'; } catch (e) { return 'light'; }
+    try { return localStorage.getItem(KEY) || 'system'; } catch (e) { return 'system'; }
   }
 
   function apply(mode, animate) {
@@ -30,8 +29,11 @@
     }
     // Toujours pose, y compris pour "system" : le CSS distingue les
     // trois etats, et l'absence d'attribut vaut clair.
-    root.setAttribute('data-theme', mode);
+    // Le CSS sombre est ecrit pour data-theme="dark". "system" est
+    // donc resolu ici en clair ou sombre, et le choix garde a part.
     try { localStorage.setItem(KEY, mode); } catch (e) {}
+    root.setAttribute('data-theme-pref', mode);
+    root.setAttribute('data-theme', effective());
     label();
   }
 
@@ -74,18 +76,22 @@
       }
     });
 
-    var nav = document.querySelector('nav.topnav');
+    var nav = document.querySelector('.site-header .hdr-inner, nav.topnav');
     if (!nav) return;
-    var host = nav.querySelector('.nav-right, .nav-actions') || nav;
-    var search = host.querySelector('.nav-search-btn');
-    if (search) search.after(btn); else host.appendChild(btn);
+    var host = nav.querySelector('.hdr-right, .nav-right, .nav-actions') || nav;
+    // Dans l'en-tete de la maquette : un bouton icone de 48 px, juste
+    // avant celui du compte.
+    btn.classList.add('icon-btn');
+    var before = host.querySelector('[data-open-auth]') || host.querySelector('.nav-search-btn');
+    if (before && before.hasAttribute('data-open-auth')) host.insertBefore(btn, before);
+    else if (before) before.after(btn); else host.appendChild(btn);
     label();
   }
 
   // Le système change pendant que la page est ouverte (coucher de
   // soleil, réglage automatique) : on suit, sauf choix explicite.
   window.matchMedia('(prefers-color-scheme: dark)')
-    .addEventListener('change', function () { if (stored() === 'system') label(); });
+    .addEventListener('change', function () { if (stored() === 'system') { document.documentElement.setAttribute('data-theme', effective()); label(); } });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', build);

@@ -30,26 +30,26 @@ window.MK = (function () {
     var data = null;
     try { data = await r.json(); } catch (e) {}
     if (!r.ok) {
-      var e2 = new Error((data && data.error) || ('erreur ' + r.status));
+      var e2 = new Error((data && data.error) || ('request failed (' + r.status + ')'));
       e2.status = r.status;
       throw e2;
     }
     return data;
   }
 
-  function n(x) { return (x || 0).toLocaleString('fr-FR'); }
+  function n(x) { return (x || 0).toLocaleString('en'); }
 
   function size(b) {
     if (!b) return '-';
-    if (b < 1024) return b + ' o';
-    if (b < 1048576) return Math.round(b / 1024) + ' Ko';
-    return (b / 1048576).toFixed(1) + ' Mo';
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return Math.round(b / 1024) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
   }
 
   function date(s) {
     if (!s) return '-';
     var d = new Date(String(s).replace(' ', 'T'));
-    return isNaN(d) ? '-' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    return isNaN(d) ? '-' : d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   function stars(rating) {
@@ -118,12 +118,73 @@ window.MK = (function () {
 
   /* Etiquette d'etat, la meme partout : marketplace, compte, admin. */
   function badge(approved) {
-    if (approved === 1)  return '<span class="mk-verified" style="color:#2e7d32;border-color:rgba(46,125,50,.3);background:rgba(46,125,50,.07)">approuve</span>';
-    if (approved === -1) return '<span class="mk-verified" style="color:#a3341f;border-color:#e8c4be;background:#fdf3f1">refuse</span>';
-    return '<span class="mk-verified" style="color:#7a5c14;border-color:#e8d5a3;background:#fdf6e3">en attente</span>';
+    if (approved === 1)  return '<span class="tag tag-ok">approved</span>';
+    if (approved === -1) return '<span class="tag tag-red">rejected</span>';
+    return '<span class="tag tag-wait">pending</span>';
+  }
+
+  /* Televersement d'un fichier vers R2, sous u/<compte>/<dossier>/.
+     Le serveur refuse tout autre prefixe. Utilise par toutes les pages
+     qui envoient une image : icone, captures, avatar, logo. */
+  var IMAGE_TYPES = /^image\/(png|jpeg|webp|svg\+xml|gif)$/;
+  async function upload(file, folder, opts) {
+    opts = opts || {};
+    var u = user();
+    if (!u) throw new Error('Sign in first.');
+    if (opts.image && !IMAGE_TYPES.test(file.type || '')) throw new Error('That file is not a PNG, JPEG, WebP, GIF or SVG image.');
+    var max = opts.max || (opts.image ? 2 * 1048576 : 200 * 1048576);
+    if (file.size > max) throw new Error('That file is larger than ' + size(max) + '.');
+    var name = String(file.name || 'file').replace(/[^\w.-]/g, '_');
+    var key = 'u/' + u.id + '/' + folder.replace(/^\/+|\/+$/g, '') + '/' + Date.now().toString(36) + '-' + name;
+    var r = await fetch('/api/files/' + key, { method: 'PUT',
+      headers: await headers({ 'content-type': file.type || 'application/octet-stream' }), body: file });
+    var j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((j && j.error) || ('Upload failed (' + r.status + ').'));
+    return { key: j.key, url: '/api/files/' + j.key, size: j.size, sha256: j.sha256 };
+  }
+
+  /* Un champ image complet : apercu, bouton Choisir, bouton Retirer,
+     et un champ URL pour qui prefere coller une adresse. bind() rend
+     une fonction qui donne l'URL finale (televersee ou collee). */
+  function imageField(id, label, current, hint) {
+    return '<div class="pub-field cm-imgfield" id="' + id + '-wrap"><label for="' + id + '">' + esc(label) + '</label>' +
+      '<div class="cm-img">' +
+        '<div class="cm-img-prev" id="' + id + '-prev">' + (current ? '<img src="' + esc(current) + '" alt="" />' : 'No image') + '</div>' +
+        '<div class="cm-img-txt">' +
+          '<span>' + esc(hint || 'PNG, JPEG, WebP or SVG, square, 2 MB max.') + '</span>' +
+          '<div class="cm-img-btns">' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="' + id + '-pick">' + (current ? 'Replace image' : 'Upload image') + '</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="' + id + '-rm"' + (current ? '' : ' hidden') + '>Remove</button>' +
+          '</div>' +
+          '<input type="url" id="' + id + '" value="' + esc(current || '') + '" placeholder="or paste an image URL" />' +
+          '<input type="file" id="' + id + '-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden />' +
+          '<span class="cm-img-msg" id="' + id + '-msg" role="status"></span>' +
+        '</div></div></div>';
+  }
+  function bindImage(id, folder) {
+    var url = document.getElementById(id), file = document.getElementById(id + '-file'),
+        prev = document.getElementById(id + '-prev'), pick = document.getElementById(id + '-pick'),
+        rm = document.getElementById(id + '-rm'), msg = document.getElementById(id + '-msg');
+    function show(v) {
+      prev.innerHTML = v ? '<img src="' + esc(v) + '" alt="" />' : 'No image';
+      pick.textContent = v ? 'Replace image' : 'Upload image';
+      rm.hidden = !v;
+    }
+    pick.addEventListener('click', function () { file.click(); });
+    rm.addEventListener('click', function () { url.value = ''; show(''); });
+    url.addEventListener('change', function () { show(url.value.trim()); });
+    file.addEventListener('change', async function () {
+      var f = file.files[0]; if (!f) return;
+      msg.textContent = 'Uploading…';
+      try { var up = await upload(f, folder, { image: true }); url.value = up.url; show(up.url); msg.textContent = ''; }
+      catch (e) { msg.textContent = e.message; }
+      file.value = '';
+    });
+    return function () { return url.value.trim(); };
   }
 
   return { esc: esc, api: api, headers: headers, n: n, size: size, date: date,
            stars: stars, icon: icon, md: md, user: user, onClerk: onClerk,
-           requireSignIn: requireSignIn, slugify: slugify, badge: badge };
+           requireSignIn: requireSignIn, slugify: slugify, badge: badge,
+           upload: upload, imageField: imageField, bindImage: bindImage };
 })();

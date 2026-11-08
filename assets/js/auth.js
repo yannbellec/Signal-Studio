@@ -98,7 +98,7 @@
   /* ── Nav: swap button ↔ avatar widget ────────────────────── */
   function updateNav(user) {
     document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
-      var navRight = btn.closest('.nav-right') || btn.parentElement;
+      var navRight = btn.closest('.hdr-right, .nav-right') || btn.parentElement;
       if (!navRight) return;
       var old = navRight.querySelector('.ss-user-widget');
       if (old) old.remove();

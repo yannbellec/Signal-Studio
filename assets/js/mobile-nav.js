@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var nav = document.querySelector('nav.topnav');
+  var nav = document.querySelector('.site-header .hdr-inner, nav.topnav');
   if (!nav) return;
 
   var GROUPS = [
@@ -140,6 +140,6 @@
     'stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   burger.addEventListener('click', open);
 
-  var right = nav.querySelector('.nav-right, .nav-actions') || nav;
+  var right = nav.querySelector('.hdr-right, .nav-right, .nav-actions') || nav;
   right.appendChild(burger);
 })();

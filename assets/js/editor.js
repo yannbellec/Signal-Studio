@@ -85,11 +85,17 @@ window.ItemEditor = (function () {
                   '<div class="pub-icon-prev" id="edIconBig">' + (item.icon_url
                     ? '<img src="' + esc(item.icon_url) + '" alt="" />' : '128') + '</div>' +
                   '<div style="flex:1">' +
-                    '<input type="file" id="ed-iconfile" accept="image/png,image/jpeg,image/svg+xml" style="font-size:13px" />' +
-                    '<div class="hint">Replaces the marketplace icon. Square PNG or SVG.</div>' +
+                    '<input type="file" id="ed-iconfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" />' +
+                    '<div class="hint">Replaces the marketplace icon. Square PNG, JPEG, WebP or SVG, 2 MB max.</div>' +
                   '</div>' +
                 '</div></div>' +
               field('summary', 'Summary', item.summary, { hint: 'One sentence, shown in search results.' }) +
+              '<div class="pub-field"><label>Screenshots</label>' +
+                '<div class="pub-shots" id="edShots"></div>' +
+                '<div class="cm-img-btns" style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" id="edShotAdd">Add screenshots</button></div>' +
+                '<input type="file" id="ed-shots" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />' +
+                '<div class="hint">Up to 8 images, 2 MB each, shown on the Details tab. <span id="edShotMsg" role="status"></span></div>' +
+              '</div>' +
             '</div></fieldset>' +
 
             '<fieldset class="pub-fieldset"><legend>Description</legend><div class="pub-fields">' +
@@ -187,6 +193,33 @@ window.ItemEditor = (function () {
         document.getElementById('edIconPrev').innerHTML = '<img src="' + url + '" alt="" />';
       });
 
+      /* ---- captures : ajout et retrait, envoyees tout de suite ---- */
+      var shots = (item.screenshots || []).slice();
+      function shotSrc(u) { return /^(https?:)?\//.test(u) ? u : '/api/files/' + u; }
+      function drawShots() {
+        document.getElementById('edShots').innerHTML = shots.map(function (u, i) {
+          return '<figure class="pub-shot"><img src="' + esc(shotSrc(u)) + '" alt="" />' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-shot-rm="' + i + '">Remove</button></figure>';
+        }).join('');
+        document.getElementById('edShotAdd').hidden = shots.length >= 8;
+      }
+      drawShots();
+      document.getElementById('edShotAdd').addEventListener('click', function () { document.getElementById('ed-shots').click(); });
+      document.getElementById('edShots').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-shot-rm]'); if (!b) return;
+        shots.splice(+b.dataset.shotRm, 1); drawShots();
+      });
+      document.getElementById('ed-shots').addEventListener('change', async function (e) {
+        var files = Array.prototype.slice.call(e.target.files), sm = document.getElementById('edShotMsg');
+        e.target.value = '';
+        for (var i = 0; i < files.length && shots.length < 8; i++) {
+          sm.textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + '…';
+          try { shots.push((await M.upload(files[i], item.kind + '/' + item.slug + '/shots', { image: true })).url); drawShots(); }
+          catch (err) { sm.textContent = err.message; return; }
+        }
+        sm.textContent = '';
+      });
+
       /* ---- bloc reserve aux administrateurs ---- */
       M.api('/me').then(function (who) {
         isAdmin = !!(who.user && who.user.admin);
@@ -273,6 +306,7 @@ window.ItemEditor = (function () {
               document.querySelectorAll('#edPlat input:checked')).map(function (x) { return x.value; }),
           };
           if (newIcon) body.icon_path = item.icon_path;
+          body.screenshots = shots;
           if (isAdmin) {
             body.version = val('version');
             body.slug = val('slug');
