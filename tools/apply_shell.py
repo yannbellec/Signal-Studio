@@ -145,6 +145,7 @@ def head_html(path, title, description, extra_css):
 <script defer crossorigin="anonymous"
   data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ"
   src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+<link rel="stylesheet" href="/assets/css/carbon.css" />
 '''
 
 
