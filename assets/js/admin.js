@@ -52,11 +52,11 @@
       ['version mini', it.min_app],
       ['plateformes', (it.platforms || []).join(', ')],
       ['dependances', (it.dependencies || []).join(', ') || '-'],
-      ['fichier', (it.file_name || '') + ' - ' + M.size(it.file_size)],
+      ['file', (it.file_name || '') + ' - ' + M.size(it.file_size)],
       ['sha256', it.sha256 || '-'],
-      ['depot', it.repo_url || '-'],
-      ['accueil', it.homepage || '-'],
-      ['soumis le', M.date(it.submitted_at)],
+      ['repository', it.repo_url || '-'],
+      ['homepage', it.homepage || '-'],
+      ['submitted', M.date(it.submitted_at)],
     ].map(function (r) {
       return '<dt>' + M.esc(r[0]) + '</dt><dd>' + M.esc(r[1] || '-') + '</dd>';
     }).join('');
@@ -67,10 +67,10 @@
         '<div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);margin-bottom:8px">Submitted description</div>' +
         '<div class="mk-content" style="font-size:13.5px">' + M.md(it.readme || it.description || '-') + '</div>' +
       '</div>' +
-      '<input class="adm-note" placeholder="Motif, transmis a l\'auteur en cas de refus…" />' +
+      '<input class="adm-note" placeholder="Reason, sent to the author if rejected…" />' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
-        '<a class="btn btn-secondary" href="' + M.esc(it.url || '#') + '" download>Download le paquet</a>' +
-        '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View la fiche</a>' +
+        '<a class="btn btn-secondary" href="' + M.esc(it.url || '#') + '" download>Download the package</a>' +
+        '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View the entry</a>' +
       '</div>' +
     '</div>';
   }
@@ -314,7 +314,7 @@
       list.innerHTML = items.length
         ? items.map(item).join('')
         : '<div class="cat-empty"><b>Nothing here.</b><span>' +
-          (state === 'pending' ? 'Aucune publication n\'attend de relecture.'
+          (state === 'pending' ? 'Nothing is waiting for review.'
                                : 'No entry in this state.') + '</span></div>';
 
       bindEdit();
@@ -330,7 +330,7 @@
     } catch (e) {
       list.innerHTML = e.status === 403
         ? '<div class="cat-empty"><b>Administrators only.</b>' +
-          '<span>Ce compte n\'est pas dans la liste de moderation.</span>' +
+          '<span>This account is not on the moderator list.</span>' +
           '<a class="btn btn-secondary" href="/extensions/">Back to the marketplace</a></div>'
         : '<div class="cat-empty cat-err"><b>The queue is not answering.</b>' +
           '<button class="btn btn-secondary" onclick="location.reload()">Try again</button></div>';
