@@ -63,19 +63,16 @@ ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
 # ces liaisons, pour qu'une pull request ne puisse pas ecrire dans
 # le vrai catalogue.
 # ============================================================
-[env.preview]
-name = "signastudio-preview"
-
+# Tant que la base et le bucket de preproduction n'existent pas, les
+# apercus par branche n'ont AUCUNE base ni stockage : les pages
+# s'affichent, le catalogue repond "not answering", et une pull request
+# ne peut rien ecrire dans le vrai catalogue. Un database_id faux
+# ("REPLACE_AFTER_CREATING") faisait echouer chaque apercu.
+# Quand signalstudio-staging existe, remets ici :
+#   [[env.preview.d1_databases]]  binding = "DB",    database_name = "signalstudio-staging", database_id = "<id>"
+#   [[env.preview.r2_buckets]]    binding = "FILES", bucket_name   = "signalstudio-files-staging"
+# ============================================================
 [env.preview.vars]
 CLERK_ISSUER = "https://clerk.eeg.studio"
 GITHUB_REPO  = "NeuraCrypt/signalstudio-releases"
 ENVIRONMENT  = "staging"
-
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "signalstudio-staging"
-database_id = "REPLACE_AFTER_CREATING"
-
-[[env.preview.r2_buckets]]
-binding = "FILES"
-bucket_name = "signalstudio-files-staging"
