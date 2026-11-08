@@ -28,23 +28,31 @@
     history.replaceState(null, '', qs ? '?' + qs : location.pathname);
   }
 
+  var DL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg>';
+  var STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.5l-4.2 2.3 1-4.6L1.3 6l4.7-.5z" fill="currentColor"/></svg>';
+
+  function glyph(it) {
+    var name = it.name || '?', h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997;
+    var inner = it.icon_url ? '<img src="' + M.esc(it.icon_url) + '" alt="" loading="lazy" />'
+      : M.esc(name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase());
+    return '<span class="cp-glyph cp-g' + (h % 5) + '" aria-hidden="true">' + inner + '</span>';
+  }
+
   function tile(it) {
     var rating = it.rating_count
-      ? M.stars(it.rating) + ' <span style="color:var(--ink-4)">(' + it.rating_count + ')</span>' : '';
-    return '<a class="mk-tile" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">' +
-      M.icon(it, 'mk-tile-icon') +
-      '<div class="mk-tile-name">' + M.esc(it.name) +
-        (it.deprecated ? ' <span class="mk-deprecated">deprecated</span>' : '') + '</div>' +
-      '<div class="mk-tile-pub">' + M.esc(it.display_name || it.author_name || '') + '</div>' +
-      '<div style="margin:4px 0 0"><span class="mk-kind' +
-        (it.kind === 'extension' ? ' is-extension' : '') + '">' + M.esc(it.kind) + '</span></div>' +
-      '<div class="mk-tile-meta">' +
-        '<span>' + (rating || '&nbsp;') + '</span>' +
-        '<span class="mk-dl">' +
-          '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>' +
-          M.n(it.downloads) + '</span>' +
+      ? '<span title="' + it.rating_count + ' ratings">' + STAR + Number(it.rating || 0).toFixed(1) + '</span>' : '';
+    return '<a class="cp-ext" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">' +
+      glyph(it) +
+      '<div class="cp-ext-body">' +
+        '<div class="cp-ext-name">' + M.esc(it.name) +
+          (it.deprecated ? ' <span class="cp-tag wait">deprecated</span>' : '') + '</div>' +
+        '<div class="cp-ext-pub">' + M.esc(it.display_name || it.author_name || '') + '</div>' +
+        (it.summary || it.description ? '<p class="cp-ext-desc">' + M.esc(it.summary || it.description) + '</p>' : '') +
+        '<div class="cp-ext-meta"><span>' + DL + M.n(it.downloads) + '</span>' + rating +
+          '<span class="cp-tag">' + M.esc(it.kind) + '</span>' +
+          (it.version ? '<span>v' + M.esc(it.version) + '</span>' : '') + '</div>' +
       '</div>' +
-      '<div style="width:100%;text-align:right"><span class="mk-free">FREE</span></div>' +
     '</a>';
   }
 
@@ -54,52 +62,43 @@
     var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a] || a.localeCompare(b); });
     if (!keys.length) return '';
     var shown = keys.slice(0, limit || 8);
-    var rowsHtml = shown.map(function (v) {
-      var on = state[key] === v;
-      return '<label><input type="radio" name="f-' + key + '"' + (on ? ' checked' : '') +
-        ' data-facet="' + key + '" value="' + M.esc(v) + '" /> ' +
-        '<span>' + M.esc(v) + '</span><span class="n">' + map[v] + '</span></label>';
+    var html = shown.map(function (v) {
+      return '<button type="button" class="cp-cat' + (state[key] === v ? ' on' : '') + '" data-facet="' + key +
+        '" value="' + M.esc(v) + '"><span>' + M.esc(v) + '</span><span class="n">' + map[v] + '</span></button>';
     }).join('');
     var more = keys.length > shown.length
-      ? '<button class="mk-facet-more" data-more="' + key + '">' + (keys.length - shown.length) + ' more</button>' : '';
-    return '<div class="mk-facet"><h5>' + title + '</h5>' + rowsHtml + more + '</div>';
+      ? '<button type="button" class="cp-cat cp-more" data-more="' + key + '">' + (keys.length - shown.length) + ' more</button>' : '';
+    return '<p class="cp-side-label">' + title + '</p>' + html + more;
   }
 
   function sidebar() {
-    return '<aside class="mk-facets" id="mkFacets">' +
-      facetBlock('kind', 'Type', 6) +
-      facetBlock('category', 'Category') +
-      facetBlock('tag', 'Tags', 10) +
-      facetBlock('author', 'Author') +
-      '<div class="mk-facet"><h5>Compatibility</h5>' +
-        '<label><input type="checkbox" id="fCompat"' + (state.compat ? ' checked' : '') +
-        ' /> <span>Works with 0.9.0</span></label>' +
-        '<div style="font-size:12px;color:var(--ink-4);margin-top:6px;line-height:1.5">' +
-        'Hides entries that require a newer version than the current release.</div>' +
-      '</div>' +
-      '<div class="mk-facet"><h5>Follow</h5>' +
-        '<a class="link" style="display:block;padding:3px 0" href="/api/feed.xml">RSS feed</a>' +
-        '<a class="link" style="display:block;padding:3px 0" href="/api/feed.atom">Atom feed</a>' +
-      '</div>' +
-    '</aside>';
+    return facetBlock('category', 'Category') +
+      facetBlock('tag', 'Tags', 8) +
+      facetBlock('author', 'Publisher') +
+      '<p class="cp-side-label">Compatibility</p>' +
+      '<label class="cp-chk"><input type="checkbox" id="fCompat"' + (state.compat ? ' checked' : '') +
+        ' /> Works with 0.9.0</label>' +
+      '<p class="cp-side-label">Follow</p>' +
+      '<a class="cp-cat" href="/api/feed.xml">RSS feed</a>' +
+      '<a class="cp-cat" href="/api/feed.atom">Atom feed</a>';
   }
 
   function activeChips() {
     var out = [];
-    ['kind', 'category', 'tag', 'author'].forEach(function (k) {
-      if (state[k]) out.push('<button class="mk-chip-active" data-clear="' + k + '">' +
+    ['category', 'tag', 'author'].forEach(function (k) {
+      if (state[k]) out.push('<button type="button" class="cp-chip" data-clear="' + k + '">' +
         M.esc(state[k]) + ' &times;</button>');
     });
-    if (state.q) out.push('<button class="mk-chip-active" data-clear="q">"' + M.esc(state.q) + '" &times;</button>');
-    if (state.compat) out.push('<button class="mk-chip-active" data-clear="compat">compatible &times;</button>');
-    return out.length ? '<div class="mk-chips">' + out.join('') + '</div>' : '';
+    if (state.q) out.push('<button type="button" class="cp-chip" data-clear="q">"' + M.esc(state.q) + '" &times;</button>');
+    if (state.compat) out.push('<button type="button" class="cp-chip" data-clear="compat">compatible &times;</button>');
+    return '<span class="chips">' + out.join('') + '</span>';
   }
 
   function toolbar(n) {
-    return '<div class="mk-toolbar">' +
-      '<span class="mk-count">' + n + (n === 1 ? ' entry' : ' entries') + '</span>' +
+    return '<div class="cp-bar">' +
+      '<span>' + n + (n === 1 ? ' entry' : ' entries') + '</span>' +
       activeChips() +
-      '<div class="mk-sort"><label class="mk-count" for="mkSort">Sort</label>' +
+      '<label class="cp-sel" for="mkSort">Sort' +
         '<select id="mkSort">' +
           ['downloads:Most installed', 'recent:Recently updated',
            'rating:Highest rated', 'name:Alphabetical'].map(function (o) {
@@ -107,7 +106,7 @@
             return '<option value="' + v + '"' + (state.sort === v ? ' selected' : '') + '>' +
                    o.split(':')[1] + '</option>';
           }).join('') +
-        '</select></div>' +
+        '</select></label>' +
     '</div>';
   }
 
@@ -122,54 +121,55 @@
 
   var filtering = false;
 
+  var side = document.getElementById('mkFacets');
+
   async function load() {
-    if (window.Skeleton) Skeleton.tiles(rows, 10);
-    else rows.innerHTML = '<div class="mk-loading">Loading…</div>';
+    rows.innerHTML = '<div class="cp-grid">' + '<div class="cp-skel"></div>'.repeat(6) + '</div>';
     writeUrl();
     try {
       var r = await M.api(query());
       var items = r.items || [];
       facets = r.facets || {};
+      if (side) side.innerHTML = sidebar();
 
       // Sans filtre ni recherche, on montre la vue editoriale.
       filtering = !!(state.q || state.category || state.tag || state.author || state.compat);
 
       if (!items.length) {
-        rows.innerHTML = '<div class="mk-layout">' + sidebar() +
-          '<div>' + toolbar(0) +
-          '<div class="cat-empty"><b>Nothing matches.</b>' +
+        rows.innerHTML = toolbar(0) +
+          '<div class="cp-empty"><b>Nothing matches.</b>' +
           '<span>' + (filtering ? 'Try removing a filter, or search a shorter term.'
-                                : 'Nothing has been published yet. You could be the first.') + '</span>' +
-          '<a class="btn btn-primary" href="/publish/">Publish</a></div></div></div>';
+                                : 'Nothing of this type has been published yet. You could be the first.') + '</span>' +
+          '<a class="btn btn-primary" href="/publish/"><span>Publish</span></a></div>';
         bind();
         return;
       }
 
       var body = toolbar(items.length);
 
-      if (!filtering && !state.kind) {
+      if (!filtering && !state.kind && items.length > 12) {
         body += await collections();
         var top = items.slice().sort(function (a, b) { return (b.downloads || 0) - (a.downloads || 0); }).slice(0, 12);
         var fresh = items.slice().sort(function (a, b) {
           return String(b.updated_at || '').localeCompare(String(a.updated_at || '')); }).slice(0, 12);
         body += row('Most installed', top) + row('Recently added', fresh);
       } else {
-        body += '<div class="mk-grid">' + items.map(tile).join('') + '</div>';
+        body += '<div class="cp-grid">' + items.map(tile).join('') + '</div>';
       }
 
-      rows.innerHTML = '<div class="mk-layout">' + sidebar() + '<div>' + body + '</div></div>';
+      rows.innerHTML = body;
       bind();
     } catch (e) {
-      rows.innerHTML = '<div class="cat-empty cat-err"><b>The catalogue is not answering.</b>' +
+      rows.innerHTML = '<div class="cp-empty err"><b>The catalogue is not answering.</b>' +
         '<span>Your connection or ours. Nothing has been lost.</span>' +
-        '<button class="btn btn-secondary" onclick="location.reload()">Try again</button></div>';
+        '<button type="button" class="btn btn-secondary" onclick="location.reload()"><span>Try again</span></button></div>';
     }
   }
 
   function row(title, items) {
     if (!items.length) return '';
-    return '<section class="mk-row"><div class="mk-row-head"><h2>' + M.esc(title) + '</h2></div>' +
-      '<div class="mk-grid">' + items.map(tile).join('') + '</div></section>';
+    return '<section class="cp-row"><h2>' + M.esc(title) + '</h2>' +
+      '<div class="cp-grid">' + items.map(tile).join('') + '</div></section>';
   }
 
   /* ---------- editorial collections ---------- */
@@ -178,11 +178,9 @@
       var r = await M.api('/collections');
       return (r.collections || []).filter(function (c) { return c.items && c.items.length; })
         .map(function (c) {
-          return '<div class="mk-collection">' +
-            '<h3>' + M.esc(c.title) + '</h3>' +
+          return '<section class="cp-row"><h2>' + M.esc(c.title) + '</h2>' +
             (c.subtitle ? '<p>' + M.esc(c.subtitle) + '</p>' : '') +
-            '<div class="mk-grid">' + c.items.map(tile).join('') + '</div>' +
-          '</div>';
+            '<div class="cp-grid">' + c.items.map(tile).join('') + '</div></section>';
         }).join('');
     } catch (e) { return ''; }
   }
@@ -190,8 +188,9 @@
   /* ---------- events ---------- */
   function bind() {
     document.querySelectorAll('[data-facet]').forEach(function (el) {
-      el.addEventListener('change', function () {
-        state[el.getAttribute('data-facet')] = el.value;
+      el.addEventListener('click', function () {
+        var k = el.getAttribute('data-facet');
+        state[k] = state[k] === el.value ? '' : el.value;
         load();
       });
     });
@@ -206,14 +205,18 @@
     document.querySelectorAll('[data-more]').forEach(function (el) {
       el.addEventListener('click', function () {
         var k = el.getAttribute('data-more');
-        var box = el.parentElement;
         var map = facets[k] || {};
-        box.innerHTML = '<h5>' + k + '</h5>' +
-          Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).map(function (v) {
-            return '<label><input type="radio" name="f-' + k + '" data-facet="' + k +
-              '" value="' + M.esc(v) + '"' + (state[k] === v ? ' checked' : '') + ' /> <span>' +
-              M.esc(v) + '</span><span class="n">' + map[v] + '</span></label>';
-          }).join('');
+        var html = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; }).map(function (v) {
+          return '<button type="button" class="cp-cat' + (state[k] === v ? ' on' : '') + '" data-facet="' + k +
+            '" value="' + M.esc(v) + '"><span>' + M.esc(v) + '</span><span class="n">' + map[v] + '</span></button>';
+        }).join('');
+        el.insertAdjacentHTML('beforebegin', html);
+        // retire les boutons deja montres en double avant celui-ci
+        var seen = {};
+        Array.prototype.slice.call(side.querySelectorAll('[data-facet="' + k + '"]')).forEach(function (b) {
+          if (seen[b.value]) b.remove(); else seen[b.value] = 1;
+        });
+        el.remove();
         bind();
       });
     });
@@ -225,10 +228,10 @@
     });
   }
 
-  document.querySelectorAll('#mkCats .mk-cat').forEach(function (b) {
+  document.querySelectorAll('#mkCats .cp-cat').forEach(function (b) {
     b.addEventListener('click', function () {
-      document.querySelectorAll('#mkCats .mk-cat').forEach(function (x) { x.classList.remove('active'); });
-      b.classList.add('active');
+      document.querySelectorAll('#mkCats .cp-cat').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
       state.kind = b.getAttribute('data-kind');
       load();
     });
@@ -250,8 +253,8 @@
   readUrl();
   if (state.q && input) input.value = state.q;
   if (state.kind) {
-    document.querySelectorAll('#mkCats .mk-cat').forEach(function (x) {
-      x.classList.toggle('active', x.getAttribute('data-kind') === state.kind);
+    document.querySelectorAll('#mkCats .cp-cat').forEach(function (x) {
+      x.classList.toggle('on', x.getAttribute('data-kind') === state.kind);
     });
   }
   load();

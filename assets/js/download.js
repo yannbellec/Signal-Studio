@@ -46,62 +46,60 @@
                 'stable';
   if (!CHANNELS[channel]) channel = 'stable';
 
-  /* ---------- the switcher ---------- */
+  /* ---------- the switcher (Carbon content switcher) ---------- */
   var host = document.getElementById('dlChannels');
   if (host) {
-    host.innerHTML = '<div class="dl-channels">' +
+    host.innerHTML = '<div class="cp-switch" role="tablist" aria-label="Release channel">' +
       Object.keys(CHANNELS).map(function (c) {
-        return '<button class="dl-channel' + (c === channel ? ' active' : '') +
-          '" data-ch="' + c + '"><span>' + CHANNELS[c].label + '</span>' +
-          '<span class="sub">' + CHANNELS[c].sub + '</span></button>';
+        return '<button type="button" role="tab" class="cp-switch-btn" aria-selected="' + (c === channel) +
+          '" data-ch="' + c + '">' + CHANNELS[c].label + ' <span>' + CHANNELS[c].sub + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="dl-note ' + channel + '" id="dlNote">' + NOTES[channel] + '</div>';
+      '<p class="cp-switch-note" id="dlNote">' + NOTES[channel] + '</p>';
 
-    host.querySelectorAll('.dl-channel').forEach(function (b) {
+    host.querySelectorAll('[data-ch]').forEach(function (b) {
       b.addEventListener('click', function () {
         channel = b.getAttribute('data-ch');
         try { localStorage.setItem(KEY, channel); } catch (e) {}
         var p = new URLSearchParams(location.search);
         p.set('channel', channel);
         history.replaceState(null, '', '?' + p.toString());
-        host.querySelectorAll('.dl-channel').forEach(function (x) {
-          x.classList.toggle('active', x.getAttribute('data-ch') === channel);
+        host.querySelectorAll('[data-ch]').forEach(function (x) {
+          x.setAttribute('aria-selected', String(x.getAttribute('data-ch') === channel));
         });
-        var note = document.getElementById('dlNote');
-        note.className = 'dl-note ' + channel;
-        note.innerHTML = NOTES[channel];
+        document.getElementById('dlNote').innerHTML = NOTES[channel];
         load();
       });
     });
   }
 
   /* ---------- checksums ---------- */
+  var PLAT = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
   function checksums(rel) {
-    var box = document.querySelector('[data-checksums]');
+    var box = document.getElementById('dlFiles');
     if (!box) return;
-    var withHash = (rel.assets || []).filter(function (a) { return a.name; });
-    if (!withHash.length) {
-      box.innerHTML = '<div class="pane-body"><span class="small muted">' +
-        'No files published for this channel yet.</span></div>';
+    var files = (rel.assets || []).filter(function (a) { return a.name; });
+    if (!files.length) {
+      box.innerHTML = '<table class="cp-table"><tbody><tr><td>No files published for this channel yet.</td></tr></tbody></table>';
       return;
     }
-    box.innerHTML = '<table class="sum-table">' +
-      '<tr><th>File</th><th>Size</th><th>SHA-256</th></tr>' +
-      withHash.map(function (a) {
-        return '<tr><td><a class="link" href="' + esc(a.url) + '" download>' +
-            esc(a.name) + '</a></td>' +
-          '<td style="white-space:nowrap">' + size(a.size) + '</td>' +
+    box.innerHTML = '<table class="cp-table"><thead><tr><th>Platform</th><th>Architecture</th><th>File</th>' +
+      '<th class="num">Size</th><th>SHA-256</th></tr></thead><tbody>' +
+      files.map(function (a) {
+        return '<tr><td>' + esc(PLAT[a.platform] || a.platform || '') + '</td>' +
+          '<td>' + esc(a.arch || '') + '</td>' +
+          '<td><a href="' + esc(a.url) + '" download><code>' + esc(a.name) + '</code></a></td>' +
+          '<td class="num">' + size(a.size) + '</td>' +
           '<td>' + (a.sha256
-            ? '<div class="sum-hash"><span>' + esc(a.sha256) + '</span>' +
-              '<button class="sum-copy" data-hash="' + esc(a.sha256) + '">copy</button></div>'
-            : '<span class="small muted">not published for this release</span>') + '</td></tr>';
-      }).join('') + '</table>';
+            ? '<code>' + esc(a.sha256.slice(0, 8)) + '&hellip;' + esc(a.sha256.slice(-8)) + '</code> ' +
+              '<button type="button" class="cp-copy" data-hash="' + esc(a.sha256) + '">Copy</button>'
+            : '<span class="cp-tag">not published</span>') + '</td></tr>';
+      }).join('') + '</tbody></table>';
 
-    box.querySelectorAll('.sum-copy').forEach(function (b) {
+    box.querySelectorAll('.cp-copy').forEach(function (b) {
       b.addEventListener('click', function () {
-        navigator.clipboard.writeText(b.getAttribute('data-hash'));
-        b.textContent = 'copied'; b.classList.add('done');
-        setTimeout(function () { b.textContent = 'copy'; b.classList.remove('done'); }, 1500);
+        try { navigator.clipboard.writeText(b.getAttribute('data-hash')); } catch (e) {}
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = 'Copy'; }, 1500);
       });
     });
   }
@@ -133,12 +131,11 @@
     }).join('\n');
 
     box.innerHTML =
-      '<div class="pane-bar"><b>' + esc(rel.version) + '</b>' +
-        (rel.channel ? '<span class="cl-semver patch">' + esc(rel.channel) + '</span>' : '') +
+      '<p class="cp-notes-head"><b>' + esc(rel.version) + '</b>' +
+        (rel.channel ? '<span class="cp-tag">' + esc(rel.channel) + '</span>' : '') +
         '<span>' + date(rel.published_at) + '</span>' +
-        '<span class="right"><a class="link" href="' + esc(rel.notes_url || '#') +
-        '" rel="noopener">On GitHub</a></span></div>' +
-      '<div class="pane-body">' +
+        '<a href="' + esc(rel.notes_url || '#') + '" rel="noopener">On GitHub</a></p>' +
+      '<div>' +
         (breaking.length
           ? '<div class="cl-breaking"><div><b>Breaking change.</b><ul style="margin:6px 0 0 18px">' +
             breaking.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') +
@@ -182,9 +179,11 @@
         document.querySelectorAll('[data-asset-meta]').forEach(function (el) {
           el.textContent = 'release feed unreachable';
         });
-        var box = document.querySelector('[data-checksums]');
-        if (box) box.innerHTML = '<div class="pane-body"><span class="small muted">' +
-          'Checksums unavailable while the feed is down.</span></div>';
+        var box = document.getElementById('dlFiles');
+        if (box) box.innerHTML = '<table class="cp-table"><tbody><tr><td>' +
+          'The release feed is not answering. The files are also on <a href="https://github.com/NeuraCrypt/signalstudio-releases/releases">GitHub</a>.</td></tr></tbody></table>';
+        var notesBox = document.getElementById('dlNotes');
+        if (notesBox) notesBox.innerHTML = '<span>Release notes unavailable while the feed is down.</span>';
       });
   }
 

@@ -130,7 +130,7 @@
       if (link && a.url) {
         link.setAttribute('href', a.url);
         link.setAttribute('download', '');
-        if (a.ext) link.textContent = 'Download ' + a.ext;
+        if (a.ext) { var sp = link.querySelector('span'); (sp || link).textContent = 'Download ' + a.ext; }
       }
       if (PLATFORM.id === id) card.setAttribute('data-detected', 'true');
     });

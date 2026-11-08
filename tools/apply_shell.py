@@ -85,11 +85,10 @@ PAGES = {
 
 NAV_ITEMS = [
     ("/download/", "Download"),
+    ("/extensions/", "Marketplace"),
     ("/docs/", "Docs"),
-    ("/software/", "Software"),
     ("/cards/", "Cards"),
     ("/workflows/", "Workflows"),
-    ("/extensions/", "Extensions"),
     ("/instruments/", "Instruments"),
     ("/community/", "Community"),
 ]
