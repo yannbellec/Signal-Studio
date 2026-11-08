@@ -12,7 +12,7 @@ def build(path, title, desc, body, css=(), js=(), active=None):
         shell = shell.replace(f'<a href="{active}">', f'<a href="{active}"{cur}>', 1)
     extra_css = '\n'.join(f'<link rel="stylesheet" href="/assets/css/{c}.css" />' for c in css)
     # avant la feuille de la maquette, qui doit rester la derniere
-    mock = '<link rel="stylesheet" href="/assets/css/mockup.css" />'
+    mock = '<link rel="stylesheet" href="/assets/css/mockup.css">'
     if mock in shell:
         shell = shell.replace(mock, extra_css + '\n' + mock, 1)
     else:
