@@ -47,35 +47,15 @@ ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
 
 
 # ============================================================
-# Preproduction.
+# Apercus par branche (pull requests).
 #
-# Meme code, base et stockage separes. C'est le point : une
-# preproduction qui partage la base de production n'est pas une
-# preproduction, c'est la production avec une autre adresse.
+# Pas de bloc [env.preview] : les apercus utilisent la MEME base
+# D1 et le MEME bucket R2 que la production. Comme ca, la page
+# d'apercu d'une branche montre le vrai catalogue, comme le site.
+# Attention : ce qu'on publie depuis un apercu va dans le vrai
+# catalogue.
 #
-# A creer une fois :
-#   wrangler d1 create signalstudio-staging
-#   wrangler r2 bucket create signalstudio-files-staging
-#   wrangler d1 execute signalstudio-staging --remote --file=backend/d1/schema.sql
-#   ... puis chaque migration, dans l'ordre
-#
-# Les deploiements de previsualisation par branche utilisent aussi
-# ces liaisons, pour qu'une pull request ne puisse pas ecrire dans
-# le vrai catalogue.
+# Avant, un bloc [env.preview] pointait vers une base
+# "signalstudio-staging" jamais creee (database_id
+# "REPLACE_AFTER_CREATING") : chaque apercu echouait.
 # ============================================================
-[env.preview]
-name = "signastudio-preview"
-
-[env.preview.vars]
-CLERK_ISSUER = "https://clerk.eeg.studio"
-GITHUB_REPO  = "NeuraCrypt/signalstudio-releases"
-ENVIRONMENT  = "staging"
-
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "signalstudio-staging"
-database_id = "REPLACE_AFTER_CREATING"
-
-[[env.preview.r2_buckets]]
-binding = "FILES"
-bucket_name = "signalstudio-files-staging"
