@@ -3,7 +3,7 @@
 
    Visible uniquement pour les comptes listes dans ADMIN_IDS.
    Le controle qui compte est cote serveur : cette page se
-   contente de ne pas afficher ce que l'API rejectedrait.
+   contente de ne pas afficher ce que l'API refuserait.
    ============================================================ */
 (function () {
   'use strict';
@@ -19,24 +19,24 @@
     var rep = it.scan_report && typeof it.scan_report === 'object' ? it.scan_report : null;
     var verdict = it.scan_status || 'pending';
     var head = '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 8px">' +
-      '<span style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4)">Static analysis</span>' +
+      '<span style="font-size:12px;font-weight:600;letter-spacing:.32px;color:var(--fg2)">Static analysis</span>' +
       '<span class="scan-verdict ' + M.esc(verdict) + '">' + M.esc(verdict) + '</span></div>';
     if (!rep || !rep.findings) {
-      return head + '<div style="font-size:13px;color:var(--ink-3)">' +
+      return head + '<div style="font-size:13px;color:var(--fg2)">' +
         (verdict === 'pending'
           ? 'Not scanned. Run <code>python3 tools/scan_package.py &lt;file&gt; --json</code> and post the result to /api/admin/scan/' + M.esc(it.id) + '.'
           : 'No report stored.') + '</div>';
     }
     var f = rep.findings.slice(0, 40);
     if (!f.length) return head + '<div style="font-size:13px;color:#2e7d32">Nothing flagged.</div>';
-    return head + '<div style="border:1px solid var(--line);border-radius:3px;padding:10px 12px;background:var(--bg-soft)">' +
+    return head + '<div style="padding:12px 16px;background:var(--bg)">' +
       f.map(function (x) {
         return '<div class="scan-find">' +
           '<span class="scan-sev ' + M.esc(x.severity) + '">' + M.esc(x.severity) + '</span>' +
           '<div><span class="scan-where">' + M.esc(x.file) + ':' + x.line + '</span><br />' +
           M.esc(x.message) + '</div></div>';
       }).join('') +
-      (rep.findings.length > 40 ? '<div style="font-size:12px;color:var(--ink-4);padding-top:8px">' +
+      (rep.findings.length > 40 ? '<div style="font-size:12px;color:var(--fg2);padding-top:8px">' +
         (rep.findings.length - 40) + ' more not shown.</div>' : '') +
       '</div>';
   }
@@ -46,12 +46,12 @@
       ['identifier', it.unique_id || (it.publisher + '.' + it.slug)],
       ['type', it.kind],
       ['version', it.version],
-      ['auteur', (it.display_name || it.author_name) + ' - ' + it.author_id],
-      ['resume', it.summary],
+      ['author', (it.display_name || it.author_name) + ' - ' + it.author_id],
+      ['summary', it.summary],
       ['licence', it.license],
-      ['version mini', it.min_app],
-      ['plateformes', (it.platforms || []).join(', ')],
-      ['dependances', (it.dependencies || []).join(', ') || '-'],
+      ['min. app version', it.min_app],
+      ['platforms', (it.platforms || []).join(', ')],
+      ['dependencies', (it.dependencies || []).join(', ') || '-'],
       ['file', (it.file_name || '') + ' - ' + M.size(it.file_size)],
       ['sha256', it.sha256 || '-'],
       ['repository', it.repo_url || '-'],
@@ -64,7 +64,7 @@
     return '<div class="adm-detail">' +
       '<dl>' + rows + '</dl>' +
       '<div style="margin-top:16px">' +
-        '<div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);margin-bottom:8px">Submitted description</div>' +
+        '<div style="font-size:12px;font-weight:600;letter-spacing:.32px;color:var(--fg2);margin-bottom:8px">Submitted description</div>' +
         '<div class="mk-content" style="font-size:13.5px">' + M.md(it.readme || it.description || '-') + '</div>' +
       '</div>' +
       '<input class="adm-note" placeholder="Reason, sent to the author if rejected…" />' +
@@ -77,8 +77,8 @@
 
   function item(it) {
     var acts = state === 'pending'
-      ? '<button class="btn btn-primary" data-act="approve">Approvedr</button>' +
-        '<button class="btn btn-secondary" data-act="reject">Rejectedr</button>'
+      ? '<button class="btn btn-primary" data-act="approve">Approve</button>' +
+        '<button class="btn btn-secondary" data-act="reject">Reject</button>'
       : '<button class="btn btn-secondary" data-act="requeue">Send back to pending</button>' +
         (state === 'approved' ? '<button class="btn btn-secondary" data-act="reject">Remove</button>' : '');
 
@@ -102,7 +102,7 @@
     var note = el.querySelector('.adm-note');
     if (decision === 'reject' && !(note.value || '').trim()) {
       note.focus();
-      note.style.borderColor = '#c0392b';
+      note.classList.add('adm-note-bad');
       el.classList.add('open');
       return;
     }
@@ -132,7 +132,7 @@
             '<div><div class="adm-title">' + M.esc(rp.item_name || rp.item_id) +
               ' <span class="mk-deprecated">' + M.esc(rp.reason) + '</span></div>' +
               '<div class="adm-sub">' + M.esc(rp.item_kind || '') + ' / reported ' + M.date(rp.created_at) + '</div>' +
-              (rp.detail ? '<div style="font-size:13.5px;color:var(--ink-2);margin-top:8px;max-width:70ch">' +
+              (rp.detail ? '<div style="font-size:13.5px;color:var(--fg2);margin-top:8px;max-width:70ch">' +
                 M.esc(rp.detail) + '</div>' : '') +
             '</div>' +
             '<div class="adm-acts">' +
@@ -206,7 +206,7 @@
                 '<div class="adm-sub">' + M.esc(e.side) + ' / ' + M.esc(e.kind) + ' / ' +
                   M.esc(e.page || '-') + ' / ' + M.esc(e.ua_family || '') +
                   ' / ' + e.count + '&times; / last ' + M.date(e.at) + '</div>' +
-                (e.stack ? '<pre style="margin-top:10px;font-size:11px;color:var(--ink-3);' +
+                (e.stack ? '<pre style="margin-top:10px;font-size:11px;color:var(--fg2);' +
                   'white-space:pre-wrap;max-height:120px;overflow:auto">' +
                   M.esc(e.stack.slice(0, 900)) + '</pre>' : '') +
               '</div>' +
