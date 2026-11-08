@@ -28,9 +28,9 @@
 .hm-meta{margin-top:24px;font-size:14px;color:#c6c6c6}
 .hm-meta a{color:#78a9ff}
 .hm-meta a:hover{text-decoration:underline}
-.hm-shot{background:var(--bg);padding-bottom:32px}
+.hm-shot{background:#161616;padding:48px 0 32px}
 .hm-frame{margin:0;background:var(--bg-soft);overflow:hidden}
-.hm-frame-hero{position:relative;z-index:3;margin-top:-96px;outline:1px solid #393939}
+.hm-frame-hero{position:relative;outline:1px solid #393939}
 .hm-frame img{display:block;width:100%;height:auto}
 .hm-pad{padding:24px}
 .hm-svg{display:block;width:100%;height:auto;font-family:var(--sans)}
@@ -126,5 +126,6 @@
 .final-cta h2{margin:0}
 .final-cta-actions{display:flex;flex-wrap:wrap;gap:16px}
 @media (max-width:620px){.btn-lg{min-width:0;width:100%}
-.hm-frame-hero{margin-top:-64px}
+.hm-shot{padding-top:32px}
 }
+.hero-video-slot{background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,transparent 15%)}
