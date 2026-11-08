@@ -1345,6 +1345,34 @@ export async function onRequest(context) {
       ).all();
       return json((results || []).map(r => r.id));
     }
+    // Le tri "Unanswered" du forum attend des lignes { id }.
+    if (name === 'unanswered_post_ids') {
+      const { results } = await env.DB.prepare(
+        `SELECT id FROM posts WHERE hidden = 0 AND reply_count = 0 ORDER BY created_at DESC LIMIT 200`
+      ).all();
+      return json(results || []);
+    }
+    // Appele apres un vote. Les votes passent par /api/db/votes, qui
+    // recompte deja ; ceci recompte un fil, pour le cas ou.
+    if (name === 'recount_votes') {
+      const pid = body.p_id || body.post_id || body.id;
+      if (!pid) return bad('p_id is required');
+      await env.DB.prepare(
+        `UPDATE posts SET vote_count = (SELECT COUNT(*) FROM votes WHERE post_id = ?1) WHERE id = ?1`
+      ).bind(pid).run();
+      return json({ ok: true });
+    }
+    // La barre de chiffres du forum. Elle appelait cette procedure,
+    // qui n'existait pas : la barre restait vide.
+    if (name === 'forum_stats') {
+      const row = await env.DB.prepare(
+        `SELECT
+           (SELECT COUNT(*) FROM posts WHERE hidden = 0) AS total_posts,
+           (SELECT COUNT(*) FROM replies WHERE hidden = 0) AS total_replies,
+           (SELECT COUNT(*) FROM (SELECT author_id FROM posts UNION SELECT author_id FROM replies)) AS total_members`
+      ).first();
+      return json([row || { total_posts: 0, total_replies: 0, total_members: 0 }]);
+    }
     if (name === 'post_reply_counts' || name === 'forum_reply_counts') {
       const { results } = await env.DB.prepare(
         `SELECT post_id, COUNT(*) AS n FROM replies WHERE hidden = 0 GROUP BY post_id`
