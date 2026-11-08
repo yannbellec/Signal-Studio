@@ -110,9 +110,31 @@ export async function onRequest(context) {
     // Une erreur non rattrapee devient une page blanche pour
     // l'utilisateur et rien du tout pour nous. Ici elle devient les
     // deux : une reponse lisible et une ligne dans error_log.
-    context.waitUntil(logWorkerError(env, err, request, path));
+    const ref = crypto.randomUUID().slice(0, 8);
+    // Visible dans "wrangler pages deployment tail" et dans les logs
+    // du tableau de bord, meme si la base elle-meme est en panne.
+    // Une contrainte de la base n'est pas une panne : c'est une
+    // demande qu'on refuse. Le visiteur doit savoir quoi changer, et
+    // error_log ne garde que les vraies pannes.
+    const known = isApi && classifyDbError(err);
+    if (!known) {
+      console.error('[api] ' + request.method + ' ' + path + ' ref=' + ref + ' ' +
+                    String((err && err.stack) || err));
+      context.waitUntil(logWorkerError(env, err, request, path, ref));
+    } else {
+      console.warn('[api] refused ' + request.method + ' ' + path + ' ref=' + ref + ' ' +
+                   String((err && err.message) || err));
+    }
+    if (known) {
+      return new Response(JSON.stringify({ ok: false, error: known.error, ref }), {
+        status: known.status,
+        headers: { 'content-type': 'application/json; charset=utf-8',
+                   'access-control-allow-origin': '*', ...SECURITY_HEADERS },
+      });
+    }
+
     const body = isApi
-      ? JSON.stringify({ ok: false, error: 'Something failed on our side. It has been logged.' })
+      ? JSON.stringify({ ok: false, error: 'Something failed on our side. It has been logged (ref ' + ref + ').', ref })
       : '<!doctype html><meta charset="utf-8"><title>Error</title>' +
         '<body style="font-family:system-ui;max-width:40em;margin:80px auto;padding:0 20px">' +
         '<h1>Something failed on our side</h1>' +
@@ -122,6 +144,7 @@ export async function onRequest(context) {
       status: 500,
       headers: {
         'content-type': isApi ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
+        ...(isApi ? { 'access-control-allow-origin': '*' } : {}),
         ...SECURITY_HEADERS,
       },
     });
@@ -147,11 +170,28 @@ export async function onRequest(context) {
                                        statusText: response.statusText, headers });
 }
 
-async function logWorkerError(env, err, request, path) {
+/* Les erreurs de contrainte SQLite, traduites en reponse utile. */
+function classifyDbError(err) {
+  const m = String((err && err.message) || err);
+  if (/UNIQUE constraint failed/i.test(m)) {
+    return { status: 409, error: 'That already exists. Change the name, slug or version and try again.' };
+  }
+  if (/NOT NULL constraint failed|CHECK constraint failed|D1_TYPE_ERROR|datatype mismatch/i.test(m)) {
+    return { status: 400, error: 'Some fields are missing or have the wrong type.' };
+  }
+  if (/FOREIGN KEY constraint failed/i.test(m)) {
+    return { status: 404, error: 'What this refers to no longer exists.' };
+  }
+  return null;
+}
+
+async function logWorkerError(env, err, request, path, ref) {
   if (!env.DB) return;
   try {
     const message = String((err && err.message) || err).slice(0, 500);
-    const stack = String((err && err.stack) || '').slice(0, 4000);
+    // La reference va dans la pile, pas dans le message : le message
+    // sert d'empreinte, et des erreurs identiques doivent se regrouper.
+    const stack = ((ref ? 'ref ' + ref + '\n' : '') + String((err && err.stack) || '')).slice(0, 4000);
     const raw = ['worker', message, path].join('|');
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
     const fp = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');

@@ -57,8 +57,13 @@
       });
   }
 
+  // Tant qu'aucune beta n'est publiee, le canal beta repond 404 :
+  // on prend alors la version stable, puis le fichier statique.
+  var STABLE = '/api/release/latest?channel=stable';
   function load() {
-    return getJSON(API).catch(function () { return getJSON(FALLBACK); });
+    return getJSON(API)
+      .catch(function () { return getJSON(STABLE); })
+      .catch(function () { return getJSON(FALLBACK); });
   }
 
   /* ---- rendering ------------------------------------------- */

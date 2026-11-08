@@ -718,6 +718,14 @@ export async function onRequest(context) {
   const method = request.method.toUpperCase();
   const seg = (i) => parts[i] || '';
 
+  // Deux fichiers statiques vivent sous /api/ : la page de doc de
+  // l'API et le rapport de validation. La Function attrape tout
+  // /api/*, donc sans ceci les deux repondaient 404 (le lien "API
+  // docs" du pied de page sur les 154 pages, et "Raw JSON").
+  if ((seg(0) === 'docs' || seg(0) === 'validation.json') && (method === 'GET' || method === 'HEAD')) {
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+  }
+
   if (!env.DB) return bad('database binding missing', 503);
 
   /* ---- /api/catalog/health ------------------------------- */
@@ -864,7 +872,7 @@ export async function onRequest(context) {
               screenshots, categories, repo_url, homepage, issues_url, license,
               min_app, max_app, platforms, dependencies, visibility, scan_status, org_slug, approved)
            VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,
-                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,0)`
+                   ?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27,?28,?29,?30,?31,?32,?33,0)`
         ).bind(
           id, b.kind, slug, version, String(b.name).slice(0, 160),
           String(b.summary || '').slice(0, 400),
@@ -1345,6 +1353,34 @@ export async function onRequest(context) {
       ).all();
       return json((results || []).map(r => r.id));
     }
+    // Le tri "Unanswered" du forum attend des lignes { id }.
+    if (name === 'unanswered_post_ids') {
+      const { results } = await env.DB.prepare(
+        `SELECT id FROM posts WHERE hidden = 0 AND reply_count = 0 ORDER BY created_at DESC LIMIT 200`
+      ).all();
+      return json(results || []);
+    }
+    // Appele apres un vote. Les votes passent par /api/db/votes, qui
+    // recompte deja ; ceci recompte un fil, pour le cas ou.
+    if (name === 'recount_votes') {
+      const pid = body.p_id || body.post_id || body.id;
+      if (!pid) return bad('p_id is required');
+      await env.DB.prepare(
+        `UPDATE posts SET vote_count = (SELECT COUNT(*) FROM votes WHERE post_id = ?1) WHERE id = ?1`
+      ).bind(pid).run();
+      return json({ ok: true });
+    }
+    // La barre de chiffres du forum. Elle appelait cette procedure,
+    // qui n'existait pas : la barre restait vide.
+    if (name === 'forum_stats') {
+      const row = await env.DB.prepare(
+        `SELECT
+           (SELECT COUNT(*) FROM posts WHERE hidden = 0) AS total_posts,
+           (SELECT COUNT(*) FROM replies WHERE hidden = 0) AS total_replies,
+           (SELECT COUNT(*) FROM (SELECT author_id FROM posts UNION SELECT author_id FROM replies)) AS total_members`
+      ).first();
+      return json([row || { total_posts: 0, total_replies: 0, total_members: 0 }]);
+    }
     if (name === 'post_reply_counts' || name === 'forum_reply_counts') {
       const { results } = await env.DB.prepare(
         `SELECT post_id, COUNT(*) AS n FROM replies WHERE hidden = 0 GROUP BY post_id`
@@ -1477,6 +1513,10 @@ export async function onRequest(context) {
       if (!user) return bad('sign in required', 401);
       const b = await request.json().catch(() => ({}));
       const slug = slugify(b.slug || b.display_name || user.name || user.id).slice(0, 40);
+      // Un nom d'editeur appartient a qui l'a pris en premier. Sans ce
+      // test, la contrainte UNIQUE faisait tomber la requete en 500.
+      const taken = await env.DB.prepare(`SELECT id FROM publishers WHERE slug = ?1`).bind(slug).first();
+      if (taken && taken.id !== user.id) return bad('that publisher name is already taken', 409);
       await env.DB.prepare(
         `INSERT INTO publishers (id, slug, display_name, bio, affiliation, website,
                                  orcid, avatar, github, pronouns, location, updated_at)
