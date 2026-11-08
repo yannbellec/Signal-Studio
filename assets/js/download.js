@@ -79,7 +79,7 @@
     if (!box) return;
     var files = (rel.assets || []).filter(function (a) { return a.name; });
     if (!files.length) {
-      box.innerHTML = '<table class="cp-table"><tbody><tr><td>No files published for this channel yet.</td></tr></tbody></table>';
+      box.innerHTML = '<p class="cp-feed">No files published for this channel yet.</p>';
       return;
     }
     box.innerHTML = '<table class="cp-table"><thead><tr><th>Platform</th><th>Architecture</th><th>File</th>' +
@@ -180,8 +180,8 @@
           el.textContent = 'release feed unreachable';
         });
         var box = document.getElementById('dlFiles');
-        if (box) box.innerHTML = '<table class="cp-table"><tbody><tr><td>' +
-          'The release feed is not answering. The files are also on <a href="https://github.com/NeuraCrypt/signalstudio-releases/releases">GitHub</a>.</td></tr></tbody></table>';
+        if (box) box.innerHTML = '<p class="cp-feed">' +
+          'The release feed is not answering. The files are also on <a href="https://github.com/NeuraCrypt/signalstudio-releases/releases">GitHub</a>.</p>';
         var notesBox = document.getElementById('dlNotes');
         if (notesBox) notesBox.innerHTML = '<span>Release notes unavailable while the feed is down.</span>';
       });
