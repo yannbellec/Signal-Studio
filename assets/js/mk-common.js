@@ -92,10 +92,17 @@ window.MK = (function () {
     return (window.Clerk && window.Clerk.user) ? window.Clerk.user : null;
   }
 
+  // Lance fn des que Clerk est pret. Si Clerk ne charge pas (bloqueur,
+  // reseau, apercu *.pages.dev ou la cle de production est refusee),
+  // fn part quand meme apres 3 s en visiteur deconnecte : la page
+  // s'affiche au lieu de rester sur "Loading" pour toujours.
   function onClerk(fn) {
+    var waited = 0, ranSignedOut = false;
     function ready() {
-      if (window.Clerk && window.Clerk.loaded) { fn(); try { window.Clerk.addListener(fn); } catch (e) {} }
-      else setTimeout(ready, 120);
+      if (window.Clerk && window.Clerk.loaded) { fn(); try { window.Clerk.addListener(fn); } catch (e) {} return; }
+      waited += 120;
+      if (waited >= 3000 && !ranSignedOut) { ranSignedOut = true; try { fn(); } catch (e) {} }
+      if (waited < 30000) setTimeout(ready, 120);
     }
     ready();
   }

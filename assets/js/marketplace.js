@@ -56,11 +56,11 @@
     if (it.approved === -1) {
       return '<div class="mk-banner rejected"><b>Rejected.</b> ' +
              (it.review_note ? M.esc(it.review_note) : 'No reason recorded.') +
-             ' Cette fiche n\'est pas visible du public.</div>';
+             ' This entry is not visible to the public.</div>';
     }
     return '<div class="mk-banner pending"><b>Awaiting review.</b> ' +
-           'Cette fiche n\'apparait pas encore dans le marketplace public. ' +
-           'Tu la vois parce que tu en es l\'auteur ou moderateur.</div>';
+           'This entry is not in the public marketplace yet. ' +
+           'You can see it because you are its author or a moderator.</div>';
   }
 
   /* Matrice de compatibilite : ce qui marche, ce qui ne marche pas,
@@ -98,7 +98,7 @@
     var rows = [
       ['Report a problem', it.issues_url],
       ['Source repository', it.repo_url],
-      ['Page d\'accueil', it.homepage],
+      ['Homepage', it.homepage],
     ].filter(function (r) { return r[1]; })
      .map(function (r) { return '<a href="' + M.esc(r[1]) + '" rel="noopener">' + r[0] + '</a>'; });
     rows.push('<a href="' + M.esc(it.url || '#') + '" download>Download the file</a>');
@@ -133,7 +133,7 @@
         '<p class="mk-summary">' + M.esc(it.summary || '') + '</p>' +
         '<div class="mk-actions">' +
           '<a class="btn btn-primary" href="' + M.esc(it.url || '#') + '" download id="mkDl">Download</a>' +
-          '<a class="btn btn-secondary" href="#install-help">Probleme a l\'installation ?</a>' +
+          '<a class="btn btn-secondary" href="#install-help">Trouble installing?</a>' +
         '</div>' +
       '</div>' +
     '</header>' +
@@ -151,7 +151,7 @@
       '<div class="mk-content">' +
         (it.readme ? M.md(it.readme)
                    : (it.description ? M.md(it.description)
-                                     : '<p>Cette entree n\'a pas encore de description desizee.</p>')) +
+                                     : '<p>No description yet.</p>')) +
       '</div>' +
       '<aside class="mk-side">' +
         (cats ? '<section><h5>Categories</h5><div class="mk-tags">' + cats + '</div></section>' : '') +
@@ -219,26 +219,26 @@
             (it.rating_count || 0) + ' reviews</div></div>' +
         '</div>' +
         '<div id="mkReviewForm"></div>' +
-        '<div id="mkReviews"><p style="color:var(--ink-3)">Loading des reviews…</p></div>' +
+        '<div id="mkReviews"><p style="color:var(--ink-3)">Loading reviews…</p></div>' +
       '</div>' +
       '<aside class="mk-side"><section><h5>What matters</h5>' +
-        '<p style="font-size:13px;color:var(--ink-3);line-height:1.6">Dis ce que tu as fait tourner, ' +
-        'sur quelles donnees, et ce qui a marche ou pas. Une note sans contexte n\'aide personne.</p>' +
+        '<p style="font-size:13px;color:var(--ink-3);line-height:1.6">Say what you ran it on, ' +
+        'which data, and what worked or did not. A rating without context helps nobody.</p>' +
       '</section></aside>' +
     '</div></div>' +
 
     /* --- Installation --- */
     '<div class="mk-panel" data-panel="install"><div class="mk-content" id="install-help">' +
-      '<h2>Installer</h2>' +
-      '<p>Telecharge le fichier, puis dans Signal Studio ouvre <b>Builder &rarr; Market</b> et fais glisser le fichier dans la fenetre. L\'entree apparait dans la palette immediatement.</p>' +
-      '<h2>Ou le fichier atterrit</h2>' +
-      '<p>Sur macOS dans <code>~/Library/Application Support/Signal Studio/' + M.esc(it.kind) + 's/user/' + M.esc(it.slug) + '/</code>, sur Windows sous <code>%APPDATA%\\Signal Studio\\</code>. Tu peux ouvrir le dossier et lire le code : rien n\'est compile.</p>' +
-      '<h2>Verifier ce que tu as telecharge</h2>' +
+      '<h2>Install</h2>' +
+      '<p>Download the file, then in Signal Studio open <b>Builder &rarr; Market</b> and drag the file into the window. The entry appears in the palette at once.</p>' +
+      '<h2>Where the file goes</h2>' +
+      '<p>On macOS in <code>~/Library/Application Support/Signal Studio/' + M.esc(it.kind) + 's/user/' + M.esc(it.slug) + '/</code>, on Windows under <code>%APPDATA%\\Signal Studio\\</code>. You can open the folder and read the code: nothing is compiled.</p>' +
+      '<h2>Check what you downloaded</h2>' +
       (it.sha256
-        ? '<p>Compare l\'empreinte affichee a droite avec <code>shasum -a 256 &lt;fichier&gt;</code> sur macOS, ou <code>certutil -hashfile &lt;fichier&gt; SHA256</code> sur Windows.</p>'
-        : '<p>Cette version n\'a pas d\'empreinte publiee.</p>') +
-      '<h2>Ca ne marche pas</h2>' +
-      '<p>Verifie la version minimale requise (' + M.esc(it.min_app || '0.9.0') + ') dans <b>Help &rarr; About</b>. Si le probleme persiste, ouvre une question dans l\'onglet Questions.</p>' +
+        ? '<p>Compare the checksum shown on the right with <code>shasum -a 256 &lt;file&gt;</code> on macOS, or <code>certutil -hashfile &lt;file&gt; SHA256</code> on Windows.</p>'
+        : '<p>This version has no published checksum.</p>') +
+      '<h2>It does not work</h2>' +
+      '<p>Check the minimum version required (' + M.esc(it.min_app || '0.9.0') + ') in <b>Help &rarr; About</b>. If the problem stays, ask in the Questions tab.</p>' +
     '</div></div>' +
 
     /* --- Questions --- */
@@ -362,15 +362,15 @@
           (v.verified ? '<span class="mk-verified-review">installed it</span>' : '') +
           '<span>' + M.date(v.created_at) + '</span></div>' +
           '<div style="color:var(--ink-2);line-height:1.6">' + M.esc(v.body).replace(/\n/g, '<br />') + '</div></div>';
-      }).join('') : '<p style="color:var(--ink-3)">Aucun reviews pour le moment.</p>';
+      }).join('') : '<p style="color:var(--ink-3)">No reviews yet.</p>';
     } catch (e) {
-      box.innerHTML = '<p style="color:var(--ink-3)">Les reviews ne sont pas joignables.</p>';
+      box.innerHTML = '<p style="color:var(--ink-3)">Reviews are not answering right now.</p>';
     }
 
     M.onClerk(function () {
       if (!M.user()) {
         formBox.innerHTML = '<div class="mk-rating-form"><p style="margin:0;color:var(--ink-3)">' +
-          '<a class="link" href="#" onclick="Clerk.openSignIn();return false">Sign in</a> pour laisser un reviews.</p></div>';
+          '<a class="link" href="#" onclick="Clerk.openSignIn();return false">Sign in</a> to leave a review.</p></div>';
         return;
       }
       if (formBox.dataset.built) return;
@@ -378,8 +378,8 @@
       formBox.innerHTML = '<div class="mk-rating-form">' +
         '<div class="mk-star-pick">' + [1,2,3,4,5].map(function (i) {
           return '<button type="button" data-v="' + i + '">★</button>'; }).join('') + '</div>' +
-        '<textarea rows="3" style="width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:3px;font-family:var(--sans);font-size:14px" placeholder="Ce que tu as fait tourner, et ce que ca a donne…"></textarea>' +
-        '<button class="btn btn-primary" style="margin-top:10px;border-radius:3px" type="button">Publish mon reviews</button></div>';
+        '<textarea rows="3" style="width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:3px;font-family:var(--sans);font-size:14px" placeholder="What you ran it on, and what came out…"></textarea>' +
+        '<button class="btn btn-primary" style="margin-top:10px;border-radius:3px" type="button">Publish my review</button></div>';
 
       var pick = 0;
       formBox.querySelectorAll('.mk-star-pick button').forEach(function (b) {
