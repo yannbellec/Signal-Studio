@@ -503,3 +503,33 @@ a.ext:hover, .ext:hover { background: var(--layer-hover); text-decoration: none;
 @media (max-width: 760px) { .adm-item-head { grid-template-columns: 48px minmax(0, 1fr) !important; } .adm-acts { grid-column: 1 / -1; justify-content: flex-start; } .adm-detail dl { grid-template-columns: minmax(0, 1fr) !important; } }
 a.acc-notif { display: block; color: var(--fg); text-decoration: none; } a.acc-notif:hover { background: var(--layer-hover); }
 .adm-tab .n:empty { display: none; }
+
+/* ---------- real captures of the app (assets/img/app) ----------
+   The captures sit on #0b0c10; the frame takes the same colour so a
+   portrait capture in a landscape slot never shows a grey band. */
+.shot > picture, .app-shot {
+  background: radial-gradient(ellipse 70% 55% at 50% 100%, rgba(15, 98, 254, .20), transparent 70%), #0b0c10 !important;
+}
+.shot > picture { display: block; aspect-ratio: var(--ratio, 16/10); outline: 1px solid var(--border); overflow: hidden; padding: 3%; box-sizing: border-box; }
+.shot > picture > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); }
+.hm-frame-hero.app-shot { overflow: hidden; }
+.hm-frame-hero.app-shot video { transform: scale(1.08); }
+.app-shot picture, .app-shot img, .app-shot video { display: block; width: 100%; height: auto; }
+.hm-feature .app-shot { aspect-ratio: 15/8; display: grid; place-items: center; padding: 5%; box-sizing: border-box; }
+.hm-feature .app-shot picture, .hm-feature .app-shot img { height: 100%; object-fit: contain; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); }
+.software-hero-shot.app-shot, section .hm-frame.app-shot:not(.hm-frame-hero) picture { padding: 0; }
+@media (prefers-reduced-motion: reduce) { .app-video { animation: none; } }
+
+/* ---------- cards page: way into /gears/ ---------- */
+.cards-hero-actions { display: flex; flex-wrap: wrap; gap: 1px; margin-top: 12px; }
+.gears-teaser { background: #161616; color: #f4f4f4; padding: 72px 0; }
+.gt-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+.gt-eyebrow { margin: 0 0 12px; font: 400 12px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #78a9ff; }
+.gt-text h2 { font-size: var(--h2); font-weight: 300; line-height: 1.15; margin: 0 0 16px; color: #fff; }
+.gt-text p:not(.gt-eyebrow) { color: #c6c6c6; font-size: 16px; line-height: 1.6; margin: 0 0 28px; }
+.gt-visual { display: block; perspective: 1400px; }
+.gt-visual picture { display: block; transform: rotateY(-14deg) rotateX(4deg); transform-origin: 70% 50%; transition: transform .6s cubic-bezier(.2,0,.38,.9); box-shadow: 0 40px 80px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.12); }
+.gt-visual:hover picture, .gt-visual:focus-visible picture { transform: none; }
+.gt-visual img { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .gt-grid { grid-template-columns: 1fr; gap: 32px; } .gt-visual picture { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gt-visual picture { transition: none; } }
