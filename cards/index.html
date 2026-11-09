@@ -91,6 +91,10 @@ d.setAttribute('data-theme',m);})();
     <div class="eyebrow" style="margin-left:auto;margin-right:auto">THE BUILDING BLOCKS</div>
     <h1>Every analysis is <em>a stack of cards.</em></h1>
     <p>A card is one operation with typed ports and a generated UI. Filter, epoch, decode, plot. Browse what the community has published, download the JSON, drop it in.</p>
+    <div class="cards-hero-actions">
+      <a class="btn btn-primary" href="/gears/">Open the gears<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9 3.3 8.3 4l3.5 3.5H2v1h9.8L8.3 12l.7.7L13.7 8z" fill="currentColor"/></svg></a>
+      <a class="btn btn-secondary" href="/docs/card-reference/">Card reference<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9 3.3 8.3 4l3.5 3.5H2v1h9.8L8.3 12l.7.7L13.7 8z" fill="currentColor"/></svg></a>
+    </div>
   </div>
 </section>
 
@@ -128,13 +132,28 @@ d.setAttribute('data-theme',m);})();
 
 
 
+<!-- ====================== GEARS TEASER ====================== -->
+<section class="gears-teaser">
+  <div class="wrap gt-grid">
+    <div class="gt-text">
+      <p class="gt-eyebrow">New</p>
+      <h2>Look inside any card.</h2>
+      <p>Every card hides a small machine: its gears. Open the stack, pick a card, and it lies flat to show each operation, the wires between them, and the rule behind every auto value.</p>
+      <a class="btn btn-primary" href="/gears/">Open the gears<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9 3.3 8.3 4l3.5 3.5H2v1h9.8L8.3 12l.7.7L13.7 8z" fill="currentColor"/></svg></a>
+    </div>
+    <a class="gt-visual" href="/gears/" aria-label="Open the gears">
+      <picture><source srcset="/assets/img/app/gears.avif" type="image/avif"><img src="/assets/img/app/gears.webp" alt="The gears of the Band Pass card in Signal Studio" width="2782" height="1584" loading="lazy" decoding="async"></picture>
+    </a>
+  </div>
+</section>
+
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band shot-band-alt">
   <div class="wrap">
     <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span><span>Cards in the app</span></h2><p>What a published card looks like once installed.</p></div>
     <div class="shots shots-3">
       <figure class="shot" data-shot="/assets/img/shots/card-palette.png" style="--ratio:4/3"><figcaption>The card palette, searched by name</figcaption></figure>
-      <figure class="shot" data-shot="/assets/img/shots/card-rendered.png" style="--ratio:4/3"><figcaption>A card with its parameter panel open</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/psd.avif" type="image/avif"><img src="/assets/img/app/psd.webp" alt="The PsdWelch card with its parameters" width="948" height="1656" loading="lazy" decoding="async"></picture><figcaption>A card with its parameter panel open</figcaption></figure>
       <figure class="shot" data-shot="/assets/img/shots/card-output.png" style="--ratio:4/3"><figcaption>The output of a card, opened from its wire</figcaption></figure>
     </div>
   </div>

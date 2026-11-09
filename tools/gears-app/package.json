@@ -1,0 +1,18 @@
+{
+  "name": "gears-app",
+  "version": "1.0.0",
+  "description": "Source of /assets/js/gears/gears.js (3D card stack + gears node editor). Build: npm ci && npm run build",
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV=\\\"production\\\" --legal-comments=external --outfile=../../assets/js/gears/gears.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.3",
+    "@xyflow/react": "^12.12.1",
+    "esbuild": "^0.28.2",
+    "motion": "^14.10.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "private": true
+}

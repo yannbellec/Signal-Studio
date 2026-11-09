@@ -136,10 +136,7 @@ d.setAttribute('data-theme',m);})();
 <!-- ====================== VISUAL: THE APP ====================== -->
 <section class="hm-shot">
   <div class="container">
-    <figure class="hm-frame hm-frame-hero" data-visual="app" data-shot="/assets/img/shots/builder.png" data-alt="The Signal Studio builder canvas">
-      <!-- Zone visuelle. Pour mettre une vraie capture :
-           <img src="/assets/img/shots/builder.png" alt="The Signal Studio builder canvas" width="2080" height="840" /> -->
-    </figure>
+    <figure class="hm-frame hm-frame-hero has-img app-shot"><video class="app-video" autoplay muted loop playsinline preload="metadata" width="1600" height="820" poster="/assets/img/app/builder_poster.webp" aria-label="The Signal Studio builder: a pipeline from the recording to Band Pass, Notch, CAR, Epoching and PsdWelch"><source src="/assets/img/app/builder_av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'><source src="/assets/img/app/builder_vp9.webm" type="video/webm"><source src="/assets/img/app/builder_h264.mp4" type="video/mp4"></video></figure>
   </div>
 </section>
 
@@ -157,7 +154,7 @@ d.setAttribute('data-theme',m);})();
         <p>Every card keeps its output. Click a wire and the spectrum before and after appears, with the passband drawn on it. No print statements, no re-running a script to check one step.</p>
         <a class="hm-link" href="/docs/concepts/">How execution works <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
       </div>
-      <figure class="hm-frame" data-visual="psd" data-shot="/assets/img/shots/band-pass.png" data-alt="The Band Pass card and its spectrum, before and after"></figure>
+      <figure class="hm-frame has-img app-shot"><picture><source srcset="/assets/img/app/pipeline.avif" type="image/avif"><img src="/assets/img/app/pipeline.webp" alt="The Band Pass, Notch and CAR cards, wired on the canvas" width="2140" height="942" loading="lazy" decoding="async"></picture></figure>
     </div>
 
     <div class="hm-feature hm-flip">
@@ -202,9 +199,9 @@ d.setAttribute('data-theme',m);})();
   <div class="wrap">
     <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13"/><path d="M8 21h8M12 17v4M6 13l3-4 3 2 3-4 3 3"/></svg></span><span>See it in action</span></h2><p>The canvas, the gears and the plots, as they look on your screen.</p></div>
     <div class="shots shots-3">
-      <figure class="shot" data-shot="/assets/img/shots/nodes.png" style="--ratio:4/3"><figcaption>A few connected cards, wired by hand</figcaption></figure>
-      <figure class="shot" data-shot="/assets/img/shots/gears.png" style="--ratio:4/3"><figcaption>The gears tab, with every resolved value visible</figcaption></figure>
-      <figure class="shot" data-shot="/assets/img/shots/plots.png" style="--ratio:4/3"><figcaption>The visualizer showing a finished figure</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/builder.avif" type="image/avif"><img src="/assets/img/app/builder.webp" alt="A pipeline of seven cards on the builder canvas" width="2996" height="1456" loading="lazy" decoding="async"></picture><figcaption>A pipeline of seven cards, wired by hand</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/gears.avif" type="image/avif"><img src="/assets/img/app/gears.webp" alt="The gears of the Band Pass card" width="2782" height="1584" loading="lazy" decoding="async"></picture><figcaption>The gears tab, with every resolved value visible</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/viz.avif" type="image/avif"><img src="/assets/img/app/viz.webp" alt="The visualizer showing EEG channels" width="2096" height="1858" loading="lazy" decoding="async"></picture><figcaption>The visualizer, one trace per EEG channel</figcaption></figure>
     </div>
   </div>
 </section>

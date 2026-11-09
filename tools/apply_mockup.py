@@ -55,7 +55,7 @@ SECTIONS = {
     "/org/": "/extensions/",
     "/docs/": "/docs/", "/sdk/": "/docs/", "/validation/": "/docs/", "/benchmarks/": "/docs/",
     "/formats/": "/docs/", "/datasets/": "/docs/", "/roadmap/": "/docs/", "/api/docs/": "/docs/", "/cite/": "/docs/",
-    "/cards/": "/cards/", "/workflows/": "/workflows/", "/instruments/": "/instruments/",
+    "/cards/": "/cards/", "/gears/": "/cards/", "/workflows/": "/workflows/", "/instruments/": "/instruments/",
     "/community/": "/community/",
 }
 
