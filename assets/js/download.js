@@ -43,7 +43,7 @@
 
   var channel = new URLSearchParams(location.search).get('channel') ||
                 (function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } })() ||
-                'stable';
+                'beta';   // only a beta is published for now
   if (!CHANNELS[channel]) channel = 'stable';
 
   /* ---------- the switcher (Carbon content switcher) ---------- */
