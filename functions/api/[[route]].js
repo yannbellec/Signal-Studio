@@ -500,7 +500,52 @@ async function recordMentions(env, text, from, postId, replyId) {
 
 /* ---------- catalog ---------------------------------------- */
 
-const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin']);
+const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin', 'paper']);
+
+/* ---------- papers ------------------------------------------
+   A paper is one published EEG article whose pipeline was rebuilt
+   with Signal Studio cards. The file is a .sspaper (JSON). Its
+   citation and its step list live in catalog.metadata
+   (migrate-008-paper-metadata.sql), so the Papers page and the app
+   show them without downloading the file. */
+const PAPER_STATUS = new Set(['exact', 'close', 'missing']);
+
+function cleanPaperMeta(src) {
+  const s = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const p = (src && typeof src.paper === 'object' && src.paper) || {};
+  const d = (src && typeof src.dataset === 'object' && src.dataset) || {};
+  const steps = Array.isArray(src && src.steps) ? src.steps.slice(0, 80) : [];
+  return {
+    paper: {
+      title: s(p.title, 400), short_title: s(p.short_title, 120),
+      authors: Array.isArray(p.authors) ? p.authors.slice(0, 60).map(a => s(a, 120)) : [],
+      year: s(p.year, 8), journal: s(p.journal, 200), doi: s(p.doi, 200),
+      url: s(p.url, 500), code_url: s(p.code_url, 500), topic: s(p.topic, 80),
+    },
+    dataset: { name: s(d.name, 200), url: s(d.url, 500), notes: s(d.notes, 2000) },
+    summary: s(src && src.summary, 4000),
+    steps: steps.map((x, i) => ({
+      n: parseInt(x && x.n, 10) || i + 1,
+      paper: s(x && x.paper, 400), source: s(x && x.source, 200),
+      card: x && x.card ? s(x.card, 120) : null, settings: s(x && x.settings, 400),
+      status: PAPER_STATUS.has(x && x.status) ? x.status : 'close',
+      note: s(x && x.note, 1000),
+    })),
+  };
+}
+
+/* The paper block comes from the uploaded .sspaper itself: publishing a
+   paper is the same upload as any other file. */
+async function paperMetaFromFile(env, storagePath) {
+  if (!env.FILES || !storagePath || /^https?:/i.test(storagePath)) return null;
+  try {
+    const obj = await env.FILES.get(storagePath);
+    if (!obj) return null;
+    const doc = JSON.parse(await obj.text());
+    if (!doc || doc.format !== 'signal-studio.paper') return null;
+    return doc;
+  } catch { return null; }
+}
 
 const MK_FIELDS = [
   'icon_path','display_name','publisher','unique_id','readme','changelog',
@@ -515,6 +560,9 @@ function rowToItem(r) {
   for (const f of MK_FIELDS) if (r[f] !== undefined) extra[f] = r[f];
   for (const f of ['screenshots','categories','platforms','dependencies']) {
     if (r[f] !== undefined) extra[f] = safeJson(r[f], []);
+  }
+  if (r.metadata !== undefined) {
+    extra.metadata = typeof r.metadata === 'string' ? safeJson(r.metadata, {}) : (r.metadata || {});
   }
   extra.rating = r.rating_count ? +(r.rating_sum / r.rating_count).toFixed(2) : null;
   extra.icon_url = r.icon_path
@@ -902,6 +950,18 @@ export async function onRequest(context) {
         return bad('that slug belongs to another author', 409);
       }
 
+      // Paper: the citation and the steps are read from the .sspaper and checked.
+      let paperMeta = null;
+      if (b.kind === 'paper') {
+        let src = (b.metadata && typeof b.metadata === 'object' && b.metadata.paper) ? b.metadata : null;
+        if (!src) src = await paperMetaFromFile(env, String(b.storage_path || ''));
+        if (!src || !src.paper || !src.paper.title) {
+          return bad('a paper needs its citation: upload a .sspaper file (format signal-studio.paper)');
+        }
+        paperMeta = cleanPaperMeta(src);
+        if (!paperMeta.paper.doi && !paperMeta.paper.url) return bad('a paper needs a DOI or a URL');
+      }
+
       // slug editeur : stable, derive du compte, jamais choisi par le client
       const pub = slugify(b.publisher || user.name || user.id).slice(0, 40);
       const arr = (v, n) => JSON.stringify(Array.isArray(v) ? v.slice(0, n) : []);
@@ -944,6 +1004,12 @@ export async function onRequest(context) {
           return bad('that version already exists', 409);
         }
         throw e;
+      }
+
+      if (paperMeta) {
+        await env.DB.prepare(`UPDATE catalog SET metadata = ?1 WHERE id = ?2`)
+          .bind(JSON.stringify(paperMeta), id).run()
+          .catch(() => {});  // before migrate-008: the paper still lists, without its steps
       }
 
       const row = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(id).first();
