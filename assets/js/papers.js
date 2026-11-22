@@ -88,7 +88,7 @@
         '<span class="pp-meta">v ' + esc(it.version) + ' · ' + esc(it.downloads || 0) + ' downloads</span>' +
         '<button class="btn btn-primary pp-dl" data-id="' + esc(it.id) + '">Download .sspaper</button>' +
       '</div>' +
-      '<p class="pp-howto">In Signal Studio: open your EEG file, then <b>Workflows &gt; Papers</b> and click this paper. Or drop the file on the app.</p>' +
+      '<p class="pp-howto">In Signal Studio: open your EEG file, then <b>Workflows &gt; Papers</b> and click this paper.</p>' +
     '</article>';
   }
 
