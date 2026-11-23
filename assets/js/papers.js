@@ -98,7 +98,7 @@
   function render(it) {
     var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {};
     var title = p.short_title || p.title || it.name;
-    return '<article class="ext cat-card pp-card" data-id="' + esc(it.id) + '" tabindex="0" aria-label="' + esc(title) + ': open the details">' +
+    return '<article class="ext cat-card ppr-card" data-id="' + esc(it.id) + '" tabindex="0" aria-label="' + esc(title) + ': open the details">' +
       glyph(title) +
       '<div class="ext-body">' +
         '<h3 class="ext-name">' + esc(title) + '</h3>' +
@@ -135,68 +135,68 @@
 
   var STATUS = { exact: 'Exact', close: 'Close', missing: 'Missing' };
 
-  function copyBox(label, text, mono) {
-    return '<div class="pp-cbox"><div class="pp-cbox-h"><span>' + esc(label) + '</span>' +
-      '<button type="button" class="pp-copy" data-copy="' + esc(text) + '">Copy</button></div>' +
-      '<pre class="' + (mono ? 'mono' : '') + '">' + esc(text) + '</pre></div>';
+  function copyBox(label, text) {
+    return '<div class="ppr-snip"><div class="ppr-snip-h"><span>' + esc(label) + '</span>' +
+      '<button type="button" class="ppr-copy" data-copy="' + esc(text) + '">Copy</button></div>' +
+      '<pre>' + esc(text) + '</pre></div>';
+  }
+
+  function section(title, body) {
+    return '<section class="ppr-sec"><h4>' + esc(title) + '</h4>' + body + '</section>';
   }
 
   function openDetails(it) {
     var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {}, steps = m.steps || [];
     var c = statusCount(steps);
     var doiLink = p.doi ? 'https://doi.org/' + p.doi : '';
-    var html =
-      '<div class="cat-modal-box pp-modal">' +
-        '<button class="cat-modal-x" aria-label="Close">&times;</button>' +
-        '<p class="cat-modal-label">Paper' + (p.topic ? ' &middot; ' + esc(p.topic) : '') + '</p>' +
-        '<h3 class="cat-modal-title">' + esc(p.title || it.name) + '</h3>' +
-        '<p class="pp-m-authors">' + esc((p.authors || []).join(', ')) + '</p>' +
-        '<p class="cat-modal-sub">' + esc([p.journal, p.year].filter(Boolean).join(', ')) +
-          (doiLink ? ' &middot; <a class="link" href="' + esc(doiLink) + '" target="_blank" rel="noopener">doi:' + esc(p.doi) + '</a>' : '') + '</p>' +
-        '<div class="pp-links pp-m-links">' + links(p, d) + '</div>' +
+    var body =
+      '<div class="pp-links ppr-links">' + links(p, d) + '</div>' +
+      section('What this pipeline does', '<p>' + esc(m.summary || it.description || '') + '</p>') +
+      section('Abstract', '<p>On the publisher page' +
+        (doiLink ? ': <a class="link" href="' + esc(doiLink) + '" target="_blank" rel="noopener">DOI</a> &middot; ' +
+          '<a class="link" href="https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(p.doi) + '" target="_blank" rel="noopener">PubMed</a>' : '') +
+        '</p>') +
+      section('Cite this paper',
+        copyBox('Reference', reference(p)) + copyBox('BibTeX', bibtex(p)) + (p.doi ? copyBox('DOI', p.doi) : '')) +
+      (steps.length ? section('Pipeline, step by step',
+        '<p class="ppr-count">' + c.exact + ' exact &middot; ' + c.close + ' close &middot; ' + c.missing + ' missing</p>' +
+        '<ol class="ppr-steps">' + steps.map(function (x) {
+          return '<li><div class="ppr-step-h"><span class="ppr-n">' + esc(x.n) + '</span>' +
+            '<span class="ppr-step-t">' + esc(x.paper) + '</span>' +
+            '<span class="ppr-tag ppr-tag-' + esc(x.status) + '">' + esc(STATUS[x.status] || x.status) + '</span></div>' +
+            '<div class="ppr-step-sub">' + (x.card ? esc(x.card.replace(/^signalstudio\./, '').replace(/_/g, ' ')) : 'no card yet') +
+              (x.settings ? ' &middot; ' + esc(x.settings) : '') + (x.source ? ' &middot; ' + esc(x.source) : '') + '</div>' +
+            (x.note ? '<div class="ppr-step-note">' + esc(x.note) + '</div>' : '') +
+          '</li>';
+        }).join('') + '</ol>') : '') +
+      ((d.name || d.notes) ? section('Dataset', '<p>' +
+        (d.url ? '<a class="link" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name || d.url) + '</a>' : esc(d.name)) +
+        '</p>' + (d.notes ? '<p class="ppr-muted">' + esc(d.notes) + '</p>' : '')) : '') +
+      section('Details', '<dl class="ppr-dl">' +
+        '<dt>Version</dt><dd>' + esc(it.version) + '</dd>' +
+        '<dt>Downloads</dt><dd>' + esc(it.downloads || 0) + '</dd>' +
+        (it.created_at ? '<dt>Published</dt><dd>' + esc(String(it.created_at).slice(0, 10)) + '</dd>' : '') +
+        '<dt>File</dt><dd><code>' + esc(fileName(it)) + '</code></dd>' +
+        '<dt>Use it</dt><dd>Drop the .sspaper on Signal Studio, or Library &rsaquo; Workflows &rsaquo; Papers.</dd>' +
+      '</dl>');
 
-        '<h4>What this pipeline does</h4><p class="pp-m-text">' + esc(m.summary || it.description || '') + '</p>' +
-        '<h4>Abstract</h4><p class="pp-m-text">The abstract of the paper is on the publisher page' +
-          (doiLink ? ' (<a class="link" href="' + esc(doiLink) + '" target="_blank" rel="noopener">DOI</a>, ' +
-            '<a class="link" href="https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(p.doi) + '" target="_blank" rel="noopener">PubMed</a>)' : '') +
-          '.</p>' +
-
-        '<h4>Cite this paper</h4>' +
-        copyBox('Reference (APA)', reference(p), false) +
-        copyBox('BibTeX', bibtex(p), true) +
-        (p.doi ? copyBox('DOI', p.doi, true) : '') +
-
-        (steps.length ? '<h4>Pipeline, step by step</h4>' +
-          '<p class="pp-m-text pp-m-count">' + c.exact + ' exact &middot; ' + c.close + ' close &middot; ' + c.missing + ' missing</p>' +
-          '<div class="pp-steps">' + steps.map(function (x) {
-            return '<div class="pp-step"><span class="pp-st pp-st-' + esc(x.status) + '">' + esc(STATUS[x.status] || x.status) + '</span>' +
-              '<div><b>' + esc(x.n) + '. ' + esc(x.paper) + '</b>' +
-              '<div class="pp-step-sub">' + (x.card ? esc(x.card.replace(/^signalstudio\./, '').replace(/_/g, ' ')) : 'no card yet') +
-                (x.settings ? ' &middot; ' + esc(x.settings) : '') + (x.source ? ' &middot; <i>' + esc(x.source) + '</i>' : '') + '</div>' +
-              (x.note ? '<div class="pp-step-note">' + esc(x.note) + '</div>' : '') +
-              '</div></div>';
-          }).join('') + '</div>' : '') +
-
-        ((d.name || d.notes) ? '<h4>Dataset</h4><p class="pp-m-text">' +
-          (d.url ? '<a class="link" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name || d.url) + '</a>' : esc(d.name)) +
-          (d.notes ? '<br>' + esc(d.notes) : '') + '</p>' : '') +
-
-        '<h4>Details</h4><dl class="pp-dl-list">' +
-          '<dt>Version</dt><dd>' + esc(it.version) + '</dd>' +
-          '<dt>Downloads</dt><dd>' + esc(it.downloads || 0) + '</dd>' +
-          (it.created_at ? '<dt>Published</dt><dd>' + esc(String(it.created_at).slice(0, 10)) + '</dd>' : '') +
-          '<dt>File</dt><dd><code>' + esc(fileName(it)) + '</code></dd>' +
-        '</dl>' +
-        '<p class="pp-howto">Drop the .sspaper on Signal Studio, or open Library &rsaquo; Workflows &rsaquo; Papers in the app.</p>' +
-        '<div class="cat-modal-foot"><span></span><div class="cat-modal-btns">' +
-          '<button class="btn btn-secondary m-close">Close</button>' +
-          '<button class="btn btn-primary m-dl">' + IC.down + '<span>Download .sspaper</span></button>' +
-        '</div></div>' +
-      '</div>';
     var el = document.createElement('div');
     el.className = 'cat-modal open';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = html;
+    el.setAttribute('aria-label', p.title || it.name);
+    el.innerHTML =
+      '<div class="cat-modal-box ppr-modal">' +
+        '<button class="cat-modal-x" aria-label="Close">&times;</button>' +
+        '<p class="cat-modal-label">Paper' + (p.topic ? ' &middot; ' + esc(p.topic) : '') + '</p>' +
+        '<h3 class="cat-modal-title">' + esc(p.title || it.name) + '</h3>' +
+        '<p class="cat-modal-sub">' + esc((p.authors || []).join(', ')) +
+          '<br>' + esc([p.journal, p.year].filter(Boolean).join(', ')) + '</p>' +
+        '<div class="cm-body">' + body + '</div>' +
+        '<div class="cat-modal-foot"><div class="cat-modal-btns">' +
+          '<button class="btn btn-secondary m-close">Close</button>' +
+          '<button class="btn btn-primary m-dl">Download .sspaper</button>' +
+        '</div></div>' +
+      '</div>';
     document.body.appendChild(el);
     var back = document.activeElement;
     function close() { document.removeEventListener('keydown', onKey); el.remove(); if (back && back.focus) back.focus(); }
@@ -205,7 +205,7 @@
     el.querySelector('.cat-modal-x').addEventListener('click', close);
     el.querySelector('.m-close').addEventListener('click', close);
     el.addEventListener('click', function (e) { if (e.target === el) close(); });
-    el.querySelectorAll('.pp-copy').forEach(function (b) {
+    el.querySelectorAll('.ppr-copy').forEach(function (b) {
       b.addEventListener('click', function () {
         if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).catch(function () {});
         b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200);
@@ -231,7 +231,7 @@
     scope.querySelectorAll('.pp-cite').forEach(function (b) {
       b.addEventListener('click', function (e) {
         e.stopPropagation();
-        var card = b.closest('.pp-card');
+        var card = b.closest('.ppr-card');
         var it = fixed || (card && byId(card.getAttribute('data-id')));
         if (!it) return;
         var text = reference((it.metadata || {}).paper || {});
@@ -268,7 +268,7 @@
       });
     });
     bindCite(grid, null);
-    grid.querySelectorAll('.pp-card').forEach(function (card) {
+    grid.querySelectorAll('.ppr-card').forEach(function (card) {
       function open(e) {
         // Links, the cite icon and the download button keep their own action.
         if (e.target.closest('a, button')) return;
