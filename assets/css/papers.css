@@ -1,7 +1,5 @@
 /* Papers page: the Workflows catalog card (.ext) plus a row of link icons. */
 .pp-grid { margin-top: 28px; }
-.pp-authors { font-size: 12px; color: var(--fg2); opacity: .85; }
-.pp-ref { font-size: 12px; color: var(--fg2); margin: 6px 0 0; line-height: 1.45; }
 .pp-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pp-link {
   display: inline-flex; align-items: center; justify-content: center;
@@ -12,3 +10,44 @@
 .pp-link:hover, .pp-link:focus-visible { color: var(--fg); border-color: var(--fg2); }
 .pp-cite.done { color: #24a148; border-color: #24a148; }
 .pp-howto { margin: 18px 0 0; font-size: 13px; color: var(--fg2); }
+
+
+/* Short list card: one line for the reference, two lines at most for the description. */
+.pp-card { cursor: pointer; }
+.pp-card:focus-visible { outline: 2px solid var(--fg2); outline-offset: 2px; }
+.pp-one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-brief { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Paper window (a click on a card) */
+.pp-modal { max-width: 760px; }
+.pp-modal h4 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3, var(--fg2)); margin: 22px 0 8px; }
+.pp-m-authors { font-size: 14px; color: var(--ink-2, var(--fg)); margin: 4px 0 2px; line-height: 1.5; }
+.pp-m-links { margin-top: 0; }
+.pp-m-text { font-size: 14px; line-height: 1.6; margin: 0; color: var(--ink-2, var(--fg)); }
+.pp-m-count { font-size: 12.5px; color: var(--ink-3, var(--fg2)); margin-bottom: 8px; }
+.pp-cbox { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; overflow: hidden; }
+.pp-cbox-h { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font-size: 12px; color: var(--ink-3, var(--fg2)); border-bottom: 1px solid var(--line); }
+.pp-cbox pre { margin: 0; padding: 10px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; background: transparent; }
+.pp-copy { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; font-size: 12px; cursor: pointer; color: inherit; }
+.pp-copy:hover { border-color: var(--ink-3, var(--fg2)); }
+.pp-steps { display: grid; gap: 10px; }
+.pp-step { display: grid; grid-template-columns: 74px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.5; }
+.pp-step-sub, .pp-step-note { font-size: 12.5px; color: var(--ink-3, var(--fg2)); }
+.pp-step-note { margin-top: 2px; }
+.pp-st { align-self: start; text-align: center; font-size: 11.5px; padding: 2px 0; border-radius: 999px; border: 1px solid currentColor; }
+.pp-st-exact { color: #24a148; }
+.pp-st-close { color: #b28600; }
+.pp-st-missing { color: #da1e28; }
+.pp-dl-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13.5px; margin: 0; }
+.pp-dl-list dt { color: var(--ink-3, var(--fg2)); }
+.pp-dl-list dd { margin: 0; }
+@media (max-width: 560px) {
+  .pp-modal { padding: 24px 18px 20px; }
+  .pp-step { grid-template-columns: 1fr; }
+  .pp-st { justify-self: start; padding: 2px 10px; }
+}
+/* Same 16px side inset as the window's title and label. */
+.pp-modal > .pp-m-authors, .pp-modal > .pp-m-links, .pp-modal > h4, .pp-modal > .pp-m-text,
+.pp-modal > .pp-steps, .pp-modal > .pp-dl-list, .pp-modal > .pp-howto { margin-left: 16px; margin-right: 16px; }
+.pp-modal > .pp-cbox { margin: 0 16px 10px; }
+.pp-modal > .pp-howto { margin-bottom: 16px; }
