@@ -2,7 +2,9 @@
    Same card as the Workflows catalog (title, authors, description, reference,
    version, downloads), plus one icon per place where the paper lives: DOI,
    full text, PubMed, Google Scholar, Semantic Scholar, original code, dataset.
-   Reads /api/catalog?kind=paper; the paper block comes from catalog.metadata. */
+   The list card stays short; a click opens a window with the whole paper:
+   authors, summary, citation boxes (APA, BibTeX, DOI), the pipeline step by
+   step and the dataset. Reads /api/catalog?kind=paper (catalog.metadata). */
 (function () {
   'use strict';
 
@@ -77,17 +79,31 @@
       '<button type="button" class="pp-link pp-cite" title="Copy the reference" aria-label="Copy the reference">' + IC.cite + '</button>';
   }
 
+  function firstSentence(t, n) {
+    var m = String(t || '').match(/^[\s\S]*?[.!?](\s|$)/);
+    var s = (m ? m[0] : String(t || '')).trim();
+    return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : s;
+  }
+  function journalShort(j) {
+    // "IEEE Transactions on Biomedical Engineering 59(4):920-928" -> the journal name only
+    return String(j || '').replace(/\s+\d.*$/, '');
+  }
+  function statusCount(steps) {
+    var c = { exact: 0, close: 0, missing: 0 };
+    (steps || []).forEach(function (x) { if (c[x.status] != null) c[x.status]++; });
+    return c;
+  }
+
+  /* The list keeps a short card; everything else is in the window a click opens. */
   function render(it) {
     var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {};
     var title = p.short_title || p.title || it.name;
-    return '<article class="ext cat-card pp-card" data-id="' + esc(it.id) + '">' +
+    return '<article class="ext cat-card pp-card" data-id="' + esc(it.id) + '" tabindex="0" aria-label="' + esc(title) + ': open the details">' +
       glyph(title) +
       '<div class="ext-body">' +
         '<h3 class="ext-name">' + esc(title) + '</h3>' +
-        '<div class="ext-pub">' + esc(citeShort(p)) + (p.journal ? ' &middot; <i>' + esc(p.journal) + '</i>' : '') + '</div>' +
-        '<div class="pp-authors">' + esc((p.authors || []).join(', ')) + '</div>' +
-        ((m.summary || it.description) ? '<p class="ext-desc">' + esc(m.summary || it.description) + '</p>' : '') +
-        '<p class="pp-ref" title="Reference">' + esc(reference(p)) + '</p>' +
+        '<div class="ext-pub pp-one">' + esc(citeShort(p)) + (p.journal ? ' &middot; <i>' + esc(journalShort(p.journal)) + '</i>' : '') + '</div>' +
+        ((m.summary || it.description) ? '<p class="ext-desc pp-brief">' + esc(firstSentence(m.summary || it.description, 110)) + '</p>' : '') +
         '<div class="pp-links">' + links(p, d) + '</div>' +
         '<div class="ext-meta">' +
           '<span title="downloads">' + IC.down + (it.downloads || 0) + '</span>' +
@@ -99,6 +115,131 @@
         '</div>' +
       '</div>' +
     '</article>';
+  }
+
+  function bibtex(p) {
+    var key = (surname((p.authors || [])[0]) || 'paper').toLowerCase().replace(/[^a-z]/g, '') + (p.year || '');
+    var j = String(p.journal || ''), jm = j.match(/^(.*?)\s+(\d+)(?:\((\d+)\))?:(\S+)$/);
+    var rows = [
+      ['title', '{' + (p.title || '') + '}'],
+      ['author', (p.authors || []).join(' and ')],
+      ['journal', jm ? jm[1] : j],
+      ['volume', jm ? jm[2] : ''],
+      ['number', jm ? (jm[3] || '') : ''],
+      ['pages', jm ? jm[4].replace('-', '--') : ''],
+      ['year', p.year || ''],
+      ['doi', p.doi || '']
+    ].filter(function (r) { return r[1]; });
+    return '@article{' + key + ',\n' + rows.map(function (r) { return '  ' + r[0] + ' = {' + r[1] + '}'; }).join(',\n') + '\n}';
+  }
+
+  var STATUS = { exact: 'Exact', close: 'Close', missing: 'Missing' };
+
+  function copyBox(label, text, mono) {
+    return '<div class="pp-cbox"><div class="pp-cbox-h"><span>' + esc(label) + '</span>' +
+      '<button type="button" class="pp-copy" data-copy="' + esc(text) + '">Copy</button></div>' +
+      '<pre class="' + (mono ? 'mono' : '') + '">' + esc(text) + '</pre></div>';
+  }
+
+  function openDetails(it) {
+    var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {}, steps = m.steps || [];
+    var c = statusCount(steps);
+    var doiLink = p.doi ? 'https://doi.org/' + p.doi : '';
+    var html =
+      '<div class="cat-modal-box pp-modal">' +
+        '<button class="cat-modal-x" aria-label="Close">&times;</button>' +
+        '<p class="cat-modal-label">Paper' + (p.topic ? ' &middot; ' + esc(p.topic) : '') + '</p>' +
+        '<h3 class="cat-modal-title">' + esc(p.title || it.name) + '</h3>' +
+        '<p class="pp-m-authors">' + esc((p.authors || []).join(', ')) + '</p>' +
+        '<p class="cat-modal-sub">' + esc([p.journal, p.year].filter(Boolean).join(', ')) +
+          (doiLink ? ' &middot; <a class="link" href="' + esc(doiLink) + '" target="_blank" rel="noopener">doi:' + esc(p.doi) + '</a>' : '') + '</p>' +
+        '<div class="pp-links pp-m-links">' + links(p, d) + '</div>' +
+
+        '<h4>What this pipeline does</h4><p class="pp-m-text">' + esc(m.summary || it.description || '') + '</p>' +
+        '<h4>Abstract</h4><p class="pp-m-text">The abstract of the paper is on the publisher page' +
+          (doiLink ? ' (<a class="link" href="' + esc(doiLink) + '" target="_blank" rel="noopener">DOI</a>, ' +
+            '<a class="link" href="https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(p.doi) + '" target="_blank" rel="noopener">PubMed</a>)' : '') +
+          '.</p>' +
+
+        '<h4>Cite this paper</h4>' +
+        copyBox('Reference (APA)', reference(p), false) +
+        copyBox('BibTeX', bibtex(p), true) +
+        (p.doi ? copyBox('DOI', p.doi, true) : '') +
+
+        (steps.length ? '<h4>Pipeline, step by step</h4>' +
+          '<p class="pp-m-text pp-m-count">' + c.exact + ' exact &middot; ' + c.close + ' close &middot; ' + c.missing + ' missing</p>' +
+          '<div class="pp-steps">' + steps.map(function (x) {
+            return '<div class="pp-step"><span class="pp-st pp-st-' + esc(x.status) + '">' + esc(STATUS[x.status] || x.status) + '</span>' +
+              '<div><b>' + esc(x.n) + '. ' + esc(x.paper) + '</b>' +
+              '<div class="pp-step-sub">' + (x.card ? esc(x.card.replace(/^signalstudio\./, '').replace(/_/g, ' ')) : 'no card yet') +
+                (x.settings ? ' &middot; ' + esc(x.settings) : '') + (x.source ? ' &middot; <i>' + esc(x.source) + '</i>' : '') + '</div>' +
+              (x.note ? '<div class="pp-step-note">' + esc(x.note) + '</div>' : '') +
+              '</div></div>';
+          }).join('') + '</div>' : '') +
+
+        ((d.name || d.notes) ? '<h4>Dataset</h4><p class="pp-m-text">' +
+          (d.url ? '<a class="link" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name || d.url) + '</a>' : esc(d.name)) +
+          (d.notes ? '<br>' + esc(d.notes) : '') + '</p>' : '') +
+
+        '<h4>Details</h4><dl class="pp-dl-list">' +
+          '<dt>Version</dt><dd>' + esc(it.version) + '</dd>' +
+          '<dt>Downloads</dt><dd>' + esc(it.downloads || 0) + '</dd>' +
+          (it.created_at ? '<dt>Published</dt><dd>' + esc(String(it.created_at).slice(0, 10)) + '</dd>' : '') +
+          '<dt>File</dt><dd><code>' + esc(fileName(it)) + '</code></dd>' +
+        '</dl>' +
+        '<p class="pp-howto">Drop the .sspaper on Signal Studio, or open Library &rsaquo; Workflows &rsaquo; Papers in the app.</p>' +
+        '<div class="cat-modal-foot"><span></span><div class="cat-modal-btns">' +
+          '<button class="btn btn-secondary m-close">Close</button>' +
+          '<button class="btn btn-primary m-dl">' + IC.down + '<span>Download .sspaper</span></button>' +
+        '</div></div>' +
+      '</div>';
+    var el = document.createElement('div');
+    el.className = 'cat-modal open';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    var back = document.activeElement;
+    function close() { document.removeEventListener('keydown', onKey); el.remove(); if (back && back.focus) back.focus(); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    el.querySelector('.cat-modal-x').addEventListener('click', close);
+    el.querySelector('.m-close').addEventListener('click', close);
+    el.addEventListener('click', function (e) { if (e.target === el) close(); });
+    el.querySelectorAll('.pp-copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).catch(function () {});
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200);
+      });
+    });
+    bindCite(el, it);
+    el.querySelector('.m-dl').addEventListener('click', function () { download(it); });
+    el.querySelector('.cat-modal-x').focus();
+  }
+
+  function fileName(it) { return (it.file_name || it.storage_path || it.slug + '.sspaper').split('/').pop(); }
+
+  function download(it) {
+    fetch('/api/catalog/' + encodeURIComponent(it.id) + '/download', { method: 'POST' }).catch(function () {});
+    var a = document.createElement('a');
+    a.href = it.url;
+    a.download = fileName(it);
+    a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function bindCite(scope, fixed) {
+    scope.querySelectorAll('.pp-cite').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var card = b.closest('.pp-card');
+        var it = fixed || (card && byId(card.getAttribute('data-id')));
+        if (!it) return;
+        var text = reference((it.metadata || {}).paper || {});
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+        b.classList.add('done');
+        setTimeout(function () { b.classList.remove('done'); }, 1200);
+      });
+    });
   }
 
   function matches(it, q) {
@@ -120,26 +261,23 @@
     }
     grid.innerHTML = list.map(render).join('');
     grid.querySelectorAll('.pp-dl').forEach(function (b) {
-      b.addEventListener('click', function () {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
         var it = byId(b.getAttribute('data-id'));
-        if (!it) return;
-        fetch('/api/catalog/' + encodeURIComponent(it.id) + '/download', { method: 'POST' }).catch(function () {});
-        var a = document.createElement('a');
-        a.href = it.url;
-        a.download = (it.file_name || it.storage_path || it.slug + '.sspaper').split('/').pop();
-        a.rel = 'noopener';
-        document.body.appendChild(a); a.click(); a.remove();
+        if (it) download(it);
       });
     });
-    grid.querySelectorAll('.pp-cite').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var card = b.closest('.pp-card');
-        var it = card && byId(card.getAttribute('data-id'));
-        if (!it) return;
-        var text = reference((it.metadata || {}).paper || {});
-        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
-        b.classList.add('done');
-        setTimeout(function () { b.classList.remove('done'); }, 1200);
+    bindCite(grid, null);
+    grid.querySelectorAll('.pp-card').forEach(function (card) {
+      function open(e) {
+        // Links, the cite icon and the download button keep their own action.
+        if (e.target.closest('a, button')) return;
+        var it = byId(card.getAttribute('data-id'));
+        if (it) openDetails(it);
+      }
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); openDetails(byId(card.getAttribute('data-id'))); }
       });
     });
   }
