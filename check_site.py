@@ -39,6 +39,7 @@ errors, checked = [], 0
 def resolve(url: str) -> pathlib.Path | None:
     if is_api(url):
         return None
+    url = url.split("?", 1)[0]  # cache-busting query (?v=3) is not part of the file path
     p = (ROOT / url.lstrip("/"))
     if url.endswith("/"):
         p = p / "index.html"
