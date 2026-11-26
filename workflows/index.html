@@ -56,6 +56,7 @@ d.setAttribute('data-theme',m);})();
 <link rel="stylesheet" href="/assets/css/dark.css" />
 <link rel="stylesheet" href="/assets/css/carbon.css" />
 <link rel="stylesheet" href="/assets/css/mockup.css">
+<link rel="stylesheet" href="/assets/css/papers.css?v=3" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -124,6 +125,30 @@ d.setAttribute('data-theme',m);})();
 </section>
 
 
+
+
+<!-- ============ PIPELINES TAKEN FROM PAPERS (kind paper, reproduction != full) ============ -->
+<section class="section section-divider" id="from-papers">
+  <div class="container">
+    <div class="papers-root reveal" data-repro="pipeline" data-noun="pipeline">
+      <div class="cat-bar">
+        <div class="cat-bar-left">
+          <div class="eyebrow">FROM PAPERS / <span class="pp-count">&hellip;</span></div>
+          <h2 style="font-size:clamp(28px,3.8vw,44px)">Pipelines taken from papers.</h2>
+          <p style="margin-top:14px;color:var(--ink-2)">The processing pipeline of a published EEG paper, card by card, to run on your own data. Every step says if it matches the paper, is close, or could not be reproduced.</p>
+        </div>
+        <div class="cat-bar-right">
+          <div class="cat-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input class="cat-search pp-search" type="search" placeholder="Search papers, authors, DOI&hellip;" />
+          </div>
+        </div>
+      </div>
+      <div class="cat-grid ext-grid pp-grid"><!-- populated by papers.js --></div>
+      <p class="pp-howto">In Signal Studio: open your EEG file, then <b>Workflows &gt; From papers</b> and click one. Or drop the .sspaper file on the app: it is added and placed after your EEG file.</p>
+    </div>
+  </div>
+</section>
 
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band shot-band-alt">
@@ -196,6 +221,7 @@ $ signal-studio publish my_pipeline.sigs
 
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/catalog.js"></script>
+<script src="/assets/js/papers.js?v=4"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
 <!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.

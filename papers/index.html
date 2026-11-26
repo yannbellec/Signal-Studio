@@ -89,20 +89,20 @@ d.setAttribute('data-theme',m);})();
 <section class="page-hero">
   <div class="page-hero-grid"></div>
   <div class="page-hero-content">
-    <div class="eyebrow" style="margin-left:auto;margin-right:auto">PAPERS / REPRODUCED PIPELINES</div>
+    <div class="eyebrow" style="margin-left:auto;margin-right:auto">PAPERS / COMPLETE REPRODUCTIONS</div>
     <h1>The pipeline of a paper, <em>card by card</em>.</h1>
-    <p>Each entry is a published EEG paper. Its methods section was rebuilt with Signal Studio cards, with the same settings. Every step says if it matches the paper, is close, or could not be reproduced.</p>
+    <p>Each entry is a published EEG paper reproduced from start to finish: the same dataset, the same processing steps and the same figures, side by side with the paper's. Every step says if it matches the paper, is close, or could not be reproduced. The pipelines alone are in <a href="/workflows/#from-papers">Workflows</a>.</p>
   </div>
 </section>
 
 <section class="section section-divider">
   <div class="container">
-    <div id="papers-root" class="reveal">
+    <div id="papers-root" class="reveal" data-repro="full" data-noun="paper">
       <div class="cat-bar">
         <div class="cat-bar-left">
           <div class="eyebrow">PAPERS / <span class="pp-count">&hellip;</span></div>
           <h2 style="font-size:clamp(28px,3.8vw,44px)">Read it, then run it.</h2>
-          <p style="margin-top:14px;color:var(--ink-2)">Download a paper, open your recording in Signal Studio, and place the paper's pipeline after it. The settings come from the paper and its published code.</p>
+          <p style="margin-top:14px;color:var(--ink-2)">Download a paper, open its dataset in Signal Studio and run it: you get the paper's figures and numbers.</p>
         </div>
         <div class="cat-bar-right">
           <div class="cat-search-wrap">
@@ -113,7 +113,7 @@ d.setAttribute('data-theme',m);})();
         </div>
       </div>
       <div class="cat-grid ext-grid pp-grid"><!-- populated by papers.js --></div>
-      <p class="pp-howto">In Signal Studio: open your EEG file, then <b>Workflows &gt; Papers</b> and click a paper. Or drop the .sspaper file on the app: it is added and placed after your EEG file.</p>
+      <p class="pp-howto">In Signal Studio: open the paper's dataset, then <b>Workflows &gt; Papers</b> and click the paper. Or drop the .sspaper file on the app: it is added and placed after your data.</p>
     </div>
   </div>
 </section>
@@ -143,7 +143,7 @@ d.setAttribute('data-theme',m);})();
 </script>
 
 <script src="/assets/js/auth.js"></script>
-<script src="/assets/js/papers.js?v=3"></script>
+<script src="/assets/js/papers.js?v=4"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
 <!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
