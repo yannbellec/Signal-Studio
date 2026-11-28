@@ -88,11 +88,6 @@
     // "IEEE Transactions on Biomedical Engineering 59(4):920-928" -> the journal name only
     return String(j || '').replace(/\s+\d.*$/, '');
   }
-  function statusCount(steps) {
-    var c = { exact: 0, close: 0, missing: 0 };
-    (steps || []).forEach(function (x) { if (c[x.status] != null) c[x.status]++; });
-    return c;
-  }
 
   /* The list keeps a short card; everything else is in the window a click opens. */
   function render(it) {
@@ -133,7 +128,6 @@
     return '@article{' + key + ',\n' + rows.map(function (r) { return '  ' + r[0] + ' = {' + r[1] + '}'; }).join(',\n') + '\n}';
   }
 
-  var STATUS = { exact: 'Exact', close: 'Close', missing: 'Missing' };
 
   function copyBox(label, text) {
     return '<div class="ppr-snip"><div class="ppr-snip-h"><span>' + esc(label) + '</span>' +
@@ -146,8 +140,7 @@
   }
 
   function openDetails(it) {
-    var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {}, steps = m.steps || [];
-    var c = statusCount(steps);
+    var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {};
     var doiLink = p.doi ? 'https://doi.org/' + p.doi : '';
     var body =
       '<div class="pp-links ppr-links">' + links(p, d) + '</div>' +
@@ -158,17 +151,6 @@
         '</p>') +
       section('Cite this paper',
         copyBox('Reference', reference(p)) + copyBox('BibTeX', bibtex(p)) + (p.doi ? copyBox('DOI', p.doi) : '')) +
-      (steps.length ? section('Pipeline, step by step',
-        '<p class="ppr-count">' + c.exact + ' exact &middot; ' + c.close + ' close &middot; ' + c.missing + ' missing</p>' +
-        '<ol class="ppr-steps">' + steps.map(function (x) {
-          return '<li><div class="ppr-step-h"><span class="ppr-n">' + esc(x.n) + '</span>' +
-            '<span class="ppr-step-t">' + esc(x.paper) + '</span>' +
-            '<span class="ppr-tag ppr-tag-' + esc(x.status) + '">' + esc(STATUS[x.status] || x.status) + '</span></div>' +
-            '<div class="ppr-step-sub">' + (x.card ? esc(x.card.replace(/^signalstudio\./, '').replace(/_/g, ' ')) : 'no card yet') +
-              (x.settings ? ' &middot; ' + esc(x.settings) : '') + (x.source ? ' &middot; ' + esc(x.source) : '') + '</div>' +
-            (x.note ? '<div class="ppr-step-note">' + esc(x.note) + '</div>' : '') +
-          '</li>';
-        }).join('') + '</ol>') : '') +
       ((d.name || d.notes) ? section('Dataset', '<p>' +
         (d.url ? '<a class="link" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.name || d.url) + '</a>' : esc(d.name)) +
         '</p>' + (d.notes ? '<p class="ppr-muted">' + esc(d.notes) + '</p>' : '')) : '') +
