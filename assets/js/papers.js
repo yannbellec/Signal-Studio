@@ -7,9 +7,14 @@
    step and the dataset. Reads /api/catalog?kind=paper (catalog.metadata). */
 (function () {
   'use strict';
+  // Several lists can use this file: the Papers page shows complete reproductions
+  // (paper.reproduction == "full"); the Workflows page shows the pipelines taken from papers.
+  var roots = document.querySelectorAll('#papers-root, .papers-root');
+  for (var r = 0; r < roots.length; r++) initPapers(roots[r]);
 
-  var root = document.getElementById('papers-root');
-  if (!root) return;
+  function initPapers(root) {
+  var repro = (root.getAttribute('data-repro') || 'full').toLowerCase();
+  var noun = root.getAttribute('data-noun') || 'paper';
   var grid = root.querySelector('.pp-grid');
   var countEl = root.querySelector('.pp-count');
   var search = root.querySelector('.pp-search');
@@ -254,9 +259,11 @@
   function draw() {
     var q = (search && search.value || '').trim().toLowerCase();
     var list = all.filter(function (it) { return matches(it, q); });
-    countEl.textContent = list.length + (list.length === 1 ? ' PAPER' : ' PAPERS');
+    countEl.textContent = list.length + ' ' + (noun + (list.length === 1 ? '' : 's')).toUpperCase();
     if (!list.length) {
-      grid.innerHTML = '<div class="cat-empty">' + (all.length ? 'No paper matches this search.' : 'No paper published yet.') + '</div>';
+      grid.innerHTML = '<div class="cat-empty">' + (all.length ? 'No ' + noun + ' matches this search.' : (repro === 'full'
+        ? 'The first complete reproductions are being prepared. Meanwhile, the pipelines taken from papers are in <a href="/workflows/#from-papers">Workflows</a>.'
+        : 'No ' + noun + ' published yet.')) + '</div>';
       return;
     }
     grid.innerHTML = list.map(render).join('');
@@ -291,7 +298,9 @@
       all = ((j && j.items) || []).filter(function (it) {
         if (seen[it.slug]) return false;
         seen[it.slug] = true;
-        return true;
+        var p = ((it.metadata || {}).paper) || {};
+        var full = String(p.reproduction || '').toLowerCase() === 'full';
+        return repro === 'full' ? full : !full;
       });
       draw();
     })
@@ -300,4 +309,5 @@
       grid.innerHTML = '<div class="cat-empty cat-err">The catalog could not be reached. Try again in a minute.</div>';
     });
   if (search) search.addEventListener('input', draw);
+  }
 })();
