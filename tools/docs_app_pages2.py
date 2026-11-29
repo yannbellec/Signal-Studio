@@ -1,7 +1,9 @@
 """Hand-written pages, part 2: cards, plots, workflows, papers, models, AI, settings, help."""
 import html
 
+import docs_app_folders  # noqa: F401  (sets the app folders)
 import docs_app_svg as svg
+from docs_app_cards_more import M as MORE
 from docs_app_cards import CARDS, FAMILIES
 from docs_app_pages import P, card_link, code, keys, note, shot, tool
 
@@ -69,13 +71,13 @@ for fid, t, d, kind in FAMILIES:
     cs = [c for c in CARDS if c["family"] == fid]
     body = [f'<p class="doc-lede">{html.escape(d)}</p>']
     extra = {
-        "filters": '<h2 id="try">Try it</h2><p>Move the sliders to see what a filter keeps. The grey boxes are the usual EEG bands.</p>' + tool("filter"),
-        "epochs": '<h2 id="try">Try it</h2>' + svg.figure(svg.epoch_timeline(), "One epoch around one event.") + '<p>Type your numbers to see how long your epochs are, and check the baseline.</p>' + tool("epoch"),
-        "prepare": '<h2 id="try">Try it: is my new sample rate safe?</h2>' + tool("resample"),
+        "temporal": '<h2 id="try">Try it</h2><p>Move the sliders to see what a filter keeps. The grey boxes are the usual EEG bands.</p>' + tool("filter"),
+        "epoching": '<h2 id="try">Try it</h2>' + svg.figure(svg.epoch_timeline(), "One epoch around one event.") + '<p>Type your numbers to see how long your epochs are, and check the baseline.</p>' + tool("epoch"),
+        "spatial": '<p>Which reference to choose: with a full cap (32 channels or more), CAR is a good default. For ERPs, many papers use the mean of the two mastoids (Re-reference, list TP9,TP10). For intracranial contacts, Bipolar. For sharp local maps, CSD.</p>',
         "ml": svg.figure(svg.ml_chain(), "The usual machine learning chain. Label Extractor gives the answers, the model card gives the method.")
               + '<p>The easiest way to start is the <a class="link" href="/docs/model-catalog/">Model Library</a>: it places the whole chain for you.</p>',
         "dl": '<p>A neural network is built from layer cards, one after the other, like Lego. The Model Library can place EEGNet, ShallowConvNet or DeepConvNet already built from these layers.</p>',
-        "plots": svg.figure(svg.plot_kinds(), "Some of the figures the app draws.") + '<p>How to read each figure: <a class="link" href="/docs/plots-read/">reading the figures</a>.</p>',
+        "viewers": svg.figure(svg.plot_kinds(), "Some of the figures the app draws.") + '<p>How to read each figure: <a class="link" href="/docs/plots-read/">reading the figures</a>.</p>',
         "artifacts": '<h2 id="which">Which one should I use?</h2><table class="spec"><tr><th>Your problem</th><th>Try</th></tr>'
                      '<tr><td>Eye blinks and eye movements</td><td>' + card_link("ica") + '</td></tr>'
                      '<tr><td>Short bursts of noise in a long recording</td><td>' + card_link("asr") + '</td></tr>'
@@ -83,10 +85,11 @@ for fid, t, d, kind in FAMILIES:
                      '<tr><td>You do not want to pick thresholds</td><td>' + card_link("autoreject") + ' or ' + card_link("faster") + '</td></tr>'
                      '<tr><td>A big dataset to clean automatically</td><td>' + card_link("prep") + '</td></tr>'
                      '<tr><td>Very short or infant recordings</td><td>' + card_link("wavelet_threshold") + '</td></tr>'
-                     '<tr><td>Reproduce an ERPLAB study exactly</td><td>' + card_link("ica_from_file") + ', ' + card_link("erplab_artifact_detection") + '</td></tr></table>',
+                     '<tr><td>Reproduce an ERPLAB study exactly</td><td>' + card_link("ica_from_file") + ', ' + card_link("erplab_artifact_detection") + '</td></tr></table>'
+                     + '<h2 id="try">Try it: is my new sample rate safe?</h2>' + tool("resample"),
         "ai": '<p>Read <a class="link" href="/docs/ai-assistants/">AI assistants</a> before you use one: it explains keys, permissions and privacy.</p>',
     }.get(fid, "")
-    if fid == "spectra":
+    if fid == "freq":
         extra = svg.figure(svg.filter_bands(), "The usual EEG bands. The edges change a little from one paper to another.")
     body.append(extra)
     body.append('<h2 id="cards">The cards</h2>')
@@ -94,6 +97,9 @@ for fid, t, d, kind in FAMILIES:
         body.append(f'<h3 id="{slug(c)}"><a class="link" href="/docs/card/{slug(c)}/">{html.escape(c["name"])}</a></h3>'
                     f'<p>{html.escape(c["what"])}</p>' + (f'<p class="small muted">Use it: {html.escape(c["when"])}</p>' if c["when"] else ""))
     P[family_slug(fid)] = (t, "\n".join(body))
+
+
+MONITORS = set("classification_report confusion_matrix evaluation_monitor model_inspector riemann_manifold xdawn_erp fbcsp_selection topo_monitor psd_monitor plot_line plot_heatmap plot_spectrogram".split())
 
 
 def card_page(c):
@@ -108,9 +114,11 @@ def card_page(c):
         run_step = "2, native signal (C++)"
     elif kind in ("mixed", "native") and c["family"] != "other":
         run_step = "3, Python chain"
+    if c["id"].split(".", 1)[1] in MONITORS:
+        run_step = "5, monitors (it only shows)"
     out = [f'<p class="doc-lede">{html.escape(c["what"])}</p>',
            '<table class="spec">'
-           f'<tr><th>Family</th><td><a class="link" href="/docs/{family_slug(fid)}/">{html.escape(ft)}</a></td></tr>'
+           f'<tr><th>Folder in the Cards panel</th><td><a class="link" href="/docs/{family_slug(fid)}/">{html.escape(ft)}</a></td></tr>'
            f'<tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">{run_step}</a></td></tr>'
            f'<tr><th>Id</th><td><code>{html.escape(c["id"])}</code></td></tr></table>']
     if c["when"]:
@@ -120,6 +128,19 @@ def card_page(c):
                    f'<th>Default</th></tr>{rows}</table>')
     else:
         out.append('<h2 id="settings">Settings</h2><p>This card has nothing to set, or only things you choose by wiring it.</p>')
+    mo = MORE.get(c["id"])
+    if mo:
+        out.insert(2, f'<h2 id="how">How it works</h2><p>{html.escape(mo["how"])}</p>')
+        if mo["fig"]:
+            out.insert(3, f'<figure class="doc-fig wide"><img src="/assets/img/docs/figs/{mo["fig"]}.webp" alt="{html.escape(mo["fig_caption"])}" loading="lazy" decoding="async" /><figcaption>{html.escape(mo["fig_caption"])} Real data: a public recording (PhysioNet EEG Motor Movement/Imagery, subject 1), processed with MNE-Python, the library behind this card. <a class="link" href="/docs/about-figures/">How these figures are made</a>.</figcaption></figure>')
+    if mo and mo["steps"]:
+        out.append('<h2 id="steps">Step by step</h2><ol>' + "".join(f"<li>{html.escape(x)}</li>" for x in mo["steps"]) + '</ol>')
+    if mo and mo["example"]:
+        out.append(f'<h2 id="example">Example</h2><p>{html.escape(mo["example"])}</p>')
+    if mo and mo["result"]:
+        out.append(f'<h2 id="result">What you see after Run</h2><p>{html.escape(mo["result"])}</p>')
+    if mo and mo["mistakes"]:
+        out.append('<h2 id="mistakes">Common mistakes</h2><ul>' + "".join(f"<li>{html.escape(x)}</li>" for x in mo["mistakes"]) + '</ul>')
     if c["tip"]:
         out.append(note(c["tip"], "tip"))
     if c["id"] == "signalstudio.epoching":
@@ -595,3 +616,41 @@ P["recipe-drift"] = ("Recipe: slow drift", f'''
   <li>A channel that drifts much more than the others may have a bad contact: see {card_link("manual_interpolation")}.</li>
 </ol>
 ''')
+
+
+def _fig(name, cap):
+    return (f'<figure class="doc-fig wide"><img src="/assets/img/docs/figs/{name}.webp" alt="{html.escape(cap)}" '
+            f'loading="lazy" decoding="async" /><figcaption>{html.escape(cap)}</figcaption></figure>')
+
+
+# real figures on the "reading the figures" page
+_pr_t, _pr_b = P["plots-read"]
+for anchor, name, cap in [
+        ('<h2 id="psd">', "fig-averaging", "An ERP is the average of many epochs: grey lines are single epochs, black is their average, the blue band is its 95% confidence interval."),
+        ('<h2 id="topo">', "fig-psd", "A real spectrum: power falls with frequency; the shaded zone is the alpha band."),
+        ('<h2 id="image">', "fig-tfr", "A real time-frequency map: blue means less power than in the baseline. Here, 22 trials of imagined right fist."),
+        ('<h2 id="confusion">', "fig-connectivity", "A real connectivity matrix (wPLI, alpha band). Only one half is drawn: the other half is the same."),
+]:
+    _pr_b = _pr_b.replace(anchor, _fig(name, cap) + anchor, 1)
+_pr_b += _fig("fig-confusion", "A real confusion matrix: 34 of 45 imagined movements classified correctly.")
+P["plots-read"] = (_pr_t, _pr_b)
+
+P["about-figures"] = ("How the figures are made", """
+<p class="doc-lede">The pictures of real EEG in these docs are made from a public recording, with the same Python
+libraries that the app's cards use. Nothing is drawn by hand, and no value was changed to make a picture look nicer.</p>
+<h2 id="data">The data</h2>
+<p>The PhysioNet EEG Motor Movement/Imagery dataset (Schalk et al. 2004), subject 1: 64 channels at 160 Hz. Run 3
+(real fist movements) for most pictures, runs 4, 8 and 12 (imagined movements) for the time-frequency map and the
+confusion matrix. Anyone can download it, so anyone can check.</p>
+<h2 id="how">How</h2>
+<p>One script makes all of them: <a class="link" href="/assets/img/docs/figs/make_figures.py">make_figures.py</a>.
+The table in <a class="link" href="/assets/img/docs/figs/README.md">README.md</a> gives, for each picture, the exact
+settings: filters, windows, number of trials, what is averaged.</p>
+<h2 id="check">Checked by a fresh reader</h2>
+<p>Each picture was shown, alone, to a reviewer who did not know what it was meant to show, and changed until that
+reviewer understood it. One picture, the time-frequency map, stays noisy: 22 trials is not much, and we did not add
+statistics. Its caption says so.</p>
+<h2 id="screens">Pictures of the app</h2>
+<p>The pictures of menus, panels and windows are the app's real interface, shown without a recording. Some panels
+say Loading because they need the internet or a recording.</p>
+""")

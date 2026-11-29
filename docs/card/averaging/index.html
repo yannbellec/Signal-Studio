@@ -12,8 +12,8 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Averaging - Signal Studio Docs - beta</title>
-<meta name="description" content="Averages all the epochs of one condition. Noise goes down, and the ERP appears. Family Epochs and averages Runs in step 3, Python chain Id signalstudio.ave" />
-<link rel="canonical" href="https://eeg.studio/docs/cards-epochs/" />
+<meta name="description" content="Averages all the epochs of one condition. Noise goes down, and the ERP appears. Folder in the Cards panel Analysis Features / Time Domain (ERP) Runs in ste" />
+<link rel="canonical" href="https://eeg.studio/docs/cards-erp/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
@@ -22,8 +22,8 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Averaging - Signal Studio Docs" />
-<meta property="og:description" content="Averages all the epochs of one condition. Noise goes down, and the ERP appears. Family Epochs and averages Runs in step 3, Python chain Id signalstudio.ave" />
-<meta property="og:url" content="https://eeg.studio/docs/cards-epochs/" />
+<meta property="og:description" content="Averages all the epochs of one condition. Noise goes down, and the ERP appears. Folder in the Cards panel Analysis Features / Time Domain (ERP) Runs in ste" />
+<meta property="og:url" content="https://eeg.studio/docs/cards-erp/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/menus/">Every menu, item by item</a>
+        <a href="/docs/ui-toolbar/">The tool bar</a>
+        <a href="/docs/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/panel-files/">Files panel</a>
+        <a href="/docs/panel-cards/">Cards panel</a>
+        <a href="/docs/panel-market/">Market panel</a>
+        <a href="/docs/panel-model-library/">Model Library panel</a>
+        <a href="/docs/panel-workflows/">Workflows panel</a>
+        <a href="/docs/panel-composites/">Composites panel</a>
+        <a href="/docs/panel-datasets/">Datasets panel</a>
+        <a href="/docs/panel-favorites/">Favorites panel</a>
+        <a href="/docs/panel-console/">Console</a>
+        <a href="/docs/ui-import/">The Import window</a>
+        <a href="/docs/ui-export/">The Export window</a>
+        <a href="/docs/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-reference/">All cards</a>
-        <a href="/docs/cards-events/">Events</a>
-        <a href="/docs/cards-prepare/">Cut and channels</a>
-        <a href="/docs/cards-filters/">Filters</a>
-        <a href="/docs/cards-reference/">Reference</a>
-        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
-        <a href="/docs/cards-epochs/" class="active">Epochs and averages</a>
-        <a href="/docs/cards-spectra/">Frequencies</a>
-        <a href="/docs/cards-connectivity/">Connectivity</a>
-        <a href="/docs/cards-stats/">Measures and statistics</a>
-        <a href="/docs/cards-sources/">Sources</a>
-        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-events/">Data &amp; Events</a>
+        <a href="/docs/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/cards-artifacts/">Preprocessing / Artifacts</a>
+        <a href="/docs/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/cards-erp/" class="active">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/cards-stats/">Statistics</a>
         <a href="/docs/cards-export/">Export</a>
-        <a href="/docs/cards-ml/">Machine learning</a>
-        <a href="/docs/cards-dl/">Deep learning</a>
-        <a href="/docs/cards-other/">Composite</a>
-        <a href="/docs/cards-ai/">AI assistants</a>
+        <a href="/docs/cards-ml/">Machine Learning</a>
+        <a href="/docs/cards-viewers/">Viewers</a>
+        <a href="/docs/cards-dl/">Deep Learning</a>
+        <a href="/docs/cards-ai/">AI Assistants</a>
+        <a href="/docs/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/model-catalog/">The Model Library</a>
         <a href="/docs/model-io/">Model ports</a>
         <a href="/docs/model-train/">Train well, test honestly</a>
+        <a href="/docs/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/about-figures/">How the figures are made</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/errors/">Error codes</a>
         <a href="/docs/validation/">Validation method</a>
@@ -380,10 +422,16 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards / Averaging</div>
     <h1>Averaging</h1>
 <p class="doc-lede">Averages all the epochs of one condition. Noise goes down, and the <span class="gloss" data-term="ERP">ERP</span> appears.</p>
-<table class="spec"><tr><th>Family</th><td><a class="link" href="/docs/cards-epochs/">Epochs and averages</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">3, Python chain</a></td></tr><tr><th>Id</th><td><code>signalstudio.averaging</code></td></tr></table>
+<table class="spec"><tr><th>Folder in the Cards panel</th><td><a class="link" href="/docs/cards-erp/">Analysis Features / Time Domain (ERP)</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">3, Python chain</a></td></tr><tr><th>Id</th><td><code>signalstudio.averaging</code></td></tr></table>
+<h2 id="how">How it works</h2><p>The brain&#x27;s answer to one picture is small and hidden in noise. If you show the picture 100 times and average the 100 epochs, the noise (which is random) cancels out and the answer (which is always at the same time) stays. That average is the ERP.</p>
+<figure class="doc-fig wide"><img src="/assets/img/docs/figs/fig-averaging.webp" alt="Grey: single epochs. Black: their average." loading="lazy" decoding="async" /><figcaption>Grey: single epochs. Black: their average. Real data: a public recording (PhysioNet EEG Motor Movement/Imagery, subject 1), processed with <span class="gloss" data-term="MNE">MNE</span>-Python, the library behind this <span class="gloss" data-term="card">card</span>. <a class="link" href="/docs/about-figures/">How these figures are made</a>.</figcaption></figure>
 <h2 id="when">When to use it</h2><p>For ERP studies, after cleaning the epochs.</p>
-<h2 id="settings">Settings</h2><table class="spec"><tr><th>On the <span class="gloss" data-term="card">card</span></th><th>What it does</th><th>Default</th></tr><tr><td><b>Event</b></td><td>Which condition to average.</td><td>target</td></tr><tr><td><b>min epochs</b></td><td>Do not average if there are fewer epochs than this.</td><td>1</td></tr><tr><td><b>clean epochs</b></td><td>Use only the epochs that passed the rejection cards.</td><td>On</td></tr><tr><td><b>plot joint</b></td><td>Draw the curve with small maps on top.</td><td>On</td></tr></table>
-<h2 id="related">Other cards in this family</h2><p><a class="link" href="/docs/card/epoching/">Epoching</a>, <a class="link" href="/docs/card/fixed-length-epochs/">Fixed-Length Epochs</a>, <a class="link" href="/docs/card/baseline-correction/">Baseline Correction</a>, <a class="link" href="/docs/card/concatenate-epochs/">Concatenate Epochs</a></p>
+<h2 id="settings">Settings</h2><table class="spec"><tr><th>On the card</th><th>What it does</th><th>Default</th></tr><tr><td><b>Event</b></td><td>Which condition to average.</td><td>target</td></tr><tr><td><b>min epochs</b></td><td>Do not average if there are fewer epochs than this.</td><td>1</td></tr><tr><td><b>clean epochs</b></td><td>Use only the epochs that passed the rejection cards.</td><td>On</td></tr><tr><td><b>plot joint</b></td><td>Draw the curve with small maps on top.</td><td>On</td></tr></table>
+<h2 id="steps">Step by step</h2><ol><li>Put it after the rejection cards.</li><li>Choose the condition (event name).</li><li>Keep clean epochs on.</li></ol>
+<h2 id="example">Example</h2><p>Condition &quot;rare&quot; in an oddball task: the P3 appears around 300-600 ms at Pz.</p>
+<h2 id="result">What you see after Run</h2><p>One curve per channel, with small head maps on top (joint plot).</p>
+<h2 id="mistakes">Common mistakes</h2><ul><li>Too few epochs: under about 30, the ERP is still noisy.</li><li>Comparing conditions with very different numbers of epochs.</li></ul>
+<h2 id="related">Other cards in this family</h2><p><a class="link" href="/docs/card/erp-measure/">ERP Measure</a></p>
 <nav class="doc-pager">
   <span></span>
   <span></span>
@@ -392,12 +440,17 @@ d.setAttribute('data-theme',m);})();
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
       <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
     </div>
-    <div data-thread="docs/cards-epochs"></div>
+    <div data-thread="docs/cards-erp"></div>
   </article>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
+  <a href="#how">How it works</a>
   <a href="#when">When to use it</a>
   <a href="#settings">Settings</a>
+  <a href="#steps">Step by step</a>
+  <a href="#example">Example</a>
+  <a href="#result">What you see after Run</a>
+  <a href="#mistakes">Common mistakes</a>
   <a href="#related">Other cards in this family</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>

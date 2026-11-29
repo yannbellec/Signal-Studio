@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/menus/">Every menu, item by item</a>
+        <a href="/docs/ui-toolbar/">The tool bar</a>
+        <a href="/docs/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/panel-files/">Files panel</a>
+        <a href="/docs/panel-cards/">Cards panel</a>
+        <a href="/docs/panel-market/">Market panel</a>
+        <a href="/docs/panel-model-library/">Model Library panel</a>
+        <a href="/docs/panel-workflows/">Workflows panel</a>
+        <a href="/docs/panel-composites/">Composites panel</a>
+        <a href="/docs/panel-datasets/">Datasets panel</a>
+        <a href="/docs/panel-favorites/">Favorites panel</a>
+        <a href="/docs/panel-console/">Console</a>
+        <a href="/docs/ui-import/">The Import window</a>
+        <a href="/docs/ui-export/">The Export window</a>
+        <a href="/docs/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/cards/" class="active">What a card is</a>
         <a href="/docs/card-reference/">All cards</a>
-        <a href="/docs/cards-events/">Events</a>
-        <a href="/docs/cards-prepare/">Cut and channels</a>
-        <a href="/docs/cards-filters/">Filters</a>
-        <a href="/docs/cards-reference/">Reference</a>
-        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
-        <a href="/docs/cards-epochs/">Epochs and averages</a>
-        <a href="/docs/cards-spectra/">Frequencies</a>
-        <a href="/docs/cards-connectivity/">Connectivity</a>
-        <a href="/docs/cards-stats/">Measures and statistics</a>
-        <a href="/docs/cards-sources/">Sources</a>
-        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-events/">Data &amp; Events</a>
+        <a href="/docs/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/cards-artifacts/">Preprocessing / Artifacts</a>
+        <a href="/docs/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/cards-erp/">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/cards-stats/">Statistics</a>
         <a href="/docs/cards-export/">Export</a>
-        <a href="/docs/cards-ml/">Machine learning</a>
-        <a href="/docs/cards-dl/">Deep learning</a>
-        <a href="/docs/cards-other/">Composite</a>
-        <a href="/docs/cards-ai/">AI assistants</a>
+        <a href="/docs/cards-ml/">Machine Learning</a>
+        <a href="/docs/cards-viewers/">Viewers</a>
+        <a href="/docs/cards-dl/">Deep Learning</a>
+        <a href="/docs/cards-ai/">AI Assistants</a>
+        <a href="/docs/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/model-catalog/">The Model Library</a>
         <a href="/docs/model-io/">Model ports</a>
         <a href="/docs/model-train/">Train well, test honestly</a>
+        <a href="/docs/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/about-figures/">How the figures are made</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/errors/">Error codes</a>
         <a href="/docs/validation/">Validation method</a>
@@ -402,7 +444,7 @@ app, sorted in 16 families. You can also make your own.</p>
 <h2 id="families">The families</h2>
 <p>In the Cards panel, and on these pages, the cards are sorted by what they do, more or less in the order
 you would use them:</p>
-<table class="spec"><tr><th>Family</th><th>What these cards do</th><th>Cards</th></tr><tr><td><a class="link" href="/docs/cards-events/">Events</a></td><td>Read the markers in your recording, rename them, move them in time.</td><td>3</td></tr><tr><td><a class="link" href="/docs/cards-prepare/">Cut and channels</a></td><td>Keep the part you want, change the <span class="gloss" data-term="sample rate">sample rate</span>, remove or repair channels.</td><td>5</td></tr><tr><td><a class="link" href="/docs/cards-filters/">Filters</a></td><td>Remove slow drifts, fast noise and the power line hum.</td><td>6</td></tr><tr><td><a class="link" href="/docs/cards-reference/">Reference</a></td><td>Choose what every electrode is measured against.</td><td>4</td></tr><tr><td><a class="link" href="/docs/cards-artifacts/">Artifacts and bad data</a></td><td>Find blinks, muscle noise, bad channels and bad trials, then fix or drop them.</td><td>9</td></tr><tr><td><a class="link" href="/docs/cards-epochs/">Epochs and averages</a></td><td>Cut the recording into short pieces around events, then average them.</td><td>5</td></tr><tr><td><a class="link" href="/docs/cards-spectra/">Frequencies</a></td><td>See how much power there is at each frequency, and how it changes in time.</td><td>5</td></tr><tr><td><a class="link" href="/docs/cards-connectivity/">Connectivity</a></td><td>Measure how much two electrodes move together.</td><td>1</td></tr><tr><td><a class="link" href="/docs/cards-stats/">Measures and statistics</a></td><td>Put numbers on an <span class="gloss" data-term="ERP">ERP</span> and compare two conditions or a whole group.</td><td>4</td></tr><tr><td><a class="link" href="/docs/cards-sources/">Sources</a></td><td>Guess where in the brain a signal comes from.</td><td>2</td></tr><tr><td><a class="link" href="/docs/cards-plots/">Plots and monitors</a></td><td>Cards that only show things. They never change the data.</td><td>12</td></tr><tr><td><a class="link" href="/docs/cards-export/">Export</a></td><td>Save the data at any point of the pipeline.</td><td>1</td></tr><tr><td><a class="link" href="/docs/cards-ml/">Machine learning</a></td><td>Teach a model to tell two or more conditions apart.</td><td>13</td></tr><tr><td><a class="link" href="/docs/cards-dl/">Deep learning</a></td><td>Build a neural network from layer cards and train it.</td><td>11</td></tr><tr><td><a class="link" href="/docs/cards-other/">Composite</a></td><td>A group of cards packed into one card.</td><td>1</td></tr><tr><td><a class="link" href="/docs/cards-ai/">AI assistants</a></td><td>Cards that open a chat with an AI that can use the app for you.</td><td>4</td></tr></table>
+<table class="spec"><tr><th>Family</th><th>What these cards do</th><th>Cards</th></tr><tr><td><a class="link" href="/docs/cards-events/">Data &amp; Events</a></td><td>Read the markers in your recording, rename them, move them in time, join runs.</td><td>4</td></tr><tr><td><a class="link" href="/docs/cards-temporal/">Preprocessing / Temporal Filters</a></td><td>Filters that work along time: remove slow drift, fast noise, the power line hum. Also cut the recording.</td><td>7</td></tr><tr><td><a class="link" href="/docs/cards-spatial/">Preprocessing / Spatial Filters</a></td><td>Work across electrodes: the reference, <span class="gloss" data-term="bipolar">bipolar</span> pairs, the Laplacian, removing or repairing channels.</td><td>7</td></tr><tr><td><a class="link" href="/docs/cards-artifacts/">Preprocessing / Artifacts</a></td><td>Clean blinks, muscle and bursts of noise from the continuous signal. Also change the <span class="gloss" data-term="sample rate">sample rate</span>.</td><td>6</td></tr><tr><td><a class="link" href="/docs/cards-epoching/">Epoching &amp; Rejection</a></td><td>Cut the recording into epochs, set the <span class="gloss" data-term="baseline">baseline</span>, and drop the bad ones.</td><td>7</td></tr><tr><td><a class="link" href="/docs/cards-erp/">Analysis Features / Time Domain (<span class="gloss" data-term="ERP">ERP</span>)</a></td><td>Average epochs into ERPs and measure them.</td><td>2</td></tr><tr><td><a class="link" href="/docs/cards-freq/">Analysis Features / Frequency Domain</a></td><td>Spectra, band power, the 1/f background, time-frequency maps, and group results.</td><td>6</td></tr><tr><td><a class="link" href="/docs/cards-source/">Analysis Features / Spatial &amp; Source</a></td><td>Head model and source estimate: guess where in the brain a signal comes from.</td><td>2</td></tr><tr><td><a class="link" href="/docs/cards-connectivity/">Analysis Features / Connectivity</a></td><td>How much two electrodes move together.</td><td>1</td></tr><tr><td><a class="link" href="/docs/cards-stats/">Statistics</a></td><td>Compare two conditions.</td><td>2</td></tr><tr><td><a class="link" href="/docs/cards-export/">Export</a></td><td>Save the data at any point of the pipeline.</td><td>1</td></tr><tr><td><a class="link" href="/docs/cards-ml/">Machine Learning</a></td><td>Teach a model to tell conditions apart, and read its results.</td><td>20</td></tr><tr><td><a class="link" href="/docs/cards-viewers/">Viewers</a></td><td>Cards that only show things: head maps, spectra, curves, images. They never change the data.</td><td>5</td></tr><tr><td><a class="link" href="/docs/cards-dl/">Deep Learning</a></td><td>Build a neural network from layer cards and train it.</td><td>11</td></tr><tr><td><a class="link" href="/docs/cards-ai/">AI Assistants</a></td><td>Cards that open a chat with an AI that can use the app for you.</td><td>4</td></tr><tr><td><a class="link" href="/docs/cards-composite/">Composite</a></td><td>A group of cards packed into one card. It lives in the Composites panel.</td><td>1</td></tr></table>
 
 <h2 id="rule">One rule for every card</h2>
 <p>Everything that changes the result is shown on the card. When a value is "auto", the card or the

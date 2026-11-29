@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Layer: Activation - Signal Studio Docs - beta</title>
-<meta name="description" content="The non-linear step: ELU, square, log or ReLU. Family Deep learning Runs in step 4, models Id signalstudio.dl_layer_activation When to use it Inside a laye" />
+<meta name="description" content="The non-linear step: ELU, square, log or ReLU. Folder in the Cards panel Deep Learning Runs in step 4, models Id signalstudio.dl_layer_activation How it wo" />
 <link rel="canonical" href="https://eeg.studio/docs/cards-dl/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Layer: Activation - Signal Studio Docs" />
-<meta property="og:description" content="The non-linear step: ELU, square, log or ReLU. Family Deep learning Runs in step 4, models Id signalstudio.dl_layer_activation When to use it Inside a laye" />
+<meta property="og:description" content="The non-linear step: ELU, square, log or ReLU. Folder in the Cards panel Deep Learning Runs in step 4, models Id signalstudio.dl_layer_activation How it wo" />
 <meta property="og:url" content="https://eeg.studio/docs/cards-dl/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/menus/">Every menu, item by item</a>
+        <a href="/docs/ui-toolbar/">The tool bar</a>
+        <a href="/docs/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/panel-files/">Files panel</a>
+        <a href="/docs/panel-cards/">Cards panel</a>
+        <a href="/docs/panel-market/">Market panel</a>
+        <a href="/docs/panel-model-library/">Model Library panel</a>
+        <a href="/docs/panel-workflows/">Workflows panel</a>
+        <a href="/docs/panel-composites/">Composites panel</a>
+        <a href="/docs/panel-datasets/">Datasets panel</a>
+        <a href="/docs/panel-favorites/">Favorites panel</a>
+        <a href="/docs/panel-console/">Console</a>
+        <a href="/docs/ui-import/">The Import window</a>
+        <a href="/docs/ui-export/">The Export window</a>
+        <a href="/docs/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-reference/">All cards</a>
-        <a href="/docs/cards-events/">Events</a>
-        <a href="/docs/cards-prepare/">Cut and channels</a>
-        <a href="/docs/cards-filters/">Filters</a>
-        <a href="/docs/cards-reference/">Reference</a>
-        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
-        <a href="/docs/cards-epochs/">Epochs and averages</a>
-        <a href="/docs/cards-spectra/">Frequencies</a>
-        <a href="/docs/cards-connectivity/">Connectivity</a>
-        <a href="/docs/cards-stats/">Measures and statistics</a>
-        <a href="/docs/cards-sources/">Sources</a>
-        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-events/">Data &amp; Events</a>
+        <a href="/docs/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/cards-artifacts/">Preprocessing / Artifacts</a>
+        <a href="/docs/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/cards-erp/">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/cards-stats/">Statistics</a>
         <a href="/docs/cards-export/">Export</a>
-        <a href="/docs/cards-ml/">Machine learning</a>
-        <a href="/docs/cards-dl/" class="active">Deep learning</a>
-        <a href="/docs/cards-other/">Composite</a>
-        <a href="/docs/cards-ai/">AI assistants</a>
+        <a href="/docs/cards-ml/">Machine Learning</a>
+        <a href="/docs/cards-viewers/">Viewers</a>
+        <a href="/docs/cards-dl/" class="active">Deep Learning</a>
+        <a href="/docs/cards-ai/">AI Assistants</a>
+        <a href="/docs/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/model-catalog/">The Model Library</a>
         <a href="/docs/model-io/">Model ports</a>
         <a href="/docs/model-train/">Train well, test honestly</a>
+        <a href="/docs/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/about-figures/">How the figures are made</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/errors/">Error codes</a>
         <a href="/docs/validation/">Validation method</a>
@@ -380,9 +422,14 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards / Layer: Activation</div>
     <h1>Layer: Activation</h1>
 <p class="doc-lede">The non-linear step: ELU, square, log or ReLU.</p>
-<table class="spec"><tr><th>Family</th><td><a class="link" href="/docs/cards-dl/">Deep learning</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">4, models</a></td></tr><tr><th>Id</th><td><code>signalstudio.dl_layer_activation</code></td></tr></table>
+<table class="spec"><tr><th>Folder in the Cards panel</th><td><a class="link" href="/docs/cards-dl/">Deep Learning</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">4, models</a></td></tr><tr><th>Id</th><td><code>signalstudio.dl_layer_activation</code></td></tr></table>
+<h2 id="how">How it works</h2><p>Layer cards are the pieces of a neural network. You stack them with MODEL wires, from the first layer to the Classifier, then into Neural Net Fit. The Model Library can place EEGNet, ShallowConvNet or DeepConvNet already built from these cards, so you can open them and see each layer.</p>
 <h2 id="when">When to use it</h2><p>Inside a layer stack, between Epochs Tensorizer and Neural Net Fit.</p>
 <h2 id="settings">Settings</h2><table class="spec"><tr><th>On the <span class="gloss" data-term="card">card</span></th><th>What it does</th><th>Default</th></tr><tr><td><b>Function</b></td><td>elu, square, log or relu.</td><td>elu</td></tr></table>
+<h2 id="steps">Step by step</h2><ol><li>Start from a model in the Model Library rather than from zero.</li><li>Change one layer at a time and compare the scores.</li><li>Keep the last card a Classifier.</li></ol>
+<h2 id="example">Example</h2><p>EEGNet from layers: Temporal Conv (8 filters, 64 samples), Batch Norm, Spatial Conv (depthwise x2), Batch Norm, Activation (elu), Pooling (4), Dropout (0.5), Separable Conv (16), Batch Norm, Activation, Pooling (8), Dropout, Classifier.</p>
+<h2 id="result">What you see after Run</h2><p>Nothing on its own: the layer is used when Neural Net Fit trains the network.</p>
+<h2 id="mistakes">Common mistakes</h2><ul><li>A kernel longer than the <span class="gloss" data-term="epoch">epoch</span>.</li><li>Forgetting Dropout with small datasets.</li></ul>
 <h2 id="related">Other cards in this family</h2><p><a class="link" href="/docs/card/epochs-tensorizer/">Epochs Tensorizer</a>, <a class="link" href="/docs/card/dl-layer-temporal-conv/">Layer: Temporal Conv</a>, <a class="link" href="/docs/card/dl-layer-spatial-conv/">Layer: Spatial Conv</a>, <a class="link" href="/docs/card/dl-layer-separable-conv/">Layer: Separable Conv</a>, <a class="link" href="/docs/card/dl-layer-batch-norm/">Layer: Batch Norm</a>, <a class="link" href="/docs/card/dl-layer-pooling/">Layer: Pooling</a>, <a class="link" href="/docs/card/dl-layer-dropout/">Layer: Dropout</a>, <a class="link" href="/docs/card/dl-layer-classifier/">Layer: Classifier</a>, <a class="link" href="/docs/card/neural-net-fit/">Neural Net Fit</a>, <a class="link" href="/docs/card/neural-net-predict/">Neural Net Predict</a></p>
 <nav class="doc-pager">
   <span></span>
@@ -396,8 +443,13 @@ d.setAttribute('data-theme',m);})();
   </article>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
+  <a href="#how">How it works</a>
   <a href="#when">When to use it</a>
   <a href="#settings">Settings</a>
+  <a href="#steps">Step by step</a>
+  <a href="#example">Example</a>
+  <a href="#result">What you see after Run</a>
+  <a href="#mistakes">Common mistakes</a>
   <a href="#related">Other cards in this family</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>

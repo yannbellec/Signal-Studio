@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>The Model Library - Signal Studio Docs - beta</title>
-<meta name="description" content="Open the Model Library panel and click a model: the whole chain is placed after your recording, already wired. Then check the settings and press Run. Class" />
+<meta name="description" content="Open the Model Library and click a model: the whole chain is placed after your recording, already wired. There are 16 models. Each has its own page. Model " />
 <link rel="canonical" href="https://eeg.studio/docs/fr/model-catalog/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="The Model Library - Signal Studio Docs" />
-<meta property="og:description" content="Open the Model Library panel and click a model: the whole chain is placed after your recording, already wired. Then check the settings and press Run. Class" />
+<meta property="og:description" content="Open the Model Library and click a model: the whole chain is placed after your recording, already wired. There are 16 models. Each has its own page. Model " />
 <meta property="og:url" content="https://eeg.studio/docs/fr/model-catalog/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/menus/">Every menu, item by item</a>
+        <a href="/docs/fr/ui-toolbar/">The tool bar</a>
+        <a href="/docs/fr/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/fr/panel-files/">Files panel</a>
+        <a href="/docs/fr/panel-cards/">Cards panel</a>
+        <a href="/docs/fr/panel-market/">Market panel</a>
+        <a href="/docs/fr/panel-model-library/">Model Library panel</a>
+        <a href="/docs/fr/panel-workflows/">Workflows panel</a>
+        <a href="/docs/fr/panel-composites/">Composites panel</a>
+        <a href="/docs/fr/panel-datasets/">Datasets panel</a>
+        <a href="/docs/fr/panel-favorites/">Favorites panel</a>
+        <a href="/docs/fr/panel-console/">Console</a>
+        <a href="/docs/fr/ui-import/">The Import window</a>
+        <a href="/docs/fr/ui-export/">The Export window</a>
+        <a href="/docs/fr/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/fr/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/fr/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/fr/cards/">What a card is</a>
         <a href="/docs/fr/card-reference/">All cards</a>
-        <a href="/docs/fr/cards-events/">Events</a>
-        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
-        <a href="/docs/fr/cards-filters/">Filters</a>
-        <a href="/docs/fr/cards-reference/">Reference</a>
-        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
-        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
-        <a href="/docs/fr/cards-spectra/">Frequencies</a>
-        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
-        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
-        <a href="/docs/fr/cards-sources/">Sources</a>
-        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-events/">Data &amp; Events</a>
+        <a href="/docs/fr/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/fr/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/fr/cards-artifacts/">Preprocessing / Artifacts</a>
+        <a href="/docs/fr/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/fr/cards-erp/">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/fr/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/fr/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/fr/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Statistics</a>
         <a href="/docs/fr/cards-export/">Export</a>
-        <a href="/docs/fr/cards-ml/">Machine learning</a>
-        <a href="/docs/fr/cards-dl/">Deep learning</a>
-        <a href="/docs/fr/cards-other/">Composite</a>
-        <a href="/docs/fr/cards-ai/">AI assistants</a>
+        <a href="/docs/fr/cards-ml/">Machine Learning</a>
+        <a href="/docs/fr/cards-viewers/">Viewers</a>
+        <a href="/docs/fr/cards-dl/">Deep Learning</a>
+        <a href="/docs/fr/cards-ai/">AI Assistants</a>
+        <a href="/docs/fr/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/model-catalog/" class="active">The Model Library</a>
         <a href="/docs/fr/model-io/">Model ports</a>
         <a href="/docs/fr/model-train/">Train well, test honestly</a>
+        <a href="/docs/fr/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/fr/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/fr/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/fr/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/fr/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/fr/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/fr/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/fr/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/fr/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/fr/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/fr/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/fr/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/fr/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/fr/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/fr/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/fr/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/about-figures/">How the figures are made</a>
         <a href="/docs/fr/glossary/">Glossary</a>
         <a href="/docs/fr/errors/">Error codes</a>
         <a href="/docs/fr/validation/">Validation method</a>
@@ -380,12 +422,9 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Models</div>
     <h1>The Model Library</h1>
 
-<p class="doc-lede">Open the <b>Model Library</b> panel and click a model: the whole chain is placed after your
-recording, already wired. Then check the settings and press Run.</p><h2 id="classic">Classic machine learning</h2><table class="spec"><tr><th>Model</th><th>About</th></tr><tr><td><b>SVM</b></td><td>Support vector machine on simple features such as band power.</td></tr><tr><td><b>Riemannian Geometry</b></td><td>Works on covariance matrices (pyriemann). Strong for motor imagery.</td></tr><tr><td><b>FBCSP</b></td><td>Filter Bank Common Spatial Patterns, the classic motor imagery method (Ang et al. 2012).</td></tr><tr><td><b>xDAWN</b></td><td>Spatial filter plus classifier for P300 and other ERPs (Rivet et al. 2009).</td></tr></table><h2 id="convolutional">Convolutional networks</h2><table class="spec"><tr><th>Model</th><th>About</th></tr><tr><td><b>EEGNet</b></td><td>A small network made for EEG (Lawhern et al. 2018). Built from layer cards you can open.</td></tr><tr><td><b>ShallowConvNet</b></td><td>Schirrmeister et al. 2017. Close to FBCSP, learned end to end.</td></tr><tr><td><b>DeepConvNet</b></td><td>Schirrmeister et al. 2017. A deeper version.</td></tr></table><h2 id="sequence">Sequence networks</h2><table class="spec"><tr><th>Model</th><th>About</th></tr><tr><td><b>EEG-TCNet</b></td><td>Temporal convolutions.</td></tr><tr><td><b>EEG-Conformer</b></td><td>Convolutions plus attention.</td></tr><tr><td><b>TSCeption</b></td><td>Multi-scale temporal and spatial filters.</td></tr><tr><td><b>EEG-Transformer</b></td><td>Attention based.</td></tr></table><h2 id="special">Special</h2><table class="spec"><tr><th>Model</th><th>About</th></tr><tr><td><b>Riemannian Autoencoder</b></td><td>Learns without labels.</td></tr><tr><td><b>Spiking Neural Network</b></td><td>Spikes instead of numbers.</td></tr><tr><td><b>Domain Adaptation</b></td><td>Helps a model trained on some people work on others.</td></tr><tr><td><b>Generative EEG</b></td><td>GAN or diffusion, to make synthetic EEG.</td></tr><tr><td><b>GNN</b></td><td>Graph neural network over the electrodes.</td></tr></table>
-<p>FBCSP, Riemann, xDAWN, EEGNet, ShallowConvNet and DeepConvNet also have a "From papers" <span class="gloss" data-term="workflow">workflow</span> that follows
-the original paper. The deep learning models need more time and memory. A computer with a recent NVIDIA graphics
-<span class="gloss" data-term="card">card</span> helps, but they also run on the processor.</p>
-
+<p class="doc-lede">Open the <a class="link" href="/docs/panel-model-library/">Model Library</a> and click a model: the
+whole chain is placed after your recording, already wired. There are 16 models. Each has its own page.</p>
+<table class="spec"><tr><th>Model</th><th>Kind</th><th>Good for</th></tr><tr><td><a class="link" href="/docs/model-svm/">SVM (Support Vector Machine)</a></td><td>Classic ML</td><td>Small datasets, simple features like band power. A good first model.</td></tr><tr><td><a class="link" href="/docs/model-riemann/">Riemannian Geometry (pyriemann)</a></td><td>Classic ML</td><td>Motor imagery and other tasks where the pattern is in the power and the spatial mix.</td></tr><tr><td><a class="link" href="/docs/model-fbcsp/">FBCSP (Filter Bank CSP)</a></td><td>Classic ML</td><td>Motor imagery (left / right hand, feet, tongue).</td></tr><tr><td><a class="link" href="/docs/model-xdawn/">xDAWN (P300 / <span class="gloss" data-term="ERP">ERP</span>)</a></td><td>Classic ML</td><td>P300 spellers and other ERP based BCIs.</td></tr><tr><td><a class="link" href="/docs/model-eegnet/">EEGNet (Deep Learning)</a></td><td>Convolutional</td><td>When you have a few hundred trials and want a deep model.</td></tr><tr><td><a class="link" href="/docs/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a></td><td>Convolutional</td><td>Motor imagery, as a deep version of FBCSP.</td></tr><tr><td><a class="link" href="/docs/model-deepconvnet/">DeepConvNet (Deep Learning)</a></td><td>Convolutional</td><td>Larger datasets.</td></tr><tr><td><a class="link" href="/docs/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a></td><td>Sequence</td><td>Motor imagery.</td></tr><tr><td><a class="link" href="/docs/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a></td><td>Sequence</td><td>Larger datasets.</td></tr><tr><td><a class="link" href="/docs/model-tsception/">TSCeption (Deep Learning)</a></td><td>Sequence</td><td>Emotion and other tasks with left / right differences.</td></tr><tr><td><a class="link" href="/docs/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a></td><td>Sequence</td><td>Experiments; needs a lot of data.</td></tr><tr><td><a class="link" href="/docs/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a></td><td>Specialised</td><td>Exploring data, finding odd trials.</td></tr><tr><td><a class="link" href="/docs/model-snn/">Spiking Neural Network (SNN)</a></td><td>Specialised</td><td>Research on brain-like computing.</td></tr><tr><td><a class="link" href="/docs/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a></td><td>Specialised</td><td>Cross-subject BCI.</td></tr><tr><td><a class="link" href="/docs/model-generative/">Generative EEG (GAN / Diffusion)</a></td><td>Specialised</td><td>Data augmentation, testing.</td></tr><tr><td><a class="link" href="/docs/model-gnn/">GNN (Graph Neural Network)</a></td><td>Specialised</td><td>Research on network patterns.</td></tr></table>
 <nav class="doc-pager">
   <a href="/docs/fr/models/"><div class="dir">&larr; Précédent</div><div class="ttl">Machine learning, the idea</div></a>
   <a class="next" href="/docs/fr/model-io/"><div class="dir">Suivant &rarr;</div><div class="ttl">Model ports</div></a>
@@ -396,16 +435,7 @@ the original paper. The deep learning models need more time and memory. A comput
     </div>
     <div data-thread="docs/model-catalog"></div>
   </article>
-<aside class="doc-toc" id="docToc">
-  <h5>Sur cette page</h5>
-  <a href="#classic">Classic machine learning</a>
-  <a href="#convolutional">Convolutional networks</a>
-  <a href="#sequence">Sequence networks</a>
-  <a href="#special">Special</a>
-  <div class="doc-toc-tools">
-    <button class="doc-tool" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
-  </div>
-</aside>
+
 </div>
 
 </main>

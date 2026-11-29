@@ -25,3 +25,11 @@
 /docs/card/fdr/           /docs/card-reference/     301
 /docs/card/morse-tf/      /docs/card/morlet-tfr/    301
 /docs/card/n1n2/          /docs/card-reference/     301
+/docs/cards-prepare/      /docs/cards-spatial/      301
+/docs/cards-filters/      /docs/cards-temporal/     301
+/docs/cards-reference/    /docs/cards-spatial/      301
+/docs/cards-epochs/       /docs/cards-epoching/     301
+/docs/cards-spectra/      /docs/cards-freq/         301
+/docs/cards-sources/      /docs/cards-source/       301
+/docs/cards-plots/        /docs/cards-viewers/      301
+/docs/cards-other/        /docs/cards-composite/    301
