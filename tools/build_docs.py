@@ -1198,7 +1198,7 @@ def page_html(slug, title, group, content, prev_p, next_p, shell, lang, seq, cru
 
     main = f'''<div class="doc-shell">
 {rail_html(slug, lang, seq)}
-  <main class="doc-main">
+  <article class="doc-main">
     <div class="doc-crumbs">{crumbs}</div>
     <h1>{html.escape(title)}</h1>
 {content}
@@ -1208,7 +1208,7 @@ def page_html(slug, title, group, content, prev_p, next_p, shell, lang, seq, cru
       <button class="doc-tool" onclick="window.print()">{t["print"]}</button>
     </div>
     <div data-thread="docs/{slug}"></div>
-  </main>
+  </article>
 {toc_html(content, lang)}
 </div>'''
 
@@ -1245,14 +1245,14 @@ def hub_html(shell, lang, seq):
 
     body = f'''<div class="doc-shell">
 {rail_html(None, lang, seq)}
-  <main class="doc-main">
+  <article class="doc-main">
     <div class="doc-crumbs">{t["docs"]}</div>
     <h1>Documentation</h1>
     <p class="doc-lede">{lede}</p>
     <div class="doc-hub">
 {chr(10).join(cards_blocks)}
     </div>
-  </main>
+  </article>
 </div>'''
     return (shell.replace("{{TITLE}}", "Documentation - Signal Studio")
                  .replace("{{DESC}}", lede[:155])
