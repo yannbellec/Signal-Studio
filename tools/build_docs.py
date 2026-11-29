@@ -47,8 +47,11 @@ LANGS = [
 # --------------------------------------------------------------------
 # The tree. Each entry: slug, English title, French title, source id.
 # --------------------------------------------------------------------
+import docs_app_folders  # noqa: E402,F401  (the Cards panel folders)
 import docs_app_pages  # noqa: E402
+import docs_app_ui  # noqa: E402
 import docs_app_pages2  # noqa: E402
+import docs_app_more_pages  # noqa: E402
 from docs_app_cards import CARDS as APP_CARDS, FAMILIES as APP_FAMILIES  # noqa: E402
 
 
@@ -60,6 +63,15 @@ TREE = [
     ("Getting started", "start", _t(
         ("overview", "What Signal Studio is"), ("install", "Install"), ("tour", "A tour of the window"),
         ("first-pipeline", "Your first pipeline"), ("concepts", "Words you will see"))),
+    ("The window", "window", _t(
+        ("menus", "Every menu, item by item"), ("ui-toolbar", "The tool bar"), ("ui-card-toolbar", "The card tool bar"),
+        ("panel-files", "Files panel"), ("panel-cards", "Cards panel"), ("panel-market", "Market panel"),
+        ("panel-model-library", "Model Library panel"), ("panel-workflows", "Workflows panel"),
+        ("panel-composites", "Composites panel"), ("panel-datasets", "Datasets panel"),
+        ("panel-favorites", "Favorites panel"), ("panel-console", "Console"),
+        ("ui-import", "The Import window"), ("ui-export", "The Export window"),
+        ("ui-event-rules", "The Event Mapper rules window"), ("ui-mcp", "The Claude Desktop window"),
+        ("ui-visualizer-tools", "The Visualizer tool bar"))),
     ("Your data", "data", _t(
         ("data-open", "Open a recording"), ("data-formats", "File formats"), ("data-datasets", "Public datasets"),
         ("data-visualizer", "Look at the raw signal"), ("data-events", "Events and markers"))),
@@ -74,7 +86,8 @@ TREE = [
     ("Workflows and papers", "library", _t(("library-workflows", "Ready-made workflows"),
                                            ("papers", "Papers: reproduce a study"))),
     ("Models", "models", _t(("models", "Machine learning, the idea"), ("model-catalog", "The Model Library"),
-                            ("model-io", "Model ports"), ("model-train", "Train well, test honestly"))),
+                            ("model-io", "Model ports"), ("model-train", "Train well, test honestly"))
+        + _t(*[(docs_app_more_pages.model_slug(m[0]), m[1]) for m in docs_app_more_pages.MODELS])),
     ("AI", "ai", _t(("ai-assistants", "AI assistants"), ("ai-mcp", "Use Claude Desktop"))),
     ("Create your own", "create", [(slug, title, title, None) for slug, title in docs_create.PAGES]
         + _t(("card-anatomy", "Anatomy of a card"), ("card-authoring", "Authoring a card"),
@@ -85,7 +98,7 @@ TREE = [
         ("troubleshooting", "When something goes wrong"), ("recipe-erp", "Recipe: a clean ERP"),
         ("recipe-resting", "Recipe: resting state"), ("recipe-motor", "Recipe: motor imagery"),
         ("recipe-line-noise", "Recipe: power line noise"), ("recipe-drift", "Recipe: slow drift"),
-        ("glossary", "Glossary"), ("errors", "Error codes"), ("validation", "Validation method"),
+        ("about-figures", "How the figures are made"), ("glossary", "Glossary"), ("errors", "Error codes"), ("validation", "Validation method"),
         ("migration", "Migration guides"))),
 ]
 
@@ -977,6 +990,7 @@ beyond tolerance fails the card, not the test.</p>''', "Validation method"),
     HAND_WRITTEN.update(docs_about.pages())
     # The app-wide pages, written in plain words. They replace the older drafts above.
     HAND_WRITTEN.update({k: (body, title) for k, (title, body) in docs_app_pages.P.items()})
+    HAND_WRITTEN.update({k: (body, title) for k, (title, body) in docs_app_ui.U.items()})
 
 
 def build():

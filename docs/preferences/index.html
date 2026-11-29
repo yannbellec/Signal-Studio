@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Preferences - Signal Studio Docs - beta</title>
-<meta name="description" content="File, Preferences... Most people never need to change anything here. These are the parts you might want. General The layout of the window, and where the ap" />
+<meta name="description" content="File, Preferences... opens the settings of the app. The icons on the left of the window are the sections. Most people never need to change anything. This p" />
 <link rel="canonical" href="https://eeg.studio/docs/preferences/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Preferences - Signal Studio Docs" />
-<meta property="og:description" content="File, Preferences... Most people never need to change anything here. These are the parts you might want. General The layout of the window, and where the ap" />
+<meta property="og:description" content="File, Preferences... opens the settings of the app. The icons on the left of the window are the sections. Most people never need to change anything. This p" />
 <meta property="og:url" content="https://eeg.studio/docs/preferences/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/menus/">Every menu, item by item</a>
+        <a href="/docs/ui-toolbar/">The tool bar</a>
+        <a href="/docs/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/panel-files/">Files panel</a>
+        <a href="/docs/panel-cards/">Cards panel</a>
+        <a href="/docs/panel-market/">Market panel</a>
+        <a href="/docs/panel-model-library/">Model Library panel</a>
+        <a href="/docs/panel-workflows/">Workflows panel</a>
+        <a href="/docs/panel-composites/">Composites panel</a>
+        <a href="/docs/panel-datasets/">Datasets panel</a>
+        <a href="/docs/panel-favorites/">Favorites panel</a>
+        <a href="/docs/panel-console/">Console</a>
+        <a href="/docs/ui-import/">The Import window</a>
+        <a href="/docs/ui-export/">The Export window</a>
+        <a href="/docs/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-reference/">All cards</a>
-        <a href="/docs/cards-events/">Events</a>
-        <a href="/docs/cards-prepare/">Cut and channels</a>
-        <a href="/docs/cards-filters/">Filters</a>
-        <a href="/docs/cards-reference/">Reference</a>
-        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
-        <a href="/docs/cards-epochs/">Epochs and averages</a>
-        <a href="/docs/cards-spectra/">Frequencies</a>
-        <a href="/docs/cards-connectivity/">Connectivity</a>
-        <a href="/docs/cards-stats/">Measures and statistics</a>
-        <a href="/docs/cards-sources/">Sources</a>
-        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-events/">Data &amp; Events</a>
+        <a href="/docs/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/cards-artifacts/">Preprocessing / Artifacts</a>
+        <a href="/docs/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/cards-erp/">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/cards-stats/">Statistics</a>
         <a href="/docs/cards-export/">Export</a>
-        <a href="/docs/cards-ml/">Machine learning</a>
-        <a href="/docs/cards-dl/">Deep learning</a>
-        <a href="/docs/cards-other/">Composite</a>
-        <a href="/docs/cards-ai/">AI assistants</a>
+        <a href="/docs/cards-ml/">Machine Learning</a>
+        <a href="/docs/cards-viewers/">Viewers</a>
+        <a href="/docs/cards-dl/">Deep Learning</a>
+        <a href="/docs/cards-ai/">AI Assistants</a>
+        <a href="/docs/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/model-catalog/">The Model Library</a>
         <a href="/docs/model-io/">Model ports</a>
         <a href="/docs/model-train/">Train well, test honestly</a>
+        <a href="/docs/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/about-figures/">How the figures are made</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/errors/">Error codes</a>
         <a href="/docs/validation/">Validation method</a>
@@ -380,46 +422,61 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Settings</div>
     <h1>Preferences</h1>
 
-<p class="doc-lede"><b>File, Preferences...</b> Most people never need to change anything here. These are the
-parts you might want.</p>
+<p class="doc-lede"><b>File, Preferences...</b> opens the settings of the app. The icons on the left of the window
+are the sections. Most people never need to change anything. This page goes through every section, in the order of
+the icons.</p>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-engine-general.webp" alt="Compute Engine and General sections" loading="lazy" decoding="async" /><figcaption>Compute Engine and General sections</figcaption></figure>
+
+<h2 id="engine">Compute Engine</h2>
+<p>For the filter, reference, resample and <span class="gloss" data-term="ICA">ICA</span> cards, the app can do the maths in two ways:</p>
+<table class="spec"><tr><th>Choice</th><th>Means</th></tr><tr><td><b>C++ (real-time, default)</b></td><td>The app's own fast code. Good for almost everything.</td></tr><tr><td><b><span class="gloss" data-term="MNE">MNE</span> (Python)</b></td><td>Sends these cards to MNE-Python, the reference library many papers used. Slower. Use it when you must match an MNE script exactly.</td></tr></table>
 
 <h2 id="general">General</h2>
-<p>The layout of the window, and where the app keeps its import cache and the datasets you download. If your main
-disk is full, move these two folders to another disk.</p>
-
-<h2 id="engine">Compute engine</h2>
-<p>For filters, reference, resampling and <span class="gloss" data-term="ICA">ICA</span>, the app can use its own C++ code or <span class="gloss" data-term="MNE">MNE</span>-Python. Both give the same
-kind of result. C++ is faster; MNE is the reference many papers used. Choose the default here.</p>
-
-<h2 id="builder">Builder</h2>
-<p>The <span class="gloss" data-term="canvas">canvas</span> and how wires look.</p>
-
-<h2 id="visualizer">Visualizer and Navigation &amp; Zoom</h2>
-<p>The default look of the raw signal view, and how fast the mouse wheel, <kbd>Shift</kbd> + drag and the zoom move.</p>
-
-<h2 id="plots">Plots</h2>
-<p>The default look of new plot cards. Each <span class="gloss" data-term="card">card</span> can still change its own.</p>
+<table class="spec"><tr><th>Setting</th><th>What it does</th></tr><tr><td>Hide pipeline bar</td><td>Removes the thin pipeline strip from the main window. You can still do everything from the Builder.</td></tr><tr><td>Import cache directory</td><td>Where the app keeps the fast copies of the files you opened (.h5). They can be big. If your main disk is small, choose a folder on another disk. Files already there are not moved.</td></tr><tr><td>OpenNeuro download directory</td><td>Where the Datasets panel saves what it downloads.</td></tr></table>
+<p>Each folder has <b>Browse...</b> to choose, and <b>Reset to default</b> to go back.</p>
 
 <h2 id="import">Import</h2>
-<table class="spec">
-  <tr><th>Setting</th><th>What it does</th></tr>
-  <tr><td>Reuse existing imports</td><td>Open a file you already imported from the cache, much faster.</td></tr>
-  <tr><td>Import verification</td><td>Check the copy against the original file.</td></tr>
-  <tr><td>Import compression level</td><td>Smaller cache, slower import.</td></tr>
-  <tr><td>Max preload memory</td><td>How much memory a file may use before it is read in pieces.</td></tr>
-  <tr><td>Max channels, max <span class="gloss" data-term="sample rate">sample rate</span>, max samples</td><td>Safety limits for strange files.</td></tr>
-  <tr><td>Pipeline work directory</td><td>Where runs write their temporary files.</td></tr>
-  <tr><td>Download inactivity timeout</td><td>When a stuck download gives up.</td></tr>
-</table>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-import.webp" alt="Import section" loading="lazy" decoding="async" /><figcaption>Import section</figcaption></figure>
+<table class="spec"><tr><th>Setting</th><th>What it does</th><th>Default</th></tr><tr><td>Pipeline work directory</td><td>Where a run writes its temporary files. Put it on a big disk for long recordings.</td><td>a folder in your system temp</td></tr><tr><td>Import preset</td><td>Fast skips some checks. Balanced keeps the main checks. Full reads the file twice to be sure. Custom lets you set each knob below.</td><td>balanced</td></tr><tr><td>Import verification</td><td>Full re-reads the file to check it. Fast skips the Python pass. None skips both (fastest).</td><td>fast</td></tr><tr><td>Import compression level</td><td>0 = no compression (biggest files, often slower), 9 = smallest files, slower import.</td><td>4</td></tr><tr><td>Conversion timeout</td><td>After how many seconds an import gives up.</td><td>600 s</td></tr><tr><td>Download inactivity timeout</td><td>An OpenNeuro download stops only after this many minutes with no progress.</td><td>15 min</td></tr><tr><td>Sample cache size</td><td>Memory used to keep recent samples ready.</td><td></td></tr><tr><td>Import persist mode</td><td>auto, move or copy: what to do with the converted file.</td><td>auto</td></tr><tr><td>Reuse existing imports (dedup)</td><td>If the same file was already imported, reuse it instead of converting again.</td><td>on</td></tr><tr><td>Streaming block size</td><td>How many samples are read at a time.</td><td></td></tr><tr><td>Max preload memory (GB)</td><td>Largest file loaded fully in memory. Bigger files are read in pieces. 0 = no limit.</td><td>4</td></tr><tr><td>Reader backend</td><td>auto, force-direct or force-hdf5. Leave on auto.</td><td>auto</td></tr><tr><td>Max channels, Max <span class="gloss" data-term="sample rate">sample rate</span>, Max samples, EDF sniff limits</td><td>Safety limits so a broken file cannot freeze the app.</td><td></td></tr></table>
+
+<h2 id="developer">Developer mode</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-developer.webp" alt="Developer mode section" loading="lazy" decoding="async" /><figcaption>Developer mode section</figcaption></figure>
+<p><b>Test data</b> fills empty viewers with fake EEG (resting alpha, a P300, noise), to try the viewers without a
+recording. Turn it off for real work. <b>Performance HUD</b> shows the drawing speed on screen (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>).</p>
+
+<h2 id="content">Content</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-content.webp" alt="Content section" loading="lazy" decoding="async" /><figcaption>Content section</figcaption></figure>
+<p>Packages you installed (cards, workflows, extensions, papers), with <b>Import package...</b> to add one from a file.</p>
+
+<h2 id="navigation">Navigation &amp; Zoom</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-navigation.webp" alt="Navigation and Zoom section" loading="lazy" decoding="async" /><figcaption>Navigation and Zoom section</figcaption></figure>
+<table class="spec"><tr><th>Setting</th><th>What it does</th><th>Default</th></tr><tr><td>Pan sensitivity (Shift + drag)</td><td>How far the view moves when you drag with Shift. 1 = slow, 16 = fast.</td><td>1</td></tr><tr><td>Pan (secondary bar button) sensitivity</td><td>The same for the pan button of the second tool bar.</td><td>1</td></tr><tr><td>Scroll wheel zoom</td><td>How much one notch of the wheel zooms. 1% = fine, 25% = fast.</td><td>10%</td></tr><tr><td>Secondary bar zoom step</td><td>How much the + and - buttons zoom. 10% = gentle, 50% = strong.</td><td>20%</td></tr></table>
+
+<h2 id="keyboard">Keyboard shortcuts</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-keyboard.webp" alt="Keyboard shortcuts section" loading="lazy" decoding="async" /><figcaption>Keyboard shortcuts section</figcaption></figure>
+<p>Click a shortcut, then press the new keys. <kbd>Backspace</kbd> clears it. If two commands get the same keys, both
+are highlighted. <b>Restore defaults</b> puts all shortcuts back. The default list is on
+<a class="link" href="/docs/shortcuts/">keyboard shortcuts</a>.</p>
+
+<h2 id="builder">Builder</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-builder.webp" alt="Builder section" loading="lazy" decoding="async" /><figcaption>Builder section</figcaption></figure>
+<p><b>Link style</b>: the shape of the wires between cards, Angular, Circular or Dotted. It only changes the look.</p>
+
+<h2 id="plots">Plots</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-plots.webp" alt="Plots section" loading="lazy" decoding="async" /><figcaption>Plots section</figcaption></figure>
+<p>The default look of new plot cards. Tabs at the top choose which kind of plot you set (Global for all, or one kind).
+<b>Live preview</b> shows the result while you change things. <b>Visual presets</b> give ready looks (Publication,
+Dark, and several colour maps). Each <span class="gloss" data-term="card">card</span> can still change its own look later.</p>
+<div class="callout note"><div>For figures in a paper, prefer a colour map that stays readable in black and white
+and for colour-blind readers (like Viridis), and avoid rainbow maps such as Jet.</div></div>
 
 <h2 id="code">Code</h2>
-<p>The look of the code editor in the Code tab.</p>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-code.webp" alt="Code section" loading="lazy" decoding="async" /><figcaption>Code section</figcaption></figure>
+<table class="spec"><tr><th>Setting</th><th>Default</th></tr><tr><td>Font size (10 to 32 px)</td><td>13</td></tr><tr><td>Font family</td><td>System (default)</td></tr><tr><td>Ligatures</td><td>off</td></tr><tr><td>Theme</td><td>Signal Studio Dark, follows the app</td></tr><tr><td>Word wrap</td><td>off</td></tr><tr><td>Minimap</td><td>off</td></tr></table>
 
-<h2 id="keyboard">Keyboard</h2>
-<p>Change any shortcut. See the <a class="link" href="/docs/shortcuts/">list of shortcuts</a>.</p>
-
-<h2 id="advanced">Advanced and Developer mode</h2>
-<p>Tools for people who work on the app itself. You can ignore them.</p>
+<h2 id="visualizer">Visualizer</h2>
+<figure class="doc-fig"><img src="/assets/img/docs/prefs-visualizer.webp" alt="Visualizer section" loading="lazy" decoding="async" /><figcaption>Visualizer section</figcaption></figure>
+<table class="spec"><tr><th>Setting</th><th>What it does</th><th>Default</th></tr><tr><td>Default amplitude</td><td>How tall the signal is inside each channel's band when a file opens. 1.0 = 70% of the band.</td><td>1.0</td></tr><tr><td>Default time window</td><td>How many seconds are visible when a file opens.</td><td>10 s</td></tr><tr><td>Time zoom (Ctrl + wheel)</td><td>Zoom step in time for each wheel notch.</td><td>0.025</td></tr><tr><td>Vertical zoom (Shift + wheel)</td><td>Step for the height of each channel's band.</td><td>0.025</td></tr><tr><td>Amplitude (Alt + wheel)</td><td>Step for the size of the signal in its band.</td><td>0.025</td></tr><tr><td>Scroll</td><td>How far one plain wheel notch moves in time.</td><td>1.00</td></tr></table>
 
 <nav class="doc-pager">
   <a href="/docs/about-privacy/"><div class="dir">&larr; Previous</div><div class="ttl">What the app sends</div></a>
@@ -433,15 +490,17 @@ kind of result. C++ is faster; MNE is the reference many papers used. Choose the
   </article>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
+  <a href="#engine">Compute Engine</a>
   <a href="#general">General</a>
-  <a href="#engine">Compute engine</a>
-  <a href="#builder">Builder</a>
-  <a href="#visualizer">Visualizer and Navigation &amp;amp; Zoom</a>
-  <a href="#plots">Plots</a>
   <a href="#import">Import</a>
+  <a href="#developer">Developer mode</a>
+  <a href="#content">Content</a>
+  <a href="#navigation">Navigation &amp;amp; Zoom</a>
+  <a href="#keyboard">Keyboard shortcuts</a>
+  <a href="#builder">Builder</a>
+  <a href="#plots">Plots</a>
   <a href="#code">Code</a>
-  <a href="#keyboard">Keyboard</a>
-  <a href="#advanced">Advanced and Developer mode</a>
+  <a href="#visualizer">Visualizer</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
   </div>

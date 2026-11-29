@@ -11,8 +11,8 @@ d.setAttribute('data-theme',m);})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Machine learning - Signal Studio Docs - beta</title>
-<meta name="description" content="Teach a model to tell two or more conditions apart. Epoching Feature Extractor Train / Test Split Standard Scaler Model Fit Model Predict Label Extractor S" />
+<title>Machine Learning - Signal Studio Docs - beta</title>
+<meta name="description" content="Teach a model to tell conditions apart, and read its results. Epoching Feature Extractor Train / Test Split Standard Scaler Model Fit Model Predict Label E" />
 <link rel="canonical" href="https://eeg.studio/docs/fr/cards-ml/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,8 +21,8 @@ d.setAttribute('data-theme',m);})();
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Machine learning - Signal Studio Docs" />
-<meta property="og:description" content="Teach a model to tell two or more conditions apart. Epoching Feature Extractor Train / Test Split Standard Scaler Model Fit Model Predict Label Extractor S" />
+<meta property="og:title" content="Machine Learning - Signal Studio Docs" />
+<meta property="og:description" content="Teach a model to tell conditions apart, and read its results. Epoching Feature Extractor Train / Test Split Standard Scaler Model Fit Model Predict Label E" />
 <meta property="og:url" content="https://eeg.studio/docs/fr/cards-ml/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/menus/">Every menu, item by item</a>
+        <a href="/docs/fr/ui-toolbar/">The tool bar</a>
+        <a href="/docs/fr/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/fr/panel-files/">Files panel</a>
+        <a href="/docs/fr/panel-cards/">Cards panel</a>
+        <a href="/docs/fr/panel-market/">Market panel</a>
+        <a href="/docs/fr/panel-model-library/">Model Library panel</a>
+        <a href="/docs/fr/panel-workflows/">Workflows panel</a>
+        <a href="/docs/fr/panel-composites/">Composites panel</a>
+        <a href="/docs/fr/panel-datasets/">Datasets panel</a>
+        <a href="/docs/fr/panel-favorites/">Favorites panel</a>
+        <a href="/docs/fr/panel-console/">Console</a>
+        <a href="/docs/fr/ui-import/">The Import window</a>
+        <a href="/docs/fr/ui-export/">The Export window</a>
+        <a href="/docs/fr/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/fr/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/fr/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/fr/cards/">What a card is</a>
         <a href="/docs/fr/card-reference/">All cards</a>
-        <a href="/docs/fr/cards-events/">Events</a>
-        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
-        <a href="/docs/fr/cards-filters/">Filters</a>
-        <a href="/docs/fr/cards-reference/">Reference</a>
-        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
-        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
-        <a href="/docs/fr/cards-spectra/">Frequencies</a>
-        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
-        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
-        <a href="/docs/fr/cards-sources/">Sources</a>
-        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-events/">Data &amp; Events</a>
+        <a href="/docs/fr/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/fr/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/fr/cards-artifacts/">Preprocessing / Artifacts</a>
+        <a href="/docs/fr/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/fr/cards-erp/">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/fr/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/fr/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/fr/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Statistics</a>
         <a href="/docs/fr/cards-export/">Export</a>
-        <a href="/docs/fr/cards-ml/" class="active">Machine learning</a>
-        <a href="/docs/fr/cards-dl/">Deep learning</a>
-        <a href="/docs/fr/cards-other/">Composite</a>
-        <a href="/docs/fr/cards-ai/">AI assistants</a>
+        <a href="/docs/fr/cards-ml/" class="active">Machine Learning</a>
+        <a href="/docs/fr/cards-viewers/">Viewers</a>
+        <a href="/docs/fr/cards-dl/">Deep Learning</a>
+        <a href="/docs/fr/cards-ai/">AI Assistants</a>
+        <a href="/docs/fr/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/model-catalog/">The Model Library</a>
         <a href="/docs/fr/model-io/">Model ports</a>
         <a href="/docs/fr/model-train/">Train well, test honestly</a>
+        <a href="/docs/fr/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/fr/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/fr/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/fr/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/fr/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/fr/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/fr/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/fr/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/fr/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/fr/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/fr/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/fr/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/fr/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/fr/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/fr/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/fr/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/about-figures/">How the figures are made</a>
         <a href="/docs/fr/glossary/">Glossary</a>
         <a href="/docs/fr/errors/">Error codes</a>
         <a href="/docs/fr/validation/">Validation method</a>
@@ -378,10 +420,17 @@ d.setAttribute('data-theme',m);})();
 </aside>
   <article class="doc-main">
     <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Cards</div>
-    <h1>Machine learning</h1>
-<p class="doc-lede">Teach a model to tell two or more conditions apart.</p>
+    <h1>Machine Learning</h1>
+<p class="doc-lede">Teach a model to tell conditions apart, and read its results.</p>
 <figure class="doc-fig"><svg class="doc-fig-svg" viewBox="0 0 620 224" role="img" aria-label="A small machine learning pipeline" xmlns="http://www.w3.org/2000/svg" font-family="var(--sans, system-ui)" font-size="12"><rect x="10" y="14" width="180" height="40" rx="6" class="s-card"/><text x="22" y="39" class="s-t">Epoching</text><rect x="220" y="14" width="180" height="40" rx="6" class="s-card"/><text x="232" y="39" class="s-t">Feature Extractor</text><rect x="430" y="14" width="180" height="40" rx="6" class="s-card"/><text x="442" y="39" class="s-t">Train / Test Split</text><rect x="10" y="94" width="180" height="40" rx="6" class="s-card"/><text x="22" y="119" class="s-t">Standard Scaler</text><rect x="220" y="94" width="180" height="40" rx="6" class="s-card"/><text x="232" y="119" class="s-t">Model Fit</text><rect x="430" y="94" width="180" height="40" rx="6" class="s-card"/><text x="442" y="119" class="s-t">Model Predict</text><rect x="10" y="174" width="180" height="40" rx="6" class="s-card"/><text x="22" y="199" class="s-t">Label Extractor</text><rect x="430" y="174" width="180" height="40" rx="6" class="s-card"/><text x="442" y="199" class="s-t">SVM (the model)</text><g class="s-wire"><path d="M190 34 H220"/><path d="M400 34 H430"/><path d="M520 54 V80 M100 94 H100"/><path d="M520 54 C520 70 100 70 100 94"/><path d="M190 114 H220"/><path d="M400 114 H430"/><path d="M100 174 C100 150 310 160 310 54"/><path d="M520 174 V134"/></g></svg><figcaption>The usual machine learning chain. Label Extractor gives the answers, the model <span class="gloss" data-term="card">card</span> gives the method.</figcaption></figure><p>The easiest way to start is the <a class="link" href="/docs/model-catalog/">Model Library</a>: it places the whole chain for you.</p>
 <h2 id="cards">The cards</h2>
+<h3 id="classification-report"><a class="link" href="/docs/card/classification-report/">Classification Report</a></h3><p>Shows precision, recall and F1 for each class after a model was tested.</p><p class="small muted">Use it: After Model Predict.</p>
+<h3 id="confusion-matrix"><a class="link" href="/docs/card/confusion-matrix/">Confusion Matrix</a></h3><p>Shows how many trials of each class were given each label. The diagonal is what the model got right.</p><p class="small muted">Use it: After Model Predict.</p>
+<h3 id="evaluation-monitor"><a class="link" href="/docs/card/evaluation-monitor/">Evaluation Monitor</a></h3><p>Shows the scores of a model (accuracy and others) in one place.</p><p class="small muted">Use it: After Model Predict.</p>
+<h3 id="model-inspector"><a class="link" href="/docs/card/model-inspector/">Model Inspector</a></h3><p>Shows what is inside a trained model, for example its spatial patterns.</p><p class="small muted">Use it: After Model Fit.</p>
+<h3 id="riemann-manifold"><a class="link" href="/docs/card/riemann-manifold/">Riemann Manifold</a></h3><p>Shows the covariance matrices of your trials as points, so you can see if the classes are apart.</p><p class="small muted">Use it: With the Riemann model.</p>
+<h3 id="xdawn-erp"><a class="link" href="/docs/card/xdawn-erp/">xDAWN ERP Viewer</a></h3><p>Shows the <span class="gloss" data-term="ERP">ERP</span> after the xDAWN spatial filter.</p><p class="small muted">Use it: With the xDAWN models.</p>
+<h3 id="fbcsp-selection"><a class="link" href="/docs/card/fbcsp-selection/">FBCSP Selection Viewer</a></h3><p>Shows which frequency bands and filters FBCSP picked.</p><p class="small muted">Use it: With the FBCSP model.</p>
 <h3 id="label-extractor"><a class="link" href="/docs/card/label-extractor/">Label Extractor</a></h3><p>Makes the list of answers (labels) from the events of your epochs. For example left hand = 0, right hand = 1. With 3 or more classes, the model learns all of them.</p><p class="small muted">Use it: In every machine learning pipeline, next to Feature Extractor.</p>
 <h3 id="feature-extractor"><a class="link" href="/docs/card/feature-extractor/">Feature Extractor</a></h3><p>Turns each <span class="gloss" data-term="epoch">epoch</span> into a short list of numbers a model can read: band powers, the raw samples in a row, or Hjorth values.</p><p class="small muted">Use it: In a classic machine learning pipeline.</p>
 <h3 id="covariance-estimator"><a class="link" href="/docs/card/covariance-estimator/">Covariance Estimator</a></h3><p>Computes a covariance matrix for each epoch. This is what Riemann models read.</p><p class="small muted">Use it: Before the Riemann model.</p>
@@ -389,7 +438,7 @@ d.setAttribute('data-theme',m);})();
 <h3 id="standard-scaler"><a class="link" href="/docs/card/standard-scaler/">Standard Scaler</a></h3><p>Puts every feature on the same scale (mean 0, spread 1). It learns on the train part only.</p><p class="small muted">Use it: Before SVM and most classic models.</p>
 <h3 id="svm"><a class="link" href="/docs/card/svm/">SVM</a></h3><p>A support vector machine. A classic, solid model for small datasets.</p><p class="small muted">Use it: With band power or other simple features.</p>
 <h3 id="riemann"><a class="link" href="/docs/card/riemann/">Riemann</a></h3><p>A model that works on covariance matrices with Riemannian geometry (pyriemann). Very good for motor imagery.</p><p class="small muted">Use it: After Covariance Estimator.</p>
-<h3 id="xdawn-spatial-filter"><a class="link" href="/docs/card/xdawn-spatial-filter/">xDAWN Spatial Filter</a></h3><p>A spatial filter that makes the <span class="gloss" data-term="ERP">ERP</span> stand out from the noise (Rivet et al. 2009).</p><p class="small muted">Use it: For P300 and other ERP based BCIs.</p>
+<h3 id="xdawn-spatial-filter"><a class="link" href="/docs/card/xdawn-spatial-filter/">xDAWN Spatial Filter</a></h3><p>A spatial filter that makes the ERP stand out from the noise (Rivet et al. 2009).</p><p class="small muted">Use it: For P300 and other ERP based BCIs.</p>
 <h3 id="xdawn-classifier"><a class="link" href="/docs/card/xdawn-classifier/">xDAWN Classifier</a></h3><p>The classifier that goes with xDAWN.</p><p class="small muted">Use it: After xDAWN Spatial Filter.</p>
 <h3 id="filter-bank-extractor"><a class="link" href="/docs/card/filter-bank-extractor/">Filter Bank Extractor</a></h3><p>Filters each epoch in several frequency bands, one after the other. FBCSP needs this.</p><p class="small muted">Use it: Before FBCSP.</p>
 <h3 id="fbcsp"><a class="link" href="/docs/card/fbcsp/">FBCSP</a></h3><p>Filter Bank Common Spatial Patterns (Ang et al. 2012). It finds the best bands and spatial filters for motor imagery, then classifies.</p><p class="small muted">Use it: For motor imagery.</p>
@@ -397,7 +446,7 @@ d.setAttribute('data-theme',m);})();
 <h3 id="model-predict"><a class="link" href="/docs/card/model-predict/">Model Predict</a></h3><p>Uses the trained model to guess the labels of trials.</p><p class="small muted">Use it: After Model Fit, on the test trials.</p>
 <nav class="doc-pager">
   <a href="/docs/fr/cards-export/"><div class="dir">&larr; Précédent</div><div class="ttl">Export</div></a>
-  <a class="next" href="/docs/fr/cards-dl/"><div class="dir">Suivant &rarr;</div><div class="ttl">Deep learning</div></a>
+  <a class="next" href="/docs/fr/cards-viewers/"><div class="dir">Suivant &rarr;</div><div class="ttl">Viewers</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Modifier cette page sur GitHub</a>

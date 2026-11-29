@@ -54,3 +54,4 @@
 
 kbd { font-family: var(--mono); font-size: .78rem; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: var(--bg-card); color: var(--ink); white-space: nowrap; }
 .doc-main ol { color: var(--ink-2); line-height: 1.7; margin: 0 0 16px; padding-left: 22px; max-width: 74ch; }
+.doc-fig.narrow img { max-width: 460px; }

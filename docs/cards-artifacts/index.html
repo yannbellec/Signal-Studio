@@ -11,8 +11,8 @@ d.setAttribute('data-theme',m);})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Artifacts and bad data - Signal Studio Docs - beta</title>
-<meta name="description" content="Find blinks, muscle noise, bad channels and bad trials, then fix or drop them. Which one should I use? Your problem Try Eye blinks and eye movements ICA Sh" />
+<title>Preprocessing / Artifacts - Signal Studio Docs - beta</title>
+<meta name="description" content="Clean blinks, muscle and bursts of noise from the continuous signal. Also change the sample rate . Which one should I use? Your problem Try Eye blinks and " />
 <link rel="canonical" href="https://eeg.studio/docs/cards-artifacts/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,8 +21,8 @@ d.setAttribute('data-theme',m);})();
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Artifacts and bad data - Signal Studio Docs" />
-<meta property="og:description" content="Find blinks, muscle noise, bad channels and bad trials, then fix or drop them. Which one should I use? Your problem Try Eye blinks and eye movements ICA Sh" />
+<meta property="og:title" content="Preprocessing / Artifacts - Signal Studio Docs" />
+<meta property="og:description" content="Clean blinks, muscle and bursts of noise from the continuous signal. Also change the sample rate . Which one should I use? Your problem Try Eye blinks and " />
 <meta property="og:url" content="https://eeg.studio/docs/cards-artifacts/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -210,6 +210,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/concepts/">Words you will see</a>
       </div>
     </div>
+    <div class="doc-group" data-group="window">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The window
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/menus/">Every menu, item by item</a>
+        <a href="/docs/ui-toolbar/">The tool bar</a>
+        <a href="/docs/ui-card-toolbar/">The card tool bar</a>
+        <a href="/docs/panel-files/">Files panel</a>
+        <a href="/docs/panel-cards/">Cards panel</a>
+        <a href="/docs/panel-market/">Market panel</a>
+        <a href="/docs/panel-model-library/">Model Library panel</a>
+        <a href="/docs/panel-workflows/">Workflows panel</a>
+        <a href="/docs/panel-composites/">Composites panel</a>
+        <a href="/docs/panel-datasets/">Datasets panel</a>
+        <a href="/docs/panel-favorites/">Favorites panel</a>
+        <a href="/docs/panel-console/">Console</a>
+        <a href="/docs/ui-import/">The Import window</a>
+        <a href="/docs/ui-export/">The Export window</a>
+        <a href="/docs/ui-event-rules/">The Event Mapper rules window</a>
+        <a href="/docs/ui-mcp/">The Claude Desktop window</a>
+        <a href="/docs/ui-visualizer-tools/">The Visualizer tool bar</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="data">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -247,22 +272,22 @@ d.setAttribute('data-theme',m);})();
       <div class="doc-group-body">
         <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-reference/">All cards</a>
-        <a href="/docs/cards-events/">Events</a>
-        <a href="/docs/cards-prepare/">Cut and channels</a>
-        <a href="/docs/cards-filters/">Filters</a>
-        <a href="/docs/cards-reference/">Reference</a>
-        <a href="/docs/cards-artifacts/" class="active">Artifacts and bad data</a>
-        <a href="/docs/cards-epochs/">Epochs and averages</a>
-        <a href="/docs/cards-spectra/">Frequencies</a>
-        <a href="/docs/cards-connectivity/">Connectivity</a>
-        <a href="/docs/cards-stats/">Measures and statistics</a>
-        <a href="/docs/cards-sources/">Sources</a>
-        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-events/">Data &amp; Events</a>
+        <a href="/docs/cards-temporal/">Preprocessing / Temporal Filters</a>
+        <a href="/docs/cards-spatial/">Preprocessing / Spatial Filters</a>
+        <a href="/docs/cards-artifacts/" class="active">Preprocessing / Artifacts</a>
+        <a href="/docs/cards-epoching/">Epoching &amp; Rejection</a>
+        <a href="/docs/cards-erp/">Analysis Features / Time Domain (ERP)</a>
+        <a href="/docs/cards-freq/">Analysis Features / Frequency Domain</a>
+        <a href="/docs/cards-source/">Analysis Features / Spatial &amp; Source</a>
+        <a href="/docs/cards-connectivity/">Analysis Features / Connectivity</a>
+        <a href="/docs/cards-stats/">Statistics</a>
         <a href="/docs/cards-export/">Export</a>
-        <a href="/docs/cards-ml/">Machine learning</a>
-        <a href="/docs/cards-dl/">Deep learning</a>
-        <a href="/docs/cards-other/">Composite</a>
-        <a href="/docs/cards-ai/">AI assistants</a>
+        <a href="/docs/cards-ml/">Machine Learning</a>
+        <a href="/docs/cards-viewers/">Viewers</a>
+        <a href="/docs/cards-dl/">Deep Learning</a>
+        <a href="/docs/cards-ai/">AI Assistants</a>
+        <a href="/docs/cards-composite/">Composite</a>
       </div>
     </div>
     <div class="doc-group" data-group="plots">
@@ -296,6 +321,22 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/model-catalog/">The Model Library</a>
         <a href="/docs/model-io/">Model ports</a>
         <a href="/docs/model-train/">Train well, test honestly</a>
+        <a href="/docs/model-svm/">SVM (Support Vector Machine)</a>
+        <a href="/docs/model-riemann/">Riemannian Geometry (pyriemann)</a>
+        <a href="/docs/model-fbcsp/">FBCSP (Filter Bank CSP)</a>
+        <a href="/docs/model-xdawn/">xDAWN (P300 / ERP)</a>
+        <a href="/docs/model-eegnet/">EEGNet (Deep Learning)</a>
+        <a href="/docs/model-shallowconvnet/">ShallowConvNet (Deep Learning)</a>
+        <a href="/docs/model-deepconvnet/">DeepConvNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-tcnet/">EEG-TCNet (Deep Learning)</a>
+        <a href="/docs/model-eeg-conformer/">EEG-Conformer (Deep Learning)</a>
+        <a href="/docs/model-tsception/">TSCeption (Deep Learning)</a>
+        <a href="/docs/model-eeg-transformer/">EEG-Transformer (Deep Learning)</a>
+        <a href="/docs/model-riemann-ae/">Riemannian Autoencoder (unsupervised)</a>
+        <a href="/docs/model-snn/">Spiking Neural Network (SNN)</a>
+        <a href="/docs/model-domain-adapt/">Domain Adaptation (Transfer Learning)</a>
+        <a href="/docs/model-generative/">Generative EEG (GAN / Diffusion)</a>
+        <a href="/docs/model-gnn/">GNN (Graph Neural Network)</a>
       </div>
     </div>
     <div class="doc-group" data-group="ai">
@@ -368,6 +409,7 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
         <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
         <a href="/docs/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/about-figures/">How the figures are made</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/errors/">Error codes</a>
         <a href="/docs/validation/">Validation method</a>
@@ -378,22 +420,19 @@ d.setAttribute('data-theme',m);})();
 </aside>
   <article class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards</div>
-    <h1>Artifacts and bad data</h1>
-<p class="doc-lede">Find blinks, muscle noise, bad channels and bad trials, then fix or drop them.</p>
-<h2 id="which">Which one should I use?</h2><table class="spec"><tr><th>Your problem</th><th>Try</th></tr><tr><td>Eye blinks and eye movements</td><td><a class="link" href="/docs/card/ica/"><span class="gloss" data-term="ICA">ICA</span></a></td></tr><tr><td>Short bursts of noise in a long recording</td><td><a class="link" href="/docs/card/asr/">ASR</a></td></tr><tr><td>A few epochs with huge values</td><td><a class="link" href="/docs/card/mne-threshold/"><span class="gloss" data-term="MNE">MNE</span> Threshold</a></td></tr><tr><td>You do not want to pick thresholds</td><td><a class="link" href="/docs/card/autoreject/">AutoReject</a> or <a class="link" href="/docs/card/faster/">FASTER</a></td></tr><tr><td>A big dataset to clean automatically</td><td><a class="link" href="/docs/card/prep/">PREP Pipeline</a></td></tr><tr><td>Very short or infant recordings</td><td><a class="link" href="/docs/card/wavelet-threshold/">Wavelet Thresholding</a></td></tr><tr><td>Reproduce an ERPLAB study exactly</td><td><a class="link" href="/docs/card/ica-from-file/">ICA from File</a>, <a class="link" href="/docs/card/erplab-artifact-detection/">ERPLAB Artifact Detection</a></td></tr></table>
+    <h1>Preprocessing / Artifacts</h1>
+<p class="doc-lede">Clean blinks, muscle and bursts of noise from the continuous signal. Also change the <span class="gloss" data-term="sample rate">sample rate</span>.</p>
+<h2 id="which">Which one should I use?</h2><table class="spec"><tr><th>Your problem</th><th>Try</th></tr><tr><td>Eye blinks and eye movements</td><td><a class="link" href="/docs/card/ica/"><span class="gloss" data-term="ICA">ICA</span></a></td></tr><tr><td>Short bursts of noise in a long recording</td><td><a class="link" href="/docs/card/asr/">ASR</a></td></tr><tr><td>A few epochs with huge values</td><td><a class="link" href="/docs/card/mne-threshold/"><span class="gloss" data-term="MNE">MNE</span> Threshold</a></td></tr><tr><td>You do not want to pick thresholds</td><td><a class="link" href="/docs/card/autoreject/">AutoReject</a> or <a class="link" href="/docs/card/faster/">FASTER</a></td></tr><tr><td>A big dataset to clean automatically</td><td><a class="link" href="/docs/card/prep/">PREP Pipeline</a></td></tr><tr><td>Very short or infant recordings</td><td><a class="link" href="/docs/card/wavelet-threshold/">Wavelet Thresholding</a></td></tr><tr><td>Reproduce an ERPLAB study exactly</td><td><a class="link" href="/docs/card/ica-from-file/">ICA from File</a>, <a class="link" href="/docs/card/erplab-artifact-detection/">ERPLAB Artifact Detection</a></td></tr></table><h2 id="try">Try it: is my new sample rate safe?</h2><div class="doc-tool-box" data-tool="resample" ><noscript>This small tool needs JavaScript.</noscript></div>
 <h2 id="cards">The cards</h2>
+<h3 id="resample"><a class="link" href="/docs/card/resample/">Resample</a></h3><p>Changes the number of samples per second. Fewer samples make every next step faster.</p><p class="small muted">Use it: When your file has a high rate (1000 Hz or more) and you do not need fast frequencies.</p>
 <h3 id="ica"><a class="link" href="/docs/card/ica/">ICA</a></h3><p>Independent component analysis. It splits the signal into components. Some components are eye blinks, heart beats or muscle. You remove those, and the rest of the signal stays.</p><p class="small muted">Use it: To remove blinks and eye movements without throwing away trials.</p>
 <h3 id="ica-from-file"><a class="link" href="/docs/card/ica-from-file/">ICA from File</a></h3><p>Removes ICA components using weights that were saved before, in an EEGLAB .set file. A new ICA run never gives exactly the same components, so this is how you reproduce a paper exactly.</p><p class="small muted">Use it: When a study shares its ICA weights (<span class="gloss" data-term="ERP">ERP</span> CORE does).</p>
 <h3 id="asr"><a class="link" href="/docs/card/asr/">ASR</a></h3><p>Artifact Subspace Reconstruction. It finds short bursts of big noise in the continuous signal and rebuilds those moments from the clean parts (Mullen et al. 2015).</p><p class="small muted">Use it: For recordings with movement or many short bursts, before epoching.</p>
 <h3 id="prep"><a class="link" href="/docs/card/prep/">PREP Pipeline</a></h3><p>The PREP pipeline (Bigdely-Shamlo et al. 2015): removes line noise, finds noisy channels, repairs them, and sets a robust average reference.</p><p class="small muted">Use it: As a first clean-up for large datasets where you cannot check every file by hand.</p>
 <h3 id="wavelet-threshold"><a class="link" href="/docs/card/wavelet-threshold/">Wavelet Thresholding</a></h3><p>Removes artifacts with wavelets, like the HAPPE pipeline (Gabard-Durnam et al. 2018). It is made for short or noisy recordings, such as infants.</p><p class="small muted">Use it: When you have few data and cannot drop trials.</p>
-<h3 id="faster"><a class="link" href="/docs/card/faster/">FASTER</a></h3><p>Finds bad channels, bad epochs, and bad channels inside single epochs with simple z-scores (Nolan et al. 2010).</p><p class="small muted">Use it: After epoching, when you want an automatic and quick clean-up.</p>
-<h3 id="mne-threshold"><a class="link" href="/docs/card/mne-threshold/">MNE Threshold</a></h3><p>Drops epochs where the signal goes too high (peak to peak) or stays too flat. Simple and clear.</p><p class="small muted">Use it: After epoching, nearly always.</p>
-<h3 id="autoreject"><a class="link" href="/docs/card/autoreject/">AutoReject</a></h3><p>Learns a good threshold for each channel from your data (Jas et al. 2017). Then it repairs small problems and drops epochs that are too bad.</p><p class="small muted">Use it: After epoching, when you do not want to choose thresholds yourself.</p>
-<h3 id="erplab-artifact-detection"><a class="link" href="/docs/card/erplab-artifact-detection/">ERPLAB Artifact Detection</a></h3><p>Runs ERPLAB&#x27;s <span class="gloss" data-term="artifact">artifact</span> tests on epochs: extreme values, moving window peak to peak, and step. It can also interpolate channels first, with values per participant taken from a paper&#x27;s tables.</p><p class="small muted">Use it: When you reproduce an ERPLAB study exactly.</p>
 <nav class="doc-pager">
-  <a href="/docs/cards-reference/"><div class="dir">&larr; Previous</div><div class="ttl">Reference</div></a>
-  <a class="next" href="/docs/cards-epochs/"><div class="dir">Next &rarr;</div><div class="ttl">Epochs and averages</div></a>
+  <a href="/docs/cards-spatial/"><div class="dir">&larr; Previous</div><div class="ttl">Preprocessing / Spatial Filters</div></a>
+  <a class="next" href="/docs/cards-epoching/"><div class="dir">Next &rarr;</div><div class="ttl">Epoching &amp; Rejection</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
@@ -404,6 +443,7 @@ d.setAttribute('data-theme',m);})();
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
   <a href="#which">Which one should I use?</a>
+  <a href="#try">Try it: is my new sample rate safe?</a>
   <a href="#cards">The cards</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>

@@ -154,10 +154,12 @@ This page names them, so the other pages make sense.</p>
 
 {svg.figure(svg.window_layout(), "A sketch of the main window. The real one is dark and has more icons, but the parts are the same.")}
 
+<figure class="doc-fig wide"><img src="/assets/img/docs/window-empty.webp" alt="The real window right after start" loading="lazy" decoding="async" /><figcaption>The real window right after start, before you open anything.</figcaption></figure>
+
 <h2 id="menus">1. The menus</h2>
 <p>At the very top: <b>File</b> (open, save, import, export, preferences), <b>Edit</b> (undo,
 copy, paste), <b>View</b> (grid style, channel grouping), <b>Visualizer</b> (which recording to
-show), <b>Builder</b> (new card, save graph, connect Claude Desktop), <b>Window</b> and <b>Help</b>.</p>
+show), <b>Builder</b> (new card, save graph, connect Claude Desktop), <b>Window</b> and <b>Help</b>. Every item is explained on <a class="link" href="/docs/menus/">every menu, item by item</a>.</p>
 
 <h2 id="toolbar">2. The tool bar</h2>
 <p>Under the menus: the mouse tools (select, move the canvas, cut wires...), the zoom, and undo and redo.</p>
@@ -178,7 +180,7 @@ show), <b>Builder</b> (new card, save graph, connect Claude Desktop), <b>Window<
 <h2 id="rail">4. The side rail and its panels</h2>
 <p>The thin column of icons on the left opens a panel: Files, Cards, Market, Model Library,
 Workflows, Composites, Datasets, Favorites, Help and Console. Each one is explained on
-<a class="link" href="/docs/builder-panels/">the side panels</a> page. {keys("Ctrl", "B")} hides or shows the panel.</p>
+<a class="link" href="/docs/builder-panels/">the side panels</a> page, and each panel has its own page in <b>The window</b> section. {keys("Ctrl", "B")} hides or shows the panel.</p>
 
 <h2 id="canvas">5. The canvas</h2>
 <p>The big grid. Cards sit on it, linked by wires. The settings of a card are on its face,
@@ -482,16 +484,16 @@ P["builder-panels"] = ("The side panels", '''
 <p class="doc-lede">The icons on the left of the window each open a panel. Here is what each one does.</p>
 <table class="spec">
   <tr><th>Panel</th><th>What you find there</th></tr>
-  <tr><td><b>Files</b></td><td>The recordings you opened. Click one to select it. Drop more files here.</td></tr>
-  <tr><td><b>Cards</b></td><td>Every card, sorted by family, with a search box. Drag a card to the canvas. Your own cards are here too.</td></tr>
-  <tr><td><b>Market</b></td><td>Cards, workflows and extensions shared on eeg.studio. Download one and it is installed.</td></tr>
-  <tr><td><b>Model Library</b></td><td>Ready-made machine learning and deep learning models (SVM, Riemann, FBCSP, xDAWN, EEGNet...). <a class="link" href="/docs/model-catalog/">List</a></td></tr>
-  <tr><td><b>Workflows</b></td><td>Ready-made pipelines, the ones you installed, and the <b>Papers</b> tab. <a class="link" href="/docs/library-workflows/">More</a></td></tr>
-  <tr><td><b>Composites</b></td><td>Groups of cards saved as one card. <a class="link" href="/docs/composites/">More</a></td></tr>
-  <tr><td><b>Datasets</b></td><td>Public recordings to download from OpenNeuro. <a class="link" href="/docs/data-datasets/">More</a></td></tr>
-  <tr><td><b>Favorites</b></td><td>The cards you starred, for quick access.</td></tr>
+  <tr><td><a class="link" href="/docs/panel-files/"><b>Files</b></a></td><td>The recordings you opened. Click one to select it. Drop more files here.</td></tr>
+  <tr><td><a class="link" href="/docs/panel-cards/"><b>Cards</b></a></td><td>Every card, sorted by family, with a search box. Drag a card to the canvas. Your own cards are here too.</td></tr>
+  <tr><td><a class="link" href="/docs/panel-market/"><b>Market</b></a></td><td>Cards, workflows and extensions shared on eeg.studio. Download one and it is installed.</td></tr>
+  <tr><td><a class="link" href="/docs/panel-model-library/"><b>Model Library</b></a></td><td>Ready-made machine learning and deep learning models (SVM, Riemann, FBCSP, xDAWN, EEGNet...). <a class="link" href="/docs/model-catalog/">List</a></td></tr>
+  <tr><td><a class="link" href="/docs/panel-workflows/"><b>Workflows</b></a></td><td>Ready-made pipelines, the ones you installed, and the <b>Papers</b> tab. <a class="link" href="/docs/library-workflows/">More</a></td></tr>
+  <tr><td><a class="link" href="/docs/panel-composites/"><b>Composites</b></a></td><td>Groups of cards saved as one card. <a class="link" href="/docs/composites/">More</a></td></tr>
+  <tr><td><a class="link" href="/docs/panel-datasets/"><b>Datasets</b></a></td><td>Public recordings to download from OpenNeuro. <a class="link" href="/docs/data-datasets/">More</a></td></tr>
+  <tr><td><a class="link" href="/docs/panel-favorites/"><b>Favorites</b></a></td><td>The cards you starred, for quick access.</td></tr>
   <tr><td><b>Help</b></td><td>A short guide for the selected card.</td></tr>
-  <tr><td><b>Console</b></td><td>What the app is doing during a run, and the error messages. Look here first when something fails.</td></tr>
+  <tr><td><a class="link" href="/docs/panel-console/"><b>Console</b></a></td><td>What the app is doing during a run, and the error messages. Look here first when something fails.</td></tr>
 </table>
 ''')
 
