@@ -60,7 +60,8 @@ def zip_card(folder: pathlib.Path) -> bytes:
     return buf.getvalue()
 
 
-def publish_one(folder: pathlib.Path, flag: list[str], persist: list[str], min_app: str) -> None:
+def publish_one(folder: pathlib.Path, flag: list[str], persist: list[str], min_app: str,
+                icon_dir: pathlib.Path | None = None) -> None:
     manifest = json.loads((folder / "card.json").read_text(encoding="utf-8"))
     card_id = manifest["id"]                      # signalstudio.ai_claude
     slug = card_id.split(".", 1)[-1].replace("_", "-")  # ai-claude
@@ -79,6 +80,16 @@ def publish_one(folder: pathlib.Path, flag: list[str], persist: list[str], min_a
     run(["npx", "wrangler", "r2", "object", "put", f"{BUCKET}/{key}", f"--file={zip_path}",
          "--content-type=application/zip", *flag, *persist])
 
+    icon_key = ""
+    if icon_dir is not None:
+        for ext, ctype in ((".webp", "image/webp"), (".png", "image/png"), (".svg", "image/svg+xml")):
+            icon = icon_dir / (slug + ext)
+            if icon.is_file():
+                icon_key = f"cards/{slug}/{version}/icon-{slug}{ext}"
+                run(["npx", "wrangler", "r2", "object", "put", f"{BUCKET}/{icon_key}", f"--file={icon}",
+                     f"--content-type={ctype}", *flag, *persist])
+                break
+
     tags = json.dumps(["ai", "assistant", "chat"] if category == "assistant" else [category])
     categories = json.dumps([CATEGORY_NAMES.get(category, category or "Card")])
     row_id = str(uuid.uuid4())
@@ -87,13 +98,13 @@ def publish_one(folder: pathlib.Path, flag: list[str], persist: list[str], min_a
         + " AND version = " + sql_str(version) + ";\n"
         "INSERT INTO catalog (id, kind, slug, version, name, summary, description, tags, author_id, "
         "author_name, storage_path, file_name, file_size, sha256, display_name, publisher, unique_id, "
-        "categories, license, min_app, visibility, scan_status, approved, submitted_at) VALUES ("
+        "categories, license, min_app, icon_path, visibility, scan_status, approved, submitted_at) VALUES ("
         + ", ".join([
             sql_str(row_id), "'card'", sql_str(slug), sql_str(version), sql_str(name),
             sql_str(description[:400]), sql_str(description), sql_str(tags), sql_str(OWNER_ID),
             sql_str(OWNER_NAME), sql_str(key), sql_str(file_name), str(len(raw)), sql_str(sha),
             sql_str(OWNER_NAME), "'signal-studio'", sql_str(card_id), sql_str(categories),
-            "''", sql_str(min_app), "'public'", "'clean'", "1", "datetime('now')",
+            "''", sql_str(min_app), sql_str(icon_key), "'public'", "'clean'", "1", "datetime('now')",
         ])
         + ");\n"
     )
@@ -112,6 +123,7 @@ def main() -> int:
     where.add_argument("--remote", action="store_true")
     ap.add_argument("--persist-to", default="")
     ap.add_argument("--min-app", default="", help="lowest app version that runs these cards")
+    ap.add_argument("--icon-dir", default="", help="folder with <slug>.webp/.png/.svg icons (slug: ai-claude...)")
     args = ap.parse_args()
 
     flag = ["--local"] if args.local else ["--remote"]
@@ -121,7 +133,7 @@ def main() -> int:
         if not (folder / "card.json").is_file():
             print(f"no card.json in {folder}", file=sys.stderr)
             return 1
-        publish_one(folder, flag, persist, args.min_app)
+        publish_one(folder, flag, persist, args.min_app, pathlib.Path(args.icon_dir) if args.icon_dir else None)
     return 0
 
 
