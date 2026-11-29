@@ -98,6 +98,28 @@ d.setAttribute('data-theme',m);})();
 
 <!-- ====================== FILTER + GRID ====================== -->
 <!-- ============ LIVE CATALOG: WORKFLOW ============ -->
+<section class="section section-divider" id="from-papers">
+  <div class="container">
+    <div class="papers-root reveal" data-repro="pipeline" data-noun="pipeline">
+      <div class="cat-bar">
+        <div class="cat-bar-left">
+          <div class="eyebrow">FROM PAPERS / <span class="pp-count">&hellip;</span></div>
+          <h2 style="font-size:clamp(28px,3.8vw,44px)">Pipelines taken from papers.</h2>
+          <p style="margin-top:14px;color:var(--ink-2)">The processing pipeline of a published EEG paper, card by card, to run on your own data. Every step says if it matches the paper, is close, or could not be reproduced.</p>
+        </div>
+        <div class="cat-bar-right">
+          <div class="cat-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input class="cat-search pp-search" type="search" placeholder="Search papers, authors, DOI&hellip;" />
+          </div>
+        </div>
+      </div>
+      <div class="cat-grid ext-grid pp-grid"><!-- populated by papers.js --></div>
+      <p class="pp-howto">In Signal Studio: open your EEG file, then <b>Workflows &gt; From papers</b> and click one. Or drop the .sspaper file on the app: it is added and placed after your EEG file.</p>
+    </div>
+  </div>
+</section>
+
 <section class="section section-divider">
   <div class="container">
     <div class="cat-root reveal" data-kind="workflow">
@@ -126,29 +148,6 @@ d.setAttribute('data-theme',m);})();
 
 
 
-
-<!-- ============ PIPELINES TAKEN FROM PAPERS (kind paper, reproduction != full) ============ -->
-<section class="section section-divider" id="from-papers">
-  <div class="container">
-    <div class="papers-root reveal" data-repro="pipeline" data-noun="pipeline">
-      <div class="cat-bar">
-        <div class="cat-bar-left">
-          <div class="eyebrow">FROM PAPERS / <span class="pp-count">&hellip;</span></div>
-          <h2 style="font-size:clamp(28px,3.8vw,44px)">Pipelines taken from papers.</h2>
-          <p style="margin-top:14px;color:var(--ink-2)">The processing pipeline of a published EEG paper, card by card, to run on your own data. Every step says if it matches the paper, is close, or could not be reproduced.</p>
-        </div>
-        <div class="cat-bar-right">
-          <div class="cat-search-wrap">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <input class="cat-search pp-search" type="search" placeholder="Search papers, authors, DOI&hellip;" />
-          </div>
-        </div>
-      </div>
-      <div class="cat-grid ext-grid pp-grid"><!-- populated by papers.js --></div>
-      <p class="pp-howto">In Signal Studio: open your EEG file, then <b>Workflows &gt; From papers</b> and click one. Or drop the .sspaper file on the app: it is added and placed after your EEG file.</p>
-    </div>
-  </div>
-</section>
 
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band shot-band-alt">
@@ -221,6 +220,23 @@ $ signal-studio publish my_pipeline.sigs
 
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/catalog.js?v=icons1"></script>
+<script>
+/* The community list (kind "workflow") can be empty while the pipelines taken from papers,
+   just above, are many. Say so instead of "No workflows published yet". */
+(function () {
+  var grid = document.querySelector('.cat-root[data-kind="workflow"] .cat-grid');
+  if (!grid || !('MutationObserver' in window)) return;
+  new MutationObserver(function () {
+    if (/published yet/i.test(grid.textContent) && !grid.querySelector('[data-id]')) {
+      var e = grid.querySelector('.cat-empty') || grid.firstElementChild;
+      if (e && !e.hasAttribute('data-fixed')) {
+        e.setAttribute('data-fixed', '');
+        e.innerHTML = '<b>No community workflows yet.</b> The pipelines taken from published papers are listed above, <a href="#from-papers">ready to run</a>. Publish your own with the button on the right.';
+      }
+    }
+  }).observe(grid, { childList: true, subtree: true });
+})();
+</script>
 <script src="/assets/js/papers.js?v=5"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
