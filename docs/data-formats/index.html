@@ -11,8 +11,8 @@ d.setAttribute('data-theme',m);})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Data formats - Signal Studio Docs - beta</title>
-<meta name="description" content="What Signal Studio opens, and what to do when yours is not on the list. The full matrix Read and write support for each format, with its real limitations, " />
+<title>File formats - Signal Studio Docs - beta</title>
+<meta name="description" content="The app opens these formats. Most of them are read with MNE -Python, which comes with the app. Format Files Notes EDF / EDF+ .edf Very common. Clinical sys" />
 <link rel="canonical" href="https://eeg.studio/docs/data-formats/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,8 +21,8 @@ d.setAttribute('data-theme',m);})();
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Data formats - Signal Studio Docs" />
-<meta property="og:description" content="What Signal Studio opens, and what to do when yours is not on the list. The full matrix Read and write support for each format, with its real limitations, " />
+<meta property="og:title" content="File formats - Signal Studio Docs" />
+<meta property="og:description" content="The app opens these formats. Most of them are read with MNE -Python, which comes with the app. Format Files Notes EDF / EDF+ .edf Very common. Clinical sys" />
 <meta property="og:url" content="https://eeg.studio/docs/data-formats/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -202,10 +203,109 @@ d.setAttribute('data-theme',m);})();
         Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Overview</a>
-        <a href="/docs/install/">Installation</a>
-        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/overview/">What Signal Studio is</a>
+        <a href="/docs/install/">Install</a>
+        <a href="/docs/tour/">A tour of the window</a>
         <a href="/docs/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-open/">Open a recording</a>
+        <a href="/docs/data-formats/" class="active">File formats</a>
+        <a href="/docs/data-datasets/">Public datasets</a>
+        <a href="/docs/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/builder/">The canvas</a>
+        <a href="/docs/builder-panels/">The side panels</a>
+        <a href="/docs/wf-pipeline/">How a run works</a>
+        <a href="/docs/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/gears/">The Gears tab</a>
+        <a href="/docs/code-tab/">The Code tab</a>
+        <a href="/docs/composites/">Composites</a>
+        <a href="/docs/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-reference/">All cards</a>
+        <a href="/docs/cards-events/">Events</a>
+        <a href="/docs/cards-prepare/">Cut and channels</a>
+        <a href="/docs/cards-filters/">Filters</a>
+        <a href="/docs/cards-reference/">Reference</a>
+        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/cards-spectra/">Frequencies</a>
+        <a href="/docs/cards-connectivity/">Connectivity</a>
+        <a href="/docs/cards-stats/">Measures and statistics</a>
+        <a href="/docs/cards-sources/">Sources</a>
+        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-export/">Export</a>
+        <a href="/docs/cards-ml/">Machine learning</a>
+        <a href="/docs/cards-dl/">Deep learning</a>
+        <a href="/docs/cards-other/">Composite</a>
+        <a href="/docs/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/plots/">Plots and figures</a>
+        <a href="/docs/plots-read/">Reading the figures</a>
+        <a href="/docs/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">Machine learning, the idea</a>
+        <a href="/docs/model-catalog/">The Model Library</a>
+        <a href="/docs/model-io/">Model ports</a>
+        <a href="/docs/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/ai-assistants/">AI assistants</a>
+        <a href="/docs/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,109 +327,60 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/create-workflow/">Make and share a workflow</a>
         <a href="/docs/create-first-extension/">Your first extension</a>
         <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
+        <a href="/docs/instruments/">Instruments and skins</a>
       </div>
     </div>
-    <div class="doc-group" data-group="workflows">
+    <div class="doc-group" data-group="settings">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
+        Settings
       </button>
       <div class="doc-group-body">
-        <a href="/docs/workflows/">The canvas</a>
-        <a href="/docs/wf-pipeline/">Pipeline model</a>
-        <a href="/docs/wf-exec/">Execution and caching</a>
-        <a href="/docs/wf-share/">Saving and sharing</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Models
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/models/">The model layer</a>
-        <a href="/docs/model-catalog/">Model catalogue</a>
-        <a href="/docs/model-io/">Inputs and outputs</a>
-        <a href="/docs/model-train/">Bring your own</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cookbook
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
-        <a href="/docs/recipe-line-noise/">Removing line noise</a>
-        <a href="/docs/recipe-drift/">Handling slow drift</a>
-        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+        <a href="/docs/preferences/">Preferences</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Reference
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/" class="active">Data formats</a>
-        <a href="/docs/validation/">Validation method</a>
-        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
-        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/recipe-drift/">Recipe: slow drift</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/validation/">Validation method</a>
         <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
   </div>
 </aside>
   <main class="doc-main">
-    <div class="doc-crumbs"><a href="/docs/">Docs</a> / Reference</div>
-    <h1>Data formats</h1>
-<p class="doc-lede">What Signal Studio opens, and what to do when
-yours is not on the list.</p>
+    <div class="doc-crumbs"><a href="/docs/">Docs</a> / Your data</div>
+    <h1>File formats</h1>
 
-<h2 id="matrix">The full matrix</h2>
-<p>Read and write support for each format, with its real limitations, is on the
-<a class="link" href="/formats/">formats page</a>. It is generated from one file, so
-it cannot drift from what the loaders actually do.</p>
-
-<h2 id="common">In short</h2>
-<table class="spec">
-  <tr><th>Fully supported</th><td><span class="gloss" data-term="BIDS">BIDS</span>, EDF and EDF+, BrainVision, FIF, EEGLAB</td></tr>
-  <tr><th>Read only</th><td>Nihon Kohden, Blackrock, Persyst</td></tr>
-  <tr><th>Partial</th><td>Natus, and CSV which cannot carry a sampling rate</td></tr>
-  <tr><th>Planned</th><td>NWB, Micromed</td></tr>
+<p class="doc-lede">The app opens these formats. Most of them are read with <span class="gloss" data-term="MNE">MNE</span>-Python, which comes with
+the app.</p>
+<table class="spec"><tr><th>Format</th><th>Files</th><th>Notes</th></tr><tr><td><b>EDF / EDF+</b></td><td><code>.edf</code></td><td>Very common. Clinical systems, sleep, many public datasets.</td></tr><tr><td><b>BDF</b></td><td><code>.bdf</code></td><td>BioSemi. Like EDF but 24 bit.</td></tr><tr><td><b>BrainVision</b></td><td><code>.vhdr + .eeg + .vmrk</code></td><td>Brain Products. Open the .vhdr.</td></tr><tr><td><b>EEGLAB</b></td><td><code>.set (+ .fdt)</code></td><td>EEGLAB in MATLAB. Events and channel positions are read too.</td></tr><tr><td><b>MNE / Neuromag</b></td><td><code>.fif, .fif.gz</code></td><td>MNE-Python files, also Elekta / MEGIN.</td></tr><tr><td><b>XDF</b></td><td><code>.xdf</code></td><td>Lab Streaming Layer recordings.</td></tr><tr><td><b>Neuroscan</b></td><td><code>.cnt</code></td><td>Neuroscan continuous files.</td></tr><tr><td><b>Curry</b></td><td><code>.cdt</code></td><td>Compumedics Curry.</td></tr><tr><td><b>EGI</b></td><td><code>.mff, .egi</code></td><td>Magstim EGI (MFF folders).</td></tr><tr><td><b>GDF</b></td><td><code>.gdf</code></td><td>General Data Format, used in BCI competitions.</td></tr><tr><td><b>Persyst</b></td><td><code>.lay + .dat</code></td><td>Clinical layout files.</td></tr><tr><td><b>MEF</b></td><td><code>.mefd</code></td><td>Multiscale Electrophysiology Format.</td></tr><tr><td><b>HDF5</b></td><td><code>.h5, .hdf5</code></td><td>The app&#x27;s own fast format, also used for its cache.</td></tr><tr><td><b>CSV</b></td><td><code>.csv</code></td><td>A table: one column per channel. You will be asked for the <span class="gloss" data-term="sample rate">sample rate</span>.</td></tr>
 </table>
+<h2 id="save">Formats you can save to</h2>
+<p>With <b>File, Export</b> or the <a class="link" href="/docs/card/export-data/">Export Data</a> <span class="gloss" data-term="card">card</span>:
+CSV, EDF, EEGLAB .set and MNE .fif. Epochs can be saved as FIF. The app can also write HDF5.</p>
+<h2 id="missing">Your format is missing?</h2>
+<p>Tell us on the forum with the name of the system that made the file. Often MNE can read it and we
+only need to add it to the list.</p>
 
-<h2 id="bids">BIDS</h2>
-<p>Sidecar JSON, <code>channels.tsv</code> and <code>events.tsv</code> are read, so
-event labels and channel types arrive without you declaring them. This is the
-format to use if you have the choice.</p>
-
-<h2 id="missing">If yours is missing</h2>
-<p>Convert with <span class="gloss" data-term="MNE">MNE</span>-Python, which reads more formats than any single application
-does, or write a loader <span class="gloss" data-term="card">card</span>. A reader is one of the simplest cards to write, and
-publishing it saves the next person with the same recorder.</p>
-
-<h2 id="csv">A note on CSV</h2>
-<p>CSV can be read, but nothing in the file carries the sampling rate or the
-channel layout, so you must declare both on the loader card. If you have any other
-option, take it.</p>
 <nav class="doc-pager">
-  <a href="/docs/recipe-tf/"><div class="dir">&larr; Previous</div><div class="ttl">Time-frequency on long recordings</div></a>
-  <a class="next" href="/docs/validation/"><div class="dir">Next &rarr;</div><div class="ttl">Validation method</div></a>
+  <a href="/docs/data-open/"><div class="dir">&larr; Previous</div><div class="ttl">Open a recording</div></a>
+  <a class="next" href="/docs/data-datasets/"><div class="dir">Next &rarr;</div><div class="ttl">Public datasets</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
@@ -339,11 +390,8 @@ option, take it.</p>
   </main>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
-  <a href="#matrix">The full matrix</a>
-  <a href="#common">In short</a>
-  <a href="#bids">BIDS</a>
-  <a href="#missing">If yours is missing</a>
-  <a href="#csv">A note on CSV</a>
+  <a href="#save">Formats you can save to</a>
+  <a href="#missing">Your format is missing?</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
   </div>
@@ -360,6 +408,7 @@ option, take it.</p>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

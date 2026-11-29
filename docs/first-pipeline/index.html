@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Your first pipeline - Signal Studio Docs - beta</title>
-<meta name="description" content="A guided walk from an empty canvas to a filtered, epoched recording. Each step is checked off as you go, and the progress is kept if you leave and come bac" />
+<meta name="description" content="From an empty canvas to a spectrum, in eight small steps. Tick each step when it is done. Your ticks stay if you leave the page and come back. You need a r" />
 <link rel="canonical" href="https://eeg.studio/docs/first-pipeline/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Your first pipeline - Signal Studio Docs" />
-<meta property="og:description" content="A guided walk from an empty canvas to a filtered, epoched recording. Each step is checked off as you go, and the progress is kept if you leave and come bac" />
+<meta property="og:description" content="From an empty canvas to a spectrum, in eight small steps. Tick each step when it is done. Your ticks stay if you leave the page and come back. You need a r" />
 <meta property="og:url" content="https://eeg.studio/docs/first-pipeline/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -202,10 +203,109 @@ d.setAttribute('data-theme',m);})();
         Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Overview</a>
-        <a href="/docs/install/">Installation</a>
-        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/overview/">What Signal Studio is</a>
+        <a href="/docs/install/">Install</a>
+        <a href="/docs/tour/">A tour of the window</a>
         <a href="/docs/first-pipeline/" class="active">Your first pipeline</a>
+        <a href="/docs/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-open/">Open a recording</a>
+        <a href="/docs/data-formats/">File formats</a>
+        <a href="/docs/data-datasets/">Public datasets</a>
+        <a href="/docs/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/builder/">The canvas</a>
+        <a href="/docs/builder-panels/">The side panels</a>
+        <a href="/docs/wf-pipeline/">How a run works</a>
+        <a href="/docs/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/gears/">The Gears tab</a>
+        <a href="/docs/code-tab/">The Code tab</a>
+        <a href="/docs/composites/">Composites</a>
+        <a href="/docs/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-reference/">All cards</a>
+        <a href="/docs/cards-events/">Events</a>
+        <a href="/docs/cards-prepare/">Cut and channels</a>
+        <a href="/docs/cards-filters/">Filters</a>
+        <a href="/docs/cards-reference/">Reference</a>
+        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/cards-spectra/">Frequencies</a>
+        <a href="/docs/cards-connectivity/">Connectivity</a>
+        <a href="/docs/cards-stats/">Measures and statistics</a>
+        <a href="/docs/cards-sources/">Sources</a>
+        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-export/">Export</a>
+        <a href="/docs/cards-ml/">Machine learning</a>
+        <a href="/docs/cards-dl/">Deep learning</a>
+        <a href="/docs/cards-other/">Composite</a>
+        <a href="/docs/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/plots/">Plots and figures</a>
+        <a href="/docs/plots-read/">Reading the figures</a>
+        <a href="/docs/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">Machine learning, the idea</a>
+        <a href="/docs/model-catalog/">The Model Library</a>
+        <a href="/docs/model-io/">Model ports</a>
+        <a href="/docs/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/ai-assistants/">AI assistants</a>
+        <a href="/docs/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,68 +327,37 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/create-workflow/">Make and share a workflow</a>
         <a href="/docs/create-first-extension/">Your first extension</a>
         <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
+        <a href="/docs/instruments/">Instruments and skins</a>
       </div>
     </div>
-    <div class="doc-group" data-group="workflows">
+    <div class="doc-group" data-group="settings">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
+        Settings
       </button>
       <div class="doc-group-body">
-        <a href="/docs/workflows/">The canvas</a>
-        <a href="/docs/wf-pipeline/">Pipeline model</a>
-        <a href="/docs/wf-exec/">Execution and caching</a>
-        <a href="/docs/wf-share/">Saving and sharing</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Models
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/models/">The model layer</a>
-        <a href="/docs/model-catalog/">Model catalogue</a>
-        <a href="/docs/model-io/">Inputs and outputs</a>
-        <a href="/docs/model-train/">Bring your own</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cookbook
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
-        <a href="/docs/recipe-line-noise/">Removing line noise</a>
-        <a href="/docs/recipe-drift/">Handling slow drift</a>
-        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+        <a href="/docs/preferences/">Preferences</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Reference
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/">Data formats</a>
-        <a href="/docs/validation/">Validation method</a>
-        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
-        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/recipe-drift/">Recipe: slow drift</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/validation/">Validation method</a>
         <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
@@ -297,60 +366,63 @@ d.setAttribute('data-theme',m);})();
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Getting started</div>
     <h1>Your first pipeline</h1>
-<p class="doc-lede">A guided walk from an empty <span class="gloss" data-term="canvas">canvas</span> to a filtered,
-epoched recording. Each step is checked off as you go, and the progress is kept
-if you leave and come back.</p>
+
+<p class="doc-lede">From an empty <span class="gloss" data-term="canvas">canvas</span> to a spectrum, in eight small steps. Tick each step when it is
+done. Your ticks stay if you leave the page and come back.</p>
+<div class="callout note"><div>You need a recording. If you have none, open the <b>Datasets</b> panel on the left and download one of the public OpenNeuro datasets. <b>SRM Resting-State EEG</b> is a good first one.</div></div>
 
 <div data-tutorial="first-pipeline">
   <div class="tut-step" data-step="1">
     <h3>Open a recording</h3>
-    <p><b>File then Import</b>, and pick an EDF or BrainVision file. If you have
-      none at hand, the Datasets panel can fetch a public one from OpenNeuro.</p>
-    <p>A loader <span class="gloss" data-term="card">card</span> appears on the canvas with the channel count and the
-      sampling rate in its title.</p>
+    <p>Drag your EEG file from your folder onto the canvas. Or use <b>File, Import...</b>. A green
+    <span class="gloss" data-term="card">card</span> with the file name appears. That card is your recording.</p>
   </div>
   <div class="tut-step" data-step="2">
-    <h3>Look at the raw signal</h3>
-    <p>Click the output <span class="gloss" data-term="port">port</span> of the loader card. The visualizer opens on that
-      point in the graph. Scroll through a minute or two: you are looking for
-      drift, flat channels and obvious line noise.</p>
+    <h3>Look at it</h3>
+    <p>Open the <b>Visualizer</b> tab (<kbd>Ctrl</kbd> + <kbd>3</kbd>). Scroll a little. Look for channels that are flat,
+    or much bigger than the others, or very slow waves. You do not need to fix anything yet, just look.</p>
   </div>
   <div class="tut-step" data-step="3">
-    <h3>Add a high-pass filter</h3>
-    <p>Drag <b>High Pass</b> from the palette and wire the loader into it. Set
-      <code>l_freq</code> to 1 Hz. Open the <span class="gloss" data-term="gears">gears</span> view: the transition width
-      shows as resolved, for example "auto to 413 <span class="gloss" data-term="taps">taps</span>".</p>
+    <h3>Add a High Pass</h3>
+    <p>Go back to the Builder (<kbd>Ctrl</kbd> + <kbd>1</kbd>). Open the <b>Cards</b> panel, find <b>High Pass</b>
+    (<kbd>Ctrl</kbd> + <kbd>F</kbd> helps) and drag it next to your recording. Drag a wire from the small dot on the right of the
+    recording card to the dot on the left of High Pass. Set the cutoff to <b>0.5 Hz</b>.</p>
   </div>
   <div class="tut-step" data-step="4">
-    <h3>Remove line noise</h3>
-    <p>Add <b>Notch</b> after the high pass. Set <code>freq</code> to 50 or 60
-      depending on where you are, and leave three harmonics.</p>
+    <h3>Add a Notch</h3>
+    <p>Add <b>Notch</b> after High Pass and link it. Set the cutoff to 50 Hz in Europe, Asia and Africa,
+    or 60 Hz in the Americas.</p>
   </div>
   <div class="tut-step" data-step="5">
-    <h3>Re-reference</h3>
-    <p>Add <b>Common Average Reference</b>, or <b>Bipolar Reference</b> for
-      intracranial data. Compare the visualizer before and after: shared noise
-      should drop.</p>
+    <h3>Add a reference</h3>
+    <p>Add <b><span class="gloss" data-term="CAR">CAR</span></b> after Notch. It subtracts the mean of all electrodes. If your recording has only
+    a few electrodes, skip this step.</p>
   </div>
   <div class="tut-step" data-step="6">
-    <h3>Epoch around events</h3>
-    <p>Add <b>Epoch</b>. Set <code>tmin</code> to -0.5 and <code>tmax</code> to
-      1.0. If the events table is empty, check the labels on the loader card.</p>
+    <h3>Cut the recording into pieces</h3>
+    <p>For a resting recording, add <b>Fixed-Length Epochs</b> (3 s pieces). If your recording has
+    events, add <b>Read Events</b> then <b>Epoching</b> instead.</p>
   </div>
   <div class="tut-step" data-step="7">
-    <h3>Reject bad trials</h3>
-    <p>Add <b>Reject by Variance</b> with the threshold at 4 standard
-      deviations. Its report output tells you how many trials went and why.</p>
+    <h3>Add a spectrum</h3>
+    <p>Add <b><span class="gloss" data-term="PSD">PSD</span> Welch</b> at the end. Leave the settings as they are.</p>
   </div>
   <div class="tut-step" data-step="8">
-    <h3>Save the pipeline</h3>
-    <p><b>Ctrl/Cmd + S</b>. The file is the analysis: archive it next to your
-      data, and anyone opening it runs exactly what you ran.</p>
+    <h3>Run, then save</h3>
+    <p>Press <b>Run</b> (or <kbd>Ctrl</kbd> + <kbd>R</kbd>). Wait for the cards to finish; the <b>Console</b> panel says
+    what is happening. Open the PSD card to see the spectrum. You should see a bump around 10 Hz
+    (alpha), stronger with eyes closed. Then save with <kbd>Ctrl</kbd> + <kbd>S</kbd>. The file you save is your whole
+    pipeline: you can open it again later, or send it to someone.</p>
   </div>
 </div>
+
+<h2 id="next">If it did not work</h2>
+<p>Look at the <b>Console</b> panel first: it says which card stopped and why. Then see
+<a class="link" href="/docs/troubleshooting/">when something goes wrong</a>.</p>
+
 <nav class="doc-pager">
-  <a href="/docs/concepts/"><div class="dir">&larr; Previous</div><div class="ttl">Concepts</div></a>
-  <a class="next" href="/docs/create/"><div class="dir">Next &rarr;</div><div class="ttl">Start here</div></a>
+  <a href="/docs/tour/"><div class="dir">&larr; Previous</div><div class="ttl">A tour of the window</div></a>
+  <a class="next" href="/docs/concepts/"><div class="dir">Next &rarr;</div><div class="ttl">Words you will see</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
@@ -358,7 +430,13 @@ if you leave and come back.</p>
     </div>
     <div data-thread="docs/first-pipeline"></div>
   </main>
-
+<aside class="doc-toc" id="docToc">
+  <h5>On this page</h5>
+  <a href="#next">If it did not work</a>
+  <div class="doc-toc-tools">
+    <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
+  </div>
+</aside>
 </div>
 
 </main>
@@ -371,6 +449,7 @@ if you leave and come back.</p>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

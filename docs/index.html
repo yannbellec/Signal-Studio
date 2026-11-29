@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -202,10 +203,109 @@ d.setAttribute('data-theme',m);})();
         Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Overview</a>
-        <a href="/docs/install/">Installation</a>
-        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/overview/">What Signal Studio is</a>
+        <a href="/docs/install/">Install</a>
+        <a href="/docs/tour/">A tour of the window</a>
         <a href="/docs/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-open/">Open a recording</a>
+        <a href="/docs/data-formats/">File formats</a>
+        <a href="/docs/data-datasets/">Public datasets</a>
+        <a href="/docs/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/builder/">The canvas</a>
+        <a href="/docs/builder-panels/">The side panels</a>
+        <a href="/docs/wf-pipeline/">How a run works</a>
+        <a href="/docs/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/gears/">The Gears tab</a>
+        <a href="/docs/code-tab/">The Code tab</a>
+        <a href="/docs/composites/">Composites</a>
+        <a href="/docs/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-reference/">All cards</a>
+        <a href="/docs/cards-events/">Events</a>
+        <a href="/docs/cards-prepare/">Cut and channels</a>
+        <a href="/docs/cards-filters/">Filters</a>
+        <a href="/docs/cards-reference/">Reference</a>
+        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/cards-spectra/">Frequencies</a>
+        <a href="/docs/cards-connectivity/">Connectivity</a>
+        <a href="/docs/cards-stats/">Measures and statistics</a>
+        <a href="/docs/cards-sources/">Sources</a>
+        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-export/">Export</a>
+        <a href="/docs/cards-ml/">Machine learning</a>
+        <a href="/docs/cards-dl/">Deep learning</a>
+        <a href="/docs/cards-other/">Composite</a>
+        <a href="/docs/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/plots/">Plots and figures</a>
+        <a href="/docs/plots-read/">Reading the figures</a>
+        <a href="/docs/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">Machine learning, the idea</a>
+        <a href="/docs/model-catalog/">The Model Library</a>
+        <a href="/docs/model-io/">Model ports</a>
+        <a href="/docs/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/ai-assistants/">AI assistants</a>
+        <a href="/docs/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,68 +327,37 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/create-workflow/">Make and share a workflow</a>
         <a href="/docs/create-first-extension/">Your first extension</a>
         <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
+        <a href="/docs/instruments/">Instruments and skins</a>
       </div>
     </div>
-    <div class="doc-group" data-group="workflows">
+    <div class="doc-group" data-group="settings">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
+        Settings
       </button>
       <div class="doc-group-body">
-        <a href="/docs/workflows/">The canvas</a>
-        <a href="/docs/wf-pipeline/">Pipeline model</a>
-        <a href="/docs/wf-exec/">Execution and caching</a>
-        <a href="/docs/wf-share/">Saving and sharing</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Models
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/models/">The model layer</a>
-        <a href="/docs/model-catalog/">Model catalogue</a>
-        <a href="/docs/model-io/">Inputs and outputs</a>
-        <a href="/docs/model-train/">Bring your own</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cookbook
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
-        <a href="/docs/recipe-line-noise/">Removing line noise</a>
-        <a href="/docs/recipe-drift/">Handling slow drift</a>
-        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+        <a href="/docs/preferences/">Preferences</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Reference
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/">Data formats</a>
-        <a href="/docs/validation/">Validation method</a>
-        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
-        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/recipe-drift/">Recipe: slow drift</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/validation/">Validation method</a>
         <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
@@ -302,10 +371,88 @@ d.setAttribute('data-theme',m);})();
   <section class="doc-hub-group">
     <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14.5 4.5c2.5-1 4.5-1 5-1-.1.6 0 2.5-1 5L13 14l-3-3z"/><path d="M10 11l-3.5-.5L4 13l3.5 1M13 14l.5 3.5L11 20l-1-3.5"/><path d="M7 17l-3 3"/><circle cx="15.5" cy="8.5" r="1"/></svg></span>Getting started</h2>
     <ul>
-      <li><a href="/docs/overview/">Overview</a></li>
-      <li><a href="/docs/install/">Installation</a></li>
-      <li><a href="/docs/concepts/">Concepts</a></li>
+      <li><a href="/docs/overview/">What Signal Studio is</a></li>
+      <li><a href="/docs/install/">Install</a></li>
+      <li><a href="/docs/tour/">A tour of the window</a></li>
       <li><a href="/docs/first-pipeline/">Your first pipeline</a></li>
+      <li><a href="/docs/concepts/">Words you will see</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span>Your data</h2>
+    <ul>
+      <li><a href="/docs/data-open/">Open a recording</a></li>
+      <li><a href="/docs/data-formats/">File formats</a></li>
+      <li><a href="/docs/data-datasets/">Public datasets</a></li>
+      <li><a href="/docs/data-visualizer/">Look at the raw signal</a></li>
+      <li><a href="/docs/data-events/">Events and markers</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="6" height="5"/><rect x="15.5" y="4" width="6" height="5"/><rect x="9" y="15" width="6" height="5"/><path d="M8.5 6.5h7M5.5 9v3.5h6.5V15M18.5 9v3.5H12"/></svg></span>The Builder</h2>
+    <ul>
+      <li><a href="/docs/builder/">The canvas</a></li>
+      <li><a href="/docs/builder-panels/">The side panels</a></li>
+      <li><a href="/docs/wf-pipeline/">How a run works</a></li>
+      <li><a href="/docs/wf-exec/">Run, stop and the console</a></li>
+      <li><a href="/docs/gears/">The Gears tab</a></li>
+      <li><a href="/docs/code-tab/">The Code tab</a></li>
+      <li><a href="/docs/composites/">Composites</a></li>
+      <li><a href="/docs/wf-share/">Save, open and share</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span>Cards</h2>
+    <ul>
+      <li><a href="/docs/cards/">What a card is</a></li>
+      <li><a href="/docs/card-reference/">All cards</a></li>
+      <li><a href="/docs/cards-events/">Events</a></li>
+      <li><a href="/docs/cards-prepare/">Cut and channels</a></li>
+      <li><a href="/docs/cards-filters/">Filters</a></li>
+      <li><a href="/docs/cards-reference/">Reference</a></li>
+      <li><a href="/docs/cards-artifacts/">Artifacts and bad data</a></li>
+      <li><a href="/docs/cards-epochs/">Epochs and averages</a></li>
+      <li><a href="/docs/cards-spectra/">Frequencies</a></li>
+      <li><a href="/docs/cards-connectivity/">Connectivity</a></li>
+      <li><a href="/docs/cards-stats/">Measures and statistics</a></li>
+      <li><a href="/docs/cards-sources/">Sources</a></li>
+      <li><a href="/docs/cards-plots/">Plots and monitors</a></li>
+      <li><a href="/docs/cards-export/">Export</a></li>
+      <li><a href="/docs/cards-ml/">Machine learning</a></li>
+      <li><a href="/docs/cards-dl/">Deep learning</a></li>
+      <li><a href="/docs/cards-other/">Composite</a></li>
+      <li><a href="/docs/cards-ai/">AI assistants</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l3-4 3 2 4-6"/></svg></span>Plots</h2>
+    <ul>
+      <li><a href="/docs/plots/">Plots and figures</a></li>
+      <li><a href="/docs/plots-read/">Reading the figures</a></li>
+      <li><a href="/docs/plots-export/">Save a figure</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><path d="M16.5 5.5l3.5 14"/></svg></span>Workflows and papers</h2>
+    <ul>
+      <li><a href="/docs/library-workflows/">Ready-made workflows</a></li>
+      <li><a href="/docs/papers/">Papers: reproduce a study</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="5" cy="7" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="12" r="1.8"/><path d="M6.6 7.8l3.8 3.4M6.6 6.3l3.6-1M6.6 16.2l3.8-3.4M6.6 17.7l3.6 1M13.8 12h3.4M13.6 6l4 4.8M13.6 18l4-4.8"/></svg></span>Models</h2>
+    <ul>
+      <li><a href="/docs/models/">Machine learning, the idea</a></li>
+      <li><a href="/docs/model-catalog/">The Model Library</a></li>
+      <li><a href="/docs/model-io/">Model ports</a></li>
+      <li><a href="/docs/model-train/">Train well, test honestly</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="5" width="16" height="12"/><path d="M8 21l3-4M9 10h.01M15 10h.01M9 13.5c1.6 1 4.4 1 6 0"/></svg></span>AI</h2>
+    <ul>
+      <li><a href="/docs/ai-assistants/">AI assistants</a></li>
+      <li><a href="/docs/ai-mcp/">Use Claude Desktop</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
@@ -324,53 +471,31 @@ d.setAttribute('data-theme',m);})();
       <li><a href="/docs/create-workflow/">Make and share a workflow</a></li>
       <li><a href="/docs/create-first-extension/">Your first extension</a></li>
       <li><a href="/docs/create-extension-reference/">Extensions: everything they can do</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span>Cards</h2>
-    <ul>
-      <li><a href="/docs/cards/">What a card is</a></li>
       <li><a href="/docs/card-anatomy/">Anatomy of a card</a></li>
-      <li><a href="/docs/card-reference/">Card reference</a></li>
       <li><a href="/docs/card-authoring/">Authoring a card</a></li>
       <li><a href="/docs/card-skins/">Skinning a card</a></li>
+      <li><a href="/docs/instruments/">Instruments and skins</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="6" height="5"/><rect x="15.5" y="4" width="6" height="5"/><rect x="9" y="15" width="6" height="5"/><path d="M8.5 6.5h7M5.5 9v3.5h6.5V15M18.5 9v3.5H12"/></svg></span>Workflows</h2>
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>Settings</h2>
     <ul>
-      <li><a href="/docs/workflows/">The canvas</a></li>
-      <li><a href="/docs/wf-pipeline/">Pipeline model</a></li>
-      <li><a href="/docs/wf-exec/">Execution and caching</a></li>
-      <li><a href="/docs/wf-share/">Saving and sharing</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="5" cy="7" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="12" r="1.8"/><path d="M6.6 7.8l3.8 3.4M6.6 6.3l3.6-1M6.6 16.2l3.8-3.4M6.6 17.7l3.6 1M13.8 12h3.4M13.6 6l4 4.8M13.6 18l4-4.8"/></svg></span>Models</h2>
-    <ul>
-      <li><a href="/docs/models/">The model layer</a></li>
-      <li><a href="/docs/model-catalog/">Model catalogue</a></li>
-      <li><a href="/docs/model-io/">Inputs and outputs</a></li>
-      <li><a href="/docs/model-train/">Bring your own</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 12h15v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM18 13h3"/><path d="M8 4c-1 1.5 1 2.5 0 4M12 4c-1 1.5 1 2.5 0 4"/></svg></span>Cookbook</h2>
-    <ul>
-      <li><a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a></li>
-      <li><a href="/docs/recipe-line-noise/">Removing line noise</a></li>
-      <li><a href="/docs/recipe-drift/">Handling slow drift</a></li>
-      <li><a href="/docs/recipe-tf/">Time-frequency on long recordings</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="4" y="5" width="2" height="2"/><rect x="4" y="11" width="2" height="2"/><rect x="4" y="17" width="2" height="2"/></svg></span>Reference</h2>
-    <ul>
-      <li><a href="/docs/data-formats/">Data formats</a></li>
-      <li><a href="/docs/validation/">Validation method</a></li>
+      <li><a href="/docs/preferences/">Preferences</a></li>
       <li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li>
-      <li><a href="/docs/errors/">Error codes</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="4" y="5" width="2" height="2"/><rect x="4" y="11" width="2" height="2"/><rect x="4" y="17" width="2" height="2"/></svg></span>Help</h2>
+    <ul>
+      <li><a href="/docs/troubleshooting/">When something goes wrong</a></li>
+      <li><a href="/docs/recipe-erp/">Recipe: a clean ERP</a></li>
+      <li><a href="/docs/recipe-resting/">Recipe: resting state</a></li>
+      <li><a href="/docs/recipe-motor/">Recipe: motor imagery</a></li>
+      <li><a href="/docs/recipe-line-noise/">Recipe: power line noise</a></li>
+      <li><a href="/docs/recipe-drift/">Recipe: slow drift</a></li>
       <li><a href="/docs/glossary/">Glossary</a></li>
+      <li><a href="/docs/errors/">Error codes</a></li>
+      <li><a href="/docs/validation/">Validation method</a></li>
       <li><a href="/docs/migration/">Migration guides</a></li>
     </ul>
   </section>
@@ -388,6 +513,7 @@ d.setAttribute('data-theme',m);})();
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>
+/* Applique le theme avant le premier rendu. Doit rester en ligne et
+   synchrone : un fichier externe arriverait apres le premier peint,
+   et la page clignoterait en clair. */
+(function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
+d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
+d.setAttribute('data-theme',m);})();
+</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Latency Shifter - Signal Studio Docs - beta</title>
+<meta name="description" content="Moves events a little in time. Screens and sound cards often show the stimulus a few milliseconds after the marker was written. This card puts the marker b" />
+<link rel="canonical" href="https://eeg.studio/docs/fr/cards-events/" />
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+<meta name="theme-color" content="#1d4ed8" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Signal Studio" />
+<meta property="og:title" content="Latency Shifter - Signal Studio Docs" />
+<meta property="og:description" content="Moves events a little in time. Screens and sound cards often show the stimulus a few milliseconds after the marker was written. This card puts the marker b" />
+<meta property="og:url" content="https://eeg.studio/docs/fr/cards-events/" />
+<meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/nav.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/hero.css" />
+<link rel="stylesheet" href="/assets/css/sections.css" />
+<link rel="stylesheet" href="/assets/css/utilities.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
+<script defer crossorigin="anonymous" src="https://clerk.eeg.studio/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ" src="https://clerk.eeg.studio/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+<style>
+  :root { --doc-side: 260px; --doc-toc: 200px; }
+  body { scroll-behavior:smooth; }
+
+  /* layout */
+  .doc-shell { max-width:1480px; margin:0 auto; display:grid; grid-template-columns:var(--doc-side) minmax(0,1fr) var(--doc-toc); gap:0; padding-top:64px; }
+  @media (max-width:1100px){ .doc-shell{ grid-template-columns:1fr; } .doc-side,.doc-toc{ display:none; } }
+
+  /* left sidebar */
+  .doc-side { position:sticky; top:64px; align-self:start; height:calc(100vh - 64px); overflow-y:auto; padding:34px 18px 60px 28px; border-right:1px solid var(--line); }
+  .doc-side-group { margin-bottom:26px; }
+  .doc-side-group h4 { font-family:var(--mono); font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-4); margin:0 0 10px; }
+  .doc-side a { display:block; padding:6px 10px; border-radius:8px; font-size:.88rem; color:var(--ink-2); text-decoration:none; transition:.12s; border-left:2px solid transparent; }
+  .doc-side a:hover { background:var(--bg-soft); color:var(--ink); }
+  .doc-side a.active { color:var(--blue); border-left-color:var(--blue); background:rgba(29,78,216,.05); font-weight:500; }
+
+  /* main content */
+  .doc-main { padding:34px 56px 140px; min-width:0; }
+  @media (max-width:700px){ .doc-main{ padding:24px 20px 100px; } }
+  .doc-main h1 { font-family:var(--serif); font-weight:400; font-size:clamp(2.4rem,5vw,3.6rem); line-height:1.05; letter-spacing:-.01em; margin:0 0 8px; }
+  .doc-main h2 { font-family:var(--serif); font-weight:400; font-size:2rem; margin:64px 0 14px; scroll-margin-top:90px; position:relative; }
+  .doc-main h2:before { content:''; position:absolute; left:-56px; top:50%; width:40px; height:1px; background:var(--blue); opacity:.4; }
+  @media (max-width:760px){ .doc-main h2:before{ display:none; } }
+  .doc-main h3 { font-size:1.18rem; font-weight:600; margin:36px 0 10px; scroll-margin-top:90px; }
+  .doc-main p { color:var(--ink-2); line-height:1.7; margin:0 0 16px; max-width:74ch; }
+  .doc-main ul { color:var(--ink-2); line-height:1.7; margin:0 0 16px 0; padding-left:20px; max-width:74ch; }
+  .doc-main li { margin:5px 0; }
+  .doc-main a.inline { color:var(--blue); text-decoration:none; border-bottom:1px solid var(--blue-soft); }
+  .doc-lead { font-size:1.18rem; color:var(--ink-2); max-width:70ch; line-height:1.6; }
+
+  .eyebrow-doc { font-family:var(--mono); font-size:.66rem; letter-spacing:.18em; text-transform:uppercase; color:var(--blue); margin-bottom:10px; }
+
+  /* code blocks */
+  .code { position:relative; background:#15181e; border:1px solid #262b34; border-radius:12px; padding:18px 18px; margin:18px 0; overflow:auto; }
+  .code pre { margin:0; font-family:var(--mono); font-size:.82rem; line-height:1.6; color:#cdd4e0; white-space:pre; }
+  .code .c-key { color:#7aa2f7; } .code .c-str { color:#9ece6a; } .code .c-com { color:#5a6172; font-style:italic; } .code .c-fn { color:#e0af68; }
+  .code-label { position:absolute; top:10px; right:14px; font-family:var(--mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:#5a6172; }
+
+  /* callouts */
+  .callout { display:flex; gap:12px; border-radius:12px; padding:14px 16px; margin:18px 0; font-size:.92rem; line-height:1.6; border:1px solid var(--line); background:var(--bg-soft); }
+  .callout .ico { flex:none; width:22px; height:22px; }
+  .callout.tip { border-color:#bfe0c4; background:#eef8f0; }
+  .callout.warn { border-color:#f0d9a8; background:#fbf4e3; }
+  .callout.note { border-color:var(--blue-soft); background:#eff3fd; }
+  .callout b { color:var(--ink); }
+
+  /* spec table */
+  .spec { width:100%; border-collapse:collapse; margin:18px 0; font-size:.9rem; }
+  .spec th,.spec td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .spec th { font-family:var(--mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); }
+  .spec td code { font-family:var(--mono); font-size:.82rem; background:var(--bg-soft); padding:1px 6px; border-radius:5px; }
+
+  /* card-type chips */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+  .chip { font-family:var(--mono); font-size:.72rem; padding:5px 11px; border-radius:999px; border:1px solid var(--line); color:var(--ink-2); background:#fff; }
+
+  /* node diagram (SVG-friendly container) */
+  .diagram { border:1px solid var(--line); border-radius:16px; padding:26px; margin:22px 0; background:
+      radial-gradient(700px 200px at 50% 0%, rgba(29,78,216,.06), transparent 60%),
+      var(--bg-card,#fff); overflow:auto; }
+  .diagram svg { display:block; margin:0 auto; max-width:100%; height:auto; }
+
+  /* model cards grid */
+  .model-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:22px 0; }
+  .model-card { border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--bg-card,#fff); transition:.25s; position:relative; overflow:hidden; }
+  .model-card:hover { transform:translateY(-3px); box-shadow:0 18px 40px -26px rgba(0,0,0,.4); border-color:var(--blue-soft); }
+  .model-card .mc-tag { font-family:var(--mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); }
+  .model-card h4 { font-size:1.05rem; margin:6px 0 6px; }
+  .model-card p { font-size:.85rem; color:var(--ink-3); margin:0; line-height:1.55; }
+  .model-card .mc-spec { margin-top:12px; font-family:var(--mono); font-size:.72rem; color:var(--ink-2); }
+
+  /* right TOC */
+  .doc-toc { position:sticky; top:64px; align-self:start; height:calc(100vh - 64px); overflow-y:auto; padding:40px 22px; }
+  .doc-toc h5 { font-family:var(--mono); font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-4); margin:0 0 12px; }
+  .doc-toc a { display:block; font-size:.8rem; color:var(--ink-3); text-decoration:none; padding:4px 0 4px 12px; border-left:2px solid var(--line); transition:.12s; }
+  .doc-toc a:hover { color:var(--ink); }
+  .doc-toc a.active { color:var(--blue); border-left-color:var(--blue); }
+
+  /* reveal on scroll */
+  .reveal { opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity:1; transform:none; }
+
+  /* hero band */
+  .doc-hero { position:relative; margin:-34px -56px 30px; padding:60px 56px 40px; overflow:hidden;
+    background:
+      radial-gradient(900px 300px at 20% 0%, rgba(29,78,216,.10), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(13,13,12,.03) 0 1px, transparent 1px 60px); }
+  @media (max-width:700px){ .doc-hero{ margin:-24px -20px 24px; padding:40px 20px 30px; } }
+  .doc-search { margin-top:18px; max-width:420px; position:relative; }
+  .doc-search input { width:100%; box-sizing:border-box; font:inherit; border:1px solid var(--line); border-radius:999px; padding:11px 18px 11px 40px; background:#fff; }
+  .doc-search svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--ink-3); }
+
+  /* pipeline flow steps */
+  .flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0; margin:22px 0; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .flow .step { padding:18px 16px; border-right:1px solid var(--line); position:relative; background:var(--bg-card,#fff); }
+  .flow .step:last-child { border-right:none; }
+  .flow .step .s-n { font-family:var(--mono); font-size:.62rem; color:var(--blue); letter-spacing:.1em; }
+  .flow .step h5 { font-size:.95rem; margin:6px 0 5px; }
+  .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
+</style>
+<link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
+<link rel="stylesheet" href="/assets/css/discussion.css" />
+<link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
+<link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
+<link rel="stylesheet" href="/assets/css/ui.css" />
+<link rel="preload" href="/assets/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/assets/css/fonts.css" />
+<link rel="stylesheet" href="/assets/css/dark.css" />
+<link rel="stylesheet" href="/assets/css/carbon.css" />
+<link rel="stylesheet" href="/assets/css/mockup.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="hdr-inner" aria-label="Main">
+    <a class="brand" href="/" aria-label="Signal Studio, home"><img src="/assets/img/logo.png" alt="" width="24" height="24"><span>Signal Studio</span></a>
+    <div class="tabs">
+      <a href="/">Overview</a>
+      <a href="/download/">Download</a>
+      <a href="/extensions/">Marketplace</a>
+      <a href="/docs/" class="active" aria-current="page">Docs</a>
+      <a href="/cards/">Cards</a>
+      <a href="/workflows/">Workflows</a>
+      <a href="/papers/">Papers</a>
+      <a href="/instruments/">Instruments</a>
+      <a href="/community/">Community</a>
+    </div>
+    <div class="hdr-right">
+      <label class="search"><span class="sr">Search</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.8 1.5a5.3 5.3 0 0 1 4.2 8.5l3.6 3.6-1 1-3.6-3.6A5.3 5.3 0 1 1 6.8 1.5zm0 1.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z" fill="currentColor"/></svg><input type="search" placeholder="Search docs and cards" data-palette-input autocomplete="off"></label>
+      <a class="icon-btn" href="https://github.com/yannbellec/Signal-Studio" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.1.75-.24.75-.53v-1.85c-3.06.67-3.7-1.48-3.7-1.48-.5-1.27-1.23-1.6-1.23-1.6-1-.69.08-.67.08-.67 1.11.08 1.7 1.14 1.7 1.14.98 1.68 2.58 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.44-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.05 1.13a10.4 10.4 0 0 1 5.56 0c2.12-1.43 3.05-1.13 3.05-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.76 1.02.76 2.06v3.04c0 .3.2.64.76.53A11 11 0 0 0 12 1.27"/></svg></a>
+      <a class="icon-btn" href="#" data-open-auth aria-label="Sign in" title="Sign in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 1.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM3 14c0-2.8 2.2-4.7 5-4.7s5 1.9 5 4.7h-1.3c0-2-1.6-3.4-3.7-3.4S4.3 12 4.3 14z" fill="currentColor"/></svg></a>
+      <a class="btn btn-primary btn-sm" href="/download/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg><span>Download</span></a>
+    </div>
+  </nav>
+</header>
+
+
+<main id="main">
+<div class="doc-shell">
+<aside class="doc-rail" id="docRail">
+  <div class="doc-switchers">
+    <select class="doc-switch" id="docVersion" aria-label="Version">
+      <option value="0.9" selected>0.9 (current)</option>
+      <option value="1.0">1.0 (in progress)</option>
+    </select>
+    <select class="doc-switch" id="docLang" aria-label="Langue">
+      <option value="en">English</option>
+      <option value="fr" selected>Français</option>
+    </select>
+  </div>
+  <div class="doc-rail-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" id="docSearch" placeholder="Filtrer la documentation…" aria-label="Rechercher dans la documentation" />
+  </div>
+  <div id="docResults" class="doc-results" hidden></div>
+  <div class="doc-rail-inner">
+    <div class="doc-rail-track"></div>
+    <div class="doc-rail-dot"></div>
+    <div class="doc-group" data-group="start">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Getting started
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/overview/">What Signal Studio is</a>
+        <a href="/docs/fr/install/">Install</a>
+        <a href="/docs/fr/tour/">A tour of the window</a>
+        <a href="/docs/fr/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/fr/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/data-open/">Open a recording</a>
+        <a href="/docs/fr/data-formats/">File formats</a>
+        <a href="/docs/fr/data-datasets/">Public datasets</a>
+        <a href="/docs/fr/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/fr/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/builder/">The canvas</a>
+        <a href="/docs/fr/builder-panels/">The side panels</a>
+        <a href="/docs/fr/wf-pipeline/">How a run works</a>
+        <a href="/docs/fr/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/fr/gears/">The Gears tab</a>
+        <a href="/docs/fr/code-tab/">The Code tab</a>
+        <a href="/docs/fr/composites/">Composites</a>
+        <a href="/docs/fr/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/cards/">What a card is</a>
+        <a href="/docs/fr/card-reference/">All cards</a>
+        <a href="/docs/fr/cards-events/" class="active">Events</a>
+        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
+        <a href="/docs/fr/cards-filters/">Filters</a>
+        <a href="/docs/fr/cards-reference/">Reference</a>
+        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/fr/cards-spectra/">Frequencies</a>
+        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
+        <a href="/docs/fr/cards-sources/">Sources</a>
+        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-export/">Export</a>
+        <a href="/docs/fr/cards-ml/">Machine learning</a>
+        <a href="/docs/fr/cards-dl/">Deep learning</a>
+        <a href="/docs/fr/cards-other/">Composite</a>
+        <a href="/docs/fr/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/plots/">Plots and figures</a>
+        <a href="/docs/fr/plots-read/">Reading the figures</a>
+        <a href="/docs/fr/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/fr/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/models/">Machine learning, the idea</a>
+        <a href="/docs/fr/model-catalog/">The Model Library</a>
+        <a href="/docs/fr/model-io/">Model ports</a>
+        <a href="/docs/fr/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/ai-assistants/">AI assistants</a>
+        <a href="/docs/fr/ai-mcp/">Use Claude Desktop</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="create">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Create your own
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/create/">Start here</a>
+        <a href="/docs/fr/create-first-card/">Your first card in 5 minutes</a>
+        <a href="/docs/fr/create-card-json/">card.json, line by line</a>
+        <a href="/docs/fr/create-card-settings/">Settings: the knobs on your card</a>
+        <a href="/docs/fr/create-card-python/">run.py: the toolbox</a>
+        <a href="/docs/fr/create-card-recipes/">Card recipes to copy</a>
+        <a href="/docs/fr/create-feature-card/">A card for Machine Learning</a>
+        <a href="/docs/fr/create-card-no-code/">Cards without writing code</a>
+        <a href="/docs/fr/create-card-test/">Test and fix a card</a>
+        <a href="/docs/fr/create-card-share/">Share and publish a card</a>
+        <a href="/docs/fr/create-workflow/">Make and share a workflow</a>
+        <a href="/docs/fr/create-first-extension/">Your first extension</a>
+        <a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a>
+        <a href="/docs/fr/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/fr/card-authoring/">Authoring a card</a>
+        <a href="/docs/fr/card-skins/">Skinning a card</a>
+        <a href="/docs/fr/instruments/">Instruments and skins</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="settings">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Settings
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/preferences/">Preferences</a>
+        <a href="/docs/fr/shortcuts/">Keyboard shortcuts</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="reference">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Help
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/fr/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/glossary/">Glossary</a>
+        <a href="/docs/fr/errors/">Error codes</a>
+        <a href="/docs/fr/validation/">Validation method</a>
+        <a href="/docs/fr/migration/">Migration guides</a>
+      </div>
+    </div>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Cards / Latency Shifter</div>
+    <h1>Latency Shifter</h1>
+<p class="doc-lede">Moves events a little in time. Screens and sound cards often show the stimulus a few milliseconds after the marker was written. This <span class="gloss" data-term="card">card</span> puts the marker back where it should be.</p>
+<table class="spec"><tr><th>Family</th><td><a class="link" href="/docs/cards-events/">Events</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">1, events</a></td></tr><tr><th>Id</th><td><code>signalstudio.latency_shifter</code></td></tr></table>
+<h2 id="when">When to use it</h2><p>When you know the delay of your setup (often written in the paper or measured with a photodiode).</p>
+<h2 id="settings">Settings</h2><table class="spec"><tr><th>On the card</th><th>What it does</th><th>Default</th></tr><tr><td><b>Target events</b></td><td>Which events to move.</td><td>all</td></tr><tr><td><b>Shift (ms)</b></td><td>How many milliseconds. A positive number moves events later.</td><td>0</td></tr></table>
+<h2 id="related">Other cards in this family</h2><p><a class="link" href="/docs/card/event-read/">Read Events</a>, <a class="link" href="/docs/card/event-mapper/">Event Mapper</a></p>
+<nav class="doc-pager">
+  <span></span>
+  <span></span>
+</nav>
+    <div class="doc-foot">
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Modifier cette page sur GitHub</a>
+      <button class="doc-tool" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+    </div>
+    <div data-thread="docs/cards-events"></div>
+  </main>
+<aside class="doc-toc" id="docToc">
+  <h5>Sur cette page</h5>
+  <a href="#when">When to use it</a>
+  <a href="#settings">Settings</a>
+  <a href="#related">Other cards in this family</a>
+  <div class="doc-toc-tools">
+    <button class="doc-tool" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+  </div>
+</aside>
+</div>
+
+</main>
+
+<footer class="site-footer"><div class="wrap foot">
+  <div class="foot-brand"><img src="/assets/img/logo.png" alt="" width="20" height="20"><span>Signal Studio</span><p class="muted">The visual workspace for neural data.</p></div>
+  <div><p class="side-label">Product</p><a href="/download/">Download</a><a href="/beta/">Beta</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a><a href="/software/">The interface</a><a href="/download/archive/">Version archive</a><a href="/download/packages/">Packages and Docker</a><a href="/faq/">FAQ</a></div>
+  <div><p class="side-label">Learn</p><a href="/docs/">Docs</a><a href="/docs/card-reference/">Card reference</a><a href="/validation/">Validation</a><a href="/cite/">Cite</a><a href="/sdk/">SDK reference</a><a href="/api/docs/">API docs</a><a href="/benchmarks/">Benchmarks</a><a href="/formats/">Formats</a><a href="/datasets/">Example datasets</a><a href="/publications/">Publications</a></div>
+  <div><p class="side-label">Community</p><a href="/extensions/">Marketplace</a><a href="/community/">Forum</a><a href="https://github.com/NeuraCrypt/signalstudio-releases/releases" rel="noopener">GitHub</a><a href="/conduct/">Code of conduct</a><a href="/cards/">Cards</a><a href="/workflows/">Workflows</a><a href="/papers/">Papers</a><a href="/instruments/">Instruments</a><a href="/publish/">Publish</a><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a><a href="/about/">About</a><a href="/press/">Press kit</a><a href="/api/feed.xml">RSS feed</a></div>
+  <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
+</div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
+<script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
+<script src="/assets/js/discussion.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/cookies.js"></script>
+<script src="/assets/js/errors.js"></script>
+<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
+     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
+     Aucune banniere de consentement n'est requise pour cela. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
+<script src="/assets/js/toast.js"></script>
+<script src="/assets/js/skeleton.js"></script>
+<script src="/assets/js/palette.js"></script>
+<script src="/assets/js/mobile-nav.js"></script>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/a11y.js"></script>
+</body>
+</html>
