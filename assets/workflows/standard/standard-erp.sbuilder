@@ -1,0 +1,83 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "Standard ERP",
+  "description": "Epoching, baseline correction and averaging, with the evoked response on a line plot.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "EPOCHING"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "Baseline Correction",
+      "builtinId": "BASELINE CORRECTION",
+      "cardId": "signalstudio.baseline_correction",
+      "toolInstance": {
+        "filterType": "BaselineCorrection",
+        "name": "BASELINE CORRECTION"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "inputFromNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Averaging",
+      "builtinId": "AVERAGING",
+      "cardId": "signalstudio.averaging",
+      "toolInstance": {
+        "filterType": "Averaging",
+        "name": "AVERAGING"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "inputFromNodeId": 3
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "Plot Line",
+      "builtinId": "PLOT LINE",
+      "cardId": "signalstudio.plot_line",
+      "toolInstance": {
+        "filterType": "PlotLine",
+        "name": "PLOT LINE"
+      },
+      "position": {
+        "x": 1280,
+        "y": 200
+      },
+      "viewInputFromNodeId": 4
+    }
+  ]
+}

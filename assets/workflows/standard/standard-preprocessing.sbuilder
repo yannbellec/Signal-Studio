@@ -1,0 +1,67 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "Standard Preprocessing",
+  "description": "IIR filter, common average reference and ICA after the EEG file.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "IIR Filter",
+      "builtinId": "IIR FILTER",
+      "cardId": "signalstudio.iir_filter",
+      "toolInstance": {
+        "filterType": "IirFilter",
+        "name": "IIR FILTER"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "CAR",
+      "builtinId": "CAR",
+      "cardId": "signalstudio.car",
+      "toolInstance": {
+        "filterType": "CAR",
+        "name": "CAR"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "inputFromNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "ICA",
+      "builtinId": "ICA",
+      "cardId": "signalstudio.ica",
+      "toolInstance": {
+        "filterType": "ICA",
+        "name": "ICA"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "inputFromNodeId": 3
+    }
+  ]
+}

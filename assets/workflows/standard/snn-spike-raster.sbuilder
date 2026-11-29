@@ -1,0 +1,83 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "SNN Spike Raster (Encoding QC)",
+  "description": "Epochs turned into a tensor, encoded as spikes, and shown as a raster to check the encoding.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "EPOCHING"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "Epochs Tensorizer",
+      "builtinId": "EPOCHS TENSORIZER",
+      "cardId": "signalstudio.epochs_tensorizer",
+      "toolInstance": {
+        "filterType": "DlEpochsTensorizer",
+        "name": "EPOCHS TENSORIZER"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "inputFromNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Spike Encoder",
+      "builtinId": "SPIKE ENCODER",
+      "cardId": "signalstudio.spike_encoder",
+      "toolInstance": {
+        "filterType": "DlSpikeEncoder",
+        "name": "SPIKE ENCODER"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "mlDataInputFromNodeId": 3
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "Plot Raster",
+      "builtinId": "PLOT RASTER",
+      "cardId": "signalstudio.plot_raster",
+      "toolInstance": {
+        "filterType": "PlotRaster",
+        "name": "PLOT RASTER"
+      },
+      "position": {
+        "x": 1280,
+        "y": 200
+      },
+      "viewInputFromNodeId": 4
+    }
+  ]
+}

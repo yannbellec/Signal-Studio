@@ -1,0 +1,116 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "Plot Scatter 3D (ERP Sources)",
+  "description": "Evoked response, head model and LORETA source estimate, shown as a 3D scatter of source points.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "Event Mapper",
+      "builtinId": "EVENT MAPPER",
+      "cardId": "signalstudio.event_mapper",
+      "toolInstance": {
+        "filterType": "EventMapper",
+        "name": "EVENT MAPPER"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "EPOCHING"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "inputFromNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Averaging",
+      "builtinId": "AVERAGING",
+      "cardId": "signalstudio.averaging",
+      "toolInstance": {
+        "filterType": "Averaging",
+        "name": "AVERAGING"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "inputFromNodeId": 3
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "Forward Model (Head Model)",
+      "builtinId": "FORWARD MODEL",
+      "cardId": "signalstudio.forward_model",
+      "toolInstance": {
+        "filterType": "ForwardModel",
+        "name": "FORWARD MODEL"
+      },
+      "position": {
+        "x": 980,
+        "y": 400
+      },
+      "inputFromNodeId": 3
+    },
+    {
+      "id": 6,
+      "kind": "tool",
+      "title": "Source Estimate (LORETA)",
+      "builtinId": "SOURCE ESTIMATE",
+      "cardId": "signalstudio.source_estimate_loreta",
+      "toolInstance": {
+        "filterType": "SourceEstimateLoreta",
+        "name": "SOURCE ESTIMATE"
+      },
+      "position": {
+        "x": 1280,
+        "y": 200
+      },
+      "inputFromNodeId": 4,
+      "secondInputFromNodeId": 5
+    },
+    {
+      "id": 7,
+      "kind": "tool",
+      "title": "Plot Scatter 3D",
+      "builtinId": "PLOT SCATTER",
+      "cardId": "signalstudio.plot_scatter",
+      "toolInstance": {
+        "filterType": "PlotScatter",
+        "name": "PLOT SCATTER"
+      },
+      "position": {
+        "x": 1580,
+        "y": 200
+      },
+      "viewInputFromNodeId": 6
+    }
+  ]
+}
