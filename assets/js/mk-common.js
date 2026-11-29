@@ -58,12 +58,20 @@ window.MK = (function () {
     return '<span class="mk-stars">' + '★'.repeat(full) + '☆'.repeat(5 - full) + '</span>';
   }
 
+  /* Picture of an entry: its own icon, else its paper figure, else a figure of its kind. */
+  function iconSrc(it){
+    if(it.icon_url) return it.icon_url;
+    var k=String(it.kind||'').toLowerCase();
+    if(k==='paper'&&it.slug) return '/assets/img/papers/'+encodeURIComponent(it.slug)+'.png';
+    return '/assets/img/kinds/'+(['card','workflow','extension','model','skin','paper'].indexOf(k)>=0?k:'card')+'.png';
+  }
+  function iconFallback(it){
+    var k=String(it.kind||'').toLowerCase();
+    return '/assets/img/kinds/'+(['card','workflow','extension','model','skin','paper'].indexOf(k)>=0?k:'card')+'.png';
+  }
   function icon(item, cls) {
-    if (item.icon_url) {
-      return '<div class="' + cls + '"><img src="' + esc(item.icon_url) + '" alt="" loading="lazy" /></div>';
-    }
-    return '<div class="' + cls + '"><span class="ph">' +
-           esc((item.name || '?').slice(0, 1).toUpperCase()) + '</span></div>';
+    return '<div class="' + cls + '"><img src="' + esc(iconSrc(item)) + '" alt="" loading="lazy" data-fb="' +
+           esc(iconFallback(item)) + '" onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0){this.src=this.dataset.fb;}else{this.onerror=null;}" /></div>';
   }
 
   /* Markdown leger. Le texte vient d'un utilisateur, donc il est
