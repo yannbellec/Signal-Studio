@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Licences and notices - Signal Studio Docs - beta</title>
-<meta name="description" content="Signal Studio itself is proprietary software, distributed under the Signal Studio End User License Agreement. Each third-party component inside it keeps it" />
+<meta name="description" content="Signal Studio is free software under the GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later). Its source code is public on GitHub . E" />
 <link rel="canonical" href="https://eeg.studio/docs/fr/about-licences/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Licences and notices - Signal Studio Docs" />
-<meta property="og:description" content="Signal Studio itself is proprietary software, distributed under the Signal Studio End User License Agreement. Each third-party component inside it keeps it" />
+<meta property="og:description" content="Signal Studio is free software under the GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later). Its source code is public on GitHub . E" />
 <meta property="og:url" content="https://eeg.studio/docs/fr/about-licences/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -199,13 +200,112 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-group" data-group="start">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Prise en main
+        Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/overview/">Vue d&#x27;ensemble</a>
-        <a href="/docs/fr/install/">Installation</a>
-        <a href="/docs/fr/concepts/">Concepts</a>
-        <a href="/docs/fr/first-pipeline/">Votre premier pipeline</a>
+        <a href="/docs/fr/overview/">What Signal Studio is</a>
+        <a href="/docs/fr/install/">Install</a>
+        <a href="/docs/fr/tour/">A tour of the window</a>
+        <a href="/docs/fr/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/fr/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/data-open/">Open a recording</a>
+        <a href="/docs/fr/data-formats/">File formats</a>
+        <a href="/docs/fr/data-datasets/">Public datasets</a>
+        <a href="/docs/fr/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/fr/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/builder/">The canvas</a>
+        <a href="/docs/fr/builder-panels/">The side panels</a>
+        <a href="/docs/fr/wf-pipeline/">How a run works</a>
+        <a href="/docs/fr/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/fr/gears/">The Gears tab</a>
+        <a href="/docs/fr/code-tab/">The Code tab</a>
+        <a href="/docs/fr/composites/">Composites</a>
+        <a href="/docs/fr/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/cards/">What a card is</a>
+        <a href="/docs/fr/card-reference/">All cards</a>
+        <a href="/docs/fr/cards-events/">Events</a>
+        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
+        <a href="/docs/fr/cards-filters/">Filters</a>
+        <a href="/docs/fr/cards-reference/">Reference</a>
+        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/fr/cards-spectra/">Frequencies</a>
+        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
+        <a href="/docs/fr/cards-sources/">Sources</a>
+        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-export/">Export</a>
+        <a href="/docs/fr/cards-ml/">Machine learning</a>
+        <a href="/docs/fr/cards-dl/">Deep learning</a>
+        <a href="/docs/fr/cards-other/">Composite</a>
+        <a href="/docs/fr/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/plots/">Plots and figures</a>
+        <a href="/docs/fr/plots-read/">Reading the figures</a>
+        <a href="/docs/fr/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/fr/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/models/">Machine learning, the idea</a>
+        <a href="/docs/fr/model-catalog/">The Model Library</a>
+        <a href="/docs/fr/model-io/">Model ports</a>
+        <a href="/docs/fr/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/ai-assistants/">AI assistants</a>
+        <a href="/docs/fr/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,55 +327,10 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/create-workflow/">Make and share a workflow</a>
         <a href="/docs/fr/create-first-extension/">Your first extension</a>
         <a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/cards/">Qu&#x27;est-ce qu&#x27;une card</a>
-        <a href="/docs/fr/card-anatomy/">Anatomie d&#x27;une card</a>
-        <a href="/docs/fr/card-reference/">Référence des cards</a>
-        <a href="/docs/fr/card-authoring/">Écrire une card</a>
-        <a href="/docs/fr/card-skins/">Habiller une card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/workflows/">Le canvas</a>
-        <a href="/docs/fr/wf-pipeline/">Modèle de pipeline</a>
-        <a href="/docs/fr/wf-exec/">Exécution et cache</a>
-        <a href="/docs/fr/wf-share/">Sauver et partager</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Modèles
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/models/">La couche modèle</a>
-        <a href="/docs/fr/model-catalog/">Catalogue des modèles</a>
-        <a href="/docs/fr/model-io/">Entrées et sorties</a>
-        <a href="/docs/fr/model-train/">Amener le vôtre</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Livre de recettes
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/recipe-ccep-soz/">De la stimulation à la zone de départ</a>
-        <a href="/docs/fr/recipe-line-noise/">Retirer le bruit secteur</a>
-        <a href="/docs/fr/recipe-drift/">Gérer la dérive lente</a>
-        <a href="/docs/fr/recipe-tf/">Temps-fréquence sur de longs enregistrements</a>
+        <a href="/docs/fr/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/fr/card-authoring/">Authoring a card</a>
+        <a href="/docs/fr/card-skins/">Skinning a card</a>
+        <a href="/docs/fr/instruments/">Instruments and skins</a>
       </div>
     </div>
     <div class="doc-group" data-group="app">
@@ -291,18 +346,32 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/about-privacy/">What the app sends</a>
       </div>
     </div>
+    <div class="doc-group" data-group="settings">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Settings
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/preferences/">Preferences</a>
+        <a href="/docs/fr/shortcuts/">Keyboard shortcuts</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Référence
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/data-formats/">Formats de données</a>
-        <a href="/docs/fr/validation/">Méthode de validation</a>
-        <a href="/docs/fr/shortcuts/">Raccourcis clavier</a>
-        <a href="/docs/fr/errors/">Codes d&#x27;erreur</a>
-        <a href="/docs/fr/glossary/">Glossaire</a>
-        <a href="/docs/fr/migration/">Guides de migration</a>
+        <a href="/docs/fr/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/fr/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/glossary/">Glossary</a>
+        <a href="/docs/fr/errors/">Error codes</a>
+        <a href="/docs/fr/validation/">Validation method</a>
+        <a href="/docs/fr/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -310,9 +379,10 @@ d.setAttribute('data-theme',m);})();
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / About the software</div>
     <h1>Licences and notices</h1>
-<p class="doc-lede">Signal Studio itself is proprietary software, distributed under the
-Signal Studio End User License Agreement. Each third-party component inside it keeps its own licence,
-and nothing in the agreement limits the rights those licences give you.</p>
+<p class="doc-lede">Signal Studio is free software under the GNU Affero General Public
+License, version 3 or later (AGPL-3.0-or-later). Its source code is public on
+<a class="link" href="https://github.com/NeuraCrypt/signalstudio" rel="noopener">GitHub</a>. Each
+third-party component inside it keeps its own licence.</p>
 
 <h2 id="where">Where the licence texts are</h2>
 <table class="spec">
@@ -324,7 +394,8 @@ and nothing in the agreement limits the rights those licences give you.</p>
 </table>
 <p>The folder holds four files:</p>
 <table class="spec">
-  <tr><th><code>LICENSE.txt</code></th><td>The End User License Agreement (also shown by the Windows installer).</td></tr>
+  <tr><th><code>LICENSE.txt</code></th><td>The licence of Signal Studio: the project notice followed by the full text of the GNU AGPL
+      v3 (also shown by the Windows installer).</td></tr>
   <tr><th><code>THIRD_PARTY_NOTICES.txt</code></th><td>Every component with its version, project page,
       copyright and the full text of its licence.</td></tr>
   <tr><th><code>PRIVACY.md</code></th><td>Every network request the app makes (<a class="link"
@@ -332,12 +403,15 @@ and nothing in the agreement limits the rights those licences give you.</p>
   <tr><th><code>CHANGELOG.md</code></th><td>What changed in each version.</td></tr>
 </table>
 
-<h2 id="eula">The agreement in plain words</h2>
-<p>This summary helps you find your way; the agreement itself is what applies.</p>
+<h2 id="agpl">The licence in plain words</h2>
+<p>This summary helps you find your way; the licence text itself is what applies.</p>
 <table class="spec">
-  <tr><th>You may</th><td>Install and use one copy on a computer you own or control, for research,
-      teaching or professional work, and keep your results: they are yours.</td></tr>
-  <tr><th>You may not</th><td>Copy, modify or reverse engineer the app (except where the law, or the licence of a third-party component, allows it), resell or redistribute it outside the official downloads, or remove its notices.</td></tr>
+  <tr><th>You may</th><td>Use Signal Studio for any purpose, on as many computers as you like; read and
+      study its source code; change it; share copies, changed or not. Your results are yours.</td></tr>
+  <tr><th>If you share it</th><td>Give the people you share it with the same freedoms: keep the licence and
+      notices, and make the source code of your version available to them under the same licence.
+      If you run a changed version as a service over a network, its users can ask for its source.</td></tr>
+  <tr><th>No warranty</th><td>Signal Studio comes with no warranty, as the licence states.</td></tr>
   <tr><th>Research use</th><td>Signal Studio is not a medical device. It is not meant to diagnose,
       treat or prevent any disease, and its results must not be the only basis of a clinical
       decision.</td></tr>
@@ -351,7 +425,7 @@ and nothing in the agreement limits the rights those licences give you.</p>
 <h2 id="count">Licences of the distributed components</h2>
 <table class="spec">
   <tr><th>Licence</th><th>Components</th></tr>
-  <tr><td>MIT</td><td style="text-align:right">259</td></tr>
+  <tr><td>MIT</td><td style="text-align:right">359</td></tr>
   <tr><td>BSD-3-Clause</td><td style="text-align:right">60</td></tr>
   <tr><td>ISC</td><td style="text-align:right">57</td></tr>
   <tr><td>BSD-2-Clause</td><td style="text-align:right">17</td></tr>
@@ -362,6 +436,7 @@ and nothing in the agreement limits the rights those licences give you.</p>
   <tr><td>BlueOak-1.0.0</td><td style="text-align:right">2</td></tr>
   <tr><td>Unlicense</td><td style="text-align:right">2</td></tr>
   <tr><td>0BSD</td><td style="text-align:right">1</td></tr>
+  <tr><td>AGPL-3.0</td><td style="text-align:right">1</td></tr>
   <tr><td>Apache-2.0 AND MIT</td><td style="text-align:right">1</td></tr>
   <tr><td>Apache-2.0 OR BSD-2-Clause</td><td style="text-align:right">1</td></tr>
   <tr><td>Apache-2.0 OR BSD-3-Clause</td><td style="text-align:right">1</td></tr>
@@ -369,7 +444,6 @@ and nothing in the agreement limits the rights those licences give you.</p>
   <tr><td>BSL-1.0</td><td style="text-align:right">1</td></tr>
   <tr><td>GPL-3.0-only</td><td style="text-align:right">1</td></tr>
   <tr><td>IJG</td><td style="text-align:right">1</td></tr>
-  <tr><td>JUCE 8 Licence</td><td style="text-align:right">1</td></tr>
   <tr><td>LGPL-3.0</td><td style="text-align:right">1</td></tr>
   <tr><td>LGPL-3.0-or-later</td><td style="text-align:right">1</td></tr>
   <tr><td>Libpng</td><td style="text-align:right">1</td></tr>
@@ -380,18 +454,19 @@ and nothing in the agreement limits the rights those licences give you.</p>
   <tr><td>MPL-2.0 (build scripts) / PSF-2.0 (Python)</td><td style="text-align:right">1</td></tr>
   <tr><td>MPL-2.0 AND MIT</td><td style="text-align:right">1</td></tr>
   <tr><td>Matplotlib License (PSF-based)</td><td style="text-align:right">1</td></tr>
-  <tr><td>Proprietary (Microsoft, redistributable)</td><td style="text-align:right">1</td></tr>
+  <tr><td>Microsoft redistributable (system library)</td><td style="text-align:right">1</td></tr>
 </table>
 <p>Almost all are permissive licences (MIT, BSD, ISC, Apache 2.0, Zlib, PSF): they ask that the
 copyright notice and licence text travel with the software, which is what
 <code>THIRD_PARTY_NOTICES.txt</code> does.</p>
 
 <h2 id="copyleft">Components under copyleft licences</h2>
-<p>These components are distributed unmodified, as separate files that the bundled Python loads at
-run time. Their source code is available from their project pages; you may replace them with
-another build of the same version.</p>
+<p>These licences are compatible with the GNU AGPL v3 that Signal Studio uses. The components are
+distributed unmodified, as separate files that the bundled Python loads at run time; their source code
+is available from their project pages.</p>
 <table class="spec">
   <tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr>
+  <tr><td><a class="link" href="https://juce.com" rel="noopener">JUCE</a></td><td>8.0.14</td><td>AGPL-3.0</td><td>Application framework: windows, graphics, events, embedded web view, audio and DSP utilities.</td></tr>
   <tr><td><a class="link" href="https://github.com/astral-sh/python-build-standalone" rel="noopener">python-build-standalone</a></td><td>20240814 (CPython 3.11.9)</td><td>MPL-2.0 (build scripts) / PSF-2.0 (Python)</td><td>macOS and Linux: relocatable build of the same CPython 3.11.9.</td></tr>
   <tr><td><a class="link" href="https://github.com/mscheltienne/antio" rel="noopener">antio</a></td><td>0.7.0</td><td>LGPL-3.0-or-later</td><td></td></tr>
   <tr><td><a class="link" href="https://github.com/certifi/python-certifi" rel="noopener">certifi</a></td><td>2026.6.17</td><td>MPL-2.0</td><td></td></tr>
@@ -402,7 +477,7 @@ another build of the same version.</p>
 
 <h2 id="juce">JUCE</h2>
 <p>The application framework, JUCE, is dual-licensed under the AGPLv3 and the commercial JUCE licence.
-Signal Studio is closed source and uses JUCE under the JUCE 8 licence. The libraries that JUCE
+Signal Studio uses JUCE under the AGPLv3, like the rest of the application. The libraries that JUCE
 compiles into the app (zlib, libpng, the IJG JPEG library, HarfBuzz, SheenBidi, FLAC, Ogg Vorbis)
 are listed with their own licences.</p>
 
@@ -411,7 +486,7 @@ are listed with their own licences.</p>
   <tr><th>Component or data</th><th>Notice</th></tr>
   <tr><td>Independent JPEG Group jpeglib (JUCE copy)</td><td>This software is based in part on the work of the Independent JPEG Group.</td></tr>
   <tr><td>EEG Motor Movement/Imagery Dataset (EEGBCI)</td><td>Schalk G. et al. BCI2000: a general-purpose brain-computer interface system. IEEE Trans Biomed Eng 51(6):1034-1043, 2004. Goldberger A. et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation 101(23):e215-e220, 2000.</td></tr>
-  <tr><td>ERP CORE</td><td>Kappenman E. S. et al. ERP CORE: An open resource for human event-related potential research. NeuroImage 225:117465, 2021.</td></tr>
+  <tr><td><span class="gloss" data-term="ERP">ERP</span> CORE</td><td>Kappenman E. S. et al. ERP CORE: An open resource for human event-related potential research. NeuroImage 225:117465, 2021.</td></tr>
 </table>
 
 <h2 id="generated">How the list is made</h2>
@@ -434,7 +509,7 @@ unknown) before the release can go out.</p>
 <aside class="doc-toc" id="docToc">
   <h5>Sur cette page</h5>
   <a href="#where">Where the licence texts are</a>
-  <a href="#eula">The agreement in plain words</a>
+  <a href="#agpl">The licence in plain words</a>
   <a href="#count">Licences of the distributed components</a>
   <a href="#copyleft">Components under copyleft licences</a>
   <a href="#juce">JUCE</a>
@@ -456,6 +531,7 @@ unknown) before the release can go out.</p>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

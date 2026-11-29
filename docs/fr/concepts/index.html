@@ -11,8 +11,8 @@ d.setAttribute('data-theme',m);})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Concepts - Signal Studio Docs - beta</title>
-<meta name="description" content="Six words that mean something specific here. Worth five minutes before anything else. Card One processing step. A folder with a manifest declaring its port" />
+<title>Words you will see - Signal Studio Docs - beta</title>
+<meta name="description" content="A few words come back on every page. Here they are, in simple terms. Hover a dotted word anywhere in these docs to see its meaning. Recording, channel, sam" />
 <link rel="canonical" href="https://eeg.studio/docs/fr/concepts/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,8 +21,8 @@ d.setAttribute('data-theme',m);})();
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Concepts - Signal Studio Docs" />
-<meta property="og:description" content="Six words that mean something specific here. Worth five minutes before anything else. Card One processing step. A folder with a manifest declaring its port" />
+<meta property="og:title" content="Words you will see - Signal Studio Docs" />
+<meta property="og:description" content="A few words come back on every page. Here they are, in simple terms. Hover a dotted word anywhere in these docs to see its meaning. Recording, channel, sam" />
 <meta property="og:url" content="https://eeg.studio/docs/fr/concepts/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -199,13 +200,112 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-group" data-group="start">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Prise en main
+        Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/overview/">Vue d&#x27;ensemble</a>
-        <a href="/docs/fr/install/">Installation</a>
-        <a href="/docs/fr/concepts/" class="active">Concepts</a>
-        <a href="/docs/fr/first-pipeline/">Votre premier pipeline</a>
+        <a href="/docs/fr/overview/">What Signal Studio is</a>
+        <a href="/docs/fr/install/">Install</a>
+        <a href="/docs/fr/tour/">A tour of the window</a>
+        <a href="/docs/fr/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/fr/concepts/" class="active">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/data-open/">Open a recording</a>
+        <a href="/docs/fr/data-formats/">File formats</a>
+        <a href="/docs/fr/data-datasets/">Public datasets</a>
+        <a href="/docs/fr/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/fr/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/builder/">The canvas</a>
+        <a href="/docs/fr/builder-panels/">The side panels</a>
+        <a href="/docs/fr/wf-pipeline/">How a run works</a>
+        <a href="/docs/fr/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/fr/gears/">The Gears tab</a>
+        <a href="/docs/fr/code-tab/">The Code tab</a>
+        <a href="/docs/fr/composites/">Composites</a>
+        <a href="/docs/fr/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/cards/">What a card is</a>
+        <a href="/docs/fr/card-reference/">All cards</a>
+        <a href="/docs/fr/cards-events/">Events</a>
+        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
+        <a href="/docs/fr/cards-filters/">Filters</a>
+        <a href="/docs/fr/cards-reference/">Reference</a>
+        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/fr/cards-spectra/">Frequencies</a>
+        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
+        <a href="/docs/fr/cards-sources/">Sources</a>
+        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-export/">Export</a>
+        <a href="/docs/fr/cards-ml/">Machine learning</a>
+        <a href="/docs/fr/cards-dl/">Deep learning</a>
+        <a href="/docs/fr/cards-other/">Composite</a>
+        <a href="/docs/fr/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/plots/">Plots and figures</a>
+        <a href="/docs/fr/plots-read/">Reading the figures</a>
+        <a href="/docs/fr/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/fr/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/models/">Machine learning, the idea</a>
+        <a href="/docs/fr/model-catalog/">The Model Library</a>
+        <a href="/docs/fr/model-io/">Model ports</a>
+        <a href="/docs/fr/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/ai-assistants/">AI assistants</a>
+        <a href="/docs/fr/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,55 +327,10 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/create-workflow/">Make and share a workflow</a>
         <a href="/docs/fr/create-first-extension/">Your first extension</a>
         <a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/cards/">Qu&#x27;est-ce qu&#x27;une card</a>
-        <a href="/docs/fr/card-anatomy/">Anatomie d&#x27;une card</a>
-        <a href="/docs/fr/card-reference/">Référence des cards</a>
-        <a href="/docs/fr/card-authoring/">Écrire une card</a>
-        <a href="/docs/fr/card-skins/">Habiller une card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/workflows/">Le canvas</a>
-        <a href="/docs/fr/wf-pipeline/">Modèle de pipeline</a>
-        <a href="/docs/fr/wf-exec/">Exécution et cache</a>
-        <a href="/docs/fr/wf-share/">Sauver et partager</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Modèles
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/models/">La couche modèle</a>
-        <a href="/docs/fr/model-catalog/">Catalogue des modèles</a>
-        <a href="/docs/fr/model-io/">Entrées et sorties</a>
-        <a href="/docs/fr/model-train/">Amener le vôtre</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Livre de recettes
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/recipe-ccep-soz/">De la stimulation à la zone de départ</a>
-        <a href="/docs/fr/recipe-line-noise/">Retirer le bruit secteur</a>
-        <a href="/docs/fr/recipe-drift/">Gérer la dérive lente</a>
-        <a href="/docs/fr/recipe-tf/">Temps-fréquence sur de longs enregistrements</a>
+        <a href="/docs/fr/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/fr/card-authoring/">Authoring a card</a>
+        <a href="/docs/fr/card-skins/">Skinning a card</a>
+        <a href="/docs/fr/instruments/">Instruments and skins</a>
       </div>
     </div>
     <div class="doc-group" data-group="app">
@@ -291,60 +346,111 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/about-privacy/">What the app sends</a>
       </div>
     </div>
+    <div class="doc-group" data-group="settings">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Settings
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/preferences/">Preferences</a>
+        <a href="/docs/fr/shortcuts/">Keyboard shortcuts</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Référence
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/data-formats/">Formats de données</a>
-        <a href="/docs/fr/validation/">Méthode de validation</a>
-        <a href="/docs/fr/shortcuts/">Raccourcis clavier</a>
-        <a href="/docs/fr/errors/">Codes d&#x27;erreur</a>
-        <a href="/docs/fr/glossary/">Glossaire</a>
-        <a href="/docs/fr/migration/">Guides de migration</a>
+        <a href="/docs/fr/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/fr/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/glossary/">Glossary</a>
+        <a href="/docs/fr/errors/">Error codes</a>
+        <a href="/docs/fr/validation/">Validation method</a>
+        <a href="/docs/fr/migration/">Migration guides</a>
       </div>
     </div>
   </div>
 </aside>
   <main class="doc-main">
-    <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Prise en main</div>
-    <h1>Concepts</h1>
-<p class="doc-lede">Six words that mean something specific here. Worth
-five minutes before anything else.</p>
+    <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Getting started</div>
+    <h1>Words you will see</h1>
+
+<p class="doc-lede">A few words come back on every page. Here they are, in simple terms. Hover a dotted
+word anywhere in these docs to see its meaning.</p>
+
+<h2 id="recording">Recording, channel, sample</h2>
+<p>A <b>recording</b> is one EEG file. It has several <b>channels</b>, usually one per electrode
+(Fz, Cz, Pz...). Each channel is a long list of numbers called <b>samples</b>. The
+<b><span class="gloss" data-term="sample rate">sample rate</span></b> says how many samples there are per second: 250 Hz means 250 numbers per second.</p>
+
+<h2 id="event">Event</h2>
+<p>A mark in time inside the recording, like "a sound was played here" or "the person pressed the
+button". Events have a code (a number) or a name. They are also called triggers or markers.</p>
+
+<h2 id="epoch">Epoch</h2>
+<p>A short piece of the recording cut around one event, for example from 0.2 s before to 0.8 s after.
+You usually get one <span class="gloss" data-term="epoch">epoch</span> per event. Averaging many epochs of the same kind gives an <b><span class="gloss" data-term="ERP">ERP</span></b>.</p>
+<figure class="doc-fig"><svg class="doc-fig-svg" viewBox="0 0 720 160" role="img" aria-label="One epoch around one event, with its baseline" xmlns="http://www.w3.org/2000/svg" font-family="var(--sans, system-ui)" font-size="12">
+<path d="M20 70 H700" class="s-wire"/>
+<g class="s-tick"><path d="M120 62 V78"/><path d="M220 62 V78"/><path d="M320 62 V78"/><path d="M420 62 V78"/><path d="M520 62 V78"/><path d="M620 62 V78"/></g>
+<path d="M220 30 V110" class="s-acc-line"/>
+<text x="196" y="24" class="s-t">event</text>
+<rect x="120" y="84" width="500" height="22" rx="3" class="s-fill2"/>
+<rect x="120" y="84" width="100" height="22" rx="3" class="s-acc-soft"/>
+<text x="126" y="99" class="s-t2">baseline</text><text x="330" y="99" class="s-t2">the epoch you keep</text>
+<g class="s-t2"><text x="106" y="128">-0.2 s</text><text x="212" y="128">0</text><text x="306" y="128">0.2</text>
+<text x="406" y="128">0.4</text><text x="506" y="128">0.6</text><text x="606" y="128">0.8 s</text></g>
+<text x="120" y="150" class="s-t2">tmin = -0.2</text><text x="560" y="150" class="s-t2">tmax = 0.8</text>
+</svg><figcaption>One epoch. The grey part before the event is the <span class="gloss" data-term="baseline">baseline</span>, used to set the zero.</figcaption></figure>
 
 <h2 id="card">Card</h2>
-<p>One processing step. A folder with a <span class="gloss" data-term="manifest">manifest</span> declaring its ports and its
-parameters, and an implementation. A band-pass filter is a <span class="gloss" data-term="card">card</span>; so is an epoching
-step, a feature extractor, or a plot.</p>
+<p>One step of the analysis: a filter, a re-reference, an epoching, a plot... It has inputs on the
+left, outputs on the right, and its settings on its face.</p>
+<figure class="doc-fig"><svg class="doc-fig-svg" viewBox="0 0 640 200" role="img" aria-label="A card: title, settings, an input on the left, outputs on the right" xmlns="http://www.w3.org/2000/svg" font-family="var(--sans, system-ui)" font-size="12">
+<rect x="200" y="30" width="240" height="140" rx="8" class="s-card"/>
+<rect x="200" y="30" width="240" height="30" rx="8" class="s-fill"/>
+<text x="214" y="50" class="s-t">HIGH PASS</text>
+<text x="214" y="84" class="s-t2">Cutoff          0.50 Hz</text>
+<text x="214" y="104" class="s-t2">Order           2</text>
+<text x="214" y="124" class="s-t2">Architecture    IIR</text>
+<text x="214" y="144" class="s-t2">Phase           Zero-phase</text>
+<circle cx="200" cy="100" r="7" class="s-port"/><circle cx="440" cy="100" r="7" class="s-port"/>
+<circle cx="440" cy="150" r="5" class="s-port2"/>
+<path d="M60 100 H193" class="s-wire"/><path d="M447 100 H580" class="s-wire"/>
+<text x="40" y="92" class="s-t2">from the card before</text><text x="470" y="92" class="s-t2">to the next card</text>
+<text x="452" y="168" class="s-t2">view out (for a monitor)</text>
+<text x="214" y="22" class="s-t2">the title</text><text x="300" y="190" class="s-t2">the settings</text>
+</svg><figcaption>The parts of a <span class="gloss" data-term="card">card</span>.</figcaption></figure>
 
-<h2 id="port">Port</h2>
-<p>A typed connection point. Inputs accept data, outputs produce it. Types are
-checked when you wire: connecting <code>Epochs</code> to a <span class="gloss" data-term="port">port</span> that only takes
-<code>Raw</code> is refused with
-<a class="link" href="/docs/errors/SS-E010/">SS-E010</a> rather than failing
-halfway through a run.</p>
+<h2 id="wire">Wire and port</h2>
+<p>The small dots on the sides of a card are <b>ports</b>. You drag a <b>wire</b> from an output <span class="gloss" data-term="port">port</span>
+to an input port to say "this card gets its data from that one". Some ports only accept some kinds
+of data. The app refuses a wire that does not fit, and tells you why.</p>
 
-<h2 id="canvas">Canvas</h2>
-<p>The surface where cards are placed and wired. The arrangement is the pipeline.</p>
+<h2 id="pipeline">Pipeline, graph, workflow</h2>
+<p>All your cards and wires together. The app saves it as a graph file. A <b><span class="gloss" data-term="workflow">workflow</span></b> is a
+pipeline someone made for you, ready to place on the <span class="gloss" data-term="canvas">canvas</span>.</p>
 
-<h2 id="gears">Gears view</h2>
-<p>Opens a single card and shows the operations inside it, with every value
-resolved. Where the card says <code>transition: auto</code>, the <span class="gloss" data-term="gears">gears</span> view says
-<code>auto to 413 <span class="gloss" data-term="taps">taps</span></code>. This is the part most people find most useful, and
-it is the reason the software exists.</p>
+<h2 id="run">Run</h2>
+<p>Pressing Run makes every card do its work, in the right order. The app decides the order with
+a few fixed rules, explained in <a class="link" href="/docs/wf-pipeline/">how a run works</a>.</p>
 
-<h2 id="workflow">Workflow</h2>
-<p>A saved graph. The file records which cards ran, at which versions, with which
-parameters. Opening it reproduces the analysis rather than approximating it.</p>
+<h2 id="monitor">Monitor</h2>
+<p>A card that only shows something (a spectrum, a head map...). It never changes your data.</p>
 
-<h2 id="resolved">Resolved values</h2>
-<p>Many parameters accept "auto". Auto is convenient and invisible, which is a bad
-combination in an analysis. Everywhere a value resolves, the resolved number is
-shown next to the setting, so what actually ran is never a mystery.</p>
+<h2 id="native">Native card and Python card</h2>
+<p>Some cards are written in C++ inside the app (filters, <span class="gloss" data-term="CAR">CAR</span>, <span class="gloss" data-term="ICA">ICA</span>): they are very fast. Others run
+in the Python that comes with the app (<span class="gloss" data-term="MNE">MNE</span>, scikit-learn, PyTorch). You do not need to care, except
+for one rule about their order, explained in <a class="link" href="/docs/wf-pipeline/">how a run works</a>.</p>
+
 <nav class="doc-pager">
-  <a href="/docs/fr/install/"><div class="dir">&larr; Précédent</div><div class="ttl">Installation</div></a>
-  <a class="next" href="/docs/fr/first-pipeline/"><div class="dir">Suivant &rarr;</div><div class="ttl">Votre premier pipeline</div></a>
+  <a href="/docs/fr/first-pipeline/"><div class="dir">&larr; Précédent</div><div class="ttl">Your first pipeline</div></a>
+  <a class="next" href="/docs/fr/data-open/"><div class="dir">Suivant &rarr;</div><div class="ttl">Open a recording</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Modifier cette page sur GitHub</a>
@@ -354,12 +460,15 @@ shown next to the setting, so what actually ran is never a mystery.</p>
   </main>
 <aside class="doc-toc" id="docToc">
   <h5>Sur cette page</h5>
+  <a href="#recording">Recording, channel, sample</a>
+  <a href="#event">Event</a>
+  <a href="#epoch">Epoch</a>
   <a href="#card">Card</a>
-  <a href="#port">Port</a>
-  <a href="#canvas">Canvas</a>
-  <a href="#gears">Gears view</a>
-  <a href="#workflow">Workflow</a>
-  <a href="#resolved">Resolved values</a>
+  <a href="#wire">Wire and port</a>
+  <a href="#pipeline">Pipeline, graph, workflow</a>
+  <a href="#run">Run</a>
+  <a href="#monitor">Monitor</a>
+  <a href="#native">Native card and Python card</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
   </div>
@@ -376,6 +485,7 @@ shown next to the setting, so what actually ran is never a mystery.</p>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

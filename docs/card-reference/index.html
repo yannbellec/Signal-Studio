@@ -11,8 +11,8 @@ d.setAttribute('data-theme',m);})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Card reference - Signal Studio Docs - beta</title>
-<meta name="description" content="Generated from the card manifests. Every port , every parameter and every default below is read from the same file the application loads, so this page cann" />
+<title>All cards - Signal Studio Docs - beta</title>
+<meta name="description" content="All 86 cards of the free version. Type a word to filter, or click a family. All Events Cut and channels Filters Reference Artifacts and bad data Epochs and" />
 <link rel="canonical" href="https://eeg.studio/docs/card-reference/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -21,8 +21,8 @@ d.setAttribute('data-theme',m);})();
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Card reference - Signal Studio Docs" />
-<meta property="og:description" content="Generated from the card manifests. Every port , every parameter and every default below is read from the same file the application loads, so this page cann" />
+<meta property="og:title" content="All cards - Signal Studio Docs" />
+<meta property="og:description" content="All 86 cards of the free version. Type a word to filter, or click a family. All Events Cut and channels Filters Reference Artifacts and bad data Epochs and" />
 <meta property="og:url" content="https://eeg.studio/docs/card-reference/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -202,10 +203,109 @@ d.setAttribute('data-theme',m);})();
         Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Overview</a>
-        <a href="/docs/install/">Installation</a>
-        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/overview/">What Signal Studio is</a>
+        <a href="/docs/install/">Install</a>
+        <a href="/docs/tour/">A tour of the window</a>
         <a href="/docs/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-open/">Open a recording</a>
+        <a href="/docs/data-formats/">File formats</a>
+        <a href="/docs/data-datasets/">Public datasets</a>
+        <a href="/docs/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/builder/">The canvas</a>
+        <a href="/docs/builder-panels/">The side panels</a>
+        <a href="/docs/wf-pipeline/">How a run works</a>
+        <a href="/docs/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/gears/">The Gears tab</a>
+        <a href="/docs/code-tab/">The Code tab</a>
+        <a href="/docs/composites/">Composites</a>
+        <a href="/docs/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-reference/" class="active">All cards</a>
+        <a href="/docs/cards-events/">Events</a>
+        <a href="/docs/cards-prepare/">Cut and channels</a>
+        <a href="/docs/cards-filters/">Filters</a>
+        <a href="/docs/cards-reference/">Reference</a>
+        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/cards-spectra/">Frequencies</a>
+        <a href="/docs/cards-connectivity/">Connectivity</a>
+        <a href="/docs/cards-stats/">Measures and statistics</a>
+        <a href="/docs/cards-sources/">Sources</a>
+        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-export/">Export</a>
+        <a href="/docs/cards-ml/">Machine learning</a>
+        <a href="/docs/cards-dl/">Deep learning</a>
+        <a href="/docs/cards-other/">Composite</a>
+        <a href="/docs/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/plots/">Plots and figures</a>
+        <a href="/docs/plots-read/">Reading the figures</a>
+        <a href="/docs/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">Machine learning, the idea</a>
+        <a href="/docs/model-catalog/">The Model Library</a>
+        <a href="/docs/model-io/">Model ports</a>
+        <a href="/docs/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/ai-assistants/">AI assistants</a>
+        <a href="/docs/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,55 +327,10 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/create-workflow/">Make and share a workflow</a>
         <a href="/docs/create-first-extension/">Your first extension</a>
         <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-reference/" class="active">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/workflows/">The canvas</a>
-        <a href="/docs/wf-pipeline/">Pipeline model</a>
-        <a href="/docs/wf-exec/">Execution and caching</a>
-        <a href="/docs/wf-share/">Saving and sharing</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Models
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/models/">The model layer</a>
-        <a href="/docs/model-catalog/">Model catalogue</a>
-        <a href="/docs/model-io/">Inputs and outputs</a>
-        <a href="/docs/model-train/">Bring your own</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cookbook
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
-        <a href="/docs/recipe-line-noise/">Removing line noise</a>
-        <a href="/docs/recipe-drift/">Handling slow drift</a>
-        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+        <a href="/docs/instruments/">Instruments and skins</a>
       </div>
     </div>
     <div class="doc-group" data-group="app">
@@ -291,17 +346,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/about-privacy/">What the app sends</a>
       </div>
     </div>
+    <div class="doc-group" data-group="settings">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Settings
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/preferences/">Preferences</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Reference
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/">Data formats</a>
-        <a href="/docs/validation/">Validation method</a>
-        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
-        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/recipe-drift/">Recipe: slow drift</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/validation/">Validation method</a>
         <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
@@ -309,41 +378,19 @@ d.setAttribute('data-theme',m);})();
 </aside>
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards</div>
-    <h1>Card reference</h1>
-<p class="doc-lede">Generated from the <span class="gloss" data-term="card">card</span> manifests. Every <span class="gloss" data-term="port">port</span>, every parameter and every default below is read from the same file the application loads, so this page cannot drift from the software.</p>
-<h2 id="analysis-features">analysis.features</h2>
-<table class="spec"><tr><th>Card</th><th>Summary</th><th>Since</th></tr>
-<tr><td><a class="link" href="/docs/card/n1n2/">N1 N2 Peaks</a></td><td>Measures peak amplitude and latency in two response windows.</td><td><code>0.6.0</code></td></tr>
-</table>
-<h2 id="analysis-statistics">analysis.statistics</h2>
-<table class="spec"><tr><th>Card</th><th>Summary</th><th>Since</th></tr>
-<tr><td><a class="link" href="/docs/card/fdr/"><span class="gloss" data-term="FDR">FDR</span> Correction</a></td><td>Controls the false discovery rate across a family of tests.</td><td><code>0.6.0</code></td></tr>
-</table>
-<h2 id="analysis-timefrequency">analysis.timefrequency</h2>
-<table class="spec"><tr><th>Card</th><th>Summary</th><th>Since</th></tr>
-<tr><td><a class="link" href="/docs/card/morse-tf/">Morse Wavelet</a></td><td>Time-frequency decomposition with generalised Morse wavelets.</td><td><code>0.5.0</code></td></tr>
-</table>
-<h2 id="epoching">epoching</h2>
-<table class="spec"><tr><th>Card</th><th>Summary</th><th>Since</th></tr>
-<tr><td><a class="link" href="/docs/card/epoch/">Epoch</a></td><td>Cuts the continuous recording into trials around events.</td><td><code>0.3.0</code></td></tr>
-<tr><td><a class="link" href="/docs/card/reject-variance/">Reject by Variance</a></td><td>Drops trials whose variance departs from the channel distribution.</td><td><code>0.3.0</code></td></tr>
-</table>
-<h2 id="preprocessing-spatial">preprocessing.spatial</h2>
-<table class="spec"><tr><th>Card</th><th>Summary</th><th>Since</th></tr>
-<tr><td><a class="link" href="/docs/card/bipolar/">Bipolar Reference</a></td><td>Re-references each channel against its neighbour on the same electrode shaft.</td><td><code>0.2.0</code></td></tr>
-<tr><td><a class="link" href="/docs/card/car/">Common Average Reference</a></td><td>Subtracts the average across channels from every channel.</td><td><code>0.2.0</code></td></tr>
-<tr><td><a class="link" href="/docs/card/crowther/">Crowther Artefact Removal</a></td><td>Removes the stimulation artefact from evoked responses.</td><td><code>0.4.0</code></td></tr>
-</table>
-<h2 id="preprocessing-temporal">preprocessing.temporal</h2>
-<table class="spec"><tr><th>Card</th><th>Summary</th><th>Since</th></tr>
-<tr><td><a class="link" href="/docs/card/band-pass/">Band Pass</a></td><td>Keeps frequencies between two bounds using a windowed <span class="gloss" data-term="FIR">FIR</span> filter.</td><td><code>0.1.0</code></td></tr>
-<tr><td><a class="link" href="/docs/card/high-pass/">High Pass</a></td><td>Attenuates everything below a cutoff frequency, removing slow drift.</td><td><code>0.1.0</code></td></tr>
-<tr><td><a class="link" href="/docs/card/low-pass/">Low Pass</a></td><td>Attenuates everything above a cutoff frequency.</td><td><code>0.1.0</code></td></tr>
-<tr><td><a class="link" href="/docs/card/notch/">Notch</a></td><td>Removes a narrow band, typically line noise and its harmonics.</td><td><code>0.1.0</code></td></tr>
-</table>
+    <h1>All cards</h1>
+<p class="doc-lede">All 86 cards of the free version. Type a word to filter, or click a family.</p>
+<div class="doc-finder" data-tool="card-finder">
+  <input type="search" class="doc-finder-input" placeholder="For example: blink, alpha, P300, reference" aria-label="Filter the cards" />
+  <div class="doc-chips"><button type="button" class="doc-chip on" data-family="">All</button><button type="button" class="doc-chip" data-family="events">Events</button><button type="button" class="doc-chip" data-family="prepare">Cut and channels</button><button type="button" class="doc-chip" data-family="filters">Filters</button><button type="button" class="doc-chip" data-family="reference">Reference</button><button type="button" class="doc-chip" data-family="artifacts">Artifacts and bad data</button><button type="button" class="doc-chip" data-family="epochs">Epochs and averages</button><button type="button" class="doc-chip" data-family="spectra">Frequencies</button><button type="button" class="doc-chip" data-family="connectivity">Connectivity</button><button type="button" class="doc-chip" data-family="stats">Measures and statistics</button><button type="button" class="doc-chip" data-family="sources">Sources</button><button type="button" class="doc-chip" data-family="plots">Plots and monitors</button><button type="button" class="doc-chip" data-family="export">Export</button><button type="button" class="doc-chip" data-family="ml">Machine learning</button><button type="button" class="doc-chip" data-family="dl">Deep learning</button><button type="button" class="doc-chip" data-family="other">Composite</button><button type="button" class="doc-chip" data-family="ai">AI assistants</button></div>
+  <p class="small muted doc-finder-count"></p>
+</div>
+<table class="spec doc-card-table"><tr><th>Card</th><th>Family</th><th>What it does</th></tr><tr data-family="events" data-text="read events reads the event markers (triggers) that are saved inside your recording. a marker is a small note in time, like &quot;a picture was shown here&quot;. most other cards need them. almost always, when your study has events. put it right after the recording. if the card finds no events, open the recording in the visualizer and look for markers there first."><td><a class="link" href="/docs/card/event-read/">Read Events</a></td><td>Events</td><td>Reads the event markers (triggers) that are saved inside your recording. A marker is a small note in time, like &quot;a picture was shown here&quot;.</td></tr><tr data-family="events" data-text="event mapper gives names to the event codes, merges codes together, or keeps only some of them. for example code 11 and code 12 can both become &quot;target&quot;. when your codes are numbers and you want readable condition names, or when you need to group codes. open the rules window from the card. the rules are saved with the pipeline."><td><a class="link" href="/docs/card/event-mapper/">Event Mapper</a></td><td>Events</td><td>Gives names to the event codes, merges codes together, or keeps only some of them. For example code 11 and code 12 can both become &quot;target&quot;.</td></tr><tr data-family="events" data-text="latency shifter moves events a little in time. screens and sound cards often show the stimulus a few milliseconds after the marker was written. this card puts the marker back where it should be. when you know the delay of your setup (often written in the paper or measured with a photodiode). "><td><a class="link" href="/docs/card/latency-shifter/">Latency Shifter</a></td><td>Events</td><td>Moves events a little in time. Screens and sound cards often show the stimulus a few milliseconds after the marker was written.</td></tr><tr data-family="prepare" data-text="crop keeps only a part of the recording, between a start time and an end time. when the start or the end of the file is junk, or when you only want one block. "><td><a class="link" href="/docs/card/crop/">Crop</a></td><td>Cut and channels</td><td>Keeps only a part of the recording, between a start time and an end time.</td></tr><tr data-family="prepare" data-text="resample changes the number of samples per second. fewer samples make every next step faster. when your file has a high rate (1000 hz or more) and you do not need fast frequencies. keep the new rate at least 3 times higher than the highest frequency you care about."><td><a class="link" href="/docs/card/resample/">Resample</a></td><td>Cut and channels</td><td>Changes the number of samples per second. Fewer samples make every next step faster.</td></tr><tr data-family="prepare" data-text="drop channels removes channels you do not want, like ecg, emg, or a status channel. it can also do the opposite: keep only the channels you list. early, before ica and epoching, so that non eeg channels do not get mixed in. "><td><a class="link" href="/docs/card/drop-channels/">Drop Channels</a></td><td>Cut and channels</td><td>Removes channels you do not want, like ECG, EMG, or a status channel. It can also do the opposite: keep only the channels you list.</td></tr><tr data-family="prepare" data-text="manual interpolation repairs channels you marked as bad. the card rebuilds them from their neighbours (spherical spline, the same method as mne). after you found a dead or very noisy electrode, before epoching. it needs electrode positions. most recordings have them; if not, a standard 10-20 montage is used when the names match."><td><a class="link" href="/docs/card/manual-interpolation/">Manual Interpolation</a></td><td>Cut and channels</td><td>Repairs channels you marked as bad. The <span class="gloss" data-term="card">card</span> rebuilds them from their neighbours (spherical spline, the same method as <span class="gloss" data-term="MNE">MNE</span>).</td></tr><tr data-family="prepare" data-text="channel operations makes new channels with small equations, the way erplab does. for example &quot;nch1 = ch1 - (ch9+ch27)/2 label fp1&quot;. you can paste an erplab equation file. to re-reference to some electrodes, to build bipolar eye channels, or to rename and reorder channels. "><td><a class="link" href="/docs/card/channel-operations/">Channel Operations</a></td><td>Cut and channels</td><td>Makes new channels with small equations, the way ERPLAB does. For example &quot;nch1 = ch1 - (ch9+ch27)/2 Label FP1&quot;.</td></tr><tr data-family="filters" data-text="high pass removes the very slow waves (drifts) and keeps the faster ones. sweat and moving cables make slow drifts. almost always, as the first filter. a high cutoff (like 1 hz) can change the shape of slow erps such as the p3. use 0.1 hz for erps."><td><a class="link" href="/docs/card/high-pass/">High Pass</a></td><td>Filters</td><td>Removes the very slow waves (drifts) and keeps the faster ones. Sweat and moving cables make slow drifts.</td></tr><tr data-family="filters" data-text="low pass removes the fast waves and keeps the slower ones. muscle noise is mostly fast. for erps (often 30 or 40 hz), or before lowering the sample rate. "><td><a class="link" href="/docs/card/low-pass/">Low Pass</a></td><td>Filters</td><td>Removes the fast waves and keeps the slower ones. Muscle noise is mostly fast.</td></tr><tr data-family="filters" data-text="band pass keeps one band of frequencies and removes what is below and above. it has presets for the classic eeg bands (delta, theta, alpha, beta, gamma). when you only want one rhythm, for example alpha (8 to 13 hz) for motor imagery. "><td><a class="link" href="/docs/card/band-pass/">Band Pass</a></td><td>Filters</td><td>Keeps one band of frequencies and removes what is below and above. It has presets for the classic EEG bands (delta, theta, alpha, beta, gamma).</td></tr><tr data-family="filters" data-text="notch removes one narrow frequency: the hum of the power line (50 hz in europe, 60 hz in america). it can also remove the harmonics (100, 150 hz...). when you see a sharp peak at 50 or 60 hz in the spectrum. if you already low-pass at 40 hz, you may not need a notch at all."><td><a class="link" href="/docs/card/notch/">Notch</a></td><td>Filters</td><td>Removes one narrow frequency: the hum of the power line (50 Hz in Europe, 60 Hz in America). It can also remove the harmonics (100, 150 Hz...).</td></tr><tr data-family="filters" data-text="detrend removes a straight line (or a slow curve) from the signal, so it stays around zero. on short epochs or recordings with a slow slope, when a high-pass is not wanted. "><td><a class="link" href="/docs/card/detrend/">Detrend</a></td><td>Filters</td><td>Removes a straight line (or a slow curve) from the signal, so it stays around zero.</td></tr><tr data-family="filters" data-text="erplab filter a butterworth filter that follows erplab&#x27;s own rules exactly, so you get the same samples as erplab in matlab. when you reproduce a study made with erplab, for example erp core. "><td><a class="link" href="/docs/card/erplab-filter/">ERPLAB Filter</a></td><td>Filters</td><td>A Butterworth filter that follows ERPLAB&#x27;s own rules exactly, so you get the same samples as ERPLAB in MATLAB.</td></tr><tr data-family="reference" data-text="car common average reference. at each moment it takes the mean of all electrodes and subtracts it from each one. it is a simple and common choice. with many electrodes (32 or more) that cover the head well. "><td><a class="link" href="/docs/card/car/"><span class="gloss" data-term="CAR">CAR</span></a></td><td>Reference</td><td>Common average reference. At each moment it takes the mean of all electrodes and subtracts it from each one.</td></tr><tr data-family="reference" data-text="re-reference changes the reference to the electrodes you choose: one electrode (like cz), the mean of a few (like both mastoids), the average, or rest. when your paper says &quot;referenced to the mastoids&quot; or similar. this card runs in python. put the native filters before it, or they may be skipped."><td><a class="link" href="/docs/card/reref/">Re-reference</a></td><td>Reference</td><td>Changes the reference to the electrodes you choose: one electrode (like Cz), the mean of a few (like both mastoids), the average, or REST.</td></tr><tr data-family="reference" data-text="bipolar makes bipolar channels: each new channel is one electrode minus its neighbour. it is common for intracranial and clinical recordings. for seeg or ecog contacts on the same electrode, or for clinical eeg montages. "><td><a class="link" href="/docs/card/bipolar/">Bipolar</a></td><td>Reference</td><td>Makes <span class="gloss" data-term="bipolar">bipolar</span> channels: each new channel is one electrode minus its neighbour. It is common for intracranial and clinical recordings.</td></tr><tr data-family="reference" data-text="csd current source density (also called surface laplacian). it makes the scalp map sharper and removes the effect of the reference. when you want very local maps or local connectivity. it needs electrode positions. "><td><a class="link" href="/docs/card/csd/">CSD</a></td><td>Reference</td><td>Current source density (also called surface Laplacian). It makes the scalp map sharper and removes the effect of the reference.</td></tr><tr data-family="artifacts" data-text="ica independent component analysis. it splits the signal into components. some components are eye blinks, heart beats or muscle. you remove those, and the rest of the signal stays. to remove blinks and eye movements without throwing away trials. ica works best on data high-passed at 1 hz. the card does this for the fit only, then applies the result to your real data. the card shows iclabel guesses for each component to help you choose."><td><a class="link" href="/docs/card/ica/"><span class="gloss" data-term="ICA">ICA</span></a></td><td>Artifacts and bad data</td><td>Independent component analysis. It splits the signal into components.</td></tr><tr data-family="artifacts" data-text="ica from file removes ica components using weights that were saved before, in an eeglab .set file. a new ica run never gives exactly the same components, so this is how you reproduce a paper exactly. when a study shares its ica weights (erp core does). "><td><a class="link" href="/docs/card/ica-from-file/">ICA from File</a></td><td>Artifacts and bad data</td><td>Removes ICA components using weights that were saved before, in an EEGLAB .set file. A new ICA run never gives exactly the same components, so this is how you reproduce a paper exactly.</td></tr><tr data-family="artifacts" data-text="asr artifact subspace reconstruction. it finds short bursts of big noise in the continuous signal and rebuilds those moments from the clean parts (mullen et al. 2015). for recordings with movement or many short bursts, before epoching. "><td><a class="link" href="/docs/card/asr/">ASR</a></td><td>Artifacts and bad data</td><td>Artifact Subspace Reconstruction. It finds short bursts of big noise in the continuous signal and rebuilds those moments from the clean parts (Mullen et al.</td></tr><tr data-family="artifacts" data-text="prep pipeline the prep pipeline (bigdely-shamlo et al. 2015): removes line noise, finds noisy channels, repairs them, and sets a robust average reference. as a first clean-up for large datasets where you cannot check every file by hand. "><td><a class="link" href="/docs/card/prep/">PREP Pipeline</a></td><td>Artifacts and bad data</td><td>The PREP pipeline (Bigdely-Shamlo et al. 2015): removes line noise, finds noisy channels, repairs them, and sets a robust average reference.</td></tr><tr data-family="artifacts" data-text="wavelet thresholding removes artifacts with wavelets, like the happe pipeline (gabard-durnam et al. 2018). it is made for short or noisy recordings, such as infants. when you have few data and cannot drop trials. "><td><a class="link" href="/docs/card/wavelet-threshold/">Wavelet Thresholding</a></td><td>Artifacts and bad data</td><td>Removes artifacts with wavelets, like the HAPPE pipeline (Gabard-Durnam et al. 2018).</td></tr><tr data-family="artifacts" data-text="faster finds bad channels, bad epochs, and bad channels inside single epochs with simple z-scores (nolan et al. 2010). after epoching, when you want an automatic and quick clean-up. "><td><a class="link" href="/docs/card/faster/">FASTER</a></td><td>Artifacts and bad data</td><td>Finds bad channels, bad epochs, and bad channels inside single epochs with simple z-scores (Nolan et al. 2010).</td></tr><tr data-family="artifacts" data-text="mne threshold drops epochs where the signal goes too high (peak to peak) or stays too flat. simple and clear. after epoching, nearly always. "><td><a class="link" href="/docs/card/mne-threshold/">MNE Threshold</a></td><td>Artifacts and bad data</td><td>Drops epochs where the signal goes too high (peak to peak) or stays too flat. Simple and clear.</td></tr><tr data-family="artifacts" data-text="autoreject learns a good threshold for each channel from your data (jas et al. 2017). then it repairs small problems and drops epochs that are too bad. after epoching, when you do not want to choose thresholds yourself. it is slow on big datasets. try it on one file first."><td><a class="link" href="/docs/card/autoreject/">AutoReject</a></td><td>Artifacts and bad data</td><td>Learns a good threshold for each channel from your data (Jas et al. 2017).</td></tr><tr data-family="artifacts" data-text="erplab artifact detection runs erplab&#x27;s artifact tests on epochs: extreme values, moving window peak to peak, and step. it can also interpolate channels first, with values per participant taken from a paper&#x27;s tables. when you reproduce an erplab study exactly. "><td><a class="link" href="/docs/card/erplab-artifact-detection/">ERPLAB Artifact Detection</a></td><td>Artifacts and bad data</td><td>Runs ERPLAB&#x27;s <span class="gloss" data-term="artifact">artifact</span> tests on epochs: extreme values, moving window peak to peak, and step. It can also interpolate channels first, with values per participant taken from a paper&#x27;s tables.</td></tr><tr data-family="epochs" data-text="epoching cuts the continuous recording into short pieces (epochs) around each event. for example from 200 ms before a picture to 800 ms after it. for every erp or event study. it needs read events before it. keep the epochs a bit longer than the window you will measure. filters and wavelets need some room at the edges."><td><a class="link" href="/docs/card/epoching/">Epoching</a></td><td>Epochs and averages</td><td>Cuts the continuous recording into short pieces (epochs) around each event. For example from 200 ms before a picture to 800 ms after it.</td></tr><tr data-family="epochs" data-text="fixed-length epochs cuts the recording into pieces of the same length, one after the other, without events. for resting state and sleep, or any recording without markers. "><td><a class="link" href="/docs/card/fixed-length-epochs/">Fixed-Length Epochs</a></td><td>Epochs and averages</td><td>Cuts the recording into pieces of the same length, one after the other, without events.</td></tr><tr data-family="epochs" data-text="baseline correction subtracts the mean of a short window before the event from each epoch, so every epoch starts around zero. after epoching, if you did not do it in the epoching card. "><td><a class="link" href="/docs/card/baseline-correction/">Baseline Correction</a></td><td>Epochs and averages</td><td>Subtracts the mean of a short window before the event from each <span class="gloss" data-term="epoch">epoch</span>, so every epoch starts around zero.</td></tr><tr data-family="epochs" data-text="averaging averages all the epochs of one condition. noise goes down, and the erp appears. for erp studies, after cleaning the epochs. "><td><a class="link" href="/docs/card/averaging/">Averaging</a></td><td>Epochs and averages</td><td>Averages all the epochs of one condition. Noise goes down, and the <span class="gloss" data-term="ERP">ERP</span> appears.</td></tr><tr data-family="epochs" data-text="concatenate epochs joins two sets of epochs into one, for example two runs of the same session. when a study is split in several files or branches. it has two inputs, in a and in b."><td><a class="link" href="/docs/card/concatenate-epochs/">Concatenate Epochs</a></td><td>Epochs and averages</td><td>Joins two sets of epochs into one, for example two runs of the same session.</td></tr><tr data-family="spectra" data-text="psd welch power spectrum with welch&#x27;s method: how strong each frequency is, averaged over time. to see alpha, the line noise, or to check a filter. "><td><a class="link" href="/docs/card/psd-welch/"><span class="gloss" data-term="PSD">PSD</span> Welch</a></td><td>Frequencies</td><td>Power spectrum with Welch&#x27;s method: how strong each frequency is, averaged over time.</td></tr><tr data-family="spectra" data-text="psd multitaper power spectrum with several tapers. it is smoother and steadier than welch on short data. on short epochs. "><td><a class="link" href="/docs/card/psd-multitaper/">PSD Multitaper</a></td><td>Frequencies</td><td>Power spectrum with several tapers. It is smoother and steadier than Welch on short data.</td></tr><tr data-family="spectra" data-text="band power gives one number per band and per channel: the power in delta, theta, alpha, beta and gamma. it can also compute an asymmetry index between left and right channels. for resting state, or to make simple features for machine learning. "><td><a class="link" href="/docs/card/band-power/">Band Power</a></td><td>Frequencies</td><td>Gives one number per band and per channel: the power in delta, theta, alpha, beta and gamma. It can also compute an asymmetry index between left and right channels.</td></tr><tr data-family="spectra" data-text="spectral parameterization also known as fooof (donoghue et al. 2020). it splits the spectrum in two: the smooth 1/f background, and the real peaks (like alpha) on top of it. when you want to know if alpha really changed, or only the background. "><td><a class="link" href="/docs/card/specparam/">Spectral Parameterization</a></td><td>Frequencies</td><td>Also known as FOOOF (Donoghue et al. 2020).</td></tr><tr data-family="spectra" data-text="morlet tfr time-frequency map with morlet wavelets: power at each frequency and each moment. you see bursts and drops of rhythms after an event. to see alpha going down or beta coming back after a movement. "><td><a class="link" href="/docs/card/morlet-tfr/">Morlet TFR</a></td><td>Frequencies</td><td>Time-frequency map with Morlet wavelets: power at each frequency and each moment. You see bursts and drops of rhythms after an event.</td></tr><tr data-family="connectivity" data-text="functional connectivity measures for each pair of channels how much they move together in one frequency band. it gives a matrix and a chord plot. for network questions, often in resting state. volume conduction makes nearby electrodes look connected. wpli and imaginary coherence are less fooled by it."><td><a class="link" href="/docs/card/functional-connectivity/">Functional Connectivity</a></td><td>Connectivity</td><td>Measures for each pair of channels how much they move together in one frequency band. It gives a matrix and a chord plot.</td></tr><tr data-family="stats" data-text="erp measure averages one condition (or the difference a minus b) and measures it in a time window: mean amplitude, peak, 50% area latency, or onset. to get the numbers you put in a table, like &quot;p3 mean amplitude 300-600 ms at pz&quot;. "><td><a class="link" href="/docs/card/erp-measure/">ERP Measure</a></td><td>Measures and statistics</td><td>Averages one condition (or the difference A minus B) and measures it in a time window: mean amplitude, peak, 50% area latency, or onset.</td></tr><tr data-family="stats" data-text="t-test compares two conditions with a t-test on the mean amplitude in one channel and one time window. for a quick and simple comparison. it has two inputs, in a and in b."><td><a class="link" href="/docs/card/basic-stats-ttest/">t-test</a></td><td>Measures and statistics</td><td>Compares two conditions with a t-test on the mean amplitude in one channel and one time window.</td></tr><tr data-family="stats" data-text="cluster permutation compares two conditions at every channel and every moment, then groups the nearby differences into clusters and tests them with permutations (maris and oostenveld 2007). it handles the problem of doing many tests. when you do not know in advance where and when the effect is. wire the two conditions into in a and in b. both can come from the same epoching card."><td><a class="link" href="/docs/card/cluster-permutation/">Cluster Permutation</a></td><td>Measures and statistics</td><td>Compares two conditions at every channel and every moment, then groups the nearby differences into clusters and tests them with permutations (Maris and Oostenveld 2007). It handles the problem of doing many tests.</td></tr><tr data-family="stats" data-text="cohort collector collects results from many recordings and makes group results: a grand average with a confidence band, or one number per participant. at the end of a pipeline you run on a whole dataset. "><td><a class="link" href="/docs/card/cohort-collector/">Cohort Collector</a></td><td>Measures and statistics</td><td>Collects results from many recordings and makes group results: a grand average with a confidence band, or one number per participant.</td></tr><tr data-family="sources" data-text="forward model builds a head model: how a source in the brain shows up at each electrode. it uses the fsaverage template brain. before source estimate. wire it into in b of source estimate. it needs electrode positions that match the template."><td><a class="link" href="/docs/card/forward-model/">Forward Model</a></td><td>Sources</td><td>Builds a head model: how a source in the brain shows up at each electrode. It uses the fsaverage template brain.</td></tr><tr data-family="sources" data-text="source estimate estimates where on the cortex an erp comes from, with sloreta, eloreta or dspm. after averaging (in a) and forward model (in b). with a template head and a few dozen electrodes, the result is blurry. read it as &quot;roughly here&quot;."><td><a class="link" href="/docs/card/source-estimate-loreta/">Source Estimate</a></td><td>Sources</td><td>Estimates where on the cortex an ERP comes from, with sLORETA, eLORETA or dSPM.</td></tr><tr data-family="plots" data-text="topo monitor draws a map of the head with the value of each electrode. next to any card, to see where things happen. "><td><a class="link" href="/docs/card/topo-monitor/">Topo Monitor</a></td><td>Plots and monitors</td><td>Draws a map of the head with the value of each electrode.</td></tr><tr data-family="plots" data-text="psd monitor shows the spectrum of the signal that comes into it. useful to tune filters. next to a filter: you change the cutoff and you see the effect. "><td><a class="link" href="/docs/card/psd-monitor/">PSD Monitor</a></td><td>Plots and monitors</td><td>Shows the spectrum of the signal that comes into it. Useful to tune filters.</td></tr><tr data-family="plots" data-text="plot line draws curves: erps, spectra, any line over time or frequency, with a confidence band. to look at an erp or compare conditions. "><td><a class="link" href="/docs/card/plot-line/">Plot Line</a></td><td>Plots and monitors</td><td>Draws curves: ERPs, spectra, any line over time or frequency, with a confidence band.</td></tr><tr data-family="plots" data-text="plot heatmap draws a colour map: epochs by time (like an erp image), a connectivity matrix, a confusion matrix. to see every trial at once, or a matrix. "><td><a class="link" href="/docs/card/plot-heatmap/">Plot Heatmap</a></td><td>Plots and monitors</td><td>Draws a colour map: epochs by time (like an ERP image), a connectivity matrix, a confusion matrix.</td></tr><tr data-family="plots" data-text="plot spectrogram draws a time-frequency map. after morlet tfr, or to look at a channel over time. "><td><a class="link" href="/docs/card/plot-spectrogram/">Plot Spectrogram</a></td><td>Plots and monitors</td><td>Draws a time-frequency map.</td></tr><tr data-family="plots" data-text="classification report shows precision, recall and f1 for each class after a model was tested. after model predict. "><td><a class="link" href="/docs/card/classification-report/">Classification Report</a></td><td>Plots and monitors</td><td>Shows precision, recall and F1 for each class after a model was tested.</td></tr><tr data-family="plots" data-text="confusion matrix shows how many trials of each class were given each label. the diagonal is what the model got right. after model predict. "><td><a class="link" href="/docs/card/confusion-matrix/">Confusion Matrix</a></td><td>Plots and monitors</td><td>Shows how many trials of each class were given each label. The diagonal is what the model got right.</td></tr><tr data-family="plots" data-text="evaluation monitor shows the scores of a model (accuracy and others) in one place. after model predict. "><td><a class="link" href="/docs/card/evaluation-monitor/">Evaluation Monitor</a></td><td>Plots and monitors</td><td>Shows the scores of a model (accuracy and others) in one place.</td></tr><tr data-family="plots" data-text="model inspector shows what is inside a trained model, for example its spatial patterns. after model fit. "><td><a class="link" href="/docs/card/model-inspector/">Model Inspector</a></td><td>Plots and monitors</td><td>Shows what is inside a trained model, for example its spatial patterns.</td></tr><tr data-family="plots" data-text="riemann manifold shows the covariance matrices of your trials as points, so you can see if the classes are apart. with the riemann model. "><td><a class="link" href="/docs/card/riemann-manifold/">Riemann Manifold</a></td><td>Plots and monitors</td><td>Shows the covariance matrices of your trials as points, so you can see if the classes are apart.</td></tr><tr data-family="plots" data-text="xdawn erp viewer shows the erp after the xdawn spatial filter. with the xdawn models. "><td><a class="link" href="/docs/card/xdawn-erp/">xDAWN ERP Viewer</a></td><td>Plots and monitors</td><td>Shows the ERP after the xDAWN spatial filter.</td></tr><tr data-family="plots" data-text="fbcsp selection viewer shows which frequency bands and filters fbcsp picked. with the fbcsp model. "><td><a class="link" href="/docs/card/fbcsp-selection/">FBCSP Selection Viewer</a></td><td>Plots and monitors</td><td>Shows which frequency bands and filters FBCSP picked.</td></tr><tr data-family="export" data-text="export data saves the data as it is at this point of the pipeline: continuous, epochs or average. anywhere you want a copy, for another program or for later. "><td><a class="link" href="/docs/card/export-data/">Export Data</a></td><td>Export</td><td>Saves the data as it is at this point of the pipeline: continuous, epochs or average.</td></tr><tr data-family="ml" data-text="label extractor makes the list of answers (labels) from the events of your epochs. for example left hand = 0, right hand = 1. with 3 or more classes, the model learns all of them. in every machine learning pipeline, next to feature extractor. "><td><a class="link" href="/docs/card/label-extractor/">Label Extractor</a></td><td>Machine learning</td><td>Makes the list of answers (labels) from the events of your epochs. For example left hand = 0, right hand = 1.</td></tr><tr data-family="ml" data-text="feature extractor turns each epoch into a short list of numbers a model can read: band powers, the raw samples in a row, or hjorth values. in a classic machine learning pipeline. "><td><a class="link" href="/docs/card/feature-extractor/">Feature Extractor</a></td><td>Machine learning</td><td>Turns each epoch into a short list of numbers a model can read: band powers, the raw samples in a row, or Hjorth values.</td></tr><tr data-family="ml" data-text="covariance estimator computes a covariance matrix for each epoch. this is what riemann models read. before the riemann model. "><td><a class="link" href="/docs/card/covariance-estimator/">Covariance Estimator</a></td><td>Machine learning</td><td>Computes a covariance matrix for each epoch. This is what Riemann models read.</td></tr><tr data-family="ml" data-text="train / test split splits the trials in two groups: one to teach the model, one to test it on trials it never saw. in every machine learning pipeline. never let the test trials touch the training. scaling and feature picking must learn on the train part only. the cards do this for you."><td><a class="link" href="/docs/card/train-test-split/">Train / Test Split</a></td><td>Machine learning</td><td>Splits the trials in two groups: one to teach the model, one to test it on trials it never saw.</td></tr><tr data-family="ml" data-text="standard scaler puts every feature on the same scale (mean 0, spread 1). it learns on the train part only. before svm and most classic models. "><td><a class="link" href="/docs/card/standard-scaler/">Standard Scaler</a></td><td>Machine learning</td><td>Puts every feature on the same scale (mean 0, spread 1). It learns on the train part only.</td></tr><tr data-family="ml" data-text="svm a support vector machine. a classic, solid model for small datasets. with band power or other simple features. "><td><a class="link" href="/docs/card/svm/">SVM</a></td><td>Machine learning</td><td>A support vector machine. A classic, solid model for small datasets.</td></tr><tr data-family="ml" data-text="riemann a model that works on covariance matrices with riemannian geometry (pyriemann). very good for motor imagery. after covariance estimator. "><td><a class="link" href="/docs/card/riemann/">Riemann</a></td><td>Machine learning</td><td>A model that works on covariance matrices with Riemannian geometry (pyriemann). Very good for motor imagery.</td></tr><tr data-family="ml" data-text="xdawn spatial filter a spatial filter that makes the erp stand out from the noise (rivet et al. 2009). for p300 and other erp based bcis. "><td><a class="link" href="/docs/card/xdawn-spatial-filter/">xDAWN Spatial Filter</a></td><td>Machine learning</td><td>A spatial filter that makes the ERP stand out from the noise (Rivet et al. 2009).</td></tr><tr data-family="ml" data-text="xdawn classifier the classifier that goes with xdawn. after xdawn spatial filter. "><td><a class="link" href="/docs/card/xdawn-classifier/">xDAWN Classifier</a></td><td>Machine learning</td><td>The classifier that goes with xDAWN.</td></tr><tr data-family="ml" data-text="filter bank extractor filters each epoch in several frequency bands, one after the other. fbcsp needs this. before fbcsp. "><td><a class="link" href="/docs/card/filter-bank-extractor/">Filter Bank Extractor</a></td><td>Machine learning</td><td>Filters each epoch in several frequency bands, one after the other. FBCSP needs this.</td></tr><tr data-family="ml" data-text="fbcsp filter bank common spatial patterns (ang et al. 2012). it finds the best bands and spatial filters for motor imagery, then classifies. for motor imagery. "><td><a class="link" href="/docs/card/fbcsp/">FBCSP</a></td><td>Machine learning</td><td>Filter Bank Common Spatial Patterns (Ang et al. 2012).</td></tr><tr data-family="ml" data-text="model fit teaches the model on the train trials. its output is a trained model. after the model card (svm, riemann...) and the train data. "><td><a class="link" href="/docs/card/model-fit/">Model Fit</a></td><td>Machine learning</td><td>Teaches the model on the train trials. Its output is a trained model.</td></tr><tr data-family="ml" data-text="model predict uses the trained model to guess the labels of trials. after model fit, on the test trials. "><td><a class="link" href="/docs/card/model-predict/">Model Predict</a></td><td>Machine learning</td><td>Uses the trained model to guess the labels of trials.</td></tr><tr data-family="dl" data-text="epochs tensorizer turns the epochs into the array shape a neural network wants. first card of any deep learning pipeline. "><td><a class="link" href="/docs/card/epochs-tensorizer/">Epochs Tensorizer</a></td><td>Deep learning</td><td>Turns the epochs into the array shape a neural network wants.</td></tr><tr data-family="dl" data-text="layer: temporal conv learned filters along time, the same for every electrode. first block of eegnet and the convnets. inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-temporal-conv/">Layer: Temporal Conv</a></td><td>Deep learning</td><td>Learned filters along time, the same for every electrode. First block of EEGNet and the ConvNets.</td></tr><tr data-family="dl" data-text="layer: spatial conv mixes the electrodes. depthwise = one spatial set per temporal filter (eegnet). full = all mixed (convnets). inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-spatial-conv/">Layer: Spatial Conv</a></td><td>Deep learning</td><td>Mixes the electrodes. Depthwise = one spatial set per temporal filter (EEGNet).</td></tr><tr data-family="dl" data-text="layer: separable conv a temporal filter per map, then a 1x1 mix of the maps (eegnet block 2). inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-separable-conv/">Layer: Separable Conv</a></td><td>Deep learning</td><td>A temporal filter per map, then a 1x1 mix of the maps (EEGNet block 2).</td></tr><tr data-family="dl" data-text="layer: batch norm puts each feature map back on a steady scale during training. inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-batch-norm/">Layer: Batch Norm</a></td><td>Deep learning</td><td>Puts each feature map back on a steady scale during training.</td></tr><tr data-family="dl" data-text="layer: activation the non-linear step: elu, square, log or relu. inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-activation/">Layer: Activation</a></td><td>Deep learning</td><td>The non-linear step: ELU, square, log or ReLU.</td></tr><tr data-family="dl" data-text="layer: pooling takes the average or the maximum over a short window. it shortens the signal. inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-pooling/">Layer: Pooling</a></td><td>Deep learning</td><td>Takes the average or the maximum over a short window. It shortens the signal.</td></tr><tr data-family="dl" data-text="layer: dropout switches off a random share of units during training, to avoid overfitting. inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-dropout/">Layer: Dropout</a></td><td>Deep learning</td><td>Switches off a random share of units during training, to avoid overfitting.</td></tr><tr data-family="dl" data-text="layer: classifier the last layer. it gives one score per class. wire it to neural net fit. inside a layer stack, between epochs tensorizer and neural net fit. "><td><a class="link" href="/docs/card/dl-layer-classifier/">Layer: Classifier</a></td><td>Deep learning</td><td>The last layer. It gives one score per class.</td></tr><tr data-family="dl" data-text="neural net fit trains the network you built from layer cards (with pytorch). it shows the training curves. at the end of a layer stack. "><td><a class="link" href="/docs/card/neural-net-fit/">Neural Net Fit</a></td><td>Deep learning</td><td>Trains the network you built from layer cards (with PyTorch). It shows the training curves.</td></tr><tr data-family="dl" data-text="neural net predict uses the trained network to guess the labels of new trials. after neural net fit. "><td><a class="link" href="/docs/card/neural-net-predict/">Neural Net Predict</a></td><td>Deep learning</td><td>Uses the trained network to guess the labels of new trials.</td></tr><tr data-family="other" data-text="composite several cards packed into one. it keeps the canvas tidy. you can open it to see and change the cards inside. for a group of steps you use often, like your usual clean-up. "><td><a class="link" href="/docs/card/composite/">Composite</a></td><td>Composite</td><td>Several cards packed into one. It keeps the <span class="gloss" data-term="canvas">canvas</span> tidy.</td></tr><tr data-family="ai" data-text="claude opens a chat with claude (anthropic) in the ai tab. it can place cards, change settings, run the pipeline and read the results for you. when you want help building or understanding a pipeline. needs an anthropic api key. "><td><a class="link" href="/docs/card/ai-claude/">Claude</a></td><td>AI assistants</td><td>Opens a chat with Claude (Anthropic) in the AI tab. It can place cards, change settings, run the pipeline and read the results for you.</td></tr><tr data-family="ai" data-text="chatgpt opens a chat with chatgpt (openai) in the ai tab. same tools as the other ai cards. needs an openai api key. "><td><a class="link" href="/docs/card/ai-chatgpt/">ChatGPT</a></td><td>AI assistants</td><td>Opens a chat with ChatGPT (OpenAI) in the AI tab. Same tools as the other AI cards.</td></tr><tr data-family="ai" data-text="gemini opens a chat with gemini (google) in the ai tab. same tools as the other ai cards. needs a google ai studio api key. "><td><a class="link" href="/docs/card/ai-gemini/">Gemini</a></td><td>AI assistants</td><td>Opens a chat with Gemini (Google) in the AI tab. Same tools as the other AI cards.</td></tr><tr data-family="ai" data-text="ollama (local) opens a chat with a model that runs on your own computer through ollama. free, and nothing leaves your computer. when you cannot send data to a cloud service. needs ollama installed and a model pulled. small local models make more mistakes with the tools than the big cloud ones."><td><a class="link" href="/docs/card/ai-ollama/">Ollama (local)</a></td><td>AI assistants</td><td>Opens a chat with a model that runs on your own computer through Ollama. Free, and nothing leaves your computer.</td></tr></table>
+<p class="small muted">The list of cards and the names of their settings come from the app itself. If you see a
+difference with what the app shows, the app is right, and please tell us.</p>
 <nav class="doc-pager">
-  <a href="/docs/card-anatomy/"><div class="dir">&larr; Previous</div><div class="ttl">Anatomy of a card</div></a>
-  <a class="next" href="/docs/card-authoring/"><div class="dir">Next &rarr;</div><div class="ttl">Authoring a card</div></a>
+  <a href="/docs/cards/"><div class="dir">&larr; Previous</div><div class="ttl">What a card is</div></a>
+  <a class="next" href="/docs/cards-events/"><div class="dir">Next &rarr;</div><div class="ttl">Events</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_data" rel="noopener">Edit this page on GitHub</a>
@@ -351,18 +398,7 @@ d.setAttribute('data-theme',m);})();
     </div>
     <div data-thread="docs/card-reference"></div>
   </main>
-<aside class="doc-toc" id="docToc">
-  <h5>On this page</h5>
-  <a href="#analysis-features">analysis.features</a>
-  <a href="#analysis-statistics">analysis.statistics</a>
-  <a href="#analysis-timefrequency">analysis.timefrequency</a>
-  <a href="#epoching">epoching</a>
-  <a href="#preprocessing-spatial">preprocessing.spatial</a>
-  <a href="#preprocessing-temporal">preprocessing.temporal</a>
-  <div class="doc-toc-tools">
-    <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
-  </div>
-</aside>
+
 </div>
 
 </main>
@@ -375,6 +411,7 @@ d.setAttribute('data-theme',m);})();
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

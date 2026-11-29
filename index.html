@@ -12,17 +12,17 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Signal Studio: The visual workspace for neural data - beta</title>
-<meta name="description" content="A node-based, open-source workspace for EEG and neural data. Built for researchers, by researchers." />
+<meta name="description" content="Signal Studio is a free, open-source desktop application for EEG analysis. Each processing step is a card you can open and check; the computations call MNE-Python and SciPy." />
 <link rel="canonical" href="https://eeg.studio/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-<meta name="theme-color" content="#1d4ed8" />
+<meta name="theme-color" content="#161616" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Signal Studio: The visual workspace for neural data" />
-<meta property="og:description" content="A node-based workspace for EEG and neural data. Built for researchers, by researchers." />
+<meta property="og:description" content="A free, open-source desktop application for EEG analysis. Each processing step is a card you can open and check." />
 <meta property="og:url" content="https://eeg.studio/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -56,6 +56,7 @@ d.setAttribute('data-theme',m);})();
 <link rel="stylesheet" href="/assets/css/carbon.css" />
 <link rel="stylesheet" href="/assets/css/home.css" />
 <link rel="stylesheet" href="/assets/css/mockup.css">
+<link rel="stylesheet" href="/assets/css/figures.css" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -118,7 +119,7 @@ d.setAttribute('data-theme',m);})();
 
     <div class="hm-cta animate-fade-rise-delay-3">
       <a class="btn btn-primary btn-lg" href="/download/" data-dl-primary>
-        <span>Download for <span data-dl-platform>your OS</span></span>
+        <span>Download <span data-dl-platform>for your OS</span></span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg>
       </a>
       <a class="btn btn-lg hm-btn-ghost" href="/docs/">
@@ -146,13 +147,13 @@ d.setAttribute('data-theme',m);})();
   <div class="container">
     <div class="section-head-left">
       <h2>Every step of the analysis, on one canvas.</h2>
-      <p>Each card is a function you can open. Change one knob and every result downstream updates while you watch.</p>
+      <p>A pipeline is a row of cards wired together: import, filter, reference, epoch, measure, plot. Each card shows its settings, and each one can be opened to check what it did.</p>
     </div>
 
     <div class="hm-feature">
       <div class="hm-feature-text">
-        <h3 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg></span><span>See what the filter actually did</span></h3>
-        <p>Every card keeps its output. Click a wire and the spectrum before and after appears, with the passband drawn on it. No print statements, no re-running a script to check one step.</p>
+        <h3 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg></span><span>See what each step did</span></h3>
+        <p>Every card keeps its output after a run. You can look at the signal or the spectrum at any point of the pipeline, change one setting, and run again. The gears tab lists the values a card really used, including the ones it chose for you, such as the length of a filter.</p>
         <a class="hm-link" href="/docs/concepts/">How execution works <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
       </div>
       <figure class="hm-frame has-img app-shot"><picture><source srcset="/assets/img/app/pipeline.avif" type="image/avif"><img src="/assets/img/app/pipeline.webp" alt="The Band Pass, Notch and CAR cards, wired on the canvas" width="2140" height="942" loading="lazy" decoding="async"></picture></figure>
@@ -161,8 +162,9 @@ d.setAttribute('data-theme',m);})();
     <div class="hm-feature hm-flip">
       <div class="hm-feature-text">
         <h3 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span>Checked against MNE, number by number</span></h3>
-        <p>Cards that claim to reproduce a reference are run against it on public recordings. The agreement is published next to the card, so a reviewer can check it without trusting us.</p>
+        <p>The filters, references and epoching cards are compared with MNE-Python on recordings, and the agreement is published. Whole analyses are checked too: the ERP CORE P3 and N170 studies (Kappenman et al., 2021) give the same accepted trials and the same measures, to three decimals, for every participant the paper kept.</p>
         <a class="hm-link" href="/validation/">Read the validation report <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+        <a class="hm-link" href="/papers/">The two ERP CORE reproductions <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
       </div>
       <figure class="hm-frame hm-pad">
         <div class="hm-val" role="table" aria-label="Validation of cards against reference implementations">
@@ -180,14 +182,14 @@ d.setAttribute('data-theme',m);})();
     <div class="hm-feature">
       <div class="hm-feature-text">
         <h3 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M12 10l3 3-3 3"/></svg></span><span>Hand the pipeline over as one file</span></h3>
-        <p>A pipeline saves to a single file with every card and parameter. A colleague opens it and gets the same result on their machine, with no environment to rebuild.</p>
+        <p>A pipeline saves to one <span class="mono">.sbuilder</span> file with every card and every setting. Python and its libraries ship inside the application at fixed versions, so a colleague who opens the file runs the same code, with no environment to install.</p>
         <a class="hm-link" href="/docs/wf-share/">Sharing a workflow <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
       </div>
       <figure class="hm-frame hm-pad">
         <div class="hm-share">
-          <div class="hm-share-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg><div><b>ccep_soz.ssp</b><span>7 cards &middot; parameters &middot; app version</span></div></div>
+          <div class="hm-share-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg><div><b>p3_oddball.sbuilder</b><span>the cards, their settings, the app version</span></div></div>
           <div class="hm-share-arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></div>
-          <div class="hm-share-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6L2.6 8l1-1 2.6 2.6 6.2-6.2 1 1z" fill="currentColor"/></svg><div><b>Opened by a colleague</b><span>same cards &middot; same parameters &middot; same result</span></div></div>
+          <div class="hm-share-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6L2.6 8l1-1 2.6 2.6 6.2-6.2 1 1z" fill="currentColor"/></svg><div><b>Opened on another computer</b><span>same cards, same settings, same numbers</span></div></div>
         </div>
       </figure>
     </div>
@@ -198,9 +200,9 @@ d.setAttribute('data-theme',m);})();
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band">
   <div class="wrap">
-    <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13"/><path d="M8 21h8M12 17v4M6 13l3-4 3 2 3-4 3 3"/></svg></span><span>See it in action</span></h2><p>The canvas, the gears and the plots, as they look on your screen.</p></div>
+    <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13"/><path d="M8 21h8M12 17v4M6 13l3-4 3 2 3-4 3 3"/></svg></span><span>See it in action</span></h2><p>Screen captures of version 0.9 on Windows.</p></div>
     <div class="shots shots-3">
-      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/builder.avif" type="image/avif"><img src="/assets/img/app/builder.webp" alt="A pipeline of seven cards on the builder canvas" width="2996" height="1456" loading="lazy" decoding="async"></picture><figcaption>A pipeline of seven cards, wired by hand</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/builder.avif" type="image/avif"><img src="/assets/img/app/builder.webp" alt="A pipeline of seven cards on the builder canvas" width="2996" height="1456" loading="lazy" decoding="async"></picture><figcaption>A pipeline of seven cards on the canvas</figcaption></figure>
       <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/gears.avif" type="image/avif"><img src="/assets/img/app/gears.webp" alt="The gears of the Band Pass card" width="2782" height="1584" loading="lazy" decoding="async"></picture><figcaption>The gears tab, with every resolved value visible</figcaption></figure>
       <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/viz.avif" type="image/avif"><img src="/assets/img/app/viz.webp" alt="The visualizer showing EEG channels" width="2096" height="1858" loading="lazy" decoding="async"></picture><figcaption>The visualizer, one trace per EEG channel</figcaption></figure>
     </div>
@@ -210,49 +212,68 @@ d.setAttribute('data-theme',m);})();
 <section class="section hm-alt">
   <div class="container">
     <div class="section-head-left">
-      <h2>A card is just a Python function.</h2>
-      <p>Decorate a function and it becomes a block with typed inputs, outputs and controls. No build system, no YAML.</p>
+      <h2>A card is a folder with two files.</h2>
+      <p>When no card does what you need, you can write one. <span class="mono">card.json</span> lists the settings and the app draws them; <span class="mono">run.py</span> receives the signal as a NumPy array, changes it and gives it back. Save, press Run, no restart.</p>
     </div>
     <div class="hm-code-tabs" role="tablist" aria-label="Code examples">
-      <button type="button" role="tab" id="tab-node" aria-controls="code-node" aria-selected="true">Custom card</button>
-      <button type="button" role="tab" id="tab-file" aria-controls="code-file" aria-selected="false" tabindex="-1">Pipeline file</button>
+      <button type="button" role="tab" id="tab-node" aria-controls="code-node" aria-selected="true">run.py</button>
+      <button type="button" role="tab" id="tab-file" aria-controls="code-file" aria-selected="false" tabindex="-1">card.json</button>
     </div>
     <div class="code-block hm-code" id="code-node" role="tabpanel" aria-labelledby="tab-node">
       <div class="code-head">
-        <div class="code-head-left"><span>my_bandpass_node.py</span></div>
+        <div class="code-head-left"><span>my_card/run.py</span></div>
         <span class="code-head-right">PYTHON</span>
       </div>
-<pre class="code-body" style="margin:0"><span class="c-c"># Drop this in ~/.signal-studio/nodes/. It shows up in the palette.</span>
-<span class="c-key">from</span> signal_studio <span class="c-key">import</span> node, Signal
-<span class="c-key">from</span> scipy.signal <span class="c-key">import</span> butter, filtfilt
+<pre class="code-body" style="margin:0"><span class="c-key">import</span> numpy <span class="c-key">as</span> np
+<span class="c-key">from</span> signalstudio_sdk <span class="c-key">import</span> CardContext
 
-<span class="c-fn">@node</span>(category=<span class="c-str">"filter"</span>, color=<span class="c-str">"#0f62fe"</span>)
-<span class="c-key">def</span> <span class="c-fn">bandpass</span>(
-    x: Signal,
-    <span class="c-pn">low</span>: <span class="c-fn">float</span> = <span class="c-num">1.0</span>,
-    <span class="c-pn">high</span>: <span class="c-fn">float</span> = <span class="c-num">40.0</span>,
-    <span class="c-pn">order</span>: <span class="c-fn">int</span> = <span class="c-num">4</span>,
-) -&gt; Signal:
-    b, a = butter(order, [low, high], <span class="c-pn">fs</span>=x.sfreq, <span class="c-pn">btype</span>=<span class="c-str">"band"</span>)
-    <span class="c-key">return</span> x.with_data(filtfilt(b, a, x.data))</pre>
+
+<span class="c-key">def</span> <span class="c-fn">main</span>(ctx: CardContext) -&gt; <span class="c-key">None</span>:
+    <span class="c-c"># 1. Read the settings (same "key" as in card.json).</span>
+    gain = ctx.float_param(<span class="c-str">"gain"</span>, <span class="c-num">1.0</span>)
+    remove_offset = ctx.bool_param(<span class="c-str">"remove_offset"</span>, <span class="c-key">True</span>)
+
+    <span class="c-c"># 2. Get the signal: one row per channel, in microvolts.</span>
+    data, meta = ctx.load_signal()
+
+    <span class="c-c"># 3. Change it.</span>
+    <span class="c-key">if</span> remove_offset:
+        data = data - data.mean(axis=<span class="c-num">1</span>, keepdims=<span class="c-key">True</span>)
+    data = data * gain
+
+    <span class="c-c"># 4. Give it back, same shape.</span>
+    ctx.save_signal(data)
+    ctx.succeed(<span class="c-str">f"gain x{gain:g} on {data.shape[0]} channels"</span>)
+
+
+<span class="c-key">if</span> __name__ == <span class="c-str">"__main__"</span>:
+    CardContext.run_main(main)</pre>
     </div>
     <div class="code-block hm-code" id="code-file" role="tabpanel" aria-labelledby="tab-file" hidden>
       <div class="code-head">
-        <div class="code-head-left"><span>ccep_soz.ssp</span></div>
+        <div class="code-head-left"><span>my_card/card.json</span></div>
         <span class="code-head-right">JSON</span>
       </div>
 <pre class="code-body" style="margin:0">{
-  <span class="c-pn">"app_version"</span>: <span class="c-str">"0.9.2"</span>,
-  <span class="c-pn">"cards"</span>: [
-    { <span class="c-pn">"id"</span>: <span class="c-str">"signalstudio.notch"</span>,     <span class="c-pn">"params"</span>: { <span class="c-pn">"freq"</span>: <span class="c-num">60</span> } },
-    { <span class="c-pn">"id"</span>: <span class="c-str">"signalstudio.band_pass"</span>, <span class="c-pn">"params"</span>: { <span class="c-pn">"l_freq"</span>: <span class="c-num">1.0</span>, <span class="c-pn">"h_freq"</span>: <span class="c-num">40.0</span> } },
-    { <span class="c-pn">"id"</span>: <span class="c-str">"signalstudio.epoch"</span> },
-    { <span class="c-pn">"id"</span>: <span class="c-str">"signalstudio.n1n2"</span> }
+  <span class="c-pn">"schema_version"</span>: <span class="c-num">1</span>,
+  <span class="c-pn">"id"</span>: <span class="c-str">"user.my_card"</span>,
+  <span class="c-pn">"display_name"</span>: <span class="c-str">"My Card"</span>,
+  <span class="c-pn">"version"</span>: <span class="c-str">"1.0.0"</span>,
+  <span class="c-pn">"description"</span>: <span class="c-str">"Removes the offset of each channel, then multiplies the signal by a gain."</span>,
+  <span class="c-pn">"execution"</span>: { <span class="c-pn">"kind"</span>: <span class="c-str">"python"</span>, <span class="c-pn">"entry"</span>: <span class="c-str">"run.py"</span>, <span class="c-pn">"timeout_sec"</span>: <span class="c-num">600</span> },
+  <span class="c-pn">"ports"</span>: { <span class="c-pn">"signal_in"</span>: <span class="c-key">true</span>, <span class="c-pn">"signal_out"</span>: <span class="c-key">true</span> },
+  <span class="c-pn">"params"</span>: [
+    { <span class="c-pn">"key"</span>: <span class="c-str">"gain"</span>, <span class="c-pn">"label"</span>: <span class="c-str">"Gain (x)"</span>, <span class="c-pn">"widget"</span>: <span class="c-str">"float"</span>,
+      <span class="c-pn">"default"</span>: <span class="c-num">1.0</span>, <span class="c-pn">"min"</span>: <span class="c-num">0.0</span>, <span class="c-pn">"max"</span>: <span class="c-num">100.0</span>, <span class="c-pn">"step"</span>: <span class="c-num">0.1</span> },
+    { <span class="c-pn">"key"</span>: <span class="c-str">"remove_offset"</span>, <span class="c-pn">"label"</span>: <span class="c-str">"Remove offset"</span>,
+      <span class="c-pn">"widget"</span>: <span class="c-str">"bool"</span>, <span class="c-pn">"default"</span>: <span class="c-key">true</span> }
   ]
 }</pre>
     </div>
+    <p class="hm-code-note">Shortened from the full example, which also sets the category, the run phase and the author. Download it below.</p>
     <div class="hm-code-foot">
-      <a class="btn btn-secondary" href="/sdk/"><span>Read the SDK guide</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+      <a class="btn btn-secondary" href="/docs/create-first-card/"><span>Write your first card</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+      <a class="hm-link" href="/assets/downloads/create/my_card.zip" download>my_card.zip, 1 kB</a>
     </div>
   </div>
 </section>
@@ -262,40 +283,70 @@ d.setAttribute('data-theme',m);})();
   <div class="container">
     <div class="hm-head-row">
       <div class="section-head-left">
-        <h2>Version <span data-release-version>0.9.2</span></h2>
-        <p>Free, local, no account and no telemetry. Signal Studio is in public beta: usable, but still moving.</p>
+        <h2>Version <span data-release-version>0.9.0-beta.2</span></h2>
+        <p>Free, runs on your computer, no account and no telemetry. This is a public beta: it works on real recordings, but expect bugs, and write down the version you used next to your results.</p>
       </div>
       <a class="btn btn-secondary" href="/download/"><span>All downloads</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
     </div>
     <div class="hm-rel-grid">
       <article class="hm-rel hm-rel-main">
         <div class="hm-rel-top"><h3>Windows</h3><span class="hm-tag hm-tag-ok">Available</span></div>
-        <p class="hm-rel-meta mono">x64 / .msi installer</p>
-        <p class="hm-rel-note">Native build for Windows 10 and 11. The installer is not code-signed yet, so Windows shows a warning on first launch.</p>
+        <p class="hm-rel-meta mono">x64, .msi installer</p>
+        <p class="hm-rel-note">For Windows 10 and 11. The installer is not code-signed yet, so Windows shows a warning the first time.</p>
         <a class="btn btn-primary" href="/download/">Download .msi</a>
-        <p class="hm-rel-req">Windows 10 + &middot; 8 GB RAM recommended</p>
+        <p class="hm-rel-req">Windows 10 or later, 8 GB of RAM recommended</p>
       </article>
       <article class="hm-rel">
-        <div class="hm-rel-top"><h3>macOS</h3><span class="hm-tag hm-tag-wait">In progress</span></div>
-        <p class="hm-rel-meta mono">Universal / .dmg</p>
-        <p class="hm-rel-note">Universal build for Apple Silicon and Intel. The code compiles; packaging and notarisation are in progress.</p>
-        <a class="btn btn-secondary" href="/roadmap/">See the roadmap</a>
-        <p class="hm-rel-req">macOS 12 + &middot; 8 GB RAM recommended</p>
+        <div class="hm-rel-top"><h3>macOS</h3><span class="hm-tag hm-tag-ok">Available</span></div>
+        <p class="hm-rel-meta mono">Apple Silicon, .dmg</p>
+        <p class="hm-rel-note">For M1 and later. Not notarised yet: the first time, right-click the app and choose Open.</p>
+        <a class="btn btn-secondary" href="/download/">Download .dmg</a>
+        <p class="hm-rel-req">macOS 13 or later, 8 GB of RAM recommended</p>
       </article>
       <article class="hm-rel">
-        <div class="hm-rel-top"><h3>Linux</h3><span class="hm-tag hm-tag-wait">In progress</span></div>
-        <p class="hm-rel-meta mono">x86_64 / AppImage</p>
-        <p class="hm-rel-note">Compiles on Linux, but is not packaged or tested across distributions yet.</p>
-        <a class="btn btn-secondary" href="/download/packages/">Packages and Docker</a>
-        <p class="hm-rel-req">glibc 2.31 + &middot; 8 GB RAM recommended</p>
+        <div class="hm-rel-top"><h3>Linux</h3><span class="hm-tag hm-tag-ok">Available</span></div>
+        <p class="hm-rel-meta mono">x64, .deb and .tar.gz</p>
+        <p class="hm-rel-note">A package for Ubuntu 22.04 and Debian 12, and a portable archive for other distributions.</p>
+        <a class="btn btn-secondary" href="/download/">Download .deb</a>
+        <p class="hm-rel-req">glibc 2.35 or later, 8 GB of RAM recommended</p>
       </article>
       <article class="hm-rel">
         <div class="hm-rel-top"><h3>Beta</h3><span class="hm-tag hm-tag-beta">Public beta</span></div>
-        <p class="hm-rel-meta mono">Windows, for now</p>
-        <p class="hm-rel-note">Real software you can run on real recordings today. Expect bugs, and record the version you ran next to your data.</p>
+        <p class="hm-rel-meta mono">All three platforms</p>
+        <p class="hm-rel-note">Report what breaks: a short description, the version and, if you can, the pipeline file. Bugs found on real data are the most useful.</p>
         <a class="btn btn-secondary" href="/beta/">Join the beta</a>
-        <p class="hm-rel-req">Report what breaks on GitHub or Discord</p>
+        <p class="hm-rel-req">On GitHub or Discord</p>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FOUNDATIONS ====================== -->
+<section class="section hm-alt hm-found">
+  <div class="container">
+    <div class="section-head-left">
+      <h2>Built on tools you already use.</h2>
+      <p>Signal Studio does not rewrite the methods. The application is written in C++, and the cards call established open-source libraries. Their exact versions ship inside the installer, so every computer runs the same code.</p>
+    </div>
+    <div class="hm-found-grid">
+      <div class="hm-val hm-found-list" role="table" aria-label="Libraries inside Signal Studio">
+        <div class="hm-val-row hm-val-head" role="row"><span role="columnheader">Library</span><span role="columnheader">Version</span><span role="columnheader">Used for</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">MNE-Python</span><span role="cell" class="mono">1.12.1</span><span role="cell">reading files, filters, ICA, epochs, spectra, source estimates</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">SciPy, NumPy</span><span role="cell" class="mono">1.17.1, 2.4.6</span><span role="cell">signal processing and arrays</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">autoreject</span><span role="cell" class="mono">0.4.4</span><span role="cell">rejection thresholds per channel</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">mne-icalabel</span><span role="cell" class="mono">0.9.0</span><span role="cell">labelling ICA components</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">mne-connectivity</span><span role="cell" class="mono">0.8.1</span><span role="cell">connectivity measures</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">specparam</span><span role="cell" class="mono">2.0.0rc7</span><span role="cell">periodic and aperiodic parts of a spectrum</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">scikit-learn, pyRiemann</span><span role="cell" class="mono">1.9.0, 0.12</span><span role="cell">classifiers and covariance methods</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">PyTorch</span><span role="cell" class="mono">2.12, CPU</span><span role="cell">EEGNet and the other neural network models</span></div>
+        <div class="hm-val-row" role="row"><span role="cell">JUCE</span><span role="cell" class="mono">C++</span><span role="cell">the native application and its windows</span></div>
+      </div>
+      <div class="hm-found-side">
+        <h3>Cite the methods, not only the tool</h3>
+        <p>When a card calls a published method, its page in the card reference gives the paper to cite. In your methods section, name the cards with their settings and the Signal Studio version: the pipeline file holds all of it.</p>
+        <a class="hm-link" href="/cite/">How to cite Signal Studio <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+        <a class="hm-link" href="/docs/card-reference/">Card reference <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+      </div>
     </div>
   </div>
 </section>
@@ -306,17 +357,17 @@ d.setAttribute('data-theme',m);})();
     <div class="hm-head-row">
       <div class="section-head-left">
         <h2>Build on it</h2>
-        <p>Cards, workflows and models: published by labs, opened in one click, credited to their authors.</p>
+        <p>Ready-made pieces from the Marketplace. Everything installs from inside the app and keeps the name of its author.</p>
       </div>
       <a class="btn btn-secondary" href="/extensions/"><span>Open the Marketplace</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
     </div>
     <div class="hm-tiles">
-      <a class="hm-tile" href="/cards/"><span class="hm-glyph hm-g0" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span><h3>Cards</h3><p>Filters, references, epoching, time-frequency and statistics. Each one documented and versioned.</p></a>
-      <a class="hm-tile" href="/workflows/"><span class="hm-glyph hm-g1" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="6" height="5"/><rect x="15.5" y="4" width="6" height="5"/><rect x="9" y="15" width="6" height="5"/><path d="M8.5 6.5h7M5.5 9v3.5h6.5V15M18.5 9v3.5H12"/></svg></span><h3>Workflows</h3><p>Whole pipelines you can open, run on your own data, fork and share back.</p></a>
-      <a class="hm-tile" href="/extensions/"><span class="hm-glyph hm-g2" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/></svg></span><h3>Extensions</h3><p>Models, importers and skins published by the community, installed from the palette.</p></a>
-      <a class="hm-tile" href="/instruments/"><span class="hm-glyph hm-g3" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/><path d="M9 6V3M12 6V3M15 6V3M9 21v-3M12 21v-3M15 21v-3M6 9H3M6 12H3M6 15H3M21 9h-3M21 12h-3M21 15h-3"/><path d="M9 13l1.5-2 1.5 3 1.5-2H15"/></svg></span><h3>Instruments</h3><p>Acquisition systems and file formats Signal Studio reads, and how they map to MNE.</p></a>
+      <a class="hm-tile" href="/cards/"><span class="hm-glyph hm-g0" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span><h3>Cards</h3><p>About 80 cards in the public edition: filters, references, ICA, epochs, spectra, statistics, source estimates and classifiers. Each has a documentation page.</p></a>
+      <a class="hm-tile" href="/workflows/"><span class="hm-glyph hm-g1" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="6" height="5"/><rect x="15.5" y="4" width="6" height="5"/><rect x="9" y="15" width="6" height="5"/><path d="M8.5 6.5h7M5.5 9v3.5h6.5V15M18.5 9v3.5H12"/></svg></span><h3>Workflows</h3><p>Whole pipelines to open and run on your own recordings, then change and share again.</p></a>
+      <a class="hm-tile" href="/extensions/"><span class="hm-glyph hm-g2" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/></svg></span><h3>Extensions</h3><p>Panels and tools that add to the application, written in Python and HTML.</p></a>
+      <a class="hm-tile" href="/instruments/"><span class="hm-glyph hm-g3" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/><path d="M9 6V3M12 6V3M15 6V3M9 21v-3M12 21v-3M15 21v-3M6 9H3M6 12H3M6 15H3M21 9h-3M21 12h-3M21 15h-3"/><path d="M9 13l1.5-2 1.5 3 1.5-2H15"/></svg></span><h3>Instruments</h3><p>Tools with a window of their own for a single step, such as a frequency filter or a signal quality check.</p></a>
       <a class="hm-tile" href="/docs/"><span class="hm-glyph hm-g4" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg></span><h3>Documentation</h3><p>Concepts, the card reference, recipes and the full list of error codes.</p></a>
-      <a class="hm-tile" href="/publish/"><span class="hm-glyph hm-g0" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 14v6h16v-6"/></svg></span><h3>Publish</h3><p>Share a card or a workflow under your name or your lab's, with an API token for scripts.</p></a>
+      <a class="hm-tile" href="/papers/"><span class="hm-glyph hm-g0" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 14v6h16v-6"/></svg></span><h3>Papers</h3><p>Published EEG studies rebuilt card by card, each step marked as exact, close or missing.</p></a>
     </div>
   </div>
 </section>
@@ -324,9 +375,10 @@ d.setAttribute('data-theme',m);})();
 <!-- ====================== FINAL CTA ====================== -->
 <section class="final-cta">
   <div class="container">
-    <h2>Open your first recording in about ninety seconds.</h2>
+    <h2>Start with one recording.</h2>
+    <p class="final-cta-sub">The first pipeline tutorial uses a public dataset and needs no code.</p>
     <div class="final-cta-actions">
-      <a class="btn btn-primary btn-lg" href="/download/"><span>Download <span data-release-version>0.9.2</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg></a>
+      <a class="btn btn-primary btn-lg" href="/download/"><span>Download <span data-release-version>0.9.0-beta.2</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg></a>
       <a class="btn btn-secondary btn-lg" href="/docs/first-pipeline/"><span>First pipeline tutorial</span></a>
     </div>
   </div>
@@ -335,7 +387,7 @@ d.setAttribute('data-theme',m);})();
 </main>
 
 <footer class="site-footer"><div class="wrap foot">
-  <div class="foot-brand"><img src="/assets/img/logo.png" alt="" width="20" height="20"><span>Signal Studio</span><p class="muted">The visual workspace for neural data.</p></div>
+  <div class="foot-brand"><img src="/assets/img/logo.png" alt="" width="20" height="20"><span>Signal Studio</span><p class="muted">A desktop application for EEG analysis.</p></div>
   <div><p class="side-label">Product</p><a href="/download/">Download</a><a href="/beta/">Beta</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a><a href="/software/">The interface</a><a href="/download/archive/">Version archive</a><a href="/download/packages/">Packages and Docker</a><a href="/faq/">FAQ</a></div>
   <div><p class="side-label">Learn</p><a href="/docs/">Docs</a><a href="/docs/card-reference/">Card reference</a><a href="/validation/">Validation</a><a href="/cite/">Cite</a><a href="/sdk/">SDK reference</a><a href="/api/docs/">API docs</a><a href="/benchmarks/">Benchmarks</a><a href="/formats/">Formats</a><a href="/datasets/">Example datasets</a><a href="/publications/">Publications</a></div>
   <div><p class="side-label">Community</p><a href="/extensions/">Marketplace</a><a href="/community/">Forum</a><a href="https://github.com/NeuraCrypt/signalstudio-releases/releases" rel="noopener">GitHub</a><a href="/conduct/">Code of conduct</a><a href="/cards/">Cards</a><a href="/workflows/">Workflows</a><a href="/papers/">Papers</a><a href="/instruments/">Instruments</a><a href="/publish/">Publish</a><a href="https://discord.gg/ck29uvFtm" rel="noopener">Discord</a><a href="https://www.youtube.com/channel/UCVYQ4SoRJ9chwuNLHlfpEvA" rel="noopener">YouTube</a><a href="/about/">About</a><a href="/press/">Press kit</a><a href="/api/feed.xml">RSS feed</a></div>

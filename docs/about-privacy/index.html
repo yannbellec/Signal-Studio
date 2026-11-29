@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -202,10 +203,109 @@ d.setAttribute('data-theme',m);})();
         Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Overview</a>
-        <a href="/docs/install/">Installation</a>
-        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/overview/">What Signal Studio is</a>
+        <a href="/docs/install/">Install</a>
+        <a href="/docs/tour/">A tour of the window</a>
         <a href="/docs/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-open/">Open a recording</a>
+        <a href="/docs/data-formats/">File formats</a>
+        <a href="/docs/data-datasets/">Public datasets</a>
+        <a href="/docs/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/builder/">The canvas</a>
+        <a href="/docs/builder-panels/">The side panels</a>
+        <a href="/docs/wf-pipeline/">How a run works</a>
+        <a href="/docs/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/gears/">The Gears tab</a>
+        <a href="/docs/code-tab/">The Code tab</a>
+        <a href="/docs/composites/">Composites</a>
+        <a href="/docs/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-reference/">All cards</a>
+        <a href="/docs/cards-events/">Events</a>
+        <a href="/docs/cards-prepare/">Cut and channels</a>
+        <a href="/docs/cards-filters/">Filters</a>
+        <a href="/docs/cards-reference/">Reference</a>
+        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/cards-spectra/">Frequencies</a>
+        <a href="/docs/cards-connectivity/">Connectivity</a>
+        <a href="/docs/cards-stats/">Measures and statistics</a>
+        <a href="/docs/cards-sources/">Sources</a>
+        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-export/">Export</a>
+        <a href="/docs/cards-ml/">Machine learning</a>
+        <a href="/docs/cards-dl/">Deep learning</a>
+        <a href="/docs/cards-other/">Composite</a>
+        <a href="/docs/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/plots/">Plots and figures</a>
+        <a href="/docs/plots-read/">Reading the figures</a>
+        <a href="/docs/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">Machine learning, the idea</a>
+        <a href="/docs/model-catalog/">The Model Library</a>
+        <a href="/docs/model-io/">Model ports</a>
+        <a href="/docs/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/ai-assistants/">AI assistants</a>
+        <a href="/docs/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,55 +327,10 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/create-workflow/">Make and share a workflow</a>
         <a href="/docs/create-first-extension/">Your first extension</a>
         <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-reference/">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/workflows/">The canvas</a>
-        <a href="/docs/wf-pipeline/">Pipeline model</a>
-        <a href="/docs/wf-exec/">Execution and caching</a>
-        <a href="/docs/wf-share/">Saving and sharing</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Models
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/models/">The model layer</a>
-        <a href="/docs/model-catalog/">Model catalogue</a>
-        <a href="/docs/model-io/">Inputs and outputs</a>
-        <a href="/docs/model-train/">Bring your own</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cookbook
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
-        <a href="/docs/recipe-line-noise/">Removing line noise</a>
-        <a href="/docs/recipe-drift/">Handling slow drift</a>
-        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+        <a href="/docs/instruments/">Instruments and skins</a>
       </div>
     </div>
     <div class="doc-group" data-group="app">
@@ -291,17 +346,31 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/about-privacy/" class="active">What the app sends</a>
       </div>
     </div>
+    <div class="doc-group" data-group="settings">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Settings
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/preferences/">Preferences</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Reference
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/">Data formats</a>
-        <a href="/docs/validation/">Validation method</a>
-        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
-        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/recipe-drift/">Recipe: slow drift</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/validation/">Validation method</a>
         <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
@@ -379,7 +448,7 @@ you buy a licence; the app never sends it.</p>
 
 <nav class="doc-pager">
   <a href="/docs/about-releases/"><div class="dir">&larr; Previous</div><div class="ttl">Releases, signing and checksums</div></a>
-  <a class="next" href="/docs/data-formats/"><div class="dir">Next &rarr;</div><div class="ttl">Data formats</div></a>
+  <a class="next" href="/docs/preferences/"><div class="dir">Next &rarr;</div><div class="ttl">Preferences</div></a>
 </nav>
     <div class="doc-foot">
       <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
@@ -412,6 +481,7 @@ you buy a licence; the app never sends it.</p>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

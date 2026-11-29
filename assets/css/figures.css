@@ -1,0 +1,37 @@
+/* ==========================================================
+   figures.css - data figures drawn by tools/make_site_figures.py
+
+   The SVGs carry classes only. Colours come from the theme, so a
+   figure follows the light and dark modes like the rest of the page.
+   Two data colours: --fig-a (the result) and --fig-b (the reference).
+   ========================================================== */
+:root { --fig-a: var(--accent, #0f62fe); --fig-b: var(--fg2, #525252); }
+
+.fig { display: block; width: 100%; height: auto; font-family: var(--font, 'IBM Plex Sans', sans-serif); }
+.fig .fg-lab, .fig .fg-evt-lab, .fig .fg-key-a, .fig .fg-key-b { font-size: 11px; fill: var(--fg2); }
+.fig .fg-evt-lab { font-family: var(--mono, 'IBM Plex Mono', monospace); font-size: 10px; }
+.fig .fg-key-a { fill: var(--fig-a); font-weight: 500; }
+.fig .fg-key-b { fill: var(--fig-b); }
+.fig .fg-axis, .fig .fg-tick { stroke: var(--border-strong, #8d8d8d); stroke-width: 1; }
+.fig .fg-grid { stroke: var(--border); stroke-width: 1; }
+.fig .fg-band { fill: var(--fg2); opacity: .08; }
+.fig .fg-evt { stroke: var(--fg2); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
+.fig polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.fig .fg-raw { stroke: var(--fig-b); stroke-width: .8; opacity: .45; }
+.fig .fg-filt { stroke: var(--fig-a); stroke-width: 1.1; }
+.fig .fg-a { stroke: var(--fig-a); stroke-width: 1.8; }
+.fig .fg-b { stroke: var(--fig-b); stroke-width: 1.4; }
+.fig .fg-a-area { fill: var(--fig-a); opacity: .16; stroke: none; }
+.fig .fg-b-area { fill: var(--fig-b); opacity: .16; stroke: none; }
+
+/* A figure pane: the site's pane with a caption under it. */
+.fig-pane { margin: 0; border: 1px solid var(--border); background: var(--layer); }
+.fig-pane-bar { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 14px; border-bottom: 1px solid var(--border); font-family: var(--mono, 'IBM Plex Mono', monospace); font-size: 12px; color: var(--fg2); }
+.fig-pane-bar b { font-weight: 500; color: var(--fg); }
+.fig-pane-body { padding: 12px 14px 6px; }
+.fig-pane figcaption { padding: 10px 14px 12px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--fg2); }
+.fig-pane figcaption a { color: var(--link); }
+.fig-key { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+.fig-key span { display: inline-flex; gap: 6px; align-items: center; }
+.fig-key i { display: inline-block; width: 14px; height: 2px; background: var(--fig-a); }
+.fig-key i.b { background: var(--fig-b); opacity: .7; }

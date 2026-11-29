@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Third-party components - Signal Studio Docs - beta</title>
-<meta name="description" content="Signal Studio is built on 450 third-party components that are distributed with it, plus the tools used to build and test it. Every one is listed below with" />
+<meta name="description" content="Signal Studio is built on 550 third-party components that are distributed with it, plus the tools used to build and test it. Every one is listed below with" />
 <link rel="canonical" href="https://eeg.studio/docs/fr/about-components/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Third-party components - Signal Studio Docs" />
-<meta property="og:description" content="Signal Studio is built on 450 third-party components that are distributed with it, plus the tools used to build and test it. Every one is listed below with" />
+<meta property="og:description" content="Signal Studio is built on 550 third-party components that are distributed with it, plus the tools used to build and test it. Every one is listed below with" />
 <meta property="og:url" content="https://eeg.studio/docs/fr/about-components/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -199,13 +200,112 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-group" data-group="start">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Prise en main
+        Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/overview/">Vue d&#x27;ensemble</a>
-        <a href="/docs/fr/install/">Installation</a>
-        <a href="/docs/fr/concepts/">Concepts</a>
-        <a href="/docs/fr/first-pipeline/">Votre premier pipeline</a>
+        <a href="/docs/fr/overview/">What Signal Studio is</a>
+        <a href="/docs/fr/install/">Install</a>
+        <a href="/docs/fr/tour/">A tour of the window</a>
+        <a href="/docs/fr/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/fr/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/data-open/">Open a recording</a>
+        <a href="/docs/fr/data-formats/">File formats</a>
+        <a href="/docs/fr/data-datasets/">Public datasets</a>
+        <a href="/docs/fr/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/fr/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/builder/">The canvas</a>
+        <a href="/docs/fr/builder-panels/">The side panels</a>
+        <a href="/docs/fr/wf-pipeline/">How a run works</a>
+        <a href="/docs/fr/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/fr/gears/">The Gears tab</a>
+        <a href="/docs/fr/code-tab/">The Code tab</a>
+        <a href="/docs/fr/composites/">Composites</a>
+        <a href="/docs/fr/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/cards/">What a card is</a>
+        <a href="/docs/fr/card-reference/">All cards</a>
+        <a href="/docs/fr/cards-events/">Events</a>
+        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
+        <a href="/docs/fr/cards-filters/">Filters</a>
+        <a href="/docs/fr/cards-reference/">Reference</a>
+        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/fr/cards-spectra/">Frequencies</a>
+        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
+        <a href="/docs/fr/cards-sources/">Sources</a>
+        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-export/">Export</a>
+        <a href="/docs/fr/cards-ml/">Machine learning</a>
+        <a href="/docs/fr/cards-dl/">Deep learning</a>
+        <a href="/docs/fr/cards-other/">Composite</a>
+        <a href="/docs/fr/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/plots/">Plots and figures</a>
+        <a href="/docs/fr/plots-read/">Reading the figures</a>
+        <a href="/docs/fr/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/fr/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/models/">Machine learning, the idea</a>
+        <a href="/docs/fr/model-catalog/">The Model Library</a>
+        <a href="/docs/fr/model-io/">Model ports</a>
+        <a href="/docs/fr/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/ai-assistants/">AI assistants</a>
+        <a href="/docs/fr/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,55 +327,10 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/create-workflow/">Make and share a workflow</a>
         <a href="/docs/fr/create-first-extension/">Your first extension</a>
         <a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/cards/">Qu&#x27;est-ce qu&#x27;une card</a>
-        <a href="/docs/fr/card-anatomy/">Anatomie d&#x27;une card</a>
-        <a href="/docs/fr/card-reference/">Référence des cards</a>
-        <a href="/docs/fr/card-authoring/">Écrire une card</a>
-        <a href="/docs/fr/card-skins/">Habiller une card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/workflows/">Le canvas</a>
-        <a href="/docs/fr/wf-pipeline/">Modèle de pipeline</a>
-        <a href="/docs/fr/wf-exec/">Exécution et cache</a>
-        <a href="/docs/fr/wf-share/">Sauver et partager</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Modèles
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/models/">La couche modèle</a>
-        <a href="/docs/fr/model-catalog/">Catalogue des modèles</a>
-        <a href="/docs/fr/model-io/">Entrées et sorties</a>
-        <a href="/docs/fr/model-train/">Amener le vôtre</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Livre de recettes
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/recipe-ccep-soz/">De la stimulation à la zone de départ</a>
-        <a href="/docs/fr/recipe-line-noise/">Retirer le bruit secteur</a>
-        <a href="/docs/fr/recipe-drift/">Gérer la dérive lente</a>
-        <a href="/docs/fr/recipe-tf/">Temps-fréquence sur de longs enregistrements</a>
+        <a href="/docs/fr/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/fr/card-authoring/">Authoring a card</a>
+        <a href="/docs/fr/card-skins/">Skinning a card</a>
+        <a href="/docs/fr/instruments/">Instruments and skins</a>
       </div>
     </div>
     <div class="doc-group" data-group="app">
@@ -291,18 +346,32 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/about-privacy/">What the app sends</a>
       </div>
     </div>
+    <div class="doc-group" data-group="settings">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Settings
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/preferences/">Preferences</a>
+        <a href="/docs/fr/shortcuts/">Keyboard shortcuts</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Référence
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/data-formats/">Formats de données</a>
-        <a href="/docs/fr/validation/">Méthode de validation</a>
-        <a href="/docs/fr/shortcuts/">Raccourcis clavier</a>
-        <a href="/docs/fr/errors/">Codes d&#x27;erreur</a>
-        <a href="/docs/fr/glossary/">Glossaire</a>
-        <a href="/docs/fr/migration/">Guides de migration</a>
+        <a href="/docs/fr/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/fr/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/glossary/">Glossary</a>
+        <a href="/docs/fr/errors/">Error codes</a>
+        <a href="/docs/fr/validation/">Validation method</a>
+        <a href="/docs/fr/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -310,7 +379,7 @@ d.setAttribute('data-theme',m);})();
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / About the software</div>
     <h1>Third-party components</h1>
-<p class="doc-lede">Signal Studio is built on 450 third-party components that are
+<p class="doc-lede">Signal Studio is built on 550 third-party components that are
 distributed with it, plus the tools used to build and test it. Every one is listed below with the
 exact version in the current release, its licence and its project page. The app shows the same list,
 searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
@@ -318,7 +387,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
 <ul>
 <li><a class="link" href="#g0">Application</a> (17)</li>
 <li><a class="link" href="#g1">Python runtime and packages</a> (117)</li>
-<li><a class="link" href="#g2">Interface</a> (316)</li>
+<li><a class="link" href="#g2">Interface</a> (416)</li>
 <li><a class="link" href="#g3">Build and test tools</a> (17)</li>
 <li><a class="link" href="#g4">Data used in examples</a> (2)</li>
 </ul>
@@ -335,11 +404,11 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://www.hdfgroup.org/solutions/hdf5/" rel="noopener">HDF5</a></b></td><td>2.1.1</td><td>BSD-3-Clause</td><td>Reading and writing .h5 recordings and the import cache.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/highfive-devs/highfive" rel="noopener">HighFive</a></b></td><td>3.0.0</td><td>BSL-1.0</td><td>C++ interface to HDF5.</td></tr>
   <tr><td><b><a class="link" href="https://www.ijg.org" rel="noopener">Independent JPEG Group jpeglib (JUCE copy)</a></b></td><td>JUCE 8.0.14</td><td>IJG</td><td>JPEG image decoding.</td></tr>
-  <tr><td><b><a class="link" href="https://juce.com" rel="noopener">JUCE</a></b></td><td>8.0.14</td><td>JUCE 8 Licence</td><td>Application framework: windows, graphics, events, embedded web view, audio and DSP utilities.</td></tr>
+  <tr><td><b><a class="link" href="https://juce.com" rel="noopener">JUCE</a></b></td><td>8.0.14</td><td>AGPL-3.0</td><td>Application framework: windows, graphics, events, embedded web view, audio and DSP utilities.</td></tr>
   <tr><td><b><a class="link" href="http://www.libpng.org/pub/png/libpng.html" rel="noopener">libpng (JUCE copy)</a></b></td><td>JUCE 8.0.14</td><td>Libpng</td><td>PNG image decoding.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/sudara/melatonin_blur" rel="noopener">Melatonin Blur</a></b></td><td>1.4.0</td><td>MIT</td><td>Fast CPU blur for shadows in the interface.</td></tr>
   <tr><td><b><a class="link" href="https://developer.microsoft.com/microsoft-edge/webview2/" rel="noopener">Microsoft Edge WebView2 SDK</a></b></td><td>1.0.3485.44</td><td>BSD-3-Clause</td><td>Windows only: hosts the interface in the system WebView2 runtime. <i>(windows only)</i></td></tr>
-  <tr><td><b><a class="link" href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" rel="noopener">Microsoft Visual C++ Redistributable (app-local)</a></b></td><td>14.x</td><td>Proprietary (Microsoft, redistributable)</td><td>Windows only: msvcp140.dll, vcruntime140.dll and vcruntime140_1.dll placed next to the application, as allowed by the Visual Studio redistribution terms. <i>(windows only)</i></td></tr>
+  <tr><td><b><a class="link" href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" rel="noopener">Microsoft Visual C++ Redistributable (app-local)</a></b></td><td>14.x</td><td>Microsoft redistributable (system library)</td><td>Windows only: msvcp140.dll, vcruntime140.dll and vcruntime140_1.dll placed next to the application, as allowed by the Visual Studio redistribution terms. <i>(windows only)</i></td></tr>
   <tr><td><b><a class="link" href="https://xiph.org/vorbis/" rel="noopener">Ogg Vorbis (JUCE copy)</a></b></td><td>JUCE 8.0.14</td><td>BSD-3-Clause</td><td>Audio file codec compiled into the JUCE audio formats module.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/Tehreer/SheenBidi" rel="noopener">SheenBidi (JUCE copy)</a></b></td><td>JUCE 8.0.14</td><td>Apache-2.0</td><td>Bidirectional text layout.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/kokke/tiny-AES-c" rel="noopener">tiny-AES-c</a></b></td><td>2019</td><td>Unlicense</td><td>AES decryption of licensed add-on instruments.</td></tr>
@@ -398,7 +467,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://markupsafe.palletsprojects.com/" rel="noopener">MarkupSafe</a></b></td><td>3.0.3</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://matplotlib.org" rel="noopener">matplotlib</a></b></td><td>3.11.0</td><td>Matplotlib License (PSF-based)</td><td>Figures produced by analysis cards.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/executablebooks/mdurl" rel="noopener">mdurl</a></b></td><td>0.1.2</td><td>MIT</td><td></td></tr>
-  <tr><td><b><a class="link" href="https://mne.tools/" rel="noopener">mne</a></b></td><td>1.12.1</td><td>BSD-3-Clause</td><td>Core EEG/MEG analysis: reading, filtering, epochs, ICA, source tools.</td></tr>
+  <tr><td><b><a class="link" href="https://mne.tools/" rel="noopener">mne</a></b></td><td>1.12.1</td><td>BSD-3-Clause</td><td>Core EEG/MEG analysis: reading, filtering, epochs, <span class="gloss" data-term="ICA">ICA</span>, source tools.</td></tr>
   <tr><td><b><a class="link" href="https://mne.tools/mne-connectivity" rel="noopener">mne-connectivity</a></b></td><td>0.8.1</td><td>BSD-3-Clause</td><td>Connectivity measures.</td></tr>
   <tr><td><b><a class="link" href="https://mne.tools/mne-icalabel" rel="noopener">mne-icalabel</a></b></td><td>0.9.0</td><td>BSD-3-Clause</td><td>ICLabel classification of independent components.</td></tr>
   <tr><td><b><a class="link" href="http://mpmath.org/" rel="noopener">mpmath</a></b></td><td>1.3.0</td><td>BSD</td><td></td></tr>
@@ -503,12 +572,22 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-selection" rel="noopener">@types/d3-selection</a></b></td><td>3.0.11</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-transition" rel="noopener">@types/d3-transition</a></b></td><td>3.0.9</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-zoom" rel="noopener">@types/d3-zoom</a></b></td><td>3.0.8</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug" rel="noopener">@types/debug</a></b></td><td>4.1.13</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree" rel="noopener">@types/estree</a></b></td><td>1.0.9</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree-jsx" rel="noopener">@types/estree-jsx</a></b></td><td>1.0.5</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/geojson" rel="noopener">@types/geojson</a></b></td><td>7946.0.16</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/geojson-vt" rel="noopener">@types/geojson-vt</a></b></td><td>3.2.5</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast" rel="noopener">@types/hast</a></b></td><td>3.0.5</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mapbox__point-geometry" rel="noopener">@types/mapbox__point-geometry</a></b></td><td>0.1.4</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mapbox__vector-tile" rel="noopener">@types/mapbox__vector-tile</a></b></td><td>1.3.4</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast" rel="noopener">@types/mdast</a></b></td><td>4.0.4</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ms" rel="noopener">@types/ms</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pbf" rel="noopener">@types/pbf</a></b></td><td>3.0.5</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react" rel="noopener">@types/react</a></b></td><td>19.2.16</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/supercluster" rel="noopener">@types/supercluster</a></b></td><td>7.1.3</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist" rel="noopener">@types/unist</a></b></td><td>3.0.3</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist" rel="noopener">@types/unist</a></b></td><td>2.0.11</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/ungap/structured-clone#readme" rel="noopener">@ungap/structured-clone</a></b></td><td>1.4.0</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://reactflow.dev" rel="noopener">@xyflow/react</a></b></td><td>12.11.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/xyflow/xyflow" rel="noopener">@xyflow/system</a></b></td><td>0.0.77</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/jkroso/abs-svg-path" rel="noopener">abs-svg-path</a></b></td><td>0.1.1</td><td>MIT</td><td></td></tr>
@@ -518,6 +597,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/sindresorhus/array-find-index" rel="noopener">array-find-index</a></b></td><td>1.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dfcreative/array-normalize#readme" rel="noopener">array-normalize</a></b></td><td>1.1.4</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mattdesl/array-range" rel="noopener">array-range</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/bail" rel="noopener">bail</a></b></td><td>2.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/niklasvh/base64-arraybuffer" rel="noopener">base64-arraybuffer</a></b></td><td>1.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/Pomax/bezierjs" rel="noopener">bezier-js</a></b></td><td>6.1.4</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mikolalysenko/binary-search-bounds" rel="noopener">binary-search-bounds</a></b></td><td>2.0.5</td><td>MIT</td><td></td></tr>
@@ -526,6 +606,11 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/rvagg/bl" rel="noopener">bl</a></b></td><td>2.2.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/LinusU/buffer-from" rel="noopener">buffer-from</a></b></td><td>1.1.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/vasturiano/canvas-color-tracker" rel="noopener"><span class="gloss" data-term="canvas">canvas</span>-color-tracker</a></b></td><td>1.3.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/ccount" rel="noopener">ccount</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/character-entities" rel="noopener">character-entities</a></b></td><td>2.0.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/character-entities-html4" rel="noopener">character-entities-html4</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/character-entities-legacy" rel="noopener">character-entities-legacy</a></b></td><td>3.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/character-reference-invalid" rel="noopener">character-reference-invalid</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/hughsk/clamp" rel="noopener">clamp</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/jorgebucaran/classcat" rel="noopener">classcat</a></b></td><td>5.0.5</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/colorjs/color-alpha#readme" rel="noopener">color-alpha</a></b></td><td>1.1.3</td><td>MIT</td><td></td></tr>
@@ -538,6 +623,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/colorjs/color-rgba#readme" rel="noopener">color-rgba</a></b></td><td>2.4.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/colorjs/color-rgba#readme" rel="noopener">color-rgba</a></b></td><td>3.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/colorjs/color-space" rel="noopener">color-space</a></b></td><td>2.3.2</td><td>Unlicense</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/comma-separated-tokens" rel="noopener">comma-separated-tokens</a></b></td><td>2.0.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/tj/commander.js" rel="noopener">commander</a></b></td><td>2.20.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="http://github.com/maxogden/concat-stream" rel="noopener">concat-stream</a></b></td><td>1.6.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/isaacs/core-util-is" rel="noopener">core-util-is</a></b></td><td>1.0.3</td><td>MIT</td><td></td></tr>
@@ -550,6 +636,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/jedmao/css-global-keywords#readme" rel="noopener">css-global-keywords</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/jedmao/css-system-font-keywords#readme" rel="noopener">css-system-font-keywords</a></b></td><td>1.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/deanm/css-color-parser-js" rel="noopener">csscolorparser</a></b></td><td>1.0.3</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/frenic/csstype" rel="noopener">csstype</a></b></td><td>3.2.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/d" rel="noopener">d</a></b></td><td>1.0.2</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-array/" rel="noopener">d3-array</a></b></td><td>1.2.4</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-array/" rel="noopener">d3-array</a></b></td><td>3.2.4</td><td>ISC</td><td></td></tr>
@@ -560,7 +647,6 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://d3js.org/d3-dispatch/" rel="noopener">d3-dispatch</a></b></td><td>1.0.6</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-drag/" rel="noopener">d3-drag</a></b></td><td>3.0.0</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-ease/" rel="noopener">d3-ease</a></b></td><td>3.0.1</td><td>BSD-3-Clause</td><td></td></tr>
-  <tr><td><b><a class="link" href="https://www.npmjs.com/package/d3-force" rel="noopener">d3-force</a></b></td><td>3.0.0</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-force/" rel="noopener">d3-force</a></b></td><td>1.2.1</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/vasturiano/d3-force-3d" rel="noopener">d3-force-3d</a></b></td><td>3.0.6</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-format/" rel="noopener">d3-format</a></b></td><td>3.1.2</td><td>ISC</td><td></td></tr>
@@ -585,10 +671,14 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://d3js.org/d3-timer/" rel="noopener">d3-timer</a></b></td><td>1.0.10</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-transition/" rel="noopener">d3-transition</a></b></td><td>3.0.1</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://d3js.org/d3-zoom/" rel="noopener">d3-zoom</a></b></td><td>3.0.0</td><td>ISC</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/debug-js/debug" rel="noopener">debug</a></b></td><td>4.4.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/visionmedia/debug" rel="noopener">debug</a></b></td><td>3.2.7</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/visionmedia/debug" rel="noopener">debug</a></b></td><td>2.6.9</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/decode-named-character-reference" rel="noopener">decode-named-character-reference</a></b></td><td>1.3.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/inspect-js/defined" rel="noopener">defined</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/lukeed/dequal" rel="noopener">dequal</a></b></td><td>2.0.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dy/detect-kerning#readme" rel="noopener">detect-kerning</a></b></td><td>2.1.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/devlop" rel="noopener">devlop</a></b></td><td>1.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mathuo/dockview" rel="noopener">dockview</a></b></td><td>6.6.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mathuo/dockview" rel="noopener">dockview-core</a></b></td><td>6.6.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mathuo/dockview" rel="noopener">dockview-react</a></b></td><td>6.6.1</td><td>MIT</td><td></td></tr>
@@ -605,14 +695,17 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/medikoo/es6-iterator" rel="noopener">es6-iterator</a></b></td><td>2.0.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/es6-symbol" rel="noopener">es6-symbol</a></b></td><td>3.1.4</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/es6-weak-map" rel="noopener">es6-weak-map</a></b></td><td>2.0.3</td><td>ISC</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/sindresorhus/escape-string-regexp" rel="noopener">escape-string-regexp</a></b></td><td>5.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="http://github.com/estools/escodegen" rel="noopener">escodegen</a></b></td><td>2.1.0</td><td>BSD-2-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/esniff" rel="noopener">esniff</a></b></td><td>2.0.1</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="http://esprima.org" rel="noopener">esprima</a></b></td><td>4.0.1</td><td>BSD-2-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/estools/estraverse" rel="noopener">estraverse</a></b></td><td>5.3.0</td><td>BSD-2-Clause</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/estree-util-is-identifier-name" rel="noopener">estree-util-is-identifier-name</a></b></td><td>3.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/estools/esutils" rel="noopener">esutils</a></b></td><td>2.0.3</td><td>BSD-2-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/event-emitter" rel="noopener">event-emitter</a></b></td><td>0.3.5</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/Gozala/events" rel="noopener">events</a></b></td><td>3.3.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/es5-ext#ext" rel="noopener">ext</a></b></td><td>1.7.0</td><td>ISC</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/justmoon/node-extend" rel="noopener">extend</a></b></td><td>3.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/substack/node-falafel" rel="noopener">falafel</a></b></td><td>2.2.5</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/plotly/fast-isnumeric#readme" rel="noopener">fast-isnumeric</a></b></td><td>1.1.4</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/glo-js/flatten-vertex-data" rel="noopener">flatten-vertex-data</a></b></td><td>1.0.2</td><td>MIT</td><td></td></tr>
@@ -651,19 +744,28 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/dfcreative/has-hover#readme" rel="noopener">has-hover</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dfcreative/has-passive-events#readme" rel="noopener">has-passive-events</a></b></td><td>1.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/inspect-js/hasOwn#readme" rel="noopener">hasown</a></b></td><td>2.0.4</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/hast-util-to-jsx-runtime" rel="noopener">hast-util-to-jsx-runtime</a></b></td><td>2.3.7</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/hast-util-whitespace" rel="noopener">hast-util-whitespace</a></b></td><td>3.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/rehypejs/rehype-minify/tree/main/packages/html-url-attributes" rel="noopener">html-url-attributes</a></b></td><td>3.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/ashtuchkin/iconv-lite" rel="noopener">iconv-lite</a></b></td><td>0.4.24</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/feross/ieee754" rel="noopener">ieee754</a></b></td><td>1.2.1</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/vasturiano/index-array-by" rel="noopener">index-array-by</a></b></td><td>1.4.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/isaacs/inherits" rel="noopener">inherits</a></b></td><td>2.0.4</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/npm/ini" rel="noopener">ini</a></b></td><td>4.1.3</td><td>ISC</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/remarkablemark/inline-style-parser" rel="noopener">inline-style-parser</a></b></td><td>0.2.9</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mbostock/internmap/" rel="noopener">internmap</a></b></td><td>2.0.3</td><td>ISC</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/is-alphabetical" rel="noopener">is-alphabetical</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/is-alphanumerical" rel="noopener">is-alphanumerical</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/ForbesLindesay/is-browser" rel="noopener">is-browser</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/inspect-js/is-core-module" rel="noopener">is-core-module</a></b></td><td>2.16.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/is-decimal" rel="noopener">is-decimal</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/sindresorhus/is-finite" rel="noopener">is-finite</a></b></td><td>1.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/gillstrom/is-firefox" rel="noopener">is-firefox</a></b></td><td>1.0.3</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/is-hexadecimal" rel="noopener">is-hexadecimal</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/juliangruber/is-mobile" rel="noopener">is-mobile</a></b></td><td>4.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/sindresorhus/is-obj" rel="noopener">is-obj</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/sindresorhus/is-plain-obj" rel="noopener">is-plain-obj</a></b></td><td>1.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/sindresorhus/is-plain-obj" rel="noopener">is-plain-obj</a></b></td><td>4.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/plotly/is-string-blank#readme" rel="noopener">is-string-blank</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dfcreative/is-svg-path#readme" rel="noopener">is-svg-path</a></b></td><td>1.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/juliangruber/isarray" rel="noopener">isarray</a></b></td><td>0.0.1</td><td>MIT</td><td></td></tr>
@@ -678,12 +780,58 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/jonschlinkert/kind-of" rel="noopener">kind-of</a></b></td><td>6.0.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://lodash.com/custom-builds" rel="noopener">lodash-es</a></b></td><td>4.18.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://lodash.com/" rel="noopener">lodash.merge</a></b></td><td>4.6.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/longest-streak" rel="noopener">longest-streak</a></b></td><td>3.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/zertosh/loose-envify" rel="noopener">loose-envify</a></b></td><td>1.4.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://lucide.dev" rel="noopener">lucide-react</a></b></td><td>1.17.0</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/hughsk/map-limit" rel="noopener">map-limit</a></b></td><td>0.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mapbox/mapbox-gl-js" rel="noopener">mapbox-gl</a></b></td><td>1.13.3</td><td>BSD-3-Clause</td><td></td></tr>
   <tr><td><b><a class="link" href="https://maplibre.org/" rel="noopener">maplibre-gl</a></b></td><td>4.7.1</td><td>BSD-3-Clause</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/markdown-table" rel="noopener">markdown-table</a></b></td><td>3.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/sindresorhus/math-log2" rel="noopener">math-log2</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-find-and-replace" rel="noopener">mdast-util-find-and-replace</a></b></td><td>3.0.5</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-from-markdown" rel="noopener">mdast-util-from-markdown</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-gfm" rel="noopener">mdast-util-gfm</a></b></td><td>3.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-gfm-autolink-literal" rel="noopener">mdast-util-gfm-autolink-literal</a></b></td><td>2.1.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-gfm-footnote" rel="noopener">mdast-util-gfm-footnote</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-gfm-strikethrough" rel="noopener">mdast-util-gfm-strikethrough</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-gfm-table" rel="noopener">mdast-util-gfm-table</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-gfm-task-list-item" rel="noopener">mdast-util-gfm-task-list-item</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-mdx-expression" rel="noopener">mdast-util-mdx-expression</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-mdx-jsx" rel="noopener">mdast-util-mdx-jsx</a></b></td><td>3.2.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-mdxjs-esm" rel="noopener">mdast-util-mdxjs-esm</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-phrasing" rel="noopener">mdast-util-phrasing</a></b></td><td>4.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-to-hast" rel="noopener">mdast-util-to-hast</a></b></td><td>13.2.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-to-markdown" rel="noopener">mdast-util-to-markdown</a></b></td><td>2.2.5</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/mdast-util-to-string" rel="noopener">mdast-util-to-string</a></b></td><td>4.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark" rel="noopener">micromark</a></b></td><td>4.0.3</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark" rel="noopener">micromark-core-commonmark</a></b></td><td>2.0.4</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm" rel="noopener">micromark-extension-gfm</a></b></td><td>3.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm-autolink-literal" rel="noopener">micromark-extension-gfm-autolink-literal</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm-footnote" rel="noopener">micromark-extension-gfm-footnote</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm-strikethrough" rel="noopener">micromark-extension-gfm-strikethrough</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm-table" rel="noopener">micromark-extension-gfm-table</a></b></td><td>2.1.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm-tagfilter" rel="noopener">micromark-extension-gfm-tagfilter</a></b></td><td>2.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark-extension-gfm-task-list-item" rel="noopener">micromark-extension-gfm-task-list-item</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-factory-destination" rel="noopener">micromark-factory-destination</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-factory-label" rel="noopener">micromark-factory-label</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space" rel="noopener">micromark-factory-space</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-factory-title" rel="noopener">micromark-factory-title</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-factory-whitespace" rel="noopener">micromark-factory-whitespace</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-character" rel="noopener">micromark-util-character</a></b></td><td>2.1.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-chunked" rel="noopener">micromark-util-chunked</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character" rel="noopener">micromark-util-classify-character</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-combine-extensions" rel="noopener">micromark-util-combine-extensions</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-numeric-character-reference" rel="noopener">micromark-util-decode-numeric-character-reference</a></b></td><td>2.0.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string" rel="noopener">micromark-util-decode-string</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-edit-map" rel="noopener">micromark-util-edit-map</a></b></td><td>1.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-encode" rel="noopener">micromark-util-encode</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-html-tag-name" rel="noopener">micromark-util-html-tag-name</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-normalize-identifier" rel="noopener">micromark-util-normalize-identifier</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-resolve-all" rel="noopener">micromark-util-resolve-all</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri" rel="noopener">micromark-util-sanitize-uri</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-subtokenize" rel="noopener">micromark-util-subtokenize</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol" rel="noopener">micromark-util-symbol</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/micromark/micromark/tree/main/packages/micromark-util-types" rel="noopener">micromark-util-types</a></b></td><td>2.0.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/minimistjs/minimist" rel="noopener">minimist</a></b></td><td>1.2.8</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/microsoft/monaco-editor" rel="noopener">monaco-editor</a></b></td><td>0.52.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mattdesl/mouse-event-offset" rel="noopener">mouse-event-offset</a></b></td><td>3.0.2</td><td>MIT</td><td></td></tr>
@@ -700,6 +848,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/isaacs/once" rel="noopener">once</a></b></td><td>1.3.3</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/isaacs/once" rel="noopener">once</a></b></td><td>1.4.0</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dy/parenthesis" rel="noopener">parenthesis</a></b></td><td>3.1.8</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/parse-entities" rel="noopener">parse-entities</a></b></td><td>4.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dfcreative/parse-rect" rel="noopener">parse-rect</a></b></td><td>1.2.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/jkroso/parse-svg-path" rel="noopener">parse-svg-path</a></b></td><td>0.1.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mattdesl/parse-unit" rel="noopener">parse-unit</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
@@ -717,6 +866,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/nodeca/probe-image-size" rel="noopener">probe-image-size</a></b></td><td>7.3.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/calvinmetcalf/process-nextick-args" rel="noopener">process-nextick-args</a></b></td><td>2.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://facebook.github.io/react/" rel="noopener">prop-types</a></b></td><td>15.8.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/property-information" rel="noopener">property-information</a></b></td><td>7.2.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mafintosh/protocol-buffers-schema" rel="noopener">protocol-buffers-schema</a></b></td><td>3.6.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="github:mourner/quickselect" rel="noopener">quickselect</a></b></td><td>3.0.0</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://www.npmjs.com/package/quickselect" rel="noopener">quickselect</a></b></td><td>2.0.0</td><td>ISC</td><td></td></tr>
@@ -724,6 +874,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://react.dev/" rel="noopener">react</a></b></td><td>19.2.7</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://react.dev/" rel="noopener">react-dom</a></b></td><td>19.2.7</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://reactjs.org/" rel="noopener">react-is</a></b></td><td>16.13.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/remarkjs/react-markdown" rel="noopener">react-markdown</a></b></td><td>9.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/plotly/react-plotly.js" rel="noopener">react-plotly.js</a></b></td><td>2.6.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/isaacs/readable-stream" rel="noopener">readable-stream</a></b></td><td>1.0.34</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/nodejs/readable-stream" rel="noopener">readable-stream</a></b></td><td>2.3.8</td><td>MIT</td><td></td></tr>
@@ -732,6 +883,10 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/dy/regl-line2d#readme" rel="noopener">regl-line2d</a></b></td><td>3.1.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dy/regl-scatter2d#readme" rel="noopener">regl-scatter2d</a></b></td><td>3.4.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/gl-vis/regl-splom#readme" rel="noopener">regl-splom</a></b></td><td>1.0.14</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/remarkjs/remark-gfm" rel="noopener">remark-gfm</a></b></td><td>4.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://remark.js.org" rel="noopener">remark-parse</a></b></td><td>11.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/remarkjs/remark-rehype" rel="noopener">remark-rehype</a></b></td><td>11.1.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://remark.js.org" rel="noopener">remark-stringify</a></b></td><td>11.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/substack/node-resolve" rel="noopener">resolve</a></b></td><td>0.6.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="ssh://github.com/browserify/resolve" rel="noopener">resolve</a></b></td><td>1.22.12</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mafintosh/resolve-protobuf-schema" rel="noopener">resolve-protobuf-schema</a></b></td><td>2.1.0</td><td>MIT</td><td></td></tr>
@@ -743,6 +898,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://react.dev/" rel="noopener">scheduler</a></b></td><td>0.27.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/substack/shallow-copy" rel="noopener">shallow-copy</a></b></td><td>0.0.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mozilla/source-map" rel="noopener">source-map</a></b></td><td>0.6.1</td><td>BSD-3-Clause</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/space-separated-tokens" rel="noopener">space-separated-tokens</a></b></td><td>2.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/felixge/node-stack-trace" rel="noopener">stack-trace</a></b></td><td>0.0.9</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/suren-atoyan/state-local#readme" rel="noopener">state-local</a></b></td><td>1.0.7</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/browserify/static-eval" rel="noopener">static-eval</a></b></td><td>2.1.1</td><td>MIT</td><td></td></tr>
@@ -751,7 +907,9 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/dy/string-split-by#readme" rel="noopener">string-split-by</a></b></td><td>1.0.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/rvagg/string_decoder" rel="noopener">string_decoder</a></b></td><td>0.10.31</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/nodejs/string_decoder" rel="noopener">string_decoder</a></b></td><td>1.1.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/stringify-entities" rel="noopener">stringify-entities</a></b></td><td>4.0.5</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mikolalysenko/strongly-connected-components" rel="noopener">strongly-connected-components</a></b></td><td>1.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/remarkablemark/style-to-object" rel="noopener">style-to-object</a></b></td><td>2.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mapbox/supercluster" rel="noopener">supercluster</a></b></td><td>8.0.1</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mapbox/supercluster" rel="noopener">supercluster</a></b></td><td>7.1.5</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/inspect-js/node-supports-preserve-symlinks-flag#readme" rel="noopener">supports-preserve-symlinks-flag</a></b></td><td>1.0.0</td><td>MIT</td><td></td></tr>
@@ -766,14 +924,24 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/dy/to-float32#readme" rel="noopener">to-float32</a></b></td><td>1.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mikolalysenko/to-px" rel="noopener">to-px</a></b></td><td>1.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/topojson/topojson-client" rel="noopener">topojson-client</a></b></td><td>3.1.0</td><td>ISC</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/trim-lines" rel="noopener">trim-lines</a></b></td><td>3.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/trough" rel="noopener">trough</a></b></td><td>2.2.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://www.typescriptlang.org/" rel="noopener">tslib</a></b></td><td>2.8.1</td><td>0BSD</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/medikoo/type" rel="noopener">type</a></b></td><td>2.7.3</td><td>ISC</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/substack/typedarray" rel="noopener">typedarray</a></b></td><td>0.0.6</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mikolalysenko/typedarray-pool" rel="noopener">typedarray-pool</a></b></td><td>1.2.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://unifiedjs.com" rel="noopener">unified</a></b></td><td>11.0.5</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/unist-util-is" rel="noopener">unist-util-is</a></b></td><td>6.0.1</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/unist-util-position" rel="noopener">unist-util-position</a></b></td><td>5.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/unist-util-stringify-position" rel="noopener">unist-util-stringify-position</a></b></td><td>4.0.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/unist-util-visit" rel="noopener">unist-util-visit</a></b></td><td>5.2.0</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/syntax-tree/unist-util-visit-parents" rel="noopener">unist-util-visit-parents</a></b></td><td>6.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/lakenen/node-unquote" rel="noopener">unquote</a></b></td><td>1.1.1</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/dfcreative/update-diff#readme" rel="noopener">update-diff</a></b></td><td>1.1.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/facebook/react" rel="noopener">use-sync-external-store</a></b></td><td>1.6.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/TooTallNate/util-deprecate" rel="noopener">util-deprecate</a></b></td><td>1.0.2</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/vfile/vfile" rel="noopener">vfile</a></b></td><td>6.0.3</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/vfile/vfile-message" rel="noopener">vfile-message</a></b></td><td>4.0.4</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mapbox/vt-pbf" rel="noopener">vt-pbf</a></b></td><td>3.1.3</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/drses/weak-map" rel="noopener">weak-map</a></b></td><td>1.0.8</td><td>Apache-2.0</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/mattdesl/webgl-context" rel="noopener">webgl-context</a></b></td><td>2.2.0</td><td>MIT</td><td></td></tr>
@@ -783,6 +951,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <tr><td><b><a class="link" href="https://github.com/Raynos/xtend" rel="noopener">xtend</a></b></td><td>2.2.0</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/Raynos/xtend" rel="noopener">xtend</a></b></td><td>4.0.2</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://github.com/pmndrs/zustand" rel="noopener">zustand</a></b></td><td>4.5.7</td><td>MIT</td><td></td></tr>
+  <tr><td><b><a class="link" href="https://github.com/wooorm/zwitch" rel="noopener">zwitch</a></b></td><td>2.0.4</td><td>MIT</td><td></td></tr>
   <tr><td><b><a class="link" href="https://www.chartjs.org" rel="noopener">Chart.js</a></b></td><td>4.4.1</td><td>MIT</td><td>Charts of the Naive Bayes / QDA classifier panel.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/mathuo/dockview" rel="noopener">dockview (vendored copy)</a></b></td><td>3.2.0</td><td>MIT</td><td>Legacy docking workspace page.</td></tr>
   <tr><td><b><a class="link" href="https://github.com/vasturiano/force-graph" rel="noopener">force-graph (vendored copy)</a></b></td><td>1.49.6</td><td>MIT</td><td>Relation tab graph.</td></tr>
@@ -812,7 +981,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
 <table class="spec">
   <tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr>
   <tr><td><b><a class="link" href="https://physionet.org/content/eegmmidb/1.0.0/" rel="noopener">EEG Motor Movement/Imagery Dataset (EEGBCI)</a></b></td><td>1.0.0</td><td>ODC-By-1.0</td><td>Example recordings used in tutorials and tests. Downloaded on request, not bundled. <i>Not distributed with the app.</i></td></tr>
-  <tr><td><b><a class="link" href="https://osf.io/thsqg/" rel="noopener">ERP CORE</a></b></td><td>2021</td><td>CC-BY-4.0</td><td>Reference data of the bundled ERP CORE papers. Downloaded on request, not bundled. <i>Not distributed with the app.</i></td></tr>
+  <tr><td><b><a class="link" href="https://osf.io/thsqg/" rel="noopener"><span class="gloss" data-term="ERP">ERP</span> CORE</a></b></td><td>2021</td><td>CC-BY-4.0</td><td>Reference data of the bundled ERP CORE papers. Downloaded on request, not bundled. <i>Not distributed with the app.</i></td></tr>
 </table>
 
 <nav class="doc-pager">
@@ -848,6 +1017,7 @@ searchable, under <b>Help &gt; About Signal Studio &gt; Components</b>.</p>
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

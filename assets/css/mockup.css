@@ -344,8 +344,10 @@ a.ext:hover, .ext:hover { background: var(--layer-hover); text-decoration: none;
    their bands. Same here: low contrast, never behind text that
    has to be read on a busy spot.
    ============================================================ */
-:root { --wash-a: rgba(15, 98, 254, .10); --wash-b: rgba(138, 63, 252, .07); --wash-c: rgba(0, 125, 121, .06); --grid-line: rgba(141, 141, 141, .10); }
-:root[data-theme="dark"] { --wash-a: rgba(69, 137, 255, .16); --wash-b: rgba(165, 110, 255, .12); --wash-c: rgba(8, 189, 186, .08); --grid-line: rgba(141, 141, 141, .12); }
+:root { --wash-a: transparent; --wash-b: transparent; --wash-c: transparent; --grid-line: rgba(141, 141, 141, .10); }
+:root[data-theme="dark"] { --wash-a: transparent; --wash-b: transparent; --wash-c: transparent; --grid-line: rgba(141, 141, 141, .12); }
+/* 2026-11: the colour washes are switched off. Flat surfaces, hairlines
+   and the grid only: the site should look like a lab tool, not a launch page. */
 
 /* page heads (new and old) */
 .page-head, .page-hero, .cp-head, .inst-hero, .mk-hero {
@@ -378,27 +380,21 @@ a.ext:hover, .ext:hover { background: var(--layer-hover); text-decoration: none;
 .code-block, .doc-main .code, .hm-code {
   position: relative;
   background-image:
-    linear-gradient(90deg, #0f62fe, #8a3ffc 55%, #d02670) ,
-    radial-gradient(700px 220px at 100% 0, rgba(69, 137, 255, .14), transparent 70%),
-    radial-gradient(500px 200px at 0 100%, rgba(138, 63, 252, .10), transparent 70%) !important;
-  background-size: 100% 2px, auto, auto !important;
+    linear-gradient(90deg, var(--accent), var(--accent)) !important;
+  background-size: 100% 2px !important;
   background-repeat: no-repeat !important;
 }
 .code-head { background: rgba(22, 22, 22, .85) !important; }
 
 /* dark call-out bands (workflows "Publish your work", extension pages) */
 .dev-band { background-image:
-    radial-gradient(900px 420px at 100% 0, rgba(69, 137, 255, .22), transparent 60%),
-    radial-gradient(700px 360px at 0 100%, rgba(138, 63, 252, .16), transparent 60%),
     linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) !important;
-  background-size: auto, auto, 80px 100% !important; }
+  background-size: 80px 100% !important; }
 
 /* the blue closing band */
 .final-cta { background-color: #0f62fe !important; background-image:
-    radial-gradient(1000px 420px at 100% 0, rgba(165, 110, 255, .45), transparent 60%),
-    radial-gradient(800px 380px at 0 120%, rgba(0, 45, 156, .55), transparent 65%),
     linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px) !important;
-  background-size: auto, auto, 80px 100% !important; }
+  background-size: 80px 100% !important; }
 
 /* ---------- the workflows "Publish your work" band: nothing cut ---------- */
 .section > .container-narrow:has(.dev-band) { max-width: var(--maxw) !important; padding: 0 32px !important; }
@@ -426,7 +422,8 @@ a.ext:hover, .ext:hover { background: var(--layer-hover); text-decoration: none;
 .doc-hub-group h2 { display: flex; align-items: center; gap: 10px; }
 .doc-hub-group h2 .sec-ico { width: 32px; height: 32px; background: var(--accent-bg); }
 .doc-hub-group h2 .sec-ico svg { width: 20px; height: 20px; }
-.hm-glyph svg { width: 24px; height: 24px; display: block; color: #fff; }
+.hm-glyph svg { width: 24px; height: 24px; display: block; color: var(--accent); }
+.hm-glyph { background: var(--accent-bg) !important; }
 .hm-glyph { width: 48px !important; height: 48px !important; }
 .pillar-icon { color: var(--accent) !important; background: var(--accent-bg) !important; }
 

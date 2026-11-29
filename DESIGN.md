@@ -219,3 +219,15 @@ python3 check_site.py                  # links, anchors, assets resolve
 
 Then, by eye: 390px wide with no horizontal scroll, keyboard focus
 visible on every control, and the console clean.
+
+---
+
+## Figures (2026-11)
+
+Data figures on the home and software pages are computed, never
+drawn by hand: `tools/make_site_figures.py` reads public PhysioNet
+recordings with MNE-Python, writes `assets/fig/*.svg` and pastes them
+inline between `<!-- fig:NAME -->` markers. Colours come from
+`assets/css/figures.css` (two data colours: the result and the
+reference), so a figure follows the light and dark themes. Every
+figure has a caption that names the recording.

@@ -5,7 +5,7 @@
   {
    "name": "JUCE",
    "version": "8.0.14",
-   "license": "JUCE 8 Licence",
+   "license": "AGPL-3.0",
    "category": "Native library",
    "url": "https://juce.com",
    "shipped": true,
@@ -159,7 +159,7 @@
   {
    "name": "Microsoft Visual C++ Redistributable (app-local)",
    "version": "14.x",
-   "license": "Proprietary (Microsoft, redistributable)",
+   "license": "Microsoft redistributable (system library)",
    "category": "Native library",
    "url": "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
    "shipped": true,
@@ -711,6 +711,30 @@
    "shipped": true
   },
   {
+   "name": "@types/debug",
+   "version": "4.1.13",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug",
+   "shipped": true
+  },
+  {
+   "name": "@types/estree",
+   "version": "1.0.9",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree",
+   "shipped": true
+  },
+  {
+   "name": "@types/estree-jsx",
+   "version": "1.0.5",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree-jsx",
+   "shipped": true
+  },
+  {
    "name": "@types/geojson",
    "version": "7946.0.16",
    "license": "MIT",
@@ -724,6 +748,14 @@
    "license": "MIT",
    "category": "Web interface package",
    "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/geojson-vt",
+   "shipped": true
+  },
+  {
+   "name": "@types/hast",
+   "version": "3.0.5",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast",
    "shipped": true
   },
   {
@@ -743,11 +775,35 @@
    "shipped": true
   },
   {
+   "name": "@types/mdast",
+   "version": "4.0.4",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast",
+   "shipped": true
+  },
+  {
+   "name": "@types/ms",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ms",
+   "shipped": true
+  },
+  {
    "name": "@types/pbf",
    "version": "3.0.5",
    "license": "MIT",
    "category": "Web interface package",
    "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pbf",
+   "shipped": true
+  },
+  {
+   "name": "@types/react",
+   "version": "19.2.16",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
    "shipped": true
   },
   {
@@ -757,6 +813,31 @@
    "category": "Web interface package",
    "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/supercluster",
    "shipped": true
+  },
+  {
+   "name": "@types/unist",
+   "version": "3.0.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist",
+   "shipped": true
+  },
+  {
+   "name": "@types/unist",
+   "version": "2.0.11",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist",
+   "shipped": true
+  },
+  {
+   "name": "@ungap/structured-clone",
+   "version": "1.4.0",
+   "license": "ISC",
+   "category": "Web interface package",
+   "url": "https://github.com/ungap/structured-clone#readme",
+   "shipped": true,
+   "copyright": "Andrea Giammarchi"
   },
   {
    "name": "@xyflow/react",
@@ -837,6 +918,15 @@
    "copyright": "Matt DesLauriers"
   },
   {
+   "name": "bail",
+   "version": "2.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/bail",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "base64-arraybuffer",
    "version": "1.0.2",
    "license": "MIT",
@@ -905,6 +995,51 @@
    "url": "https://github.com/vasturiano/canvas-color-tracker",
    "shipped": true,
    "copyright": "Vasco Asturiano"
+  },
+  {
+   "name": "ccount",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/ccount",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "character-entities",
+   "version": "2.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/character-entities",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "character-entities-html4",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/character-entities-html4",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "character-entities-legacy",
+   "version": "3.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/character-entities-legacy",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "character-reference-invalid",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/character-reference-invalid",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "clamp",
@@ -1015,6 +1150,15 @@
    "copyright": "Dmitry Ivanov <df.creative@gmail.com>"
   },
   {
+   "name": "comma-separated-tokens",
+   "version": "2.0.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/comma-separated-tokens",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "commander",
    "version": "2.20.3",
    "license": "MIT",
@@ -1123,6 +1267,15 @@
    "copyright": "Dean McNamee <dean@gmail.com>"
   },
   {
+   "name": "csstype",
+   "version": "3.2.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/frenic/csstype",
+   "shipped": true,
+   "copyright": "Fredrik Nicol <fredrik.nicol@gmail.com>"
+  },
+  {
    "name": "d",
    "version": "1.0.2",
    "license": "ISC",
@@ -1211,14 +1364,6 @@
    "url": "https://d3js.org/d3-ease/",
    "shipped": true,
    "copyright": "Mike Bostock"
-  },
-  {
-   "name": "d3-force",
-   "version": "3.0.0",
-   "license": "ISC",
-   "category": "Web interface package",
-   "url": "https://www.npmjs.com/package/d3-force",
-   "shipped": true
   },
   {
    "name": "d3-force",
@@ -1438,6 +1583,15 @@
   },
   {
    "name": "debug",
+   "version": "4.4.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/debug-js/debug",
+   "shipped": true,
+   "copyright": "Josh Junon (https://github.com/qix-)"
+  },
+  {
+   "name": "debug",
    "version": "3.2.7",
    "license": "MIT",
    "category": "Web interface package",
@@ -1455,6 +1609,15 @@
    "copyright": "TJ Holowaychuk <tj@vision-media.ca>"
   },
   {
+   "name": "decode-named-character-reference",
+   "version": "1.3.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/decode-named-character-reference",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "defined",
    "version": "1.0.1",
    "license": "MIT",
@@ -1464,6 +1627,15 @@
    "copyright": "James Halliday"
   },
   {
+   "name": "dequal",
+   "version": "2.0.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/lukeed/dequal",
+   "shipped": true,
+   "copyright": "Luke Edwards"
+  },
+  {
    "name": "detect-kerning",
    "version": "2.1.2",
    "license": "MIT",
@@ -1471,6 +1643,15 @@
    "url": "https://github.com/dy/detect-kerning#readme",
    "shipped": true,
    "copyright": "Dmitry Yv <df.creative@gmail.com>"
+  },
+  {
+   "name": "devlop",
+   "version": "1.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/devlop",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "dockview",
@@ -1617,6 +1798,15 @@
    "copyright": "Mariusz Nowak <medyk@medikoo.com> (http://www.medikoo.com/)"
   },
   {
+   "name": "escape-string-regexp",
+   "version": "5.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/sindresorhus/escape-string-regexp",
+   "shipped": true,
+   "copyright": "Sindre Sorhus"
+  },
+  {
    "name": "escodegen",
    "version": "2.1.0",
    "license": "BSD-2-Clause",
@@ -1649,6 +1839,15 @@
    "category": "Web interface package",
    "url": "https://github.com/estools/estraverse",
    "shipped": true
+  },
+  {
+   "name": "estree-util-is-identifier-name",
+   "version": "3.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/estree-util-is-identifier-name",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "esutils",
@@ -1684,6 +1883,15 @@
    "url": "https://github.com/medikoo/es5-ext#ext",
    "shipped": true,
    "copyright": "Mariusz Nowak <medyk@medikoo.com> (http://www.medikoo.com/)"
+  },
+  {
+   "name": "extend",
+   "version": "3.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/justmoon/node-extend",
+   "shipped": true,
+   "copyright": "Stefan Thomas <justmoon@members.fsf.org> (http://www.justmoon.net)"
   },
   {
    "name": "falafel",
@@ -2023,6 +2231,33 @@
    "copyright": "Jordan Harband <ljharb@gmail.com>"
   },
   {
+   "name": "hast-util-to-jsx-runtime",
+   "version": "2.3.7",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/hast-util-to-jsx-runtime",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "hast-util-whitespace",
+   "version": "3.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/hast-util-whitespace",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "html-url-attributes",
+   "version": "3.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/rehypejs/rehype-minify/tree/main/packages/html-url-attributes",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "iconv-lite",
    "version": "0.4.24",
    "license": "MIT",
@@ -2067,6 +2302,14 @@
    "copyright": "GitHub Inc."
   },
   {
+   "name": "inline-style-parser",
+   "version": "0.2.9",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/remarkablemark/inline-style-parser",
+   "shipped": true
+  },
+  {
    "name": "internmap",
    "version": "2.0.3",
    "license": "ISC",
@@ -2074,6 +2317,24 @@
    "url": "https://github.com/mbostock/internmap/",
    "shipped": true,
    "copyright": "Mike Bostock"
+  },
+  {
+   "name": "is-alphabetical",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/is-alphabetical",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "is-alphanumerical",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/is-alphanumerical",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "is-browser",
@@ -2094,6 +2355,15 @@
    "copyright": "Jordan Harband <ljharb@gmail.com>"
   },
   {
+   "name": "is-decimal",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/is-decimal",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "is-finite",
    "version": "1.1.0",
    "license": "MIT",
@@ -2110,6 +2380,15 @@
    "url": "https://github.com/gillstrom/is-firefox",
    "shipped": true,
    "copyright": "Andreas Gillström"
+  },
+  {
+   "name": "is-hexadecimal",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/is-hexadecimal",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "is-mobile",
@@ -2132,6 +2411,15 @@
   {
    "name": "is-plain-obj",
    "version": "1.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/sindresorhus/is-plain-obj",
+   "shipped": true,
+   "copyright": "Sindre Sorhus"
+  },
+  {
+   "name": "is-plain-obj",
+   "version": "4.1.0",
    "license": "MIT",
    "category": "Web interface package",
    "url": "https://github.com/sindresorhus/is-plain-obj",
@@ -2265,6 +2553,15 @@
    "copyright": "John-David Dalton <john.david.dalton@gmail.com>"
   },
   {
+   "name": "longest-streak",
+   "version": "3.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/longest-streak",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "loose-envify",
    "version": "1.4.0",
    "license": "MIT",
@@ -2308,6 +2605,15 @@
    "shipped": true
   },
   {
+   "name": "markdown-table",
+   "version": "3.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/markdown-table",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "math-log2",
    "version": "1.0.1",
    "license": "MIT",
@@ -2315,6 +2621,402 @@
    "url": "https://github.com/sindresorhus/math-log2",
    "shipped": true,
    "copyright": "Sindre Sorhus"
+  },
+  {
+   "name": "mdast-util-find-and-replace",
+   "version": "3.0.5",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-find-and-replace",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-from-markdown",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-from-markdown",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-gfm",
+   "version": "3.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-gfm",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-gfm-autolink-literal",
+   "version": "2.1.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-gfm-autolink-literal",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-gfm-footnote",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-gfm-footnote",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-gfm-strikethrough",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-gfm-strikethrough",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-gfm-table",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-gfm-table",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-gfm-task-list-item",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-gfm-task-list-item",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-mdx-expression",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-mdx-expression",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-mdx-jsx",
+   "version": "3.2.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-mdx-jsx",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-mdxjs-esm",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-mdxjs-esm",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-phrasing",
+   "version": "4.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-phrasing",
+   "shipped": true,
+   "copyright": "Victor Felder <victor@draft.li> (https://draft.li)"
+  },
+  {
+   "name": "mdast-util-to-hast",
+   "version": "13.2.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-to-hast",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-to-markdown",
+   "version": "2.2.5",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-to-markdown",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "mdast-util-to-string",
+   "version": "4.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/mdast-util-to-string",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark",
+   "version": "4.0.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-core-commonmark",
+   "version": "2.0.4",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm",
+   "version": "3.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm-autolink-literal",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm-autolink-literal",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm-footnote",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm-footnote",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm-strikethrough",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm-strikethrough",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm-table",
+   "version": "2.1.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm-table",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm-tagfilter",
+   "version": "2.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm-tagfilter",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-extension-gfm-task-list-item",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark-extension-gfm-task-list-item",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-factory-destination",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-factory-destination",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-factory-label",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-factory-label",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-factory-space",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-factory-title",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-factory-title",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-factory-whitespace",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-factory-whitespace",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-character",
+   "version": "2.1.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-character",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-chunked",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-chunked",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-classify-character",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-combine-extensions",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-combine-extensions",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-decode-numeric-character-reference",
+   "version": "2.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-numeric-character-reference",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-decode-string",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-edit-map",
+   "version": "1.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-edit-map",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-encode",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-encode",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-html-tag-name",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-html-tag-name",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-normalize-identifier",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-normalize-identifier",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-resolve-all",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-resolve-all",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-sanitize-uri",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-subtokenize",
+   "version": "2.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-subtokenize",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-symbol",
+   "version": "2.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "micromark-util-types",
+   "version": "2.0.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-types",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "minimist",
@@ -2457,6 +3159,15 @@
    "url": "https://github.com/dy/parenthesis",
    "shipped": true,
    "copyright": "Dmitry Yv"
+  },
+  {
+   "name": "parse-entities",
+   "version": "4.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/parse-entities",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "parse-rect",
@@ -2608,6 +3319,15 @@
    "shipped": true
   },
   {
+   "name": "property-information",
+   "version": "7.2.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/property-information",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "protocol-buffers-schema",
    "version": "3.6.1",
    "license": "MIT",
@@ -2666,6 +3386,15 @@
    "category": "Web interface package",
    "url": "https://reactjs.org/",
    "shipped": true
+  },
+  {
+   "name": "react-markdown",
+   "version": "9.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/remarkjs/react-markdown",
+   "shipped": true,
+   "copyright": "Espen Hovlandsdal <espen@hovlandsdal.com>"
   },
   {
    "name": "react-plotly.js",
@@ -2737,6 +3466,42 @@
    "url": "https://github.com/gl-vis/regl-splom#readme",
    "shipped": true,
    "copyright": "Dmitry Yv <df.creative@gmail.com>"
+  },
+  {
+   "name": "remark-gfm",
+   "version": "4.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/remarkjs/remark-gfm",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "remark-parse",
+   "version": "11.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://remark.js.org",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "remark-rehype",
+   "version": "11.1.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/remarkjs/remark-rehype",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "remark-stringify",
+   "version": "11.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://remark.js.org",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "resolve",
@@ -2837,6 +3602,15 @@
    "copyright": "Nick Fitzgerald <nfitzgerald@mozilla.com>"
   },
   {
+   "name": "space-separated-tokens",
+   "version": "2.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/space-separated-tokens",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "stack-trace",
    "version": "0.0.9",
    "license": "MIT",
@@ -2907,6 +3681,15 @@
    "shipped": true
   },
   {
+   "name": "stringify-entities",
+   "version": "4.0.5",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/stringify-entities",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "strongly-connected-components",
    "version": "1.0.1",
    "license": "MIT",
@@ -2914,6 +3697,15 @@
    "url": "https://github.com/mikolalysenko/strongly-connected-components",
    "shipped": true,
    "copyright": "Mikola Lysenko"
+  },
+  {
+   "name": "style-to-object",
+   "version": "2.0.2",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/remarkablemark/style-to-object",
+   "shipped": true,
+   "copyright": "Mark <mark@remarkablemark.org>"
   },
   {
    "name": "supercluster",
@@ -3040,6 +3832,24 @@
    "copyright": "Mike Bostock"
   },
   {
+   "name": "trim-lines",
+   "version": "3.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/trim-lines",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "trough",
+   "version": "2.2.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/trough",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "tslib",
    "version": "2.8.1",
    "license": "0BSD",
@@ -3076,6 +3886,60 @@
    "copyright": "Mikola Lysenko"
   },
   {
+   "name": "unified",
+   "version": "11.0.5",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://unifiedjs.com",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "unist-util-is",
+   "version": "6.0.1",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/unist-util-is",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "unist-util-position",
+   "version": "5.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/unist-util-position",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "unist-util-stringify-position",
+   "version": "4.0.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/unist-util-stringify-position",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "unist-util-visit",
+   "version": "5.2.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/unist-util-visit",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "unist-util-visit-parents",
+   "version": "6.1.0",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/syntax-tree/unist-util-visit-parents",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
    "name": "unquote",
    "version": "1.1.1",
    "license": "MIT",
@@ -3109,6 +3973,24 @@
    "url": "https://github.com/TooTallNate/util-deprecate",
    "shipped": true,
    "copyright": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)"
+  },
+  {
+   "name": "vfile",
+   "version": "6.0.3",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/vfile/vfile",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
+  },
+  {
+   "name": "vfile-message",
+   "version": "4.0.4",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/vfile/vfile-message",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "vt-pbf",
@@ -3190,6 +4072,15 @@
    "url": "https://github.com/pmndrs/zustand",
    "shipped": true,
    "copyright": "Paul Henschel"
+  },
+  {
+   "name": "zwitch",
+   "version": "2.0.4",
+   "license": "MIT",
+   "category": "Web interface package",
+   "url": "https://github.com/wooorm/zwitch",
+   "shipped": true,
+   "copyright": "Titus Wormer <tituswormer@gmail.com> (https://wooorm.com)"
   },
   {
    "name": "aiofiles",
@@ -3740,8 +4631,7 @@
    "url": "https://github.com/openneuro-py/openneuro-py",
    "shipped": true,
    "usage": "OpenNeuro downloads.",
-   "copyright": "Richard Höchenberger",
-   "review": true
+   "copyright": "Richard Höchenberger"
   },
   {
    "name": "packaging",
@@ -4246,38 +5136,38 @@
  "languages": [
   {
    "language": "C++",
-   "files": 1299,
-   "lines": 312382,
+   "files": 1319,
+   "lines": 318798,
    "role": "Application core, signal engine, file readers, window chrome"
   },
   {
    "language": "Python",
-   "files": 466,
-   "lines": 82839,
+   "files": 473,
+   "lines": 84245,
    "role": "Analysis cards (MNE-Python, SciPy, scikit-learn, PyTorch)"
   },
   {
    "language": "TypeScript",
-   "files": 410,
-   "lines": 68951,
+   "files": 420,
+   "lines": 73606,
    "role": "Interface (React)"
   },
   {
    "language": "JSON",
-   "files": 260,
-   "lines": 45566,
+   "files": 267,
+   "lines": 52167,
    "role": "Card manifests, papers, presets"
   },
   {
    "language": "CSS",
-   "files": 53,
-   "lines": 14814,
+   "files": 55,
+   "lines": 16348,
    "role": "Interface styles"
   },
   {
    "language": "YAML",
    "files": 73,
-   "lines": 9414,
+   "lines": 9426,
    "role": "Contracts and CI"
   },
   {
@@ -4288,8 +5178,8 @@
   },
   {
    "language": "HTML",
-   "files": 33,
-   "lines": 8356,
+   "files": 34,
+   "lines": 8395,
    "role": "Embedded panels"
   },
   {
@@ -4301,13 +5191,13 @@
   {
    "language": "Shell",
    "files": 23,
-   "lines": 784,
+   "lines": 828,
    "role": "macOS and Linux packaging"
   },
   {
    "language": "CMake",
    "files": 8,
-   "lines": 618,
+   "lines": 656,
    "role": "Build configuration"
   },
   {
@@ -4325,7 +5215,7 @@
   {
    "language": "WiX XML",
    "files": 2,
-   "lines": 299,
+   "lines": 301,
    "role": "Windows installer"
   },
   {

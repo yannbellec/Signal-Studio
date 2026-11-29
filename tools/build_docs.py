@@ -47,54 +47,50 @@ LANGS = [
 # --------------------------------------------------------------------
 # The tree. Each entry: slug, English title, French title, source id.
 # --------------------------------------------------------------------
+import docs_app_pages  # noqa: E402
+import docs_app_pages2  # noqa: E402
+from docs_app_cards import CARDS as APP_CARDS, FAMILIES as APP_FAMILIES  # noqa: E402
+
+
+def _t(*pairs):
+    return [(slug, title, title, None) for slug, title in pairs]
+
+
 TREE = [
-    ("Getting started", "start", [
-        ("overview",       "Overview",            "Vue d'ensemble",          "overview"),
-        ("install",        "Installation",        "Installation",            "install"),
-        ("concepts",       "Concepts",            "Concepts",                "concepts"),
-        ("first-pipeline", "Your first pipeline", "Votre premier pipeline",  None),
-    ]),
-    ("Create your own", "create", [(slug, title, title, None) for slug, title in docs_create.PAGES]),
-    ("Cards", "cards", [
-        ("cards",          "What a card is",      "Qu'est-ce qu'une card",   "cards"),
-        ("card-anatomy",   "Anatomy of a card",   "Anatomie d'une card",     "card-anatomy"),
-        ("card-reference", "Card reference",      "Référence des cards",     None),
-        ("card-authoring", "Authoring a card",    "Écrire une card",         "card-authoring"),
-        ("card-skins",     "Skinning a card",     "Habiller une card",       "card-skins"),
-    ]),
-    ("Workflows", "workflows", [
-        ("workflows",      "The canvas",          "Le canvas",               "workflows"),
-        ("wf-pipeline",    "Pipeline model",      "Modèle de pipeline",      "wf-pipeline"),
-        ("wf-exec",        "Execution and caching", "Exécution et cache",    "wf-exec"),
-        ("wf-share",       "Saving and sharing",  "Sauver et partager",      "wf-share"),
-    ]),
-    ("Models", "models", [
-        ("models",         "The model layer",     "La couche modèle",        "models"),
-        ("model-catalog",  "Model catalogue",     "Catalogue des modèles",   "model-catalog"),
-        ("model-io",       "Inputs and outputs",  "Entrées et sorties",      "model-io"),
-        ("model-train",    "Bring your own",      "Amener le vôtre",         "model-train"),
-    ]),
-    ("Cookbook", "cookbook", [
-        ("recipe-ccep-soz",   "From stimulation to seizure onset zone", "De la stimulation à la zone de départ", None),
-        ("recipe-line-noise", "Removing line noise",                    "Retirer le bruit secteur",              None),
-        ("recipe-drift",      "Handling slow drift",                    "Gérer la dérive lente",                 None),
-        ("recipe-tf",         "Time-frequency on long recordings",      "Temps-fréquence sur de longs enregistrements", None),
-    ]),
+    ("Getting started", "start", _t(
+        ("overview", "What Signal Studio is"), ("install", "Install"), ("tour", "A tour of the window"),
+        ("first-pipeline", "Your first pipeline"), ("concepts", "Words you will see"))),
+    ("Your data", "data", _t(
+        ("data-open", "Open a recording"), ("data-formats", "File formats"), ("data-datasets", "Public datasets"),
+        ("data-visualizer", "Look at the raw signal"), ("data-events", "Events and markers"))),
+    ("The Builder", "workflows", _t(
+        ("builder", "The canvas"), ("builder-panels", "The side panels"), ("wf-pipeline", "How a run works"),
+        ("wf-exec", "Run, stop and the console"), ("gears", "The Gears tab"), ("code-tab", "The Code tab"),
+        ("composites", "Composites"), ("wf-share", "Save, open and share"))),
+    ("Cards", "cards", _t(("cards", "What a card is"), ("card-reference", "All cards"))
+        + _t(*[("cards-" + f[0], f[1]) for f in APP_FAMILIES])),
+    ("Plots", "plots", _t(("plots", "Plots and figures"), ("plots-read", "Reading the figures"),
+                          ("plots-export", "Save a figure"))),
+    ("Workflows and papers", "library", _t(("library-workflows", "Ready-made workflows"),
+                                           ("papers", "Papers: reproduce a study"))),
+    ("Models", "models", _t(("models", "Machine learning, the idea"), ("model-catalog", "The Model Library"),
+                            ("model-io", "Model ports"), ("model-train", "Train well, test honestly"))),
+    ("AI", "ai", _t(("ai-assistants", "AI assistants"), ("ai-mcp", "Use Claude Desktop"))),
+    ("Create your own", "create", [(slug, title, title, None) for slug, title in docs_create.PAGES]
+        + _t(("card-anatomy", "Anatomy of a card"), ("card-authoring", "Authoring a card"),
+             ("card-skins", "Skinning a card"), ("instruments", "Instruments and skins"))),
     ("About the software", "app", [(slug, title, title, None) for slug, title in docs_about.PAGES]),
-    ("Reference", "reference", [
-        ("data-formats",   "Data formats",        "Formats de données",      "data-formats"),
-        ("validation",     "Validation method",   "Méthode de validation",   None),
-        ("shortcuts",      "Keyboard shortcuts",  "Raccourcis clavier",      None),
-        ("errors",         "Error codes",         "Codes d'erreur",          None),
-        ("glossary",       "Glossary",            "Glossaire",               "glossary"),
-        ("migration",      "Migration guides",    "Guides de migration",     None),
-    ]),
+    ("Settings", "settings", _t(("preferences", "Preferences"), ("shortcuts", "Keyboard shortcuts"))),
+    ("Help", "reference", _t(
+        ("troubleshooting", "When something goes wrong"), ("recipe-erp", "Recipe: a clean ERP"),
+        ("recipe-resting", "Recipe: resting state"), ("recipe-motor", "Recipe: motor imagery"),
+        ("recipe-line-noise", "Recipe: power line noise"), ("recipe-drift", "Recipe: slow drift"),
+        ("glossary", "Glossary"), ("errors", "Error codes"), ("validation", "Validation method"),
+        ("migration", "Migration guides"))),
 ]
 
-GROUP_FR = {
-    "Getting started": "Prise en main", "Create your own": "Create your own", "Cards": "Cards", "Workflows": "Workflows",
-    "Models": "Modèles", "Cookbook": "Livre de recettes", "Reference": "Référence", "About the software": "About the software",
-}
+# Public text is English only: the French tree reuses the English group names.
+GROUP_FR = {g[0]: g[0] for g in TREE}
 
 UI = {
     "en": {"filter": "Filter documentation…", "onpage": "On this page",
@@ -979,6 +975,8 @@ beyond tolerance fails the card, not the test.</p>''', "Validation method"),
     })
     HAND_WRITTEN.update(docs_create.pages())
     HAND_WRITTEN.update(docs_about.pages())
+    # The app-wide pages, written in plain words. They replace the older drafts above.
+    HAND_WRITTEN.update({k: (body, title) for k, (title, body) in docs_app_pages.P.items()})
 
 
 def build():
@@ -1004,8 +1002,8 @@ def build():
                             gname if lang == "en" else GROUP_FR[gname]))
 
         for i, (slug, title, srcid, group) in enumerate(seq):
-            if slug == "card-reference":
-                content = card_reference(cards, lang)
+            if slug in HAND_WRITTEN and slug not in ("errors", "glossary"):
+                content = HAND_WRITTEN[slug][0]
             elif slug == "errors":
                 content = errors_index(errors, lang)
             elif slug == "glossary":
@@ -1034,21 +1032,18 @@ def build():
             index.append({"u": f"/docs/{pref}{slug}/", "t": title, "g": group,
                           "l": lang, "b": text_of(content)[:1400]})
 
-        # one page per card
-        for c in cards:
-            s = slug_of(c)
-            out = ROOT / "docs" / pref.rstrip("/") / "card" / s / "index.html" if pref else \
-                  ROOT / "docs" / "card" / s / "index.html"
+        # one page per card (the cards of the public edition of the app)
+        for c in APP_CARDS:
+            s_ = c["id"].split(".", 1)[1].replace("_", "-")
+            out = ROOT / "docs" / pref.rstrip("/") / "card" / s_ / "index.html" if pref else                   ROOT / "docs" / "card" / s_ / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            body = mark_glossary(card_page(c, lang), glossary)
-            out.write_text(page_html("card-reference", c["name"],
-                                     "Cards" if lang == "en" else "Cards",
-                                     body, None, None, shell, lang, seq,
+            body = mark_glossary(docs_app_pages2.card_page(c), glossary)
+            fam = "cards-" + c["family"]
+            out.write_text(page_html(fam, c["name"], "Cards", body, None, None, shell, lang, seq,
                                      crumb_extra=c["name"]), encoding="utf-8")
             written += 1
-            index.append({"u": f"/docs/{pref}card/{s}/", "t": c["name"],
-                          "g": "Card reference", "l": lang,
-                          "b": c.get("summary", "") + " " + text_of(body)[:900]})
+            index.append({"u": f"/docs/{pref}card/{s_}/", "t": c["name"], "g": "Cards", "l": lang,
+                          "b": c["what"] + " " + text_of(body)[:900]})
 
         # one page per error code
         for e in errors:
@@ -1088,7 +1083,7 @@ def mark_glossary(content, terms):
     hovering shows its definition. First occurrence only: marking every
     one turns the page into a minefield of dotted underlines."""
     seen = set()
-    parts = re.split(r"(<[^>]+>|<code>.*?</code>|<pre.*?</pre>)", content, flags=re.S)
+    parts = re.split(r"(<svg.*?</svg>|<code>.*?</code>|<pre.*?</pre>|<h[1-6][^>]*>.*?</h[1-6]>|<kbd>.*?</kbd>|<[^>]+>)", content, flags=re.S)
     for i, part in enumerate(parts):
         if part.startswith("<"):
             continue

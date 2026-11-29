@@ -18,7 +18,7 @@ d.setAttribute('data-theme',m);})();
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-<meta name="theme-color" content="#1d4ed8" />
+<meta name="theme-color" content="#161616" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Signal Studio: Download" />
@@ -154,41 +154,41 @@ d.setAttribute('data-theme',m);})();
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band">
   <div class="wrap">
-    <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 14v6h16v-6"/></svg></span><span>What you get</span></h2><p>Signal Studio right after the first launch, and the template picker.</p></div>
+    <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 14v6h16v-6"/></svg></span><span>What you get</span></h2><p>Screen captures of version 0.9 on Windows.</p></div>
     <div class="shots shots-2">
-      <figure class="shot" data-shot="/assets/img/shots/first-launch.png" style="--ratio:16/10"><figcaption>The Welcome view on first launch</figcaption></figure>
-      <figure class="shot" data-shot="/assets/img/shots/templates.png" style="--ratio:16/10"><figcaption>Choosing a template: ERP CORE, sleep staging, qEEG</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:16/10"><picture><source srcset="/assets/img/app/builder.avif" type="image/avif"><img src="/assets/img/app/builder.webp" alt="A pipeline of seven cards on the builder canvas" width="2996" height="1456" loading="lazy" decoding="async"></picture><figcaption>A pipeline on the canvas, from the recording to a spectrum</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:16/10"><picture><source srcset="/assets/img/app/viz.avif" type="image/avif"><img src="/assets/img/app/viz.webp" alt="The visualizer showing EEG channels" width="2096" height="1858" loading="lazy" decoding="async"></picture><figcaption>The visualizer, one trace per channel</figcaption></figure>
     </div>
   </div>
 </section>
 <div class="cp-band" style="background:var(--bg-soft);padding-top:64px"><div class="cp-wrap">
   <h2 class="cp-sub" style="margin-top:0">From download to first plot</h2>
   <div class="cp-steps">
-    <div class="cp-step"><b>Step 01</b><h3>Install and open</h3><p>Run the installer on Windows, drag to Applications on macOS. Signal Studio opens on the Welcome view.</p></div>
-    <div class="cp-step"><b>Step 02</b><h3>Pick a template</h3><p>ERP CORE, sleep staging, resting-state qEEG, or a blank canvas. Click Use template.</p></div>
-    <div class="cp-step"><b>Step 03</b><h3>Drop your data</h3><p>Drag a recording onto the canvas. The format, channel types and montage are detected for you.</p></div>
-    <div class="cp-step"><b>Step 04</b><h3>Run and inspect</h3><p>Press Run. Every card executes and every view updates. Open any card to check its output.</p></div>
+    <div class="cp-step"><b>Step 01</b><h3>Install and open</h3><p>Run the .msi on Windows, drag the app to Applications on macOS, or install the .deb on Linux.</p></div>
+    <div class="cp-step"><b>Step 02</b><h3>Open your recording</h3><p>Drag a file onto the window. It is read with MNE-Python, and channel names are matched to a standard montage when they can be.</p></div>
+    <div class="cp-step"><b>Step 03</b><h3>Build or pick a pipeline</h3><p>Place cards on the canvas and wire them, or open a ready pipeline from the Workflows library and adjust it.</p></div>
+    <div class="cp-step"><b>Step 04</b><h3>Run and inspect</h3><p>Press Run. The cards run in order and each one keeps its output, so you can open any of them to check what it did.</p></div>
   </div>
 
   <h2 class="cp-sub">System requirements</h2>
   <div class="cp-table-wrap"><table class="cp-table">
     <thead><tr><th>Part</th><th>Minimum</th><th>Recommended</th></tr></thead>
     <tbody>
-      <tr><td><b>OS</b></td><td>macOS 12, Windows 10, Linux with glibc 2.31</td><td>macOS 14, Windows 11, Ubuntu 24.04</td></tr>
-      <tr><td><b>CPU</b></td><td>4-core x86_64 or ARM64</td><td>8-core Apple Silicon, Ryzen or Core i7</td></tr>
-      <tr><td><b>RAM</b></td><td>4 GB free</td><td>16 GB, 32 GB for multi-hour high-density recordings</td></tr>
-      <tr><td><b>GPU</b></td><td>Integrated, with Metal, Vulkan or DX12</td><td>Discrete, for 256-channel real-time scrubbing</td></tr>
-      <tr><td><b>Disk</b></td><td>500 MB for the install and cache</td><td>NVMe SSD for out-of-core recordings</td></tr>
+      <tr><td><b>System</b></td><td>Windows 10 (x64), macOS 13 on Apple Silicon, Ubuntu 22.04 or Debian 12 (glibc 2.35)</td><td>Windows 11, a recent macOS, Ubuntu 24.04</td></tr>
+      <tr><td><b>Processor</b></td><td>64-bit, 4 cores</td><td>8 cores or more; batch runs and neural network models use them</td></tr>
+      <tr><td><b>Memory</b></td><td>8 GB</td><td>16 GB or more for long high-density recordings or many recordings at once</td></tr>
+      <tr><td><b>Graphics</b></td><td>Any; the computations run on the processor</td><td>No dedicated graphics card is needed</td></tr>
+      <tr><td><b>Disk</b></td><td>A few GB for the application and its Python libraries</td><td>An SSD, and free space about ten times the size of the recordings you process at once</td></tr>
     </tbody></table></div>
 
   <h2 class="cp-sub">Questions before downloading</h2>
   <div class="cp-faq">
-    <details><summary>Is it really free? What's the catch?</summary><p>Yes, really. MIT licensed, with no tiers, no commercial version and no paywall. The project is funded by donations and grants. If it is useful to you and you have the budget, sponsor a contributor, but you will never be required to.</p></details>
-    <details><summary>Does it send my data anywhere?</summary><p>No. Signal Studio runs entirely on your machine. There is no telemetry and no analytics. It only talks to the Marketplace when you fetch or publish something yourself, which makes it fine for clinical environments and air-gapped lab machines.</p></details>
-    <details><summary>Can I keep using MNE-Python or EEGLAB alongside it?</summary><p>Yes, that is the point. Signal Studio imports and exports MNE Raw, Epochs and Evoked objects, and reads and writes EEGLAB .set files. Many built-in cards are thin wrappers around MNE-Python.</p></details>
-    <details><summary>How does it compare to commercial analyzers?</summary><p>For most research workflows it is comparable or better. Where commercial tools win is cleared clinical reporting: Signal Studio is a research tool, not a medical device. The Software page has the comparison.</p></details>
-    <details><summary>I have never written code. Can I use this?</summary><p>Yes. App Mode hides the graph and shows only the parameters. Pick a template, drop in your file and press Run.</p></details>
-    <details><summary>How do I cite Signal Studio in a paper?</summary><p>Every workflow has a cite-as block that credits Signal Studio and the workflow's author, with versions pinned. To cite Signal Studio itself, see the Cite page in the footer.</p></details>
+    <details><summary>Is it really free? What's the catch?</summary><p>The application and its cards are free and open source, under the MIT license, with no account and no paid tier. Some optional instruments, sold separately, need a license; nothing in the application depends on them.</p></details>
+    <details><summary>Does it send my data anywhere?</summary><p>No. Signal Studio runs on your computer and has no telemetry. It goes online only when you ask it to: checking for an update, installing something from the Marketplace, publishing, or using an AI card with an online model. Check your own institution's rules before you process patient data.</p></details>
+    <details><summary>Can I keep using MNE-Python or EEGLAB alongside it?</summary><p>Yes. Files are read with MNE-Python, epochs can be exported to EEGLAB or EDF and results to CSV, and many cards call MNE-Python directly. You can do part of the work in the app and the rest in a script.</p></details>
+    <details><summary>Can I use it for clinical decisions?</summary><p>No. Signal Studio is a research tool. It is not a medical device and has no clinical certification. The Software page compares it with writing scripts.</p></details>
+    <details><summary>I have never written code. Can I use this?</summary><p>Yes. You place cards and set their values with the mouse; no code is needed for the built-in cards. You still need to know which analysis you want: the documentation explains each card and the tutorial walks through a first pipeline.</p></details>
+    <details><summary>How do I cite Signal Studio in a paper?</summary><p>The Cite page gives a reference in BibTeX and RIS. Name the version you used, and cite the methods too: each card's documentation page says which paper describes the method it calls.</p></details>
   </div>
 </div></div>
 </main>

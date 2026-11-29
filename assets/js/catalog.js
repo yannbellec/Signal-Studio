@@ -281,8 +281,22 @@
     return (k&&k[0]) || ((c.metadata||{}).category) || '';
   }
   function authorOf(c){ return c.display_name || c.author_name || 'Anonymous'; }
+  /* Picture of an entry, always its own: its icon, else the figure of its paper, else the view
+     of its own instrument window. Nothing is shared between entries: without one, its initials. */
+  function iconSrc(it){
+    if(it.icon_url) return it.icon_url;
+    var k=String(it.kind||'').toLowerCase(), s=it.slug?encodeURIComponent(it.slug):'';
+    if(s&&k==='paper') return '/assets/img/papers/'+s+'.png';
+    if(s&&k==='instrument') return '/assets/img/instruments/icon-'+s+'.png';
+    return '';
+  }
+  window.ssIconFail=window.ssIconFail||function(img){
+    var s=document.createElement('span'); s.textContent=img.getAttribute('data-ab')||''; img.replaceWith(s);
+  };
   function glyph(c){
-    if(c.icon_url) return '<span class="glyph glyph-img" aria-hidden="true"><img src="'+esc(c.icon_url)+'" alt="" loading="lazy" /></span>';
+    var src=iconSrc(c);
+    var ab0=String(c.name||'?').split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();
+    if(src) return '<span class="glyph glyph-img" aria-hidden="true"><img src="'+esc(src)+'" alt="" loading="lazy" data-ab="'+esc(ab0)+'" onerror="ssIconFail(this)" /></span>';
     var n=String(c.name||'?'), h=0;
     for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))%997;
     var ab=n.split(/\s+/).map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase();

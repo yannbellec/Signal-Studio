@@ -13,3 +13,15 @@
 /workflows.html    /workflows/    301
 /forum.html        /community/    301
 /profile.html      /account/      301
+
+# Docs pages renamed when the docs were rewritten around the app
+/docs/workflows/          /docs/builder/            301
+/docs/fr/workflows/       /docs/fr/builder/         301
+/docs/recipe-ccep-soz/    /docs/card/bipolar/       301
+/docs/recipe-tf/          /docs/card/morlet-tfr/    301
+/docs/card/epoch/         /docs/card/epoching/      301
+/docs/card/reject-variance/ /docs/card/mne-threshold/ 301
+/docs/card/crowther/      /docs/card-reference/     301
+/docs/card/fdr/           /docs/card-reference/     301
+/docs/card/morse-tf/      /docs/card/morlet-tfr/    301
+/docs/card/n1n2/          /docs/card-reference/     301

@@ -203,9 +203,10 @@ def page_licences(d: dict) -> str:
         f'<td>{esc(c["license"])}</td><td>{esc(c.get("usage", ""))}</td></tr>' for c in copyleft)
     notices = [c for c in d["components"] if c.get("notice")]
     n_rows = "\n".join(f"  <tr><td>{esc(c['name'])}</td><td>{esc(c['notice'])}</td></tr>" for c in notices)
-    return f"""<p class="doc-lede">Signal Studio itself is proprietary software, distributed under the
-Signal Studio End User License Agreement. Each third-party component inside it keeps its own licence,
-and nothing in the agreement limits the rights those licences give you.</p>
+    return f"""<p class="doc-lede">Signal Studio is free software under the GNU Affero General Public
+License, version 3 or later (AGPL-3.0-or-later). Its source code is public on
+<a class="link" href="https://github.com/NeuraCrypt/signalstudio" rel="noopener">GitHub</a>. Each
+third-party component inside it keeps its own licence.</p>
 
 <h2 id="where">Where the licence texts are</h2>
 <table class="spec">
@@ -217,7 +218,8 @@ and nothing in the agreement limits the rights those licences give you.</p>
 </table>
 <p>The folder holds four files:</p>
 <table class="spec">
-  <tr><th><code>LICENSE.txt</code></th><td>The End User License Agreement (also shown by the Windows installer).</td></tr>
+  <tr><th><code>LICENSE.txt</code></th><td>The licence of Signal Studio: the project notice followed by the full text of the GNU AGPL
+      v3 (also shown by the Windows installer).</td></tr>
   <tr><th><code>THIRD_PARTY_NOTICES.txt</code></th><td>Every component with its version, project page,
       copyright and the full text of its licence.</td></tr>
   <tr><th><code>PRIVACY.md</code></th><td>Every network request the app makes (<a class="link"
@@ -225,12 +227,15 @@ and nothing in the agreement limits the rights those licences give you.</p>
   <tr><th><code>CHANGELOG.md</code></th><td>What changed in each version.</td></tr>
 </table>
 
-<h2 id="eula">The agreement in plain words</h2>
-<p>This summary helps you find your way; the agreement itself is what applies.</p>
+<h2 id="agpl">The licence in plain words</h2>
+<p>This summary helps you find your way; the licence text itself is what applies.</p>
 <table class="spec">
-  <tr><th>You may</th><td>Install and use one copy on a computer you own or control, for research,
-      teaching or professional work, and keep your results: they are yours.</td></tr>
-  <tr><th>You may not</th><td>Copy, modify or reverse engineer the app (except where the law, or the licence of a third-party component, allows it), resell or redistribute it outside the official downloads, or remove its notices.</td></tr>
+  <tr><th>You may</th><td>Use Signal Studio for any purpose, on as many computers as you like; read and
+      study its source code; change it; share copies, changed or not. Your results are yours.</td></tr>
+  <tr><th>If you share it</th><td>Give the people you share it with the same freedoms: keep the licence and
+      notices, and make the source code of your version available to them under the same licence.
+      If you run a changed version as a service over a network, its users can ask for its source.</td></tr>
+  <tr><th>No warranty</th><td>Signal Studio comes with no warranty, as the licence states.</td></tr>
   <tr><th>Research use</th><td>Signal Studio is not a medical device. It is not meant to diagnose,
       treat or prevent any disease, and its results must not be the only basis of a clinical
       decision.</td></tr>
@@ -251,9 +256,9 @@ copyright notice and licence text travel with the software, which is what
 <code>THIRD_PARTY_NOTICES.txt</code> does.</p>
 
 <h2 id="copyleft">Components under copyleft licences</h2>
-<p>These components are distributed unmodified, as separate files that the bundled Python loads at
-run time. Their source code is available from their project pages; you may replace them with
-another build of the same version.</p>
+<p>These licences are compatible with the GNU AGPL v3 that Signal Studio uses. The components are
+distributed unmodified, as separate files that the bundled Python loads at run time; their source code
+is available from their project pages.</p>
 <table class="spec">
   <tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr>
 {cl_rows}
@@ -261,7 +266,7 @@ another build of the same version.</p>
 
 <h2 id="juce">JUCE</h2>
 <p>The application framework, JUCE, is dual-licensed under the AGPLv3 and the commercial JUCE licence.
-Signal Studio is closed source and uses JUCE under the JUCE 8 licence. The libraries that JUCE
+Signal Studio uses JUCE under the AGPLv3, like the rest of the application. The libraries that JUCE
 compiles into the app (zlib, libpng, the IJG JPEG library, HarfBuzz, SheenBidi, FLAC, Ogg Vorbis)
 are listed with their own licences.</p>
 
