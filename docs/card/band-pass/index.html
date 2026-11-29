@@ -12,8 +12,8 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Band Pass - Signal Studio Docs - beta</title>
-<meta name="description" content="Keeps frequencies between two bounds using a windowed FIR filter. Identifier signalstudio.band_pass Category preprocessing.temporal Since 0.1.0 Ports Port " />
-<link rel="canonical" href="https://eeg.studio/docs/card-reference/" />
+<meta name="description" content="Keeps one band of frequencies and removes what is below and above. It has presets for the classic EEG bands (delta, theta, alpha, beta, gamma). Family Filt" />
+<link rel="canonical" href="https://eeg.studio/docs/cards-filters/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
@@ -22,8 +22,8 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Band Pass - Signal Studio Docs" />
-<meta property="og:description" content="Keeps frequencies between two bounds using a windowed FIR filter. Identifier signalstudio.band_pass Category preprocessing.temporal Since 0.1.0 Ports Port " />
-<meta property="og:url" content="https://eeg.studio/docs/card-reference/" />
+<meta property="og:description" content="Keeps one band of frequencies and removes what is below and above. It has presets for the classic EEG bands (delta, theta, alpha, beta, gamma). Family Filt" />
+<meta property="og:url" content="https://eeg.studio/docs/cards-filters/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -202,10 +203,109 @@ d.setAttribute('data-theme',m);})();
         Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/overview/">Overview</a>
-        <a href="/docs/install/">Installation</a>
-        <a href="/docs/concepts/">Concepts</a>
+        <a href="/docs/overview/">What Signal Studio is</a>
+        <a href="/docs/install/">Install</a>
+        <a href="/docs/tour/">A tour of the window</a>
         <a href="/docs/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/data-open/">Open a recording</a>
+        <a href="/docs/data-formats/">File formats</a>
+        <a href="/docs/data-datasets/">Public datasets</a>
+        <a href="/docs/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/builder/">The canvas</a>
+        <a href="/docs/builder-panels/">The side panels</a>
+        <a href="/docs/wf-pipeline/">How a run works</a>
+        <a href="/docs/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/gears/">The Gears tab</a>
+        <a href="/docs/code-tab/">The Code tab</a>
+        <a href="/docs/composites/">Composites</a>
+        <a href="/docs/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/cards/">What a card is</a>
+        <a href="/docs/card-reference/">All cards</a>
+        <a href="/docs/cards-events/">Events</a>
+        <a href="/docs/cards-prepare/">Cut and channels</a>
+        <a href="/docs/cards-filters/" class="active">Filters</a>
+        <a href="/docs/cards-reference/">Reference</a>
+        <a href="/docs/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/cards-spectra/">Frequencies</a>
+        <a href="/docs/cards-connectivity/">Connectivity</a>
+        <a href="/docs/cards-stats/">Measures and statistics</a>
+        <a href="/docs/cards-sources/">Sources</a>
+        <a href="/docs/cards-plots/">Plots and monitors</a>
+        <a href="/docs/cards-export/">Export</a>
+        <a href="/docs/cards-ml/">Machine learning</a>
+        <a href="/docs/cards-dl/">Deep learning</a>
+        <a href="/docs/cards-other/">Composite</a>
+        <a href="/docs/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/plots/">Plots and figures</a>
+        <a href="/docs/plots-read/">Reading the figures</a>
+        <a href="/docs/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/models/">Machine learning, the idea</a>
+        <a href="/docs/model-catalog/">The Model Library</a>
+        <a href="/docs/model-io/">Model ports</a>
+        <a href="/docs/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/ai-assistants/">AI assistants</a>
+        <a href="/docs/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,68 +327,37 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/create-workflow/">Make and share a workflow</a>
         <a href="/docs/create-first-extension/">Your first extension</a>
         <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cards">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/cards/">What a card is</a>
         <a href="/docs/card-anatomy/">Anatomy of a card</a>
-        <a href="/docs/card-reference/" class="active">Card reference</a>
         <a href="/docs/card-authoring/">Authoring a card</a>
         <a href="/docs/card-skins/">Skinning a card</a>
+        <a href="/docs/instruments/">Instruments and skins</a>
       </div>
     </div>
-    <div class="doc-group" data-group="workflows">
+    <div class="doc-group" data-group="settings">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
+        Settings
       </button>
       <div class="doc-group-body">
-        <a href="/docs/workflows/">The canvas</a>
-        <a href="/docs/wf-pipeline/">Pipeline model</a>
-        <a href="/docs/wf-exec/">Execution and caching</a>
-        <a href="/docs/wf-share/">Saving and sharing</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Models
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/models/">The model layer</a>
-        <a href="/docs/model-catalog/">Model catalogue</a>
-        <a href="/docs/model-io/">Inputs and outputs</a>
-        <a href="/docs/model-train/">Bring your own</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cookbook
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/recipe-ccep-soz/">From stimulation to seizure onset zone</a>
-        <a href="/docs/recipe-line-noise/">Removing line noise</a>
-        <a href="/docs/recipe-drift/">Handling slow drift</a>
-        <a href="/docs/recipe-tf/">Time-frequency on long recordings</a>
+        <a href="/docs/preferences/">Preferences</a>
+        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Reference
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/data-formats/">Data formats</a>
-        <a href="/docs/validation/">Validation method</a>
-        <a href="/docs/shortcuts/">Keyboard shortcuts</a>
-        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/recipe-drift/">Recipe: slow drift</a>
         <a href="/docs/glossary/">Glossary</a>
+        <a href="/docs/errors/">Error codes</a>
+        <a href="/docs/validation/">Validation method</a>
         <a href="/docs/migration/">Migration guides</a>
       </div>
     </div>
@@ -297,101 +366,28 @@ d.setAttribute('data-theme',m);})();
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards / Band Pass</div>
     <h1>Band Pass</h1>
-<p class="doc-lede">Keeps frequencies between two bounds using a windowed <span class="gloss" data-term="FIR">FIR</span> filter.</p>
-
-<table class="spec">
-  <tr><th>Identifier</th><td><code>signalstudio.band_pass</code></td></tr>
-  <tr><th>Category</th><td><code>preprocessing.temporal</code></td></tr>
-  <tr><th>Since</th><td><code>0.1.0</code></td></tr>
-</table>
-
-<h2 id="ports">Ports</h2>
-<table class="spec"><tr><th>Port</th><th>Direction</th><th>Type</th><th>Notes</th></tr>
-<tr><td><code>in</code></td><td>input</td><td><code>Raw|Epochs</code></td><td>Continuous recording or epoched trials.</td></tr><tr><td><code>out</code></td><td>output</td><td><code>Raw|Epochs</code></td><td>Same type as the input, filtered.</td></tr></table>
-
-<h2 id="parameters">Parameters</h2>
-<table class="spec"><tr><th>Name</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>l_freq</code></td><td><code>float</code></td><td><code>1.0</code> Hz</td><td>Lower bound. Below this, content is attenuated.</td></tr><tr><td><code>h_freq</code></td><td><code>float</code></td><td><code>40.0</code> Hz</td><td>Upper bound.</td></tr><tr><td><code>transition</code></td><td><code>float</code></td><td><code>0.0</code> Hz</td><td>Transition width. 0 resolves to an automatic value shown in the <span class="gloss" data-term="gears">gears</span> view.</td></tr><tr><td><code>window</code></td><td><code>enum</code></td><td><code>hamming</code></td><td>Window applied to the filter kernel.<br /><span class='small muted'>one of: hamming, hann, blackman</span></td></tr><tr><td><code>phase</code></td><td><code>enum</code></td><td><code>zero</code></td><td>Zero phase filters forward and backward, doubling the effective order.<br /><span class='small muted'>one of: zero, minimum</span></td></tr></table>
-
-<h2 id="validation">Validation</h2><p>Checked against an independent implementation on a real recording.</p><table class="spec"><tr><th>Reference</th><td><span class="gloss" data-term="MNE">MNE</span> FIR filter</td></tr><tr><th>Dataset</th><td>P01</td></tr><tr><th>Agreement</th><td class="metric">r = 0.99</td></tr></table><p class="small muted">Confirm these figures against a current harness run before citing them. <a class="link" href="/docs/validation/">How validation works</a></p>
-
-<h2 id="manifest">Manifest</h2>
-<div class="code-block"><div class="code-head"><div class="code-head-left"><span><span class="gloss" data-term="card">card</span>.json</span></div></div>
-<pre class="code-body" style="margin:0">{
-  &quot;id&quot;: &quot;signalstudio.band_pass&quot;,
-  &quot;name&quot;: &quot;Band Pass&quot;,
-  &quot;category&quot;: &quot;preprocessing.temporal&quot;,
-  &quot;inputs&quot;: [
-    {
-      &quot;id&quot;: &quot;in&quot;,
-      &quot;type&quot;: &quot;Raw|Epochs&quot;,
-      &quot;doc&quot;: &quot;Continuous recording or epoched trials.&quot;
-    }
-  ],
-  &quot;outputs&quot;: [
-    {
-      &quot;id&quot;: &quot;out&quot;,
-      &quot;type&quot;: &quot;Raw|Epochs&quot;,
-      &quot;doc&quot;: &quot;Same type as the input, filtered.&quot;
-    }
-  ],
-  &quot;params&quot;: {
-    &quot;l_freq&quot;: {
-      &quot;type&quot;: &quot;float&quot;,
-      &quot;default&quot;: 1.0,
-      &quot;unit&quot;: &quot;Hz&quot;,
-      &quot;doc&quot;: &quot;Lower bound. Below this, content is attenuated.&quot;
-    },
-    &quot;h_freq&quot;: {
-      &quot;type&quot;: &quot;float&quot;,
-      &quot;default&quot;: 40.0,
-      &quot;unit&quot;: &quot;Hz&quot;,
-      &quot;doc&quot;: &quot;Upper bound.&quot;
-    },
-    &quot;transition&quot;: {
-      &quot;type&quot;: &quot;float&quot;,
-      &quot;default&quot;: 0.0,
-      &quot;unit&quot;: &quot;Hz&quot;,
-      &quot;doc&quot;: &quot;Transition width. 0 resolves to an automatic value shown in the gears view.&quot;
-    },
-    &quot;window&quot;: {
-      &quot;type&quot;: &quot;enum&quot;,
-      &quot;default&quot;: &quot;hamming&quot;,
-      &quot;values&quot;: [
-        &quot;hamming&quot;,
-        &quot;hann&quot;,
-        &quot;blackman&quot;
-      ],
-      &quot;doc&quot;: &quot;Window applied to the filter kernel.&quot;
-    },
-    &quot;phase&quot;: {
-      &quot;type&quot;: &quot;enum&quot;,
-      &quot;default&quot;: &quot;zero&quot;,
-      &quot;values&quot;: [
-        &quot;zero&quot;,
-        &quot;minimum&quot;
-      ],
-      &quot;doc&quot;: &quot;Zero phase filters forward and backward, doubling the effective order.&quot;
-    }
-  }
-}</pre></div>
-
+<p class="doc-lede">Keeps one band of frequencies and removes what is below and above. It has presets for the classic EEG bands (delta, theta, alpha, beta, gamma).</p>
+<table class="spec"><tr><th>Family</th><td><a class="link" href="/docs/cards-filters/">Filters</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">2, native signal (C++)</a></td></tr><tr><th>Id</th><td><code>signalstudio.band_pass</code></td></tr></table>
+<h2 id="when">When to use it</h2><p>When you only want one rhythm, for example alpha (8 to 13 Hz) for motor imagery.</p>
+<h2 id="settings">Settings</h2><table class="spec"><tr><th>On the <span class="gloss" data-term="card">card</span></th><th>What it does</th><th>Default</th></tr><tr><td><b>EEG band</b></td><td>A preset: Delta, Theta, Alpha, Beta or Gamma.</td><td>Alpha</td></tr><tr><td><b>Low</b></td><td>Lower edge in Hz.</td><td>8</td></tr><tr><td><b>High</b></td><td>Upper edge in Hz.</td><td>13</td></tr><tr><td><b>Order (slope)</b></td><td>How steep the filter is. Higher is steeper but can ring more.</td><td>2</td></tr><tr><td><b>Architecture</b></td><td>IIR (fast, like most EEG software) or <span class="gloss" data-term="FIR">FIR</span> (linear phase).</td><td>IIR</td></tr><tr><td><b>Phase</b></td><td>Zero-phase runs the filter forward and backward so peaks do not move in time.</td><td>Zero-phase</td></tr></table>
+<h2 id="try">Try it</h2><div class="doc-tool-box" data-tool="filter" ><noscript>This small tool needs JavaScript.</noscript></div>
+<h2 id="related">Other cards in this family</h2><p><a class="link" href="/docs/card/high-pass/">High Pass</a>, <a class="link" href="/docs/card/low-pass/">Low Pass</a>, <a class="link" href="/docs/card/notch/">Notch</a>, <a class="link" href="/docs/card/detrend/">Detrend</a>, <a class="link" href="/docs/card/erplab-filter/">ERPLAB Filter</a></p>
 <nav class="doc-pager">
   <span></span>
   <span></span>
 </nav>
     <div class="doc-foot">
-      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_data" rel="noopener">Edit this page on GitHub</a>
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Edit this page on GitHub</a>
       <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
     </div>
-    <div data-thread="docs/card-reference"></div>
+    <div data-thread="docs/cards-filters"></div>
   </main>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
-  <a href="#ports">Ports</a>
-  <a href="#parameters">Parameters</a>
-  <a href="#validation">Validation</a>
-  <a href="#manifest">Manifest</a>
+  <a href="#when">When to use it</a>
+  <a href="#settings">Settings</a>
+  <a href="#try">Try it</a>
+  <a href="#related">Other cards in this family</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Print or save as PDF</button>
   </div>
@@ -408,6 +404,7 @@ d.setAttribute('data-theme',m);})();
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

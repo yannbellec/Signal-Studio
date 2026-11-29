@@ -21,5 +21,10 @@
   "MNE": "MNE-Python, the reference implementation used to validate cards.",
   "manifest": "The JSON file that declares what a card is: its ports, its parameters, and how it runs.",
   "slug": "The short identifier of a marketplace entry, used in its address.",
-  "appcast": "The XML feed that update frameworks read to learn whether a newer version exists."
+  "appcast": "The XML feed that update frameworks read to learn whether a newer version exists.",
+  "ERP": "Event-related potential. The average of many epochs of the same kind. Noise cancels out and the brain's answer to the event stays.",
+  "ICA": "Independent component analysis. Splits the signal into components so you can remove the ones that are blinks, heart or muscle.",
+  "PSD": "Power spectral density. How strong each frequency is in the signal.",
+  "artifact": "Anything in the recording that does not come from the brain: blinks, muscle, cables moving, power line hum.",
+  "sample rate": "How many samples are recorded each second, in Hz. 250 Hz means 250 numbers per second for each channel."
 }

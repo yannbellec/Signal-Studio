@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -199,13 +200,112 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-group" data-group="start">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Prise en main
+        Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/overview/">Vue d&#x27;ensemble</a>
-        <a href="/docs/fr/install/">Installation</a>
-        <a href="/docs/fr/concepts/">Concepts</a>
-        <a href="/docs/fr/first-pipeline/">Votre premier pipeline</a>
+        <a href="/docs/fr/overview/">What Signal Studio is</a>
+        <a href="/docs/fr/install/">Install</a>
+        <a href="/docs/fr/tour/">A tour of the window</a>
+        <a href="/docs/fr/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/fr/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/data-open/">Open a recording</a>
+        <a href="/docs/fr/data-formats/">File formats</a>
+        <a href="/docs/fr/data-datasets/">Public datasets</a>
+        <a href="/docs/fr/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/fr/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/builder/">The canvas</a>
+        <a href="/docs/fr/builder-panels/">The side panels</a>
+        <a href="/docs/fr/wf-pipeline/">How a run works</a>
+        <a href="/docs/fr/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/fr/gears/">The Gears tab</a>
+        <a href="/docs/fr/code-tab/">The Code tab</a>
+        <a href="/docs/fr/composites/">Composites</a>
+        <a href="/docs/fr/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/cards/">What a card is</a>
+        <a href="/docs/fr/card-reference/">All cards</a>
+        <a href="/docs/fr/cards-events/">Events</a>
+        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
+        <a href="/docs/fr/cards-filters/">Filters</a>
+        <a href="/docs/fr/cards-reference/">Reference</a>
+        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/fr/cards-spectra/">Frequencies</a>
+        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
+        <a href="/docs/fr/cards-sources/">Sources</a>
+        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-export/">Export</a>
+        <a href="/docs/fr/cards-ml/">Machine learning</a>
+        <a href="/docs/fr/cards-dl/">Deep learning</a>
+        <a href="/docs/fr/cards-other/">Composite</a>
+        <a href="/docs/fr/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/plots/">Plots and figures</a>
+        <a href="/docs/fr/plots-read/">Reading the figures</a>
+        <a href="/docs/fr/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/fr/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/models/">Machine learning, the idea</a>
+        <a href="/docs/fr/model-catalog/">The Model Library</a>
+        <a href="/docs/fr/model-io/">Model ports</a>
+        <a href="/docs/fr/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/ai-assistants/">AI assistants</a>
+        <a href="/docs/fr/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,69 +327,38 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/create-workflow/">Make and share a workflow</a>
         <a href="/docs/fr/create-first-extension/">Your first extension</a>
         <a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a>
+        <a href="/docs/fr/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/fr/card-authoring/">Authoring a card</a>
+        <a href="/docs/fr/card-skins/">Skinning a card</a>
+        <a href="/docs/fr/instruments/">Instruments and skins</a>
       </div>
     </div>
-    <div class="doc-group" data-group="cards">
+    <div class="doc-group" data-group="settings">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
+        Settings
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/cards/">Qu&#x27;est-ce qu&#x27;une card</a>
-        <a href="/docs/fr/card-anatomy/">Anatomie d&#x27;une card</a>
-        <a href="/docs/fr/card-reference/">Référence des cards</a>
-        <a href="/docs/fr/card-authoring/">Écrire une card</a>
-        <a href="/docs/fr/card-skins/">Habiller une card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/workflows/">Le canvas</a>
-        <a href="/docs/fr/wf-pipeline/">Modèle de pipeline</a>
-        <a href="/docs/fr/wf-exec/">Exécution et cache</a>
-        <a href="/docs/fr/wf-share/">Sauver et partager</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Modèles
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/models/">La couche modèle</a>
-        <a href="/docs/fr/model-catalog/">Catalogue des modèles</a>
-        <a href="/docs/fr/model-io/">Entrées et sorties</a>
-        <a href="/docs/fr/model-train/">Amener le vôtre</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Livre de recettes
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/recipe-ccep-soz/">De la stimulation à la zone de départ</a>
-        <a href="/docs/fr/recipe-line-noise/">Retirer le bruit secteur</a>
-        <a href="/docs/fr/recipe-drift/">Gérer la dérive lente</a>
-        <a href="/docs/fr/recipe-tf/">Temps-fréquence sur de longs enregistrements</a>
+        <a href="/docs/fr/preferences/">Preferences</a>
+        <a href="/docs/fr/shortcuts/">Keyboard shortcuts</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Référence
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/data-formats/">Formats de données</a>
-        <a href="/docs/fr/validation/">Méthode de validation</a>
-        <a href="/docs/fr/shortcuts/">Raccourcis clavier</a>
-        <a href="/docs/fr/errors/">Codes d&#x27;erreur</a>
-        <a href="/docs/fr/glossary/">Glossaire</a>
-        <a href="/docs/fr/migration/">Guides de migration</a>
+        <a href="/docs/fr/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/fr/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/glossary/">Glossary</a>
+        <a href="/docs/fr/errors/">Error codes</a>
+        <a href="/docs/fr/validation/">Validation method</a>
+        <a href="/docs/fr/migration/">Migration guides</a>
       </div>
     </div>
   </div>
@@ -300,12 +369,90 @@ d.setAttribute('data-theme',m);})();
     <p class="doc-lede">Une page par composant. Le rail de gauche suit où vous êtes, et chaque page mène à la suivante, donc la documentation se lit aussi d'un bout à l'autre.</p>
     <div class="doc-hub">
   <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14.5 4.5c2.5-1 4.5-1 5-1-.1.6 0 2.5-1 5L13 14l-3-3z"/><path d="M10 11l-3.5-.5L4 13l3.5 1M13 14l.5 3.5L11 20l-1-3.5"/><path d="M7 17l-3 3"/><circle cx="15.5" cy="8.5" r="1"/></svg></span>Prise en main</h2>
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14.5 4.5c2.5-1 4.5-1 5-1-.1.6 0 2.5-1 5L13 14l-3-3z"/><path d="M10 11l-3.5-.5L4 13l3.5 1M13 14l.5 3.5L11 20l-1-3.5"/><path d="M7 17l-3 3"/><circle cx="15.5" cy="8.5" r="1"/></svg></span>Getting started</h2>
     <ul>
-      <li><a href="/docs/fr/overview/">Vue d&#x27;ensemble</a></li>
-      <li><a href="/docs/fr/install/">Installation</a></li>
-      <li><a href="/docs/fr/concepts/">Concepts</a></li>
-      <li><a href="/docs/fr/first-pipeline/">Votre premier pipeline</a></li>
+      <li><a href="/docs/fr/overview/">What Signal Studio is</a></li>
+      <li><a href="/docs/fr/install/">Install</a></li>
+      <li><a href="/docs/fr/tour/">A tour of the window</a></li>
+      <li><a href="/docs/fr/first-pipeline/">Your first pipeline</a></li>
+      <li><a href="/docs/fr/concepts/">Words you will see</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span>Your data</h2>
+    <ul>
+      <li><a href="/docs/fr/data-open/">Open a recording</a></li>
+      <li><a href="/docs/fr/data-formats/">File formats</a></li>
+      <li><a href="/docs/fr/data-datasets/">Public datasets</a></li>
+      <li><a href="/docs/fr/data-visualizer/">Look at the raw signal</a></li>
+      <li><a href="/docs/fr/data-events/">Events and markers</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="6" height="5"/><rect x="15.5" y="4" width="6" height="5"/><rect x="9" y="15" width="6" height="5"/><path d="M8.5 6.5h7M5.5 9v3.5h6.5V15M18.5 9v3.5H12"/></svg></span>The Builder</h2>
+    <ul>
+      <li><a href="/docs/fr/builder/">The canvas</a></li>
+      <li><a href="/docs/fr/builder-panels/">The side panels</a></li>
+      <li><a href="/docs/fr/wf-pipeline/">How a run works</a></li>
+      <li><a href="/docs/fr/wf-exec/">Run, stop and the console</a></li>
+      <li><a href="/docs/fr/gears/">The Gears tab</a></li>
+      <li><a href="/docs/fr/code-tab/">The Code tab</a></li>
+      <li><a href="/docs/fr/composites/">Composites</a></li>
+      <li><a href="/docs/fr/wf-share/">Save, open and share</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span>Cards</h2>
+    <ul>
+      <li><a href="/docs/fr/cards/">What a card is</a></li>
+      <li><a href="/docs/fr/card-reference/">All cards</a></li>
+      <li><a href="/docs/fr/cards-events/">Events</a></li>
+      <li><a href="/docs/fr/cards-prepare/">Cut and channels</a></li>
+      <li><a href="/docs/fr/cards-filters/">Filters</a></li>
+      <li><a href="/docs/fr/cards-reference/">Reference</a></li>
+      <li><a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a></li>
+      <li><a href="/docs/fr/cards-epochs/">Epochs and averages</a></li>
+      <li><a href="/docs/fr/cards-spectra/">Frequencies</a></li>
+      <li><a href="/docs/fr/cards-connectivity/">Connectivity</a></li>
+      <li><a href="/docs/fr/cards-stats/">Measures and statistics</a></li>
+      <li><a href="/docs/fr/cards-sources/">Sources</a></li>
+      <li><a href="/docs/fr/cards-plots/">Plots and monitors</a></li>
+      <li><a href="/docs/fr/cards-export/">Export</a></li>
+      <li><a href="/docs/fr/cards-ml/">Machine learning</a></li>
+      <li><a href="/docs/fr/cards-dl/">Deep learning</a></li>
+      <li><a href="/docs/fr/cards-other/">Composite</a></li>
+      <li><a href="/docs/fr/cards-ai/">AI assistants</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l3-4 3 2 4-6"/></svg></span>Plots</h2>
+    <ul>
+      <li><a href="/docs/fr/plots/">Plots and figures</a></li>
+      <li><a href="/docs/fr/plots-read/">Reading the figures</a></li>
+      <li><a href="/docs/fr/plots-export/">Save a figure</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><path d="M16.5 5.5l3.5 14"/></svg></span>Workflows and papers</h2>
+    <ul>
+      <li><a href="/docs/fr/library-workflows/">Ready-made workflows</a></li>
+      <li><a href="/docs/fr/papers/">Papers: reproduce a study</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="5" cy="7" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="12" r="1.8"/><path d="M6.6 7.8l3.8 3.4M6.6 6.3l3.6-1M6.6 16.2l3.8-3.4M6.6 17.7l3.6 1M13.8 12h3.4M13.6 6l4 4.8M13.6 18l4-4.8"/></svg></span>Models</h2>
+    <ul>
+      <li><a href="/docs/fr/models/">Machine learning, the idea</a></li>
+      <li><a href="/docs/fr/model-catalog/">The Model Library</a></li>
+      <li><a href="/docs/fr/model-io/">Model ports</a></li>
+      <li><a href="/docs/fr/model-train/">Train well, test honestly</a></li>
+    </ul>
+  </section>
+  <section class="doc-hub-group">
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="5" width="16" height="12"/><path d="M8 21l3-4M9 10h.01M15 10h.01M9 13.5c1.6 1 4.4 1 6 0"/></svg></span>AI</h2>
+    <ul>
+      <li><a href="/docs/fr/ai-assistants/">AI assistants</a></li>
+      <li><a href="/docs/fr/ai-mcp/">Use Claude Desktop</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
@@ -324,54 +471,32 @@ d.setAttribute('data-theme',m);})();
       <li><a href="/docs/fr/create-workflow/">Make and share a workflow</a></li>
       <li><a href="/docs/fr/create-first-extension/">Your first extension</a></li>
       <li><a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a></li>
+      <li><a href="/docs/fr/card-anatomy/">Anatomy of a card</a></li>
+      <li><a href="/docs/fr/card-authoring/">Authoring a card</a></li>
+      <li><a href="/docs/fr/card-skins/">Skinning a card</a></li>
+      <li><a href="/docs/fr/instruments/">Instruments and skins</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/></svg></span>Cards</h2>
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>Settings</h2>
     <ul>
-      <li><a href="/docs/fr/cards/">Qu&#x27;est-ce qu&#x27;une card</a></li>
-      <li><a href="/docs/fr/card-anatomy/">Anatomie d&#x27;une card</a></li>
-      <li><a href="/docs/fr/card-reference/">Référence des cards</a></li>
-      <li><a href="/docs/fr/card-authoring/">Écrire une card</a></li>
-      <li><a href="/docs/fr/card-skins/">Habiller une card</a></li>
+      <li><a href="/docs/fr/preferences/">Preferences</a></li>
+      <li><a href="/docs/fr/shortcuts/">Keyboard shortcuts</a></li>
     </ul>
   </section>
   <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="6" height="5"/><rect x="15.5" y="4" width="6" height="5"/><rect x="9" y="15" width="6" height="5"/><path d="M8.5 6.5h7M5.5 9v3.5h6.5V15M18.5 9v3.5H12"/></svg></span>Workflows</h2>
+    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="4" y="5" width="2" height="2"/><rect x="4" y="11" width="2" height="2"/><rect x="4" y="17" width="2" height="2"/></svg></span>Help</h2>
     <ul>
-      <li><a href="/docs/fr/workflows/">Le canvas</a></li>
-      <li><a href="/docs/fr/wf-pipeline/">Modèle de pipeline</a></li>
-      <li><a href="/docs/fr/wf-exec/">Exécution et cache</a></li>
-      <li><a href="/docs/fr/wf-share/">Sauver et partager</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="5" cy="7" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="12" r="1.8"/><path d="M6.6 7.8l3.8 3.4M6.6 6.3l3.6-1M6.6 16.2l3.8-3.4M6.6 17.7l3.6 1M13.8 12h3.4M13.6 6l4 4.8M13.6 18l4-4.8"/></svg></span>Modèles</h2>
-    <ul>
-      <li><a href="/docs/fr/models/">La couche modèle</a></li>
-      <li><a href="/docs/fr/model-catalog/">Catalogue des modèles</a></li>
-      <li><a href="/docs/fr/model-io/">Entrées et sorties</a></li>
-      <li><a href="/docs/fr/model-train/">Amener le vôtre</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 12h15v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM18 13h3"/><path d="M8 4c-1 1.5 1 2.5 0 4M12 4c-1 1.5 1 2.5 0 4"/></svg></span>Livre de recettes</h2>
-    <ul>
-      <li><a href="/docs/fr/recipe-ccep-soz/">De la stimulation à la zone de départ</a></li>
-      <li><a href="/docs/fr/recipe-line-noise/">Retirer le bruit secteur</a></li>
-      <li><a href="/docs/fr/recipe-drift/">Gérer la dérive lente</a></li>
-      <li><a href="/docs/fr/recipe-tf/">Temps-fréquence sur de longs enregistrements</a></li>
-    </ul>
-  </section>
-  <section class="doc-hub-group">
-    <h2><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="4" y="5" width="2" height="2"/><rect x="4" y="11" width="2" height="2"/><rect x="4" y="17" width="2" height="2"/></svg></span>Référence</h2>
-    <ul>
-      <li><a href="/docs/fr/data-formats/">Formats de données</a></li>
-      <li><a href="/docs/fr/validation/">Méthode de validation</a></li>
-      <li><a href="/docs/fr/shortcuts/">Raccourcis clavier</a></li>
-      <li><a href="/docs/fr/errors/">Codes d&#x27;erreur</a></li>
-      <li><a href="/docs/fr/glossary/">Glossaire</a></li>
-      <li><a href="/docs/fr/migration/">Guides de migration</a></li>
+      <li><a href="/docs/fr/troubleshooting/">When something goes wrong</a></li>
+      <li><a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a></li>
+      <li><a href="/docs/fr/recipe-resting/">Recipe: resting state</a></li>
+      <li><a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a></li>
+      <li><a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a></li>
+      <li><a href="/docs/fr/recipe-drift/">Recipe: slow drift</a></li>
+      <li><a href="/docs/fr/glossary/">Glossary</a></li>
+      <li><a href="/docs/fr/errors/">Error codes</a></li>
+      <li><a href="/docs/fr/validation/">Validation method</a></li>
+      <li><a href="/docs/fr/migration/">Migration guides</a></li>
     </ul>
   </section>
     </div>
@@ -388,6 +513,7 @@ d.setAttribute('data-theme',m);})();
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

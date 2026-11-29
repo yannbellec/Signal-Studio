@@ -11,9 +11,9 @@ d.setAttribute('data-theme',m);})();
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Bipolar Reference - Signal Studio Docs - beta</title>
-<meta name="description" content="Re-references each channel against its neighbour on the same electrode shaft. Identifier signalstudio. bipolar Category preprocessing.spatial Since 0.2.0 P" />
-<link rel="canonical" href="https://eeg.studio/docs/fr/card-reference/" />
+<title>Bipolar - Signal Studio Docs - beta</title>
+<meta name="description" content="Makes bipolar channels: each new channel is one electrode minus its neighbour. It is common for intracranial and clinical recordings. Family Reference Runs" />
+<link rel="canonical" href="https://eeg.studio/docs/fr/cards-reference/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
@@ -21,9 +21,9 @@ d.setAttribute('data-theme',m);})();
 <meta name="theme-color" content="#1d4ed8" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
-<meta property="og:title" content="Bipolar Reference - Signal Studio Docs" />
-<meta property="og:description" content="Re-references each channel against its neighbour on the same electrode shaft. Identifier signalstudio. bipolar Category preprocessing.spatial Since 0.2.0 P" />
-<meta property="og:url" content="https://eeg.studio/docs/fr/card-reference/" />
+<meta property="og:title" content="Bipolar - Signal Studio Docs" />
+<meta property="og:description" content="Makes bipolar channels: each new channel is one electrode minus its neighbour. It is common for intracranial and clinical recordings. Family Reference Runs" />
+<meta property="og:url" content="https://eeg.studio/docs/fr/cards-reference/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -138,6 +138,7 @@ d.setAttribute('data-theme',m);})();
   .flow .step p { font-size:.8rem; color:var(--ink-3); margin:0; line-height:1.5; }
 </style>
 <link rel="stylesheet" href="/assets/css/docs.css" />
+<link rel="stylesheet" href="/assets/css/docs-app.css" />
 <link rel="stylesheet" href="/assets/css/discussion.css" />
 <link rel="alternate" type="application/rss+xml" title="Signal Studio marketplace" href="/api/feed.xml" />
 <link rel="alternate" type="application/atom+xml" title="Signal Studio marketplace" href="/api/feed.atom" />
@@ -199,13 +200,112 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-group" data-group="start">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Prise en main
+        Getting started
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/overview/">Vue d&#x27;ensemble</a>
-        <a href="/docs/fr/install/">Installation</a>
-        <a href="/docs/fr/concepts/">Concepts</a>
-        <a href="/docs/fr/first-pipeline/">Votre premier pipeline</a>
+        <a href="/docs/fr/overview/">What Signal Studio is</a>
+        <a href="/docs/fr/install/">Install</a>
+        <a href="/docs/fr/tour/">A tour of the window</a>
+        <a href="/docs/fr/first-pipeline/">Your first pipeline</a>
+        <a href="/docs/fr/concepts/">Words you will see</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="data">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Your data
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/data-open/">Open a recording</a>
+        <a href="/docs/fr/data-formats/">File formats</a>
+        <a href="/docs/fr/data-datasets/">Public datasets</a>
+        <a href="/docs/fr/data-visualizer/">Look at the raw signal</a>
+        <a href="/docs/fr/data-events/">Events and markers</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="workflows">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        The Builder
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/builder/">The canvas</a>
+        <a href="/docs/fr/builder-panels/">The side panels</a>
+        <a href="/docs/fr/wf-pipeline/">How a run works</a>
+        <a href="/docs/fr/wf-exec/">Run, stop and the console</a>
+        <a href="/docs/fr/gears/">The Gears tab</a>
+        <a href="/docs/fr/code-tab/">The Code tab</a>
+        <a href="/docs/fr/composites/">Composites</a>
+        <a href="/docs/fr/wf-share/">Save, open and share</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="cards">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Cards
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/cards/">What a card is</a>
+        <a href="/docs/fr/card-reference/">All cards</a>
+        <a href="/docs/fr/cards-events/">Events</a>
+        <a href="/docs/fr/cards-prepare/">Cut and channels</a>
+        <a href="/docs/fr/cards-filters/">Filters</a>
+        <a href="/docs/fr/cards-reference/" class="active">Reference</a>
+        <a href="/docs/fr/cards-artifacts/">Artifacts and bad data</a>
+        <a href="/docs/fr/cards-epochs/">Epochs and averages</a>
+        <a href="/docs/fr/cards-spectra/">Frequencies</a>
+        <a href="/docs/fr/cards-connectivity/">Connectivity</a>
+        <a href="/docs/fr/cards-stats/">Measures and statistics</a>
+        <a href="/docs/fr/cards-sources/">Sources</a>
+        <a href="/docs/fr/cards-plots/">Plots and monitors</a>
+        <a href="/docs/fr/cards-export/">Export</a>
+        <a href="/docs/fr/cards-ml/">Machine learning</a>
+        <a href="/docs/fr/cards-dl/">Deep learning</a>
+        <a href="/docs/fr/cards-other/">Composite</a>
+        <a href="/docs/fr/cards-ai/">AI assistants</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="plots">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Plots
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/plots/">Plots and figures</a>
+        <a href="/docs/fr/plots-read/">Reading the figures</a>
+        <a href="/docs/fr/plots-export/">Save a figure</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="library">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Workflows and papers
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/library-workflows/">Ready-made workflows</a>
+        <a href="/docs/fr/papers/">Papers: reproduce a study</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="models">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Models
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/models/">Machine learning, the idea</a>
+        <a href="/docs/fr/model-catalog/">The Model Library</a>
+        <a href="/docs/fr/model-io/">Model ports</a>
+        <a href="/docs/fr/model-train/">Train well, test honestly</a>
+      </div>
+    </div>
+    <div class="doc-group" data-group="ai">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        AI
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/fr/ai-assistants/">AI assistants</a>
+        <a href="/docs/fr/ai-mcp/">Use Claude Desktop</a>
       </div>
     </div>
     <div class="doc-group" data-group="create">
@@ -227,137 +327,65 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/fr/create-workflow/">Make and share a workflow</a>
         <a href="/docs/fr/create-first-extension/">Your first extension</a>
         <a href="/docs/fr/create-extension-reference/">Extensions: everything they can do</a>
+        <a href="/docs/fr/card-anatomy/">Anatomy of a card</a>
+        <a href="/docs/fr/card-authoring/">Authoring a card</a>
+        <a href="/docs/fr/card-skins/">Skinning a card</a>
+        <a href="/docs/fr/instruments/">Instruments and skins</a>
       </div>
     </div>
-    <div class="doc-group" data-group="cards">
+    <div class="doc-group" data-group="settings">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Cards
+        Settings
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/cards/">Qu&#x27;est-ce qu&#x27;une card</a>
-        <a href="/docs/fr/card-anatomy/">Anatomie d&#x27;une card</a>
-        <a href="/docs/fr/card-reference/" class="active">Référence des cards</a>
-        <a href="/docs/fr/card-authoring/">Écrire une card</a>
-        <a href="/docs/fr/card-skins/">Habiller une card</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="workflows">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Workflows
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/workflows/">Le canvas</a>
-        <a href="/docs/fr/wf-pipeline/">Modèle de pipeline</a>
-        <a href="/docs/fr/wf-exec/">Exécution et cache</a>
-        <a href="/docs/fr/wf-share/">Sauver et partager</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="models">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Modèles
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/models/">La couche modèle</a>
-        <a href="/docs/fr/model-catalog/">Catalogue des modèles</a>
-        <a href="/docs/fr/model-io/">Entrées et sorties</a>
-        <a href="/docs/fr/model-train/">Amener le vôtre</a>
-      </div>
-    </div>
-    <div class="doc-group" data-group="cookbook">
-      <button class="doc-group-head" type="button" aria-expanded="true">
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Livre de recettes
-      </button>
-      <div class="doc-group-body">
-        <a href="/docs/fr/recipe-ccep-soz/">De la stimulation à la zone de départ</a>
-        <a href="/docs/fr/recipe-line-noise/">Retirer le bruit secteur</a>
-        <a href="/docs/fr/recipe-drift/">Gérer la dérive lente</a>
-        <a href="/docs/fr/recipe-tf/">Temps-fréquence sur de longs enregistrements</a>
+        <a href="/docs/fr/preferences/">Preferences</a>
+        <a href="/docs/fr/shortcuts/">Keyboard shortcuts</a>
       </div>
     </div>
     <div class="doc-group" data-group="reference">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-        Référence
+        Help
       </button>
       <div class="doc-group-body">
-        <a href="/docs/fr/data-formats/">Formats de données</a>
-        <a href="/docs/fr/validation/">Méthode de validation</a>
-        <a href="/docs/fr/shortcuts/">Raccourcis clavier</a>
-        <a href="/docs/fr/errors/">Codes d&#x27;erreur</a>
-        <a href="/docs/fr/glossary/">Glossaire</a>
-        <a href="/docs/fr/migration/">Guides de migration</a>
+        <a href="/docs/fr/troubleshooting/">When something goes wrong</a>
+        <a href="/docs/fr/recipe-erp/">Recipe: a clean ERP</a>
+        <a href="/docs/fr/recipe-resting/">Recipe: resting state</a>
+        <a href="/docs/fr/recipe-motor/">Recipe: motor imagery</a>
+        <a href="/docs/fr/recipe-line-noise/">Recipe: power line noise</a>
+        <a href="/docs/fr/recipe-drift/">Recipe: slow drift</a>
+        <a href="/docs/fr/glossary/">Glossary</a>
+        <a href="/docs/fr/errors/">Error codes</a>
+        <a href="/docs/fr/validation/">Validation method</a>
+        <a href="/docs/fr/migration/">Migration guides</a>
       </div>
     </div>
   </div>
 </aside>
   <main class="doc-main">
-    <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Cards / Bipolar Reference</div>
-    <h1>Bipolar Reference</h1>
-<p class="doc-lede">Re-references each channel against its neighbour on the same electrode shaft.</p>
-
-<table class="spec">
-  <tr><th>Identifier</th><td><code>signalstudio.<span class="gloss" data-term="bipolar">bipolar</span></code></td></tr>
-  <tr><th>Category</th><td><code>preprocessing.spatial</code></td></tr>
-  <tr><th>Since</th><td><code>0.2.0</code></td></tr>
-</table>
-
-<h2 id="ports">Ports</h2>
-<table class="spec"><tr><th>Port</th><th>Direction</th><th>Type</th><th>Notes</th></tr>
-<tr><td><code>in</code></td><td>input</td><td><code>Raw</code></td><td></td></tr><tr><td><code>out</code></td><td>output</td><td><code>Raw</code></td><td></td></tr></table>
-
-<h2 id="parameters">Parameters</h2>
-<table class="spec"><tr><th>Name</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
-<tr><td><code>drop_last</code></td><td><code>bool</code></td><td><code>true</code></td><td>Drop the last contact of each shaft, which has no neighbour.</td></tr></table>
-
-<h2 id="validation">Validation</h2><p>Checked against an independent implementation on a real recording.</p><table class="spec"><tr><th>Reference</th><td>mne.set_bipolar_reference</td></tr><tr><th>Dataset</th><td>ds004457 sub-1</td></tr><tr><th>Agreement</th><td class="metric">r = 1.00, max delta 4.7e-9</td></tr></table><p class="small muted">Confirm these figures against a current harness run before citing them. <a class="link" href="/docs/fr/validation/">How validation works</a></p>
-
-<h2 id="manifest">Manifest</h2>
-<div class="code-block"><div class="code-head"><div class="code-head-left"><span><span class="gloss" data-term="card">card</span>.json</span></div></div>
-<pre class="code-body" style="margin:0">{
-  &quot;id&quot;: &quot;signalstudio.bipolar&quot;,
-  &quot;name&quot;: &quot;Bipolar Reference&quot;,
-  &quot;category&quot;: &quot;preprocessing.spatial&quot;,
-  &quot;inputs&quot;: [
-    {
-      &quot;id&quot;: &quot;in&quot;,
-      &quot;type&quot;: &quot;Raw&quot;
-    }
-  ],
-  &quot;outputs&quot;: [
-    {
-      &quot;id&quot;: &quot;out&quot;,
-      &quot;type&quot;: &quot;Raw&quot;
-    }
-  ],
-  &quot;params&quot;: {
-    &quot;drop_last&quot;: {
-      &quot;type&quot;: &quot;bool&quot;,
-      &quot;default&quot;: true,
-      &quot;doc&quot;: &quot;Drop the last contact of each shaft, which has no neighbour.&quot;
-    }
-  }
-}</pre></div>
-
+    <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Cards / Bipolar</div>
+    <h1>Bipolar</h1>
+<p class="doc-lede">Makes <span class="gloss" data-term="bipolar">bipolar</span> channels: each new channel is one electrode minus its neighbour. It is common for intracranial and clinical recordings.</p>
+<table class="spec"><tr><th>Family</th><td><a class="link" href="/docs/cards-reference/">Reference</a></td></tr><tr><th>Runs in step</th><td><a class="link" href="/docs/wf-pipeline/">2, native signal (C++)</a></td></tr><tr><th>Id</th><td><code>signalstudio.bipolar</code></td></tr></table>
+<h2 id="when">When to use it</h2><p>For <span class="gloss" data-term="sEEG">sEEG</span> or ECoG contacts on the same electrode, or for clinical EEG montages.</p>
+<h2 id="settings">Settings</h2><table class="spec"><tr><th>On the <span class="gloss" data-term="card">card</span></th><th>What it does</th><th>Default</th></tr><tr><td><b>Matching scheme</b></td><td>How neighbours are paired.</td><td></td></tr><tr><td><b>Drop bad contacts</b></td><td>Skip pairs that use a bad contact.</td><td></td></tr></table>
+<h2 id="related">Other cards in this family</h2><p><a class="link" href="/docs/card/car/"><span class="gloss" data-term="CAR">CAR</span></a>, <a class="link" href="/docs/card/reref/">Re-reference</a>, <a class="link" href="/docs/card/csd/">CSD</a></p>
 <nav class="doc-pager">
   <span></span>
   <span></span>
 </nav>
     <div class="doc-foot">
-      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_data" rel="noopener">Modifier cette page sur GitHub</a>
+      <a class="doc-tool" href="https://github.com/yannbellec/Signal-Studio/edit/main/docs/_source.html" rel="noopener">Modifier cette page sur GitHub</a>
       <button class="doc-tool" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
     </div>
-    <div data-thread="docs/card-reference"></div>
+    <div data-thread="docs/cards-reference"></div>
   </main>
 <aside class="doc-toc" id="docToc">
   <h5>Sur cette page</h5>
-  <a href="#ports">Ports</a>
-  <a href="#parameters">Parameters</a>
-  <a href="#validation">Validation</a>
-  <a href="#manifest">Manifest</a>
+  <a href="#when">When to use it</a>
+  <a href="#settings">Settings</a>
+  <a href="#related">Other cards in this family</a>
   <div class="doc-toc-tools">
     <button class="doc-tool" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
   </div>
@@ -374,6 +402,7 @@ d.setAttribute('data-theme',m);})();
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 <script src="/assets/js/docs-nav.js"></script>
+<script src="/assets/js/docs-tools.js"></script>
 <script src="/assets/js/discussion.js"></script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>

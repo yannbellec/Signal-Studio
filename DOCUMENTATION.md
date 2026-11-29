@@ -123,3 +123,20 @@ Add a tuple to `TREE` in `tools/build_docs.py`: slug, English title,
 French title, and the source id if the content comes from
 `_source.html`. If it is new prose, add it to `HAND_WRITTEN` instead.
 Rebuild.
+
+## The app pages (plain words)
+
+The docs follow the app: Getting started, Your data, The Builder, Cards (one page per
+family plus one page per card), Plots, Workflows and papers, Models, AI, Create your own,
+Settings, Help. They are written in simple English for people who never processed EEG.
+
+| File | What it holds |
+|---|---|
+| `tools/docs_app_cards.py` | every card of the public edition: what it does, when to use it, its settings with the labels the app shows |
+| `tools/docs_app_pages.py`, `tools/docs_app_pages2.py` | the hand-written pages |
+| `tools/docs_app_svg.py` | the line drawings (window, run steps, epoch, card, plots), inline SVG in the site colours |
+| `assets/js/docs-tools.js`, `assets/css/docs-app.css` | the small tools: filter, epoch, resample, run order, card finder |
+
+When a card is added to `editions/public.json` in the app, add it to `docs_app_cards.py`
+and rebuild. Writing rules: short sentences, common words, say what the reader sees on the
+screen, say it plainly when something is missing or not sure.

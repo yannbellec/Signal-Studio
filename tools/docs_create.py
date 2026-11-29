@@ -633,7 +633,7 @@ installs everything.</p>
 <code>model</code>, <code>license</code>.</p>
 """ + callout("<b>Check before you send.</b> A saved workflow can contain file paths and channel "
               "names. Make sure none of them names a patient.") + """
-<p>More on the canvas itself: <a class="link" href="/docs/workflows/">The canvas</a> and
+<p>More on the canvas itself: <a class="link" href="/docs/builder/">The canvas</a> and
 <a class="link" href="/docs/wf-share/">Saving and sharing</a>.</p>
 """, titles["create-workflow"])
 

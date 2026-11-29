@@ -11,6 +11,11 @@ the colour of the text around them (currentColor).
 
 _P = {
     # a square with a plus: make your own
+    "data": '<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
+    "plots": '<path d="M4 4v16h16"/><path d="M7 15l3-4 3 2 4-6"/>',
+    "library": '<rect x="4" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><path d="M16.5 5.5l3.5 14"/>',
+    "ai": '<rect x="4" y="5" width="16" height="12"/><path d="M8 21l3-4M9 10h.01M15 10h.01M9 13.5c1.6 1 4.4 1 6 0"/>',
+    "settings": '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     "create": '<rect x="4" y="4" width="16" height="16"/><path d="M12 8v8M8 12h8"/>',
     # a stack of cards
     "cards": '<rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/>',
