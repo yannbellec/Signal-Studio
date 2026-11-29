@@ -181,7 +181,7 @@ d.setAttribute('data-theme',m);})();
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Signal Studio</a> / Legal / Privacy policy</p>
   <h1>Privacy policy</h1>
-  <p class="lede">Last updated 3 September 2026. Published by NeuraCrypt, for the Signal Studio
+  <p class="lede">Last updated 29 November 2026. Published by NeuraCrypt, for the Signal Studio
     application and the eeg.studio website.</p>
 </div></div>
 <div class="pub-shell">
@@ -191,9 +191,10 @@ d.setAttribute('data-theme',m);})();
   <h2 id="short" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The short version</h2>
   <div class="callout"><div>
     <b>The application runs on your machine and never sends your recordings anywhere.</b>
-    There is no telemetry and no usage reporting. It makes exactly two kinds of
-    network request: asking whether a newer version exists, and fetching a card or
-    extension when you install one.<br /><br />
+    There is no telemetry and no usage reporting. On its own it makes one request:
+    asking, at most once a day, whether a newer version exists (you can turn it off).
+    Every other request starts from something you do: installing an update or a card,
+    downloading a public dataset, or using an AI provider you configured.<br /><br />
     <b>The website only holds what you deliberately put there:</b> your account, what
     you publish, what you post, and what you install while signed in.
   </div></div>
@@ -212,17 +213,34 @@ d.setAttribute('data-theme',m);})();
     it, and you can read them in <code>Resources/scripts/</code> inside the
     installation.</p>
 
-  <h3 style="font-size:17px;font-weight:600;margin:26px 0 10px">The two requests it makes</h3>
+  <h3 style="font-size:17px;font-weight:600;margin:26px 0 10px">Every request it makes</h3>
   <table class="spec">
     <tr><th>When</th><th>To</th><th>Carrying</th></tr>
-    <tr><td>Once a day at most, to check for updates</td>
+    <tr><td>Once a day at most, to check for updates (can be turned off)</td>
       <td>eeg.studio</td>
-      <td>Your version number and platform. No identifier, no account.</td></tr>
-    <tr><td>When you search or install from the marketplace</td>
+      <td>Your version number. No identifier, no account.</td></tr>
+    <tr><td>When you install an update</td>
+      <td>eeg.studio, then github.com</td>
+      <td>The download of the installer, checked against its published SHA-256.</td></tr>
+    <tr><td>When you search or install from the marketplace, or install a paper</td>
       <td>eeg.studio</td>
       <td>Your search terms and the entry you chose.</td></tr>
+    <tr><td>When you download an OpenNeuro dataset</td>
+      <td>openneuro.org</td>
+      <td>The dataset and files you selected.</td></tr>
+    <tr><td>When a card needs a public template the first time (for example the fsaverage head model)</td>
+      <td>MNE-Python data hosts (osf.io)</td>
+      <td>A plain download request.</td></tr>
+    <tr><td>When you use an AI card or the AI chat with a cloud provider</td>
+      <td>The provider you configured (Anthropic, OpenAI or Google)</td>
+      <td>Your messages and what you choose to attach. Your API key stays on your computer.
+        With Ollama, nothing leaves your computer.</td></tr>
   </table>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Both go through our own domain on Cloudflare. Cloudflare sees the IP
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">The daily check can be
+    turned off in Help &gt; About Signal Studio &gt; Privacy, or for every user of a computer with the
+    environment variable <code>SIGNALSTUDIO_NO_UPDATE_CHECK=1</code>. The full list, with the files the app
+    writes, is in the documentation: <a class="link" href="/docs/about-privacy/">What the app sends</a>.</p>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Requests to eeg.studio go through our own domain on Cloudflare. Cloudflare sees the IP
     address making the request, as any host would; we do not store it against your
     account.</p>
   <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">An <b>extension</b> you install may make its own requests. That is the
