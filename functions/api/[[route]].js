@@ -321,9 +321,17 @@ async function latestRelease(env, ctx, channel = 'stable') {
              JSON.stringify(manifest)).run();
     } catch { /* cache write is best effort */ }
   } else {
+    // Same fallback as the GitHub path: the newest release of the
+    // channels this one may fall back to. Reading only the channel's
+    // own rows served a stable 0.9.0 that had been deleted from
+    // GitHub, with download links that answer 404.
+    const allowed = { nightly: ['nightly', 'beta', 'stable'],
+                      beta: ['beta', 'stable'],
+                      stable: ['stable', 'beta'] }[channel] || ['stable', 'beta'];
     const row = await env.DB.prepare(
-      `SELECT payload FROM releases WHERE channel = ?1 ORDER BY published_at DESC LIMIT 1`
-    ).bind(channel).first();
+      `SELECT payload FROM releases WHERE channel IN (?1, ?2, ?3)
+       ORDER BY published_at DESC LIMIT 1`
+    ).bind(allowed[0], allowed[1], allowed[2] || allowed[1]).first();
     if (row) {
       manifest = JSON.parse(row.payload);
       manifest.source = 'cache';
@@ -545,6 +553,83 @@ async function paperMetaFromFile(env, storagePath) {
     if (!doc || doc.format !== 'signal-studio.paper') return null;
     return doc;
   } catch { return null; }
+}
+
+/* ---------- standard workflows ------------------------------
+   The 7 workflows shipped inside the app (Workflows > All Workflows)
+   are also listed on the site, as published workflows of the Signal
+   Studio team. Their .sbuilder files live in the repository
+   (assets/workflows/standard/, written by tools/make_standard_workflows.py)
+   and are copied into R2 + the catalogue the first time a worker lists
+   workflows after a deploy. Nothing to run by hand: a new deploy is
+   enough, and a row that already exists is left alone. */
+const STD_WF_VERSION = '1.0.0';
+const STD_WORKFLOWS = [
+  { slug: 'standard-preprocessing', name: 'Standard Preprocessing', category: 'Preprocessing',
+    tags: ['preprocessing', 'filter', 'ica'],
+    summary: 'IIR filter, common average reference and ICA after the EEG file.' },
+  { slug: 'standard-erp', name: 'Standard ERP', category: 'ERP',
+    tags: ['erp', 'epochs', 'averaging'],
+    summary: 'Epoching, baseline correction and averaging, with the evoked response on a line plot.' },
+  { slug: 'time-frequency', name: 'Time-Frequency', category: 'Time-frequency',
+    tags: ['morlet', 'tfr', 'psd'],
+    summary: 'Morlet time-frequency power of the epochs, and their Welch power spectrum.' },
+  { slug: 'motor-imagery-fbcsp', name: 'Motor Imagery (FBCSP)', category: 'BCI',
+    tags: ['bci', 'motor imagery', 'fbcsp', 'classification'],
+    summary: 'Filter bank common spatial patterns on motor-imagery epochs: train/test split, fit, predict and evaluate.' },
+  { slug: 'resting-state', name: 'Resting State', category: 'Resting state',
+    tags: ['resting', 'psd', 'welch'],
+    summary: 'IIR filter and common average reference, then epochs and their Welch power spectrum.' },
+  { slug: 'plot-scatter-3d-erp-sources', name: 'Plot Scatter 3D (ERP Sources)', category: 'Source imaging',
+    tags: ['source', 'loreta', 'erp', '3d'],
+    summary: 'Evoked response, head model and LORETA source estimate, shown as a 3D scatter of source points.' },
+  { slug: 'snn-spike-raster', name: 'SNN Spike Raster (Encoding QC)', category: 'Spiking networks',
+    tags: ['snn', 'spikes', 'raster'],
+    summary: 'Epochs turned into a tensor, encoded as spikes, and shown as a raster to check the encoding.' },
+];
+let stdWorkflowsReady = null;
+
+async function seedStandardWorkflows(env, request) {
+  if (!env.ASSETS || !env.FILES) return;
+  for (const w of STD_WORKFLOWS) {
+    const have = await env.DB.prepare(
+      `SELECT id FROM catalog WHERE kind = 'workflow' AND slug = ?1 AND version = ?2 LIMIT 1`
+    ).bind(w.slug, STD_WF_VERSION).first();
+    if (have) continue;
+
+    const file = `${w.slug}.sbuilder`;
+    const res = await env.ASSETS.fetch(new URL(`/assets/workflows/standard/${file}`, request.url));
+    if (!res.ok) continue;
+    const body = await res.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', body);
+    const sha = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+    const key = `workflows/${w.slug}/${STD_WF_VERSION}/${file}`;
+    await env.FILES.put(key, body, { httpMetadata: { contentType: 'application/json' } });
+
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO catalog
+         (id, kind, slug, version, name, summary, description, tags, author_id, author_name,
+          storage_path, file_name, file_size, sha256, display_name, publisher, unique_id,
+          categories, license, visibility, scan_status, approved, submitted_at)
+       VALUES (?1,'workflow',?2,?3,?4,?5,?6,?7,'signalstudio-team','Signal Studio',
+               ?8,?9,?10,?11,'Signal Studio','signal-studio',?12,?13,'CC-BY-4.0','public','clean',1,datetime('now'))`
+    ).bind(
+      uuid(), w.slug, STD_WF_VERSION, w.name, w.summary,
+      w.summary + ' One of the standard workflows of Signal Studio: open your EEG file, then open this workflow.',
+      JSON.stringify(w.tags), key, file, body.byteLength, sha,
+      'signal-studio.workflow.' + w.slug, JSON.stringify([w.category]),
+    ).run();
+  }
+}
+
+function ensureStandardWorkflows(env, request) {
+  if (!stdWorkflowsReady) {
+    stdWorkflowsReady = seedStandardWorkflows(env, request).catch((e) => {
+      stdWorkflowsReady = null;          // try again on the next request
+      console.error('standard workflows:', e && e.message);
+    });
+  }
+  return stdWorkflowsReady;
 }
 
 const MK_FIELDS = [
@@ -847,6 +932,7 @@ export async function onRequest(context) {
       const sort = SORTS[url.searchParams.get('sort')] || SORTS.downloads;
 
       if (kind && !KINDS.has(kind)) return bad('unknown kind');
+      if (!kind || kind === 'workflow') await ensureStandardWorkflows(env, request);
 
       const status = url.searchParams.get('status');
       let user = await verifyClerk(request, env);
@@ -1187,7 +1273,8 @@ export async function onRequest(context) {
 
   /* ---- /api/release/latest ------------------------------ */
   if (seg(0) === 'release' && (seg(1) === 'latest' || !seg(1))) {
-    const channel = url.searchParams.get('channel') === 'beta' ? 'beta' : 'stable';
+    const asked = url.searchParams.get('channel');
+    const channel = asked === 'beta' || asked === 'nightly' ? asked : 'stable';
     const m = await latestRelease(env, context, channel);
     if (!m) return json({ ok: false, error: 'no release published yet' }, 404);
     return json(m, 200, { 'cache-control': 'public, max-age=300' });

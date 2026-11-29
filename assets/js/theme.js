@@ -47,7 +47,7 @@
     var btn = document.querySelector('.theme-btn');
     if (!btn) return;
     var m = stored();
-    var next = ORDER[(ORDER.indexOf(m) + 1) % ORDER.length];
+    var next = effective() === 'dark' ? 'light' : 'dark';
     btn.setAttribute('aria-label',
       'Theme: ' + m + (m === 'system' ? ' (' + effective() + ')' : '') +
       '. Switch to ' + next + '.');
@@ -68,7 +68,9 @@
         '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
 
     btn.addEventListener('click', function () {
-      var next = ORDER[(ORDER.indexOf(stored()) + 1) % ORDER.length];
+      // Always flip what is on screen. A cycle through "system" first
+      // looked like a dead button when the system was already light.
+      var next = effective() === 'dark' ? 'light' : 'dark';
       apply(next, true);
       if (window.Toast) {
         window.Toast.info('Theme: ' + next +

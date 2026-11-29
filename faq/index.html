@@ -213,22 +213,24 @@ d.setAttribute('data-theme',m);})();
     <div class="prose" style="color:var(--ink-2);line-height:1.68;max-width:72ch">
       <p>The application runs on your machine and does not send your recordings
         anywhere. There is no telemetry and no usage reporting.</p>
-      <p>It makes two kinds of network request, both visible in the source of the
-        scripts that make them: it asks the release feed whether a newer version
-        exists, and it fetches a card or a workflow when you install one from the
-        marketplace. Nothing else leaves the machine.</p>
+      <p>On its own it makes one network request: at most once a day it asks the
+        release feed whether a newer version exists, and you can turn that off. Every
+        other request starts from something you do: installing an update, a card or a
+        workflow, downloading a public dataset, or using an AI provider you configured.
+        The full list is on <a class="link" href="/docs/about-privacy/">What the app sends</a>.</p>
       <p>On this website: signing in is handled by Clerk, which holds your account.
         Anything you publish to the marketplace or post on the forum is public,
         under the name on your account. There are no advertising or analytics
         trackers on the site.</p>
 
       <h2 id="licence" style="font-size:26px;font-weight:400;margin:40px 0 14px;letter-spacing:-0.02em">Terms and licence</h2>
-      <p>Signal Studio is published by NeuraCrypt and is free to download and use.
-        The full end user licence agreement is shown during installation and is
-        included with the installer.</p>
-      <p>The source repository is private for now, so the site does not claim an
-        open-source licence it cannot point you at. If that changes it will be
-        stated here and on the download page.</p>
+      <p>Signal Studio is published by NeuraCrypt. It is free software under the
+        GNU Affero General Public License, version 3 or later: you can use it for
+        anything, read and change its code, and share it under the same licence.
+        The licence is shown during installation and included with the app.</p>
+      <p>Source code: <a class="link" href="https://github.com/NeuraCrypt/signalstudio">github.com/NeuraCrypt/signalstudio</a>.
+        Licences of the components it is built on:
+        <a class="link" href="/docs/about-licences/">Licences and notices</a>.</p>
       <p>Anything published to the marketplace belongs to whoever published it.
         Publishing gives other users permission to download and run it; it does
         not transfer anything to NeuraCrypt. Third-party extensions are provided

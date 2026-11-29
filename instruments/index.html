@@ -360,7 +360,22 @@ d.setAttribute('data-theme',m);})();
   <div><p class="side-label">Legal</p><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><a href="/security/">Security</a><a href="/data-location/">Data location</a><a href="/gdpr/">GDPR</a><a href="/status/">Status</a></div>
 </div><div class="wrap foot-legal muted">&copy; 2026 NeuraCrypt &middot; Open science, no ads, no trackers &middot; eeg.studio</div></footer>
 
-<script src="/assets/js/catalog.js?v=icons1"></script>
+<script src="/assets/js/catalog.js?v=icons2"></script>
+<script>
+/* Les trois chiffres du bandeau. Ils n'etaient jamais remplis :
+   la page montrait des virgules. */
+(function () {
+  function set(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+  fetch('/api/catalog?kind=skin&limit=500', { headers: { accept: 'application/json' } })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) {
+      var items = j.items || [], dl = 0, makers = {};
+      items.forEach(function (it) { dl += it.downloads || 0; makers[it.author_id || it.author_name] = 1; });
+      set('statCount', items.length); set('statDl', dl.toLocaleString('en')); set('statMakers', Object.keys(makers).length);
+    })
+    .catch(function () { set('statCount', '-'); set('statDl', '-'); set('statMakers', '-'); });
+})();
+</script>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
