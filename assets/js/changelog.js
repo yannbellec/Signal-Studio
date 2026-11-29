@@ -47,7 +47,7 @@
   }
 
   function md(src) {
-    return esc(src || '').split(/\n{2,}/).map(function (b) {
+    return esc(String(src || '').replace(/\r\n?/g, '\n')).split(/\n{2,}/).map(function (b) {
       b = b.trim();
       if (!b) return '';
       if (/^#{1,3} /.test(b)) return '<h4 style="margin:16px 0 6px">' + b.replace(/^#{1,3} /, '') + '</h4>';
@@ -57,7 +57,10 @@
           .map(function (l) { return '<li>' + l.trim().slice(2) + '</li>'; }).join('') + '</ul>';
       }
       return '<p style="margin-bottom:10px">' + b.replace(/\n/g, '<br />') + '</p>';
-    }).join('').replace(/`([^`]+)`/g, '<code>$1</code>');
+    }).join('')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a class="link" href="$2" rel="noopener">$2</a>');
   }
 
   function entry(rel, prev) {
@@ -65,12 +68,13 @@
     var split = splitBreaking(rel.notes);
     var win = (rel.assets || []).filter(function (a) { return a.platform === 'windows'; });
     var mac = (rel.assets || []).filter(function (a) { return a.platform === 'macos'; });
+    var lin = (rel.assets || []).filter(function (a) { return a.platform === 'linux' || /linux/i.test(a.name || ''); });
 
     function dl(list, label) {
       if (!list.length) return '<span class="chip" style="opacity:.6">' + label + ': not published</span>';
       return list.map(function (a) {
         return '<a class="btn btn-secondary" style="border-radius:3px" href="' + esc(a.url) +
-          '" download>' + label + ' <span style="opacity:.65">' + size(a.size) + '</span></a>';
+          '" download>' + label + (list.length > 1 ? ' ' + esc((a.name || '').replace(/^.*?(\.tar\.gz|\.[a-z0-9]+)$/i, '$1')) : '') + ' <span style="opacity:.65">' + size(a.size) + '</span></a>';
       }).join(' ');
     }
 
@@ -90,7 +94,7 @@
         : '') +
       '<div style="color:var(--ink-2);line-height:1.65;font-size:14.5px">' + md(split.rest) + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">' +
-        dl(win, 'Windows') + ' ' + dl(mac, 'macOS') +
+        dl(win, 'Windows') + ' ' + dl(mac, 'macOS') + ' ' + dl(lin, 'Linux') +
       '</div>' +
     '</article>';
   }

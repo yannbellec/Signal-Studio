@@ -321,9 +321,17 @@ async function latestRelease(env, ctx, channel = 'stable') {
              JSON.stringify(manifest)).run();
     } catch { /* cache write is best effort */ }
   } else {
+    // Same fallback as the GitHub path: the newest release of the
+    // channels this one may fall back to. Reading only the channel's
+    // own rows served a stable 0.9.0 that had been deleted from
+    // GitHub, with download links that answer 404.
+    const allowed = { nightly: ['nightly', 'beta', 'stable'],
+                      beta: ['beta', 'stable'],
+                      stable: ['stable', 'beta'] }[channel] || ['stable', 'beta'];
     const row = await env.DB.prepare(
-      `SELECT payload FROM releases WHERE channel = ?1 ORDER BY published_at DESC LIMIT 1`
-    ).bind(channel).first();
+      `SELECT payload FROM releases WHERE channel IN (?1, ?2, ?3)
+       ORDER BY published_at DESC LIMIT 1`
+    ).bind(allowed[0], allowed[1], allowed[2] || allowed[1]).first();
     if (row) {
       manifest = JSON.parse(row.payload);
       manifest.source = 'cache';
@@ -1187,7 +1195,8 @@ export async function onRequest(context) {
 
   /* ---- /api/release/latest ------------------------------ */
   if (seg(0) === 'release' && (seg(1) === 'latest' || !seg(1))) {
-    const channel = url.searchParams.get('channel') === 'beta' ? 'beta' : 'stable';
+    const asked = url.searchParams.get('channel');
+    const channel = asked === 'beta' || asked === 'nightly' ? asked : 'stable';
     const m = await latestRelease(env, context, channel);
     if (!m) return json({ ok: false, error: 'no release published yet' }, 404);
     return json(m, 200, { 'cache-control': 'public, max-age=300' });

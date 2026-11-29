@@ -65,7 +65,7 @@
           '<textarea rows="3" placeholder="A question or a note about this page…"></textarea>' +
           '<div class="composer-row">' +
             '<button class="btn btn-primary" type="button">Publish</button>' +
-            '<span class="count">Visible to everyone, under your account name.</span>' +
+            '<span class="count" data-composer-msg>Visible to everyone, under your account name.</span>' +
           '</div>' +
         '</div>' +
         '<div class="forum-list">' +
@@ -76,9 +76,12 @@
     var ta = mount.querySelector('textarea');
     var btn = mount.querySelector('.composer button');
     btn.addEventListener('click', async function () {
+      var msg = mount.querySelector('[data-composer-msg]');
+      function say(t) { if (msg) msg.textContent = t; }
       var body = ta.value.trim();
-      if (!body) return;
+      if (!body) { say('Write a message first.'); ta.focus(); return; }
       if (!(window.Clerk && window.Clerk.user)) {
+        say('Sign in to publish. Your text stays here.');
         if (window.Clerk && window.Clerk.openSignIn) window.Clerk.openSignIn();
         return;
       }
@@ -90,6 +93,9 @@
           body: JSON.stringify({ title: thread, body: body, kind: 'message' }),
         });
         if (r.ok) { ta.value = ''; load(mount, thread); }
+        else say('Not published (error ' + r.status + '). Your text is still here, try again.');
+      } catch (e) {
+        say('Not published: the server is not answering. Your text is still here.');
       } finally { btn.disabled = false; }
     });
   }
