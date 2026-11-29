@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""Default icons for marketplace entries that have none: one small scientific figure per kind.
+"""Default pictures for marketplace entries that have none: one real result per kind.
 
-Same sober style as the paper icons (assets/img/papers): white, grey axes, one blue line.
-Writes assets/img/kinds/<kind>.png (256 x 256).
+Every figure is computed from a real EEG recording (PhysioNet EEGBCI, subject 1, run 3:
+open/close left or right fist), in the same sober style as the paper figures
+(assets/img/papers): white, grey axes, blue data. Writes assets/img/kinds/<kind>.png (256 x 256).
 
-    python tools/kind_icons.py
+    python tools/kind_icons.py path/to/S001R03.edf
+
+Needs mne, numpy, scipy, matplotlib (the Signal Studio Python has them).
 """
 from __future__ import annotations
 
 import pathlib
+import sys
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import mne  # noqa: E402
 import numpy as np  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Wedge, Circle  # noqa: E402
+from scipy.signal import welch, spectrogram  # noqa: E402
 
 BLUE = "#0f62fe"
 GREY = "#8d8d8d"
@@ -23,7 +28,7 @@ LIGHT = "#c6c6c6"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "img" / "kinds"
 
 
-def axes_fig(axes_on: bool = True):
+def new_fig(axes_on: bool = True):
     fig = plt.figure(figsize=(2.56, 2.56), dpi=100)
     ax = fig.add_axes([0.14, 0.14, 0.76, 0.76])
     ax.set_xticks([])
@@ -43,101 +48,97 @@ def save(fig, name: str) -> None:
     plt.close(fig)
 
 
-def card() -> None:
-    # A card = one processing step: a band-pass filter response over a noisy spectrum.
-    f = np.linspace(0, 1, 400)
-    rng = np.random.default_rng(3)
-    raw = 0.55 + 0.08 * rng.standard_normal(f.size).cumsum() / 8
-    gain = 1 / (1 + ((f - 0.45) / 0.18) ** 8)
-    fig, ax = axes_fig()
-    ax.plot(f, raw, color=LIGHT, lw=2)
-    ax.plot(f, gain, color=BLUE, lw=3.5)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(-0.05, 1.15)
+def main(edf: str) -> None:
+    raw = mne.io.read_raw_edf(edf, preload=True, verbose="ERROR")
+    raw.rename_channels(lambda c: c.strip(".").upper())
+    sf = raw.info["sfreq"]
+    pick = lambda name: raw.ch_names.index(name)  # noqa: E731
+
+    # card: a card = one processing step. Spectrum of Cz before (grey) and after (blue) a 1-30 Hz band-pass.
+    filt = raw.copy().filter(1.0, 30.0, verbose="ERROR")
+    x_raw = raw.get_data(picks=[pick("CZ")])[0]
+    x_f = filt.get_data(picks=[pick("CZ")])[0]
+    f, p_raw = welch(x_raw, sf, nperseg=int(2 * sf))
+    _, p_f = welch(x_f, sf, nperseg=int(2 * sf))
+    keep = (f > 0.3) & (f < 70)
+    fig, ax = new_fig()
+    ax.plot(f[keep], 10 * np.log10(p_raw[keep]), color=LIGHT, lw=2)
+    ax.plot(f[keep], 10 * np.log10(p_f[keep]), color=BLUE, lw=2.5)
+    ax.set_xlim(0, 70)
+    ax.set_ylim(10 * np.log10(p_raw[keep]).min() - 25, 10 * np.log10(p_raw[keep]).max() + 3)
     save(fig, "card")
 
-
-def workflow() -> None:
-    # A workflow = cards linked one after the other.
-    fig, ax = axes_fig(axes_on=False)
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 10)
-    boxes = [(0.4, 6.2), (3.6, 6.2), (3.6, 1.8), (6.8, 4.0)]
-    for i, (x, y) in enumerate(boxes):
-        ax.add_patch(FancyBboxPatch((x, y), 2.6, 1.8, boxstyle="round,pad=0.05,rounding_size=0.25",
-                                    fc="white", ec=BLUE if i == 3 else GREY, lw=2.5))
-        ax.plot([x + 0.4, x + 2.0], [y + 1.15, y + 1.15], color=LIGHT, lw=2.5)
-    links = [((3.0, 7.1), (3.6, 7.1)), ((3.0, 7.1), (3.6, 2.7)), ((6.2, 7.1), (6.8, 4.9)), ((6.2, 2.7), (6.8, 4.9))]
-    for (x0, y0), (x1, y1) in links:
-        xs = np.linspace(x0, x1, 30)
-        t = (xs - x0) / max(1e-6, x1 - x0)
-        ys = y0 + (y1 - y0) * (3 * t ** 2 - 2 * t ** 3)
-        ax.plot(xs, ys, color=GREY, lw=2)
+    # workflow: a whole pipeline = raw signal in, clean signal out (4 s of C3, offset for clarity).
+    seg = slice(int(20 * sf), int(24 * sf))
+    t = np.arange(seg.stop - seg.start) / sf
+    a = raw.get_data(picks=[pick("C3")])[0][seg] * 1e6
+    b = filt.get_data(picks=[pick("C3")])[0][seg] * 1e6
+    fig, ax = new_fig(axes_on=False)
+    off = 3.5 * max(a.std(), b.std())
+    ax.plot(t, a - a.mean() + off / 2, color=LIGHT, lw=1.6)
+    ax.plot(t, b - b.mean() - off / 2, color=BLUE, lw=2)
+    ax.set_xlim(t[0], t[-1])
     save(fig, "workflow")
 
-
-def extension() -> None:
-    # An extension = a panel added to the app: a window with a live trace.
-    fig, ax = axes_fig(axes_on=False)
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 10)
-    ax.add_patch(FancyBboxPatch((0.6, 1.0), 8.8, 8.0, boxstyle="round,pad=0.05,rounding_size=0.4",
-                                fc="white", ec=GREY, lw=2.5))
-    ax.plot([0.6, 9.4], [7.6, 7.6], color=GREY, lw=2)
-    for i, x in enumerate((1.4, 2.2, 3.0)):
-        ax.add_patch(Circle((x, 8.3), 0.22, color=LIGHT))
-    t = np.linspace(1.2, 8.8, 300)
-    ax.plot(t, 4.3 + 1.6 * np.sin(2.3 * t) * np.exp(-0.12 * (t - 1.2)), color=BLUE, lw=3)
+    # extension: a panel of the app = several channels of the recording.
+    chans = ["FC3", "C3", "CZ", "C4", "FC4"]
+    seg = slice(int(40 * sf), int(43 * sf))
+    t = np.arange(seg.stop - seg.start) / sf
+    data = filt.get_data(picks=[pick(c) for c in chans])[:, seg] * 1e6
+    fig, ax = new_fig(axes_on=False)
+    off = 3.2 * data.std(axis=1).max()
+    for i, row in enumerate(data):
+        ax.plot(t, row - row.mean() + i * off, color=BLUE if i == 2 else GREY, lw=1.8 if i == 2 else 1.3)
+    ax.set_xlim(t[0], t[-1])
     save(fig, "extension")
 
+    events, ev_id = mne.events_from_annotations(raw, verbose="ERROR")
+    moves = {k: v for k, v in ev_id.items() if k in ("T1", "T2")}
 
-def model() -> None:
-    # A model = a classifier: two classes and the line that separates them.
-    rng = np.random.default_rng(7)
-    a = rng.normal([0.32, 0.34], 0.1, (26, 2))
-    b = rng.normal([0.68, 0.66], 0.1, (26, 2))
-    fig, ax = axes_fig()
-    ax.scatter(a[:, 0], a[:, 1], s=26, color=LIGHT, edgecolors=GREY, linewidths=1)
-    ax.scatter(b[:, 0], b[:, 1], s=26, color=BLUE, alpha=0.85, linewidths=0)
-    x = np.linspace(0, 1, 10)
-    ax.plot(x, 1.0 - x, color=BLUE, lw=3, ls="--")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
+    # model: what a decoder reads = where the 8-13 Hz (alpha/mu) power is, over the scalp.
+    topo = raw.copy().pick("eeg")
+    topo.set_montage(mne.channels.make_standard_montage("standard_1005"), match_case=False, on_missing="ignore")
+    f_, pxx = welch(topo.get_data(), sf, nperseg=int(2 * sf), axis=-1)
+    band = (f_ >= 8) & (f_ <= 13)
+    power = 10 * np.log10(pxx[:, band].mean(axis=1))
+    fig = plt.figure(figsize=(2.56, 2.56), dpi=100)
+    ax = fig.add_axes([0.04, 0.04, 0.92, 0.92])
+    power = power - np.median(power)
+    lim = np.percentile(np.abs(power), 95)
+    mne.viz.plot_topomap(power, topo.info, axes=ax, show=False, cmap="RdBu_r", vlim=(-lim, lim), contours=4,
+                         sensors=False, outlines="head")
     save(fig, "model")
 
-
-def skin() -> None:
-    # A skin / instrument = a card dressed as hardware: a knob with its scale.
-    fig, ax = axes_fig(axes_on=False)
-    ax.set_xlim(-1.3, 1.3)
-    ax.set_ylim(-1.3, 1.3)
-    ax.set_aspect("equal")
-    ax.add_patch(Wedge((0, 0), 1.05, -45, 225, width=0.14, color=LIGHT))
-    ax.add_patch(Wedge((0, 0), 1.05, 90, 225, width=0.14, color=BLUE))
-    ax.add_patch(Circle((0, 0), 0.68, fc="white", ec=GREY, lw=2.5))
-    ang = np.deg2rad(90)
-    ax.plot([0, 0.5 * np.cos(ang)], [0, 0.5 * np.sin(ang)], color=BLUE, lw=4, solid_capstyle="round")
-    for d in np.linspace(-45, 225, 10):
-        r = np.deg2rad(d)
-        ax.plot([1.14 * np.cos(r), 1.26 * np.cos(r)], [1.14 * np.sin(r), 1.26 * np.sin(r)], color=GREY, lw=1.5)
+    # skin: an instrument card = a live view; event-related power at C3 around the movement cues
+    # (time-frequency, baseline -1..0 s): the 8-30 Hz drop while the fist moves.
+    ep = mne.Epochs(raw, events, event_id=moves, tmin=-1.0, tmax=3.0, baseline=None, preload=True, verbose="ERROR")
+    freqs = np.arange(4.0, 36.0, 1.0)
+    tfr = mne.time_frequency.tfr_morlet(ep, freqs=freqs, n_cycles=freqs / 2.0, picks=["C3"], return_itc=False,
+                                        average=True, verbose="ERROR")
+    tfr.apply_baseline((-1.0, 0.0), mode="logratio", verbose="ERROR")
+    z = tfr.data[0]
+    fig, ax = new_fig()
+    lim = np.percentile(np.abs(z), 97)
+    ax.pcolormesh(tfr.times, freqs, z, cmap="RdBu_r", vmin=-lim, vmax=lim, shading="gouraud")
+    ax.axvline(0, color=GREY, lw=1.5, ls="--")
     save(fig, "skin")
 
-
-def paper() -> None:
-    # A paper without its own figure: an ERP wave with its baseline.
-    t = np.linspace(-0.2, 0.8, 400)
-    erp = (-1.0 * np.exp(-((t - 0.10) / 0.035) ** 2) + 2.4 * np.exp(-((t - 0.35) / 0.09) ** 2)
-           - 0.6 * np.exp(-((t - 0.6) / 0.08) ** 2))
-    fig, ax = axes_fig()
+    # paper: a paper without its own figure = an event-related average (Cz, all movement cues).
+    lp = raw.copy().filter(0.5, 8.0, verbose="ERROR")
+    ep = mne.Epochs(lp, events, event_id=moves,
+                    tmin=-0.2, tmax=0.8, baseline=(-0.2, 0), preload=True, verbose="ERROR")
+    erp = ep.average(picks=["CZ"]).data[0] * 1e6
+    tt = ep.times
+    fig, ax = new_fig()
     ax.axhline(0, color=LIGHT, lw=1.5)
     ax.axvline(0, color=LIGHT, lw=1.5, ls="--")
-    ax.plot(t, erp, color=BLUE, lw=3.5)
-    ax.set_xlim(-0.2, 0.8)
-    ax.set_ylim(-1.6, 2.8)
+    ax.plot(tt, erp, color=BLUE, lw=2.5)
+    ax.set_xlim(tt[0], tt[-1])
     save(fig, "paper")
 
 
 if __name__ == "__main__":
-    for fn in (card, workflow, extension, model, skin, paper):
-        fn()
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])
     print("written:", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))
