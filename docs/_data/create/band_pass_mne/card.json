@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "user.band_pass_mne",
+  "display_name": "Band Pass (MNE)",
+  "version": "1.0.0",
+  "category": "user.my_cards",
+  "description": "Keeps the frequencies between Low and High, with MNE.",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "signal_pre_reject",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [
+    {
+      "key": "low_hz",
+      "label": "Low (Hz)",
+      "widget": "float",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 500.0,
+      "step": 0.5
+    },
+    {
+      "key": "high_hz",
+      "label": "High (Hz)",
+      "widget": "float",
+      "default": 40.0,
+      "min": 1.0,
+      "max": 1000.0,
+      "step": 1.0
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.band_pass_mne"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  }
+}

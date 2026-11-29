@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Anatomy of a card - Signal Studio Docs - beta</title>
-<meta name="description" content="What is inside a card , and how the manifest becomes the thing you see on the canvas . The folder band_pass/ card.json identity, ports, parameters run.py t" />
+<meta name="description" content="What is inside a card , and how the manifest becomes the thing you see on the canvas . The folder my_card/ card.json who the card is, when it runs, its set" />
 <link rel="canonical" href="https://eeg.studio/docs/card-anatomy/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Anatomy of a card - Signal Studio Docs" />
-<meta property="og:description" content="What is inside a card , and how the manifest becomes the thing you see on the canvas . The folder band_pass/ card.json identity, ports, parameters run.py t" />
+<meta property="og:description" content="What is inside a card , and how the manifest becomes the thing you see on the canvas . The folder my_card/ card.json who the card is, when it runs, its set" />
 <meta property="og:url" content="https://eeg.studio/docs/card-anatomy/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -208,6 +208,27 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
+    <div class="doc-group" data-group="create">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Create your own
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/create/">Start here</a>
+        <a href="/docs/create-first-card/">Your first card in 5 minutes</a>
+        <a href="/docs/create-card-json/">card.json, line by line</a>
+        <a href="/docs/create-card-settings/">Settings: the knobs on your card</a>
+        <a href="/docs/create-card-python/">run.py: the toolbox</a>
+        <a href="/docs/create-card-recipes/">Card recipes to copy</a>
+        <a href="/docs/create-feature-card/">A card for Machine Learning</a>
+        <a href="/docs/create-card-no-code/">Cards without writing code</a>
+        <a href="/docs/create-card-test/">Test and fix a card</a>
+        <a href="/docs/create-card-share/">Share and publish a card</a>
+        <a href="/docs/create-workflow/">Make and share a workflow</a>
+        <a href="/docs/create-first-extension/">Your first extension</a>
+        <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="cards">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -280,27 +301,37 @@ d.setAttribute('data-theme',m);})();
 becomes the thing you see on the <span class="gloss" data-term="canvas">canvas</span>.</p>
 
 <h2 id="folder">The folder</h2>
-<div class="code-block"><div class="code-head"><div class="code-head-left"><span>band_pass/</span></div></div>
-<pre class="code-body" style="margin:0">card.json      identity, ports, parameters
-run.py         the implementation
-panel.html     optional custom editor
-icon.svg       optional</pre></div>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>my_card/</span></div></div>
+<pre class="code-body" style="margin:0">card.json      who the card is, when it runs, its settings
+run.py         what it does (Python)</pre></div>
+<p>Your own cards live in <code>%APPDATA%\Signal Studio\cards\user\</code>, one folder per card.</p>
 
 <h2 id="manifest">The manifest draws the card</h2>
-<p>There is no separate interface to build. A parameter declared as
-<code>float</code> with a unit renders as a numeric field with that unit; an
-<code>enum</code> renders as a dropdown. Declaring it is what makes it appear.</p>
-<p>The full schema is in the <a class="link" href="/sdk/">SDK reference</a>.</p>
+<p>There is no separate interface to build. A setting declared with
+<code>"widget": "float"</code> renders as a number field; <code>"enum"</code> renders as a
+menu; <code>"bool"</code> as a switch. Declaring it is what makes it appear. Every field
+is explained in <a class="link" href="/docs/create-card-json/">card.json, line by line</a>
+and <a class="link" href="/docs/create-card-settings/">Settings</a>.</p>
 
 <h2 id="run">The implementation</h2>
-<p>One function, <code>run(ctx)</code>. The context carries the resolved inputs and
-parameters, plus helpers for building outputs and reporting progress.</p>
+<p>A <code>main(ctx)</code> function. The context <code>ctx</code> gives the settings and
+the signal, and takes the result back.</p>
 <div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div>
-<pre class="code-body" style="margin:0">def run(ctx):
-    x = ctx.inputs["in"]
-    low  = ctx.params["l_freq"]
-    high = ctx.params["h_freq"]
-    return { "out": x.filter(low, high) }</pre></div>
+<pre class="code-body" style="margin:0">from signalstudio_sdk import CardContext
+
+
+def main(ctx: CardContext) -> None:
+    low = ctx.float_param("low_hz", 1.0)
+    high = ctx.float_param("high_hz", 40.0)
+    raw = ctx.load_raw()
+    raw.filter(l_freq=low, h_freq=high, verbose=False)
+    ctx.save_raw(raw)
+    ctx.succeed(f"kept {low:g} to {high:g} Hz")
+
+
+if __name__ == "__main__":
+    CardContext.run_main(main)</pre></div>
+<p>The whole toolbox is on <a class="link" href="/docs/create-card-python/">run.py: the toolbox</a>.</p>
 
 <h2 id="gears">Why the <span class="gloss" data-term="gears">gears</span> view matters</h2>
 <p>The card face shows what you set. The gears view shows what the software
@@ -309,10 +340,11 @@ width. Those are the numbers you need when a reviewer asks what you did, and the
 are usually the ones nobody can find.</p>
 
 <h2 id="phases">Execution phases</h2>
-<p>Each card declares a phase, which determines ordering and caching. Loading,
-spatial preprocessing, temporal preprocessing, epoching, analysis, visualisation.
-The engine sorts the graph by phase before running it, so a filter cannot
-accidentally run after epoching because of where it sits on screen.</p>
+<p>Each card declares a phase, which fixes when it runs. The engine runs the phases in a
+fixed order (events, then the continuous signal, then epoching and what follows), so a
+filter cannot accidentally run after epoching because of where it sits on screen. Cards
+you write use one of two phases: <code>signal_pre_reject</code> (the continuous signal
+in, the same shape out) or <code>ml_pipeline</code> (epochs in, a feature table out).</p>
 <nav class="doc-pager">
   <a href="/docs/cards/"><div class="dir">&larr; Previous</div><div class="ttl">What a card is</div></a>
   <a class="next" href="/docs/card-reference/"><div class="dir">Next &rarr;</div><div class="ttl">Card reference</div></a>

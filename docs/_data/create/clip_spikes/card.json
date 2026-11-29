@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "user.clip_spikes",
+  "display_name": "Clip Spikes",
+  "version": "1.0.0",
+  "category": "user.my_cards",
+  "description": "Cuts every value above +Limit or below -Limit.",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "signal_pre_reject",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [
+    {
+      "key": "limit_uv",
+      "label": "Limit (uV)",
+      "widget": "float",
+      "default": 150.0,
+      "min": 1.0,
+      "max": 5000.0,
+      "step": 10.0
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.clip_spikes"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  }
+}

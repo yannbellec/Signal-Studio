@@ -20,6 +20,7 @@ import html
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from icons import icon  # noqa: E402
+import docs_create  # noqa: E402
 import json
 import pathlib
 import re
@@ -52,6 +53,7 @@ TREE = [
         ("concepts",       "Concepts",            "Concepts",                "concepts"),
         ("first-pipeline", "Your first pipeline", "Votre premier pipeline",  None),
     ]),
+    ("Create your own", "create", [(slug, title, title, None) for slug, title in docs_create.PAGES]),
     ("Cards", "cards", [
         ("cards",          "What a card is",      "Qu'est-ce qu'une card",   "cards"),
         ("card-anatomy",   "Anatomy of a card",   "Anatomie d'une card",     "card-anatomy"),
@@ -88,7 +90,7 @@ TREE = [
 ]
 
 GROUP_FR = {
-    "Getting started": "Prise en main", "Cards": "Cards", "Workflows": "Workflows",
+    "Getting started": "Prise en main", "Create your own": "Create your own", "Cards": "Cards", "Workflows": "Workflows",
     "Models": "Modèles", "Cookbook": "Livre de recettes", "Reference": "Référence",
 }
 
@@ -438,27 +440,37 @@ its ports, its parameters, its defaults and its validation figures.</p>""", "Wha
 becomes the thing you see on the canvas.</p>
 
 <h2 id="folder">The folder</h2>
-<div class="code-block"><div class="code-head"><div class="code-head-left"><span>band_pass/</span></div></div>
-<pre class="code-body" style="margin:0">card.json      identity, ports, parameters
-run.py         the implementation
-panel.html     optional custom editor
-icon.svg       optional</pre></div>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>my_card/</span></div></div>
+<pre class="code-body" style="margin:0">card.json      who the card is, when it runs, its settings
+run.py         what it does (Python)</pre></div>
+<p>Your own cards live in <code>%APPDATA%\\Signal Studio\\cards\\user\\</code>, one folder per card.</p>
 
 <h2 id="manifest">The manifest draws the card</h2>
-<p>There is no separate interface to build. A parameter declared as
-<code>float</code> with a unit renders as a numeric field with that unit; an
-<code>enum</code> renders as a dropdown. Declaring it is what makes it appear.</p>
-<p>The full schema is in the <a class="link" href="/sdk/">SDK reference</a>.</p>
+<p>There is no separate interface to build. A setting declared with
+<code>"widget": "float"</code> renders as a number field; <code>"enum"</code> renders as a
+menu; <code>"bool"</code> as a switch. Declaring it is what makes it appear. Every field
+is explained in <a class="link" href="/docs/create-card-json/">card.json, line by line</a>
+and <a class="link" href="/docs/create-card-settings/">Settings</a>.</p>
 
 <h2 id="run">The implementation</h2>
-<p>One function, <code>run(ctx)</code>. The context carries the resolved inputs and
-parameters, plus helpers for building outputs and reporting progress.</p>
+<p>A <code>main(ctx)</code> function. The context <code>ctx</code> gives the settings and
+the signal, and takes the result back.</p>
 <div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div>
-<pre class="code-body" style="margin:0">def run(ctx):
-    x = ctx.inputs["in"]
-    low  = ctx.params["l_freq"]
-    high = ctx.params["h_freq"]
-    return { "out": x.filter(low, high) }</pre></div>
+<pre class="code-body" style="margin:0">from signalstudio_sdk import CardContext
+
+
+def main(ctx: CardContext) -> None:
+    low = ctx.float_param("low_hz", 1.0)
+    high = ctx.float_param("high_hz", 40.0)
+    raw = ctx.load_raw()
+    raw.filter(l_freq=low, h_freq=high, verbose=False)
+    ctx.save_raw(raw)
+    ctx.succeed(f"kept {low:g} to {high:g} Hz")
+
+
+if __name__ == "__main__":
+    CardContext.run_main(main)</pre></div>
+<p>The whole toolbox is on <a class="link" href="/docs/create-card-python/">run.py: the toolbox</a>.</p>
 
 <h2 id="gears">Why the gears view matters</h2>
 <p>The card face shows what you set. The gears view shows what the software
@@ -467,32 +479,34 @@ width. Those are the numbers you need when a reviewer asks what you did, and the
 are usually the ones nobody can find.</p>
 
 <h2 id="phases">Execution phases</h2>
-<p>Each card declares a phase, which determines ordering and caching. Loading,
-spatial preprocessing, temporal preprocessing, epoching, analysis, visualisation.
-The engine sorts the graph by phase before running it, so a filter cannot
-accidentally run after epoching because of where it sits on screen.</p>""",
+<p>Each card declares a phase, which fixes when it runs. The engine runs the phases in a
+fixed order (events, then the continuous signal, then epoching and what follows), so a
+filter cannot accidentally run after epoching because of where it sits on screen. Cards
+you write use one of two phases: <code>signal_pre_reject</code> (the continuous signal
+in, the same shape out) or <code>ml_pipeline</code> (epochs in, a feature table out).</p>""",
                          "Anatomy of a card"),
 
         "card-authoring": ("""<p class="doc-lede">Writing your own card takes a manifest and a
-Python file. There is no build step and no plugin API beyond what is on this
-page.</p>
+Python file. There is no build step and no compiler. The full guide, with tested examples
+to download, is the <a class="link" href="/docs/create/">Create your own</a> section;
+this page is the short version.</p>
 
 <h2 id="start">Start from the template</h2>
-<p>The application ships with a template at
-<code>Resources/cards/user/_template/</code>. Copy it into your user cards
-directory, rename it, and it appears in the palette on reload.</p>
+<p>In the Builder, click the <b>+</b> next to <b>Cards</b> (or <b>Builder &gt; New Card...</b>),
+type a name and click <b>Create</b>. The app writes a working signal card and opens it in
+the CODE tab. Step by step: <a class="link" href="/docs/create-first-card/">Your first card in 5 minutes</a>.</p>
 
 <h2 id="manifest">Declare everything that matters</h2>
 <p>The single rule: <b>anything that changes the result goes in
 <code>params</code></b>. A threshold hard-coded in your Python is invisible to
-whoever opens your pipeline in a year, including you.</p>
-<p>Field by field, the schema is in the <a class="link" href="/sdk/">SDK
-reference</a>.</p>
+whoever opens your pipeline in a year, including you.
+See <a class="link" href="/docs/create-card-settings/">Settings</a>.</p>
 
 <h2 id="errors">Fail usefully</h2>
-<p>Raise a normal Python exception. The message reaches the interface and the run
-log, so write it for someone who can act on it: which parameter, which channel,
-what was expected. "Invalid input" helps nobody.</p>
+<p>Raise a normal Python exception. The message reaches the Console with the line of
+<code>run.py</code>, so write it for someone who can act on it: which setting, which
+channel, what was expected. "Invalid input" helps nobody.
+See <a class="link" href="/docs/create-card-test/">Test and fix a card</a>.</p>
 
 <h2 id="validate">Check it against something</h2>
 <p>Before publishing, compare your output against a reference computed another way
@@ -501,9 +515,9 @@ proves it has not changed. The <a class="link" href="/docs/validation/">validati
 method</a> describes how the built-in cards are checked.</p>
 
 <h2 id="publish">Publishing</h2>
-<p>Zip the folder so <code>card.json</code> is at the root, then submit it on the
-<a class="link" href="/publish/">publishing page</a>. Submissions are reviewed
-before appearing publicly.</p>""", "Authoring a card"),
+<p>Right-click the card in User Cards, then <b>Export card...</b>, and submit the file on the
+<a class="link" href="/publish/">publishing page</a>. Submissions are reviewed before
+appearing publicly. See <a class="link" href="/docs/create-card-share/">Share and publish a card</a>.</p>""", "Authoring a card"),
 
         "card-skins": ("""<p class="doc-lede">A skin replaces the editor of an existing card
 without touching what it computes.</p>
@@ -951,6 +965,7 @@ not a preferred setting.</p>
 scratch, then compares channel by channel with the card output. A disagreement
 beyond tolerance fails the card, not the test.</p>''', "Validation method"),
     })
+    HAND_WRITTEN.update(docs_create.pages())
 
 
 def build():
@@ -958,6 +973,7 @@ def build():
     errors = load("errors.json")
     glossary = load("glossary.json")
     load_hand_written()
+    docs_create.build_downloads()
 
     src = SRC.read_text(encoding="utf-8") if SRC.exists() else ""
     sections = extract_sections(src) if src else {}

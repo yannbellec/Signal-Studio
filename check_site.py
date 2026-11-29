@@ -29,7 +29,8 @@ def strip_comments(html):
 ROOT = pathlib.Path(".")
 pages = [p for p in sorted(ROOT.rglob("*.html"))
          if "_source" not in p.name and "doc_shell" not in p.name
-         and "node_modules" not in p.parts]
+         and "node_modules" not in p.parts
+         and "_data" not in p.parts]  # docs/_data/create: example files, not site pages
 
 REF = re.compile(r'(?:href|src)="(/[^"#]*)(#[^"]*)?"')
 ANCHOR = re.compile(r'href="(/[^"#]*)?(#[a-zA-Z0-9_-]+)"')

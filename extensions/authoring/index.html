@@ -183,6 +183,8 @@ d.setAttribute('data-theme',m);})();
   <p class="lede">An extension adds a panel to Signal Studio. What goes in that panel is
     entirely yours: the application gives you a surface and a way to run Python,
     and stays out of the way after that.</p>
+  <p class="lede">First time? Follow <a class="link" href="/docs/create-first-extension/">Your first extension</a>:
+    four small files, a working panel in five minutes.</p>
 </div></div>
 <div class="pub-shell">
 
@@ -220,9 +222,8 @@ panel.html          your interface
 icon.svg            the side rail icon, readable at 24px
 search.py           a script the panel can call
 README.md           optional but expected</pre></div>
-  <div class="callout"><div><code>extension.json</code> must sit at the root of the
-    zip. The installer looks for it there; a manifest nested one folder deeper
-    will not be found.</div></div>
+  <div class="callout"><div><code>extension.json</code> can sit at the root of the
+    zip or inside one folder: the installer finds the shallowest one.</div></div>
 
   <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The manifest</h2>
   <div class="code-block"><div class="code-head"><div class="code-head-left"><span>extension.json</span></div></div>
@@ -249,8 +250,8 @@ README.md           optional but expected</pre></div>
     <tr><td><code>id</code></td><td>yes</td><td>Unique, reverse-domain style. Never changes.</td></tr>
     <tr><td><code>name</code></td><td>yes</td><td>Shown in the extensions list</td></tr>
     <tr><td><code>version</code></td><td>yes</td><td>Semantic version, three numbers</td></tr>
-    <tr><td><code>min_app</code></td><td>yes</td><td>Minimum Signal Studio version. Below it, the extension is listed as incompatible instead of loading.</td></tr>
-    <tr><td><code>author</code></td><td>yes</td><td>Name and a URL people can check</td></tr>
+    <tr><td><code>min_app</code></td><td>no</td><td>Minimum Signal Studio version. Below it, the extension is listed as incompatible instead of loading.</td></tr>
+    <tr><td><code>author</code></td><td>no</td><td>Name and a URL people can check</td></tr>
     <tr><td><code>contributes.panels</code></td><td>no</td><td>Panels added to the side rail</td></tr>
     <tr><td><code>contributes.scripts</code></td><td>no</td><td>Scripts the panel may call, by id</td></tr>
   </table>

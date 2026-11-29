@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "user.mute_channel",
+  "display_name": "Mute Channel",
+  "version": "1.0.0",
+  "category": "user.my_cards",
+  "description": "Sets one channel, chosen by name, to zero.",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "signal_pre_reject",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [
+    {
+      "key": "channel",
+      "label": "Channel name",
+      "widget": "text",
+      "default": "Fp1"
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.mute_channel"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  }
+}

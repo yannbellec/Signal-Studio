@@ -1,0 +1,26 @@
+{
+  "id": "example.hello_world",
+  "name": "Hello World",
+  "version": "1.0.0",
+  "min_app": "0.9.0",
+  "description": "The smallest useful extension: a panel, a Python script, and a look at the canvas.",
+  "author": {
+    "name": "Your name",
+    "url": "https://eeg.studio/docs/create-first-extension/"
+  },
+  "permissions": ["graph:read"],
+  "contributes": {
+    "panels": [
+      {
+        "id": "main",
+        "title": "Hello World",
+        "icon": "icon.svg",
+        "entry": "panel.html",
+        "placement": "sideRail"
+      }
+    ],
+    "scripts": [
+      { "id": "hello", "entry": "hello.py" }
+    ]
+  }
+}
