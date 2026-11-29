@@ -31,12 +31,23 @@
   var DL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg>';
   var STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.5l-4.2 2.3 1-4.6L1.3 6l4.7-.5z" fill="currentColor"/></svg>';
 
+  /* Picture of an entry: its own icon, else its paper figure, else a figure of its kind. */
+  function iconSrc(it){
+    if(it.icon_url) return it.icon_url;
+    var k=String(it.kind||'').toLowerCase();
+    if(k==='paper'&&it.slug) return '/assets/img/papers/'+encodeURIComponent(it.slug)+'.png';
+    return '/assets/img/kinds/'+(['card','workflow','extension','model','skin','paper'].indexOf(k)>=0?k:'card')+'.png';
+  }
+  function iconFallback(it){
+    var k=String(it.kind||'').toLowerCase();
+    return '/assets/img/kinds/'+(['card','workflow','extension','model','skin','paper'].indexOf(k)>=0?k:'card')+'.png';
+  }
   function glyph(it) {
     var name = it.name || '?', h = 0;
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997;
-    var inner = it.icon_url ? '<img src="' + M.esc(it.icon_url) + '" alt="" loading="lazy" />'
-      : M.esc(name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase());
-    return '<span class="cp-glyph cp-g' + (h % 5) + '" aria-hidden="true">' + inner + '</span>';
+    var inner = '<img src="' + M.esc(iconSrc(it)) + '" alt="" loading="lazy" data-fb="' + M.esc(iconFallback(it)) +
+      '" onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0){this.src=this.dataset.fb;}else{this.onerror=null;}" />';
+    return '<span class="cp-glyph" style="background:transparent" aria-hidden="true">' + inner + '</span>';
   }
 
   function tile(it) {
