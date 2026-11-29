@@ -62,3 +62,7 @@
   .ppr-dl dd { margin-bottom: 8px; }
   .ppr-step-sub, .ppr-step-note { margin-left: 0; }
 }
+
+/* Paper icon: a small figure of the paper's result, drawn on white in both themes */
+.ppr-icon { width: 56px; height: 56px; background: #ffffff; border: 1px solid var(--border); }
+.ppr-icon img { object-fit: contain; }

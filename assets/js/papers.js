@@ -58,12 +58,18 @@
             p.journal ? p.journal + '.' : '', p.doi ? 'https://doi.org/' + p.doi : '']
       .filter(Boolean).join(' ');
   }
-  function glyph(title) {
+  function glyph(title, iconUrl) {
+    // A paper with an icon (a small figure of its result) shows it; else its initials.
     var n = String(title || '?'), h = 0;
     for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 997;
     var ab = n.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean)
       .map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
-    return '<span class="glyph g' + (h % 5) + '" aria-hidden="true">' + esc(ab || 'P') + '</span>';
+    var initials = '<span class="glyph g' + (h % 5) + '" aria-hidden="true">' + esc(ab || 'P') + '</span>';
+    if (!iconUrl) return initials;
+    // The paper's icon (a small figure of its result); the initials if the image is missing.
+    return '<span class="glyph glyph-img ppr-icon" aria-hidden="true"><img src="' + esc(iconUrl) +
+      '" alt="" loading="lazy" onerror="this.parentNode.outerHTML=this.parentNode.dataset.fallback" /></span>'
+      .replace('<span class="glyph glyph-img ppr-icon"', '<span class="glyph glyph-img ppr-icon" data-fallback="' + esc(initials) + '"');
   }
 
   /* Every place the paper can be reached, one icon each. */
@@ -99,7 +105,7 @@
     var m = it.metadata || {}, p = m.paper || {}, d = m.dataset || {};
     var title = p.short_title || p.title || it.name;
     return '<article class="ext cat-card ppr-card" data-id="' + esc(it.id) + '" tabindex="0" aria-label="' + esc(title) + ': open the details">' +
-      glyph(title) +
+      glyph(title, it.icon_url || (it.slug ? '/assets/img/papers/' + encodeURIComponent(it.slug) + '.png' : '')) +
       '<div class="ext-body">' +
         '<h3 class="ext-name">' + esc(title) + '</h3>' +
         '<div class="ext-pub pp-one">' + esc(citeShort(p)) + (p.journal ? ' &middot; <i>' + esc(journalShort(p.journal)) + '</i>' : '') + '</div>' +
