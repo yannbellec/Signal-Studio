@@ -1,0 +1,99 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "Time-Frequency",
+  "description": "Morlet time-frequency power of the epochs, and their Welch power spectrum.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "EPOCHING"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "Morlet TFR",
+      "builtinId": "MORLET TFR",
+      "cardId": "signalstudio.morlet_tfr",
+      "toolInstance": {
+        "filterType": "MorletTfr",
+        "name": "MORLET TFR"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "inputFromNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Plot Spectrogram",
+      "builtinId": "PLOT SPECTROGRAM",
+      "cardId": "signalstudio.plot_spectrogram",
+      "toolInstance": {
+        "filterType": "PlotSpectrogram",
+        "name": "PLOT SPECTROGRAM"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "viewInputFromNodeId": 3
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "PSD Welch",
+      "builtinId": "PSD WELCH",
+      "cardId": "signalstudio.psd_welch",
+      "toolInstance": {
+        "filterType": "PsdWelch",
+        "name": "PSD WELCH"
+      },
+      "position": {
+        "x": 980,
+        "y": 400
+      },
+      "inputFromNodeId": 3
+    },
+    {
+      "id": 6,
+      "kind": "tool",
+      "title": "PSD Monitor",
+      "builtinId": "PSD MONITOR",
+      "cardId": "signalstudio.psd_monitor",
+      "toolInstance": {
+        "filterType": "PsdMonitor",
+        "name": "PSD MONITOR"
+      },
+      "position": {
+        "x": 1280,
+        "y": 400
+      },
+      "viewInputFromNodeId": 5
+    }
+  ]
+}

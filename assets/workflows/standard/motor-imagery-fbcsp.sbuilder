@@ -1,0 +1,171 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "Motor Imagery (FBCSP)",
+  "description": "Filter bank common spatial patterns on motor-imagery epochs: train/test split, fit, predict and evaluate.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "EPOCHING"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "Filter Bank Extractor",
+      "builtinId": "FILTER BANK EXTRACTOR",
+      "cardId": "signalstudio.filter_bank_extractor",
+      "toolInstance": {
+        "filterType": "MlFilterBankExtractor",
+        "name": "FILTER BANK EXTRACTOR"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "mlEpochingSourceNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Label Extractor",
+      "builtinId": "LABEL EXTRACTOR",
+      "cardId": "signalstudio.label_extractor",
+      "toolInstance": {
+        "filterType": "MlLabelExtractor",
+        "name": "LABEL EXTRACTOR"
+      },
+      "position": {
+        "x": 680,
+        "y": 400
+      },
+      "mlEpochingSourceNodeId": 2
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "Train / Test Split",
+      "builtinId": "TRAIN TEST SPLIT",
+      "cardId": "signalstudio.train_test_split",
+      "toolInstance": {
+        "filterType": "MlTrainTestSplit",
+        "name": "TRAIN TEST SPLIT"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "mlDataInputFromNodeId": 3,
+      "mlTargetInputFromNodeId": 4
+    },
+    {
+      "id": 6,
+      "kind": "tool",
+      "title": "FBCSP Classifier",
+      "builtinId": "FBCSP CLASSIFIER",
+      "cardId": "signalstudio.fbcsp",
+      "toolInstance": {
+        "filterType": "FbcspClassifier",
+        "name": "FBCSP CLASSIFIER"
+      },
+      "position": {
+        "x": 980,
+        "y": 400
+      }
+    },
+    {
+      "id": 7,
+      "kind": "tool",
+      "title": "Model Fit",
+      "builtinId": "MODEL FIT",
+      "cardId": "signalstudio.model_fit",
+      "toolInstance": {
+        "filterType": "MlModelFit",
+        "name": "MODEL FIT"
+      },
+      "position": {
+        "x": 1280,
+        "y": 200
+      },
+      "modelInputFromNodeId": 6,
+      "mlDataInputFromNodeId": 5,
+      "mlTargetInputFromNodeId": 5
+    },
+    {
+      "id": 8,
+      "kind": "tool",
+      "title": "Model Predict",
+      "builtinId": "MODEL PREDICT",
+      "cardId": "signalstudio.model_predict",
+      "toolInstance": {
+        "filterType": "MlModelPredict",
+        "name": "MODEL PREDICT"
+      },
+      "position": {
+        "x": 1580,
+        "y": 200
+      },
+      "modelInputFromNodeId": 7,
+      "mlDataInputFromNodeId": 5,
+      "mlDataInputSourceOutPort": 1
+    },
+    {
+      "id": 9,
+      "kind": "tool",
+      "title": "Evaluation Monitor",
+      "builtinId": "EVALUATION MONITOR",
+      "cardId": "signalstudio.evaluation_monitor",
+      "toolInstance": {
+        "filterType": "MlEvaluationMonitor",
+        "name": "EVALUATION MONITOR"
+      },
+      "position": {
+        "x": 1880,
+        "y": 200
+      },
+      "mlTargetInputFromNodeId": 5,
+      "mlTargetInputSourceOutPort": 1,
+      "mlPredInputFromNodeId": 8
+    },
+    {
+      "id": 10,
+      "kind": "tool",
+      "title": "Classification Report",
+      "builtinId": "CLASSIFICATION REPORT",
+      "cardId": "signalstudio.classification_report",
+      "toolInstance": {
+        "filterType": "ClassificationReportMonitor",
+        "name": "CLASSIFICATION REPORT"
+      },
+      "position": {
+        "x": 1880,
+        "y": 400
+      },
+      "mlTargetInputFromNodeId": 5,
+      "mlTargetInputSourceOutPort": 1,
+      "mlPredInputFromNodeId": 8
+    }
+  ]
+}

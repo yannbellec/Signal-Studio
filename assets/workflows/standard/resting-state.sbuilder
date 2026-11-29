@@ -1,0 +1,99 @@
+{
+  "format": "signal-studio.builder-graph",
+  "version": 1,
+  "name": "Resting State",
+  "description": "IIR filter and common average reference, then epochs and their Welch power spectrum.",
+  "recordingIndex": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "kind": "eeg",
+      "title": "EEG",
+      "recordingIndex": 0,
+      "position": {
+        "x": 80,
+        "y": 200
+      }
+    },
+    {
+      "id": 2,
+      "kind": "tool",
+      "title": "IIR Filter",
+      "builtinId": "IIR FILTER",
+      "cardId": "signalstudio.iir_filter",
+      "toolInstance": {
+        "filterType": "IirFilter",
+        "name": "IIR FILTER"
+      },
+      "position": {
+        "x": 380,
+        "y": 200
+      },
+      "inputFromNodeId": 1
+    },
+    {
+      "id": 3,
+      "kind": "tool",
+      "title": "CAR",
+      "builtinId": "CAR",
+      "cardId": "signalstudio.car",
+      "toolInstance": {
+        "filterType": "CAR",
+        "name": "CAR"
+      },
+      "position": {
+        "x": 680,
+        "y": 200
+      },
+      "inputFromNodeId": 2
+    },
+    {
+      "id": 4,
+      "kind": "tool",
+      "title": "Epoching",
+      "builtinId": "EPOCHING",
+      "cardId": "signalstudio.epoching",
+      "toolInstance": {
+        "filterType": "Epoching",
+        "name": "EPOCHING"
+      },
+      "position": {
+        "x": 980,
+        "y": 200
+      },
+      "inputFromNodeId": 3
+    },
+    {
+      "id": 5,
+      "kind": "tool",
+      "title": "PSD Welch",
+      "builtinId": "PSD WELCH",
+      "cardId": "signalstudio.psd_welch",
+      "toolInstance": {
+        "filterType": "PsdWelch",
+        "name": "PSD WELCH"
+      },
+      "position": {
+        "x": 1280,
+        "y": 200
+      },
+      "inputFromNodeId": 4
+    },
+    {
+      "id": 6,
+      "kind": "tool",
+      "title": "PSD Monitor",
+      "builtinId": "PSD MONITOR",
+      "cardId": "signalstudio.psd_monitor",
+      "toolInstance": {
+        "filterType": "PsdMonitor",
+        "name": "PSD MONITOR"
+      },
+      "position": {
+        "x": 1580,
+        "y": 200
+      },
+      "viewInputFromNodeId": 5
+    }
+  ]
+}
