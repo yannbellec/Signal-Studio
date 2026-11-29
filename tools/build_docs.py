@@ -21,6 +21,7 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from icons import icon  # noqa: E402
 import docs_create  # noqa: E402
+import docs_about  # noqa: E402
 import json
 import pathlib
 import re
@@ -79,6 +80,7 @@ TREE = [
         ("recipe-drift",      "Handling slow drift",                    "Gérer la dérive lente",                 None),
         ("recipe-tf",         "Time-frequency on long recordings",      "Temps-fréquence sur de longs enregistrements", None),
     ]),
+    ("About the software", "app", [(slug, title, title, None) for slug, title in docs_about.PAGES]),
     ("Reference", "reference", [
         ("data-formats",   "Data formats",        "Formats de données",      "data-formats"),
         ("validation",     "Validation method",   "Méthode de validation",   None),
@@ -91,7 +93,7 @@ TREE = [
 
 GROUP_FR = {
     "Getting started": "Prise en main", "Create your own": "Create your own", "Cards": "Cards", "Workflows": "Workflows",
-    "Models": "Modèles", "Cookbook": "Livre de recettes", "Reference": "Référence",
+    "Models": "Modèles", "Cookbook": "Livre de recettes", "Reference": "Référence", "About the software": "About the software",
 }
 
 UI = {
@@ -337,45 +339,55 @@ that in writing.</p>
 rather read first, <a class="link" href="/docs/concepts/">concepts</a> explains the
 vocabulary.</p>""", "Overview"),
 
-        "install": ("""<p class="doc-lede">Windows today, macOS in progress. Nothing else is
-required: the interpreter and every dependency ship inside the installer.</p>
+        "install": ("""<p class="doc-lede">Windows, macOS and Linux. Nothing else is required: the
+Python interpreter and every dependency ship inside the package.</p>
 
 <h2 id="windows">Windows</h2>
-<p>Download the <code>.msi</code> from the
-<a class="link" href="/download/">download page</a> and run it. The installer is
-about 486 MB because it carries a complete Python environment; that is why you do
-not have to install anything else.</p>
-<div class="callout"><div><b>Windows will warn you on first launch.</b> The installer
-is not code-signed yet, so SmartScreen shows "unrecognised app". Click "More info"
-then "Run anyway". You can confirm you have the real file by comparing its SHA-256
-against the one published on the download page.</div></div>
+<p>Download the <code>.msi</code> from the <a class="link" href="/download/">download page</a> and run
+it. It needs Windows 10 or 11 (64-bit) and about 1.5 GB of free disk space. The installer is large
+because it carries a complete Python environment; that is why you do not have to install anything
+else.</p>
+<div class="callout"><div><b>Windows will warn you on first launch.</b> The installer is not yet
+signed with a commercial certificate, so SmartScreen shows "Windows protected your PC". Click
+"More info" then "Run anyway". To be sure you have the real file, compare its SHA-256 with the
+published one (<a class="link" href="/docs/about-releases/#verify">how</a>).</div></div>
 
 <h2 id="macos">macOS</h2>
-<p>Not published yet. The code compiles; packaging, signing and notarisation
-remain. Tracked as R-001 on the <a class="link" href="/roadmap/">roadmap</a>.</p>
+<p>Download the <code>.dmg</code>, open it and drag Signal Studio to Applications. It needs macOS 13 or
+later on Apple silicon (M1 or later).</p>
+<div class="callout"><div><b>macOS asks once.</b> The app is sealed but not yet notarized by Apple.
+Open it, close the warning, then go to System Settings &gt; Privacy &amp; Security and click
+"Open Anyway".</div></div>
 
 <h2 id="linux">Linux</h2>
-<p>Compiles, but is not packaged or tested across distributions. If you would use
-it, say so on the <a class="link" href="/community/">forum</a>: that is what moves
-R-010.</p>
+<p>Ubuntu 22.04 or newer, Debian 12, Fedora 38 or newer (x64). Install the <code>.deb</code> with
+<code>sudo apt install ./SignalStudio-&lt;version&gt;-linux-amd64.deb</code>, or unpack the
+<code>.tar.gz</code> anywhere and run <code>./signal-studio</code>. The system needs
+<code>libgtk-3-0</code> and <code>libwebkit2gtk-4.1-0</code>, present on most desktops.</p>
 
 <h2 id="python">You do not need Python installed</h2>
-<p>A bundled environment ships with the application, isolated from anything else on
-your machine. It will not conflict with your conda environments, and your
-environments will not be used.</p>
+<p>A bundled environment ships with the application, isolated from anything else on your machine.
+It will not conflict with your conda environments, and your environments will not be used.</p>
 
 <h2 id="where">Where things are installed</h2>
 <table class="spec">
-  <tr><th>Application</th><td><code>C:\\Program Files\\Signal Studio</code></td></tr>
-  <tr><th>Your cards</th><td><code>%APPDATA%\\Signal Studio\\cards\\user\\</code></td></tr>
-  <tr><th>Your workflows</th><td><code>%APPDATA%\\Signal Studio\\workflows\\user\\</code></td></tr>
-  <tr><th>Extensions</th><td><code>%APPDATA%\\Signal Studio\\extensions\\user\\</code></td></tr>
+  <tr><th></th><th>Windows</th><th>macOS</th><th>Linux</th></tr>
+  <tr><th>Application</th><td><code>C:\\Program Files\\Signal Studio</code></td>
+      <td><code>/Applications/Signal Studio.app</code></td><td><code>/opt/signal-studio</code></td></tr>
+  <tr><th>Your cards, workflows, extensions, preferences</th><td><code>%APPDATA%\\Signal Studio</code></td>
+      <td><code>~/Library/Signal Studio</code></td><td><code>~/.config/Signal Studio</code></td></tr>
+  <tr><th>Exports</th><td colspan="3"><code>Documents/Signal Studio/exports</code></td></tr>
 </table>
 
 <h2 id="updates">Updates</h2>
-<p>The application checks once a day and offers an update when one exists. It never
-installs anything without asking. Turn it off by blocking <code>eeg.studio</code>;
-the software handles the failure silently.</p>""", "Installation"),
+<p>The application checks once a day and offers an update when one exists. It never installs
+anything without asking. Turn the check off in Help &gt; About Signal Studio &gt; Privacy, or for every
+user of a computer with the environment variable <code>SIGNALSTUDIO_NO_UPDATE_CHECK=1</code>.</p>
+
+<h2 id="more">More</h2>
+<p>Checksums, signing, uninstalling: <a class="link" href="/docs/about-releases/">Releases, signing
+and checksums</a>. What the app sends: <a class="link" href="/docs/about-privacy/">What the app
+sends</a>.</p>""", "Installation"),
 
         "concepts": ("""<p class="doc-lede">Six words that mean something specific here. Worth
 five minutes before anything else.</p>
@@ -966,6 +978,7 @@ scratch, then compares channel by channel with the card output. A disagreement
 beyond tolerance fails the card, not the test.</p>''', "Validation method"),
     })
     HAND_WRITTEN.update(docs_create.pages())
+    HAND_WRITTEN.update(docs_about.pages())
 
 
 def build():
