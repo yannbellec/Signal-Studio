@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Authoring a card - Signal Studio Docs - beta</title>
-<meta name="description" content="Writing your own card takes a manifest and a Python file. There is no build step and no plugin API beyond what is on this page. Start from the template The" />
+<meta name="description" content="Writing your own card takes a manifest and a Python file. There is no build step and no compiler. The full guide, with tested examples to download, is the " />
 <link rel="canonical" href="https://eeg.studio/docs/card-authoring/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Authoring a card - Signal Studio Docs" />
-<meta property="og:description" content="Writing your own card takes a manifest and a Python file. There is no build step and no plugin API beyond what is on this page. Start from the template The" />
+<meta property="og:description" content="Writing your own card takes a manifest and a Python file. There is no build step and no compiler. The full guide, with tested examples to download, is the " />
 <meta property="og:url" content="https://eeg.studio/docs/card-authoring/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -208,6 +208,27 @@ d.setAttribute('data-theme',m);})();
         <a href="/docs/first-pipeline/">Your first pipeline</a>
       </div>
     </div>
+    <div class="doc-group" data-group="create">
+      <button class="doc-group-head" type="button" aria-expanded="true">
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        Create your own
+      </button>
+      <div class="doc-group-body">
+        <a href="/docs/create/">Start here</a>
+        <a href="/docs/create-first-card/">Your first card in 5 minutes</a>
+        <a href="/docs/create-card-json/">card.json, line by line</a>
+        <a href="/docs/create-card-settings/">Settings: the knobs on your card</a>
+        <a href="/docs/create-card-python/">run.py: the toolbox</a>
+        <a href="/docs/create-card-recipes/">Card recipes to copy</a>
+        <a href="/docs/create-feature-card/">A card for Machine Learning</a>
+        <a href="/docs/create-card-no-code/">Cards without writing code</a>
+        <a href="/docs/create-card-test/">Test and fix a card</a>
+        <a href="/docs/create-card-share/">Share and publish a card</a>
+        <a href="/docs/create-workflow/">Make and share a workflow</a>
+        <a href="/docs/create-first-extension/">Your first extension</a>
+        <a href="/docs/create-extension-reference/">Extensions: everything they can do</a>
+      </div>
+    </div>
     <div class="doc-group" data-group="cards">
       <button class="doc-group-head" type="button" aria-expanded="true">
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -277,25 +298,26 @@ d.setAttribute('data-theme',m);})();
     <div class="doc-crumbs"><a href="/docs/">Docs</a> / Cards</div>
     <h1>Authoring a card</h1>
 <p class="doc-lede">Writing your own <span class="gloss" data-term="card">card</span> takes a <span class="gloss" data-term="manifest">manifest</span> and a
-Python file. There is no build step and no plugin API beyond what is on this
-page.</p>
+Python file. There is no build step and no compiler. The full guide, with tested examples
+to download, is the <a class="link" href="/docs/create/">Create your own</a> section;
+this page is the short version.</p>
 
 <h2 id="start">Start from the template</h2>
-<p>The application ships with a template at
-<code>Resources/cards/user/_template/</code>. Copy it into your user cards
-directory, rename it, and it appears in the palette on reload.</p>
+<p>In the Builder, click the <b>+</b> next to <b>Cards</b> (or <b>Builder &gt; New Card...</b>),
+type a name and click <b>Create</b>. The app writes a working signal card and opens it in
+the CODE tab. Step by step: <a class="link" href="/docs/create-first-card/">Your first card in 5 minutes</a>.</p>
 
 <h2 id="manifest">Declare everything that matters</h2>
 <p>The single rule: <b>anything that changes the result goes in
 <code>params</code></b>. A threshold hard-coded in your Python is invisible to
-whoever opens your pipeline in a year, including you.</p>
-<p>Field by field, the schema is in the <a class="link" href="/sdk/">SDK
-reference</a>.</p>
+whoever opens your pipeline in a year, including you.
+See <a class="link" href="/docs/create-card-settings/">Settings</a>.</p>
 
 <h2 id="errors">Fail usefully</h2>
-<p>Raise a normal Python exception. The message reaches the interface and the run
-log, so write it for someone who can act on it: which parameter, which channel,
-what was expected. "Invalid input" helps nobody.</p>
+<p>Raise a normal Python exception. The message reaches the Console with the line of
+<code>run.py</code>, so write it for someone who can act on it: which setting, which
+channel, what was expected. "Invalid input" helps nobody.
+See <a class="link" href="/docs/create-card-test/">Test and fix a card</a>.</p>
 
 <h2 id="validate">Check it against something</h2>
 <p>Before publishing, compare your output against a reference computed another way
@@ -304,9 +326,9 @@ proves it has not changed. The <a class="link" href="/docs/validation/">validati
 method</a> describes how the built-in cards are checked.</p>
 
 <h2 id="publish">Publishing</h2>
-<p>Zip the folder so <code>card.json</code> is at the root, then submit it on the
-<a class="link" href="/publish/">publishing page</a>. Submissions are reviewed
-before appearing publicly.</p>
+<p>Right-click the card in User Cards, then <b>Export card...</b>, and submit the file on the
+<a class="link" href="/publish/">publishing page</a>. Submissions are reviewed before
+appearing publicly. See <a class="link" href="/docs/create-card-share/">Share and publish a card</a>.</p>
 <nav class="doc-pager">
   <a href="/docs/card-reference/"><div class="dir">&larr; Previous</div><div class="ttl">Card reference</div></a>
   <a class="next" href="/docs/card-skins/"><div class="dir">Next &rarr;</div><div class="ttl">Skinning a card</div></a>

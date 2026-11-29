@@ -10,6 +10,8 @@ the colour of the text around them (currentColor).
 """
 
 _P = {
+    # a square with a plus: make your own
+    "create": '<rect x="4" y="4" width="16" height="16"/><path d="M12 8v8M8 12h8"/>',
     # a stack of cards
     "cards": '<rect x="4" y="7" width="13" height="13"/><path d="M7 4h13v13"/>',
     # boxes linked in a chain

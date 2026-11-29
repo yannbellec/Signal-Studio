@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "user.my_card",
+  "display_name": "My Card",
+  "version": "1.0.0",
+  "category": "user.my_cards",
+  "description": "Removes the offset of each channel, then multiplies the signal by a gain.",
+  "execution": { "kind": "python", "entry": "run.py", "timeout_sec": 600 },
+  "run": { "phase": "signal_pre_reject", "topological": false, "requires_epochs_bundle": false },
+  "ports": { "signal_in": true, "signal_out": true },
+  "params": [
+    { "key": "gain", "label": "Gain (x)", "widget": "float", "default": 1.0, "min": 0.0, "max": 100.0, "step": 0.1 },
+    { "key": "remove_offset", "label": "Remove offset", "widget": "bool", "default": true }
+  ],
+  "ui": { "kind": "juce_generic", "bridge_version": 1, "params_binding": "by_key" },
+  "license": { "required": false, "product_id": "user.my_card" },
+  "author": { "name": "", "contact": "", "url": "" },
+  "marketplace": { "listing_id": "", "url": "", "tier": "free" }
+}

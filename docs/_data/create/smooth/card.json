@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "user.smooth",
+  "display_name": "Smooth",
+  "version": "1.0.0",
+  "category": "user.my_cards",
+  "description": "Moving average over a short window.",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "signal_pre_reject",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [
+    {
+      "key": "window_ms",
+      "label": "Window (ms)",
+      "widget": "int",
+      "default": 20,
+      "min": 1,
+      "max": 2000,
+      "step": 1
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.smooth"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "user.channel_variance",
+  "display_name": "Channel Variance",
+  "version": "1.0.0",
+  "category": "user.features",
+  "description": "One number per channel and per epoch: the variance. For the Machine Learning cards.",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "ml_pipeline",
+    "topological": true,
+    "requires_epochs_bundle": true
+  },
+  "ports": {
+    "signal_out": true,
+    "epochs_implicit": true,
+    "data_out": {
+      "enabled": true,
+      "labels": [
+        "DATA"
+      ]
+    }
+  },
+  "artifacts": {
+    "emits": [
+      {
+        "kind": "data_matrix",
+        "port": "data_out"
+      }
+    ]
+  },
+  "params": [
+    {
+      "key": "log_scale",
+      "label": "Log scale",
+      "widget": "bool",
+      "default": true
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.channel_variance"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  }
+}

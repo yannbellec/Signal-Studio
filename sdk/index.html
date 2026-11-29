@@ -181,128 +181,124 @@ d.setAttribute('data-theme',m);})();
   <p class="crumbs"><a href="/">Signal Studio</a> / <a href="/docs/">Docs</a> / SDK / SDK reference</p>
   <h1>SDK reference</h1>
   <p class="lede">Everything a card can declare and everything it receives at run time. A card
-    is a folder with a manifest and an implementation; there is no plugin API to
-    learn beyond what is on this page.</p>
+    is a folder with two files, <code>card.json</code> and <code>run.py</code>; nothing to compile.</p>
 </div></div>
 <div class="pub-shell">
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">New here? Start with <a class="link" href="/docs/create-first-card/">Your first card in 5 minutes</a>:
+    the app writes a working card for you. This page is the compact reference of what the
+    guide explains step by step in <a class="link" href="/docs/create/">Create your own</a>.</p>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The manifest</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px"><code>card.json</code> declares what the card is, what it accepts, and
-    every parameter that affects its output. It is also what draws the card in
-    the interface: there is no separate UI to write.</p>
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The folder</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">A card is a folder in <code>%APPDATA%\Signal Studio\cards\user\</code> with two files:
+    <code>card.json</code> (what the card is, when it runs, its settings) and <code>run.py</code>
+    (what it does). No build step.</p>
+
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The manifest (card.json)</h2>
+  <div class="code-block"><div class="code-head"><div class="code-head-left"><span>card.json</span></div></div><pre class="code-body" style="margin:0">{
+  &quot;schema_version&quot;: 1,
+  &quot;id&quot;: &quot;user.my_card&quot;,
+  &quot;display_name&quot;: &quot;My Card&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;category&quot;: &quot;user.my_cards&quot;,
+  &quot;description&quot;: &quot;Removes the offset of each channel, then multiplies the signal by a gain.&quot;,
+  &quot;execution&quot;: { &quot;kind&quot;: &quot;python&quot;, &quot;entry&quot;: &quot;run.py&quot;, &quot;timeout_sec&quot;: 600 },
+  &quot;run&quot;: { &quot;phase&quot;: &quot;signal_pre_reject&quot;, &quot;topological&quot;: false, &quot;requires_epochs_bundle&quot;: false },
+  &quot;ports&quot;: { &quot;signal_in&quot;: true, &quot;signal_out&quot;: true },
+  &quot;params&quot;: [
+    { &quot;key&quot;: &quot;gain&quot;, &quot;label&quot;: &quot;Gain (x)&quot;, &quot;widget&quot;: &quot;float&quot;, &quot;default&quot;: 1.0, &quot;min&quot;: 0.0, &quot;max&quot;: 100.0, &quot;step&quot;: 0.1 },
+    { &quot;key&quot;: &quot;remove_offset&quot;, &quot;label&quot;: &quot;Remove offset&quot;, &quot;widget&quot;: &quot;bool&quot;, &quot;default&quot;: true }
+  ],
+  &quot;ui&quot;: { &quot;kind&quot;: &quot;juce_generic&quot;, &quot;bridge_version&quot;: 1, &quot;params_binding&quot;: &quot;by_key&quot; },
+  &quot;license&quot;: { &quot;required&quot;: false, &quot;product_id&quot;: &quot;user.my_card&quot; },
+  &quot;author&quot;: { &quot;name&quot;: &quot;&quot;, &quot;contact&quot;: &quot;&quot;, &quot;url&quot;: &quot;&quot; },
+  &quot;marketplace&quot;: { &quot;listing_id&quot;: &quot;&quot;, &quot;url&quot;: &quot;&quot;, &quot;tier&quot;: &quot;free&quot; }
+}</pre></div>
   <table class="spec">
-    <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>id</code></td><td>string</td><td>Unique identifier, reverse-domain style</td></tr>
-    <tr><td><code>name</code></td><td>string</td><td>Label shown on the canvas</td></tr>
-    <tr><td><code>category</code></td><td>string</td><td>Palette section, dotted path</td></tr>
-    <tr><td><code>inputs</code></td><td>array</td><td>Ports the card accepts</td></tr>
-    <tr><td><code>outputs</code></td><td>array</td><td>Ports the card produces</td></tr>
-    <tr><td><code>params</code></td><td>object</td><td>Every adjustable value</td></tr>
-    <tr><td><code>run</code></td><td>object</td><td>Execution phase and entry point</td></tr>
+    <tr><th>Field</th><th>Meaning</th></tr>
+    <tr><td><code>schema_version</code></td><td>Always <code>1</code></td></tr>
+    <tr><td><code>id</code></td><td><code>user.</code> + letters, digits, <code>_</code>. Unique.</td></tr>
+    <tr><td><code>display_name</code>, <code>version</code>, <code>category</code>, <code>description</code></td><td>Name on the card, semantic version, sorting label, one-line description</td></tr>
+    <tr><td><code>execution</code></td><td><code>{"kind": "python", "entry": "run.py", "timeout_sec": 600}</code></td></tr>
+    <tr><td><code>run.phase</code></td><td><code>"signal_pre_reject"</code> (continuous signal in, same shape out) or <code>"ml_pipeline"</code> (epochs in, feature table out)</td></tr>
+    <tr><td><code>ports</code></td><td>Signal card: <code>{"signal_in": true, "signal_out": true}</code>. Feature card: see <a class="link" href="/docs/create-feature-card/">this page</a>.</td></tr>
+    <tr><td><code>params</code></td><td>The settings drawn on the card (table below)</td></tr>
+    <tr><td><code>ui</code>, <code>license</code>, <code>author</code>, <code>marketplace</code></td><td>Reserved blocks; fill <code>author.name</code> before sharing</td></tr>
   </table>
 
-  <h3 style="font-size:18px;font-weight:600;margin:26px 0 10px">Port types</h3>
+  <h3 style="font-size:18px;font-weight:600;margin:26px 0 10px">Settings (params)</h3>
   <table class="spec">
-    <tr><th>Type</th><th>Carries</th></tr>
-    <tr><td><code>Raw</code></td><td>Continuous recording, channels by samples</td></tr>
-    <tr><td><code>Epochs</code></td><td>Segmented trials, trials by channels by samples</td></tr>
-    <tr><td><code>Table</code></td><td>Tabular results, one row per unit of analysis</td></tr>
-    <tr><td><code>Matrix</code></td><td>Square matrices, connectivity or distance</td></tr>
-    <tr><td><code>Figure</code></td><td>A rendered plot</td></tr>
-    <tr><td><code>Raw|Epochs</code></td><td>Accepts either; the card must handle both</td></tr>
-  </table>
-
-  <h3 style="font-size:18px;font-weight:600;margin:26px 0 10px">Parameter types</h3>
-  <table class="spec">
-    <tr><th>Type</th><th>Extra keys</th><th>Renders as</th></tr>
-    <tr><td><code>float</code></td><td><code>default</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>unit</code></td><td>Numeric field with unit</td></tr>
-    <tr><td><code>int</code></td><td>same</td><td>Integer field</td></tr>
-    <tr><td><code>bool</code></td><td><code>default</code></td><td>Toggle</td></tr>
-    <tr><td><code>enum</code></td><td><code>values</code>, <code>default</code></td><td>Dropdown</td></tr>
-    <tr><td><code>string</code></td><td><code>default</code>, <code>hint</code></td><td>Text field</td></tr>
-    <tr><td><code>channels</code></td><td><code>multiple</code></td><td>Channel picker from the input</td></tr>
+    <tr><th>widget</th><th>Extra keys</th><th>Drawn as</th><th>Read with</th></tr>
+    <tr><td><code>float</code></td><td><code>default</code>, <code>min</code>, <code>max</code>, <code>step</code></td><td>number field</td><td><code>ctx.float_param(key, d)</code></td></tr>
+    <tr><td><code>int</code></td><td>same</td><td>whole number</td><td><code>ctx.int_param(key, d)</code></td></tr>
+    <tr><td><code>bool</code></td><td><code>default</code></td><td>switch</td><td><code>ctx.bool_param(key, d)</code></td></tr>
+    <tr><td><code>enum</code></td><td><code>options</code>, <code>default</code></td><td>menu</td><td><code>ctx.text_param(key, d)</code></td></tr>
+    <tr><td><code>text</code></td><td><code>default</code></td><td>text field</td><td><code>ctx.text_param(key, d)</code></td></tr>
+    <tr><td><code>text_list</code></td><td><code>default</code> (list)</td><td>list of words</td><td><code>ctx.param(key, [])</code></td></tr>
+    <tr><td><code>browse</code></td><td><code>default</code></td><td>file picker</td><td><code>ctx.text_param(key, "")</code></td></tr>
   </table>
   <div class="callout"><div>The rule the built-in cards follow: anything that changes
     the result has to appear in <code>params</code>. A value hard-coded in the
     implementation is treated as a bug, because it is invisible to the reader.</div></div>
 
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The run context</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">The implementation exposes a single function, <code>run(ctx)</code>. The
-    context carries the resolved inputs and parameters, and the helpers.</p>
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The run context (run.py)</h2>
+  <div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div><pre class="code-body" style="margin:0">#!/usr/bin/env python3
+&quot;&quot;&quot;My Card: a signal card. The signal comes in, you change it, it goes out.
+
+It runs when you press Run, at its place on the signal line.
+  - card.json lists the settings (&quot;params&quot;). The app draws them on the card for you.
+  - This file reads the settings, changes the signal, and gives it back.
+Change the 3 marked lines below, save, and press Run again. No restart needed.
+&quot;&quot;&quot;
+import numpy as np
+
+from signalstudio_sdk import CardContext
+
+
+def main(ctx: CardContext) -&gt; None:
+    # 1. Read the settings (same &quot;key&quot; as in card.json).
+    gain = ctx.float_param(&quot;gain&quot;, 1.0)
+    remove_offset = ctx.bool_param(&quot;remove_offset&quot;, True)
+
+    # 2. Get the signal: one row per channel, values in microvolts (uV).
+    data, meta = ctx.load_signal()          # data.shape = (channels, samples)
+
+    # 3. Change it.                              &lt;-- your code goes here
+    if remove_offset:
+        data = data - data.mean(axis=1, keepdims=True)
+    data = data * gain
+
+    # 4. Give it back (same number of channels and samples).
+    ctx.save_signal(data)
+    ctx.succeed(f&quot;gain x{gain:g} on {data.shape[0]} channels&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    CardContext.run_main(main)</pre></div>
   <table class="spec">
     <tr><th>Member</th><th>Description</th></tr>
-    <tr><td><code>ctx.inputs["id"]</code></td><td>The object arriving on that port</td></tr>
-    <tr><td><code>ctx.params["id"]</code></td><td>Resolved parameter value, after defaults and auto-resolution</td></tr>
-    <tr><td><code>ctx.table(**cols)</code></td><td>Build a Table output from named columns</td></tr>
-    <tr><td><code>ctx.matrix(array, labels)</code></td><td>Build a Matrix output</td></tr>
-    <tr><td><code>ctx.log(msg)</code></td><td>Write to the run log, visible in the interface</td></tr>
-    <tr><td><code>ctx.progress(fraction)</code></td><td>Report progress from 0 to 1</td></tr>
-    <tr><td><code>ctx.cache_key()</code></td><td>Stable key for the current inputs and parameters</td></tr>
-  </table>
-
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">A complete card</h2>
-  <div class="code-block"><div class="code-head"><div class="code-head-left"><span>spectral_entropy/card.json</span></div><span class="code-head-right">manifest</span></div>
-<pre class="code-body" style="margin:0">{
-  <span class="c-key">"id"</span>: <span class="c-str">"user.spectral_entropy"</span>,
-  <span class="c-key">"name"</span>: <span class="c-str">"Spectral Entropy"</span>,
-  <span class="c-key">"category"</span>: <span class="c-str">"analysis.features"</span>,
-  <span class="c-key">"inputs"</span>:  [{ <span class="c-key">"id"</span>: <span class="c-str">"in"</span>,  <span class="c-key">"type"</span>: <span class="c-str">"Raw|Epochs"</span> }],
-  <span class="c-key">"outputs"</span>: [{ <span class="c-key">"id"</span>: <span class="c-str">"out"</span>, <span class="c-key">"type"</span>: <span class="c-str">"Table"</span> }],
-  <span class="c-key">"params"</span>: {
-    <span class="c-key">"fmin"</span>:      { <span class="c-key">"type"</span>: <span class="c-str">"float"</span>, <span class="c-key">"default"</span>: <span class="c-num">1.0</span>,  <span class="c-key">"unit"</span>: <span class="c-str">"Hz"</span> },
-    <span class="c-key">"fmax"</span>:      { <span class="c-key">"type"</span>: <span class="c-str">"float"</span>, <span class="c-key">"default"</span>: <span class="c-num">40.0</span>, <span class="c-key">"unit"</span>: <span class="c-str">"Hz"</span> },
-    <span class="c-key">"n_per_seg"</span>: { <span class="c-key">"type"</span>: <span class="c-str">"int"</span>,   <span class="c-key">"default"</span>: <span class="c-num">512</span> },
-    <span class="c-key">"window"</span>:    { <span class="c-key">"type"</span>: <span class="c-str">"enum"</span>,  <span class="c-key">"values"</span>: [<span class="c-str">"hann"</span>, <span class="c-str">"hamming"</span>] }
-  },
-  <span class="c-key">"run"</span>: { <span class="c-key">"phase"</span>: <span class="c-str">"analysis"</span>, <span class="c-key">"entry"</span>: <span class="c-str">"run.py"</span> }
-}</pre></div>
-
-  <div class="code-block" style="margin-top:16px"><div class="code-head"><div class="code-head-left"><span>spectral_entropy/run.py</span></div><span class="code-head-right">python</span></div>
-<pre class="code-body" style="margin:0"><span class="c-key">import</span> numpy <span class="c-key">as</span> np
-<span class="c-key">from</span> scipy.signal <span class="c-key">import</span> welch
-
-
-<span class="c-key">def</span> <span class="c-fn">run</span>(ctx):
-    x = ctx.inputs[<span class="c-str">"in"</span>]
-    f, pxx = welch(
-        x.get_data(),
-        <span class="c-pn">fs</span>=x.info[<span class="c-str">"sfreq"</span>],
-        <span class="c-pn">nperseg</span>=ctx.params[<span class="c-str">"n_per_seg"</span>],
-        <span class="c-pn">window</span>=ctx.params[<span class="c-str">"window"</span>],
-    )
-    m = (f &gt;= ctx.params[<span class="c-str">"fmin"</span>]) &amp; (f &lt;= ctx.params[<span class="c-str">"fmax"</span>])
-    p = pxx[..., m] / pxx[..., m].sum(<span class="c-pn">axis</span>=-<span class="c-num">1</span>, <span class="c-pn">keepdims</span>=<span class="c-key">True</span>)
-    h = -(p * np.log(p + <span class="c-num">1e-12</span>)).sum(<span class="c-pn">axis</span>=-<span class="c-num">1</span>)
-    <span class="c-key">return</span> { <span class="c-str">"out"</span>: ctx.<span class="c-fn">table</span>(<span class="c-pn">entropy</span>=h, <span class="c-pn">unit</span>=<span class="c-str">"bits"</span>) }</pre></div>
-
-  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Execution phases</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">The <code>phase</code> in <code>run</code> tells the engine where the
-    card belongs in the pipeline, which determines caching and ordering.</p>
-  <table class="spec">
-    <tr><th>Phase</th><th>Runs on</th></tr>
-    <tr><td><code>io</code></td><td>Loading and writing files</td></tr>
-    <tr><td><code>preprocessing.spatial</code></td><td>Re-referencing, channel operations</td></tr>
-    <tr><td><code>preprocessing.temporal</code></td><td>Filtering, resampling</td></tr>
-    <tr><td><code>epoching</code></td><td>Segmentation and trial rejection</td></tr>
-    <tr><td><code>analysis</code></td><td>Features, statistics, decomposition</td></tr>
-    <tr><td><code>visualisation</code></td><td>Figures</td></tr>
+    <tr><td><code>ctx.load_signal()</code> / <code>ctx.save_signal(data)</code></td><td>NumPy array, channels &times; samples, microvolts; give back the same shape</td></tr>
+    <tr><td><code>ctx.load_raw()</code> / <code>ctx.save_raw(raw)</code></td><td>the same signal as an MNE <code>Raw</code> (volts), events as annotations</td></tr>
+    <tr><td><code>ctx.sfreq</code>, <code>ctx.channel_names</code></td><td>sampling rate (Hz), channel names in row order</td></tr>
+    <tr><td><code>ctx.load_epochs()</code></td><td>MNE <code>Epochs</code> from the upstream Epoching card (feature cards)</td></tr>
+    <tr><td><code>ctx.write_artifact_manifest(dict)</code></td><td>declare the feature table a feature card wrote (<code>kind: "data_matrix"</code>)</td></tr>
+    <tr><td><code>ctx.float_param</code>, <code>int_param</code>, <code>bool_param</code>, <code>text_param</code>, <code>param</code>, <code>params</code></td><td>settings, with the right Python type</td></tr>
+    <tr><td><code>ctx.work_dir</code></td><td>private folder for this run</td></tr>
+    <tr><td><code>ctx.log(msg)</code></td><td>one line in the run log</td></tr>
+    <tr><td><code>ctx.succeed(summary)</code></td><td>finish; a raised exception finishes with an error instead</td></tr>
   </table>
 
   <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Installing a card you wrote</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Drop the folder into your user cards directory and it appears in the
-    palette. No build step.</p>
-  <table class="spec">
-    <tr><th>Windows</th><td><code>%APPDATA%\Signal Studio\cards\user\</code></td></tr>
-    <tr><th>macOS</th><td><code>~/Library/Application Support/Signal Studio/cards/user/</code></td></tr>
-    <tr><th>Linux</th><td><code>~/.config/Signal Studio/cards/user/</code></td></tr>
-  </table>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">To share it, zip the folder and
-    <a class="link" href="/publish/">publish it to the marketplace</a>.</p>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Zip the folder and drag the zip onto the Signal Studio window (or <b>File &gt; Import...</b>).
+    The install window lists any problem found in <code>card.json</code>. Or click <b>+</b> next to
+    <b>Cards</b> in the Builder to let the app write the folder for you.
+    See <a class="link" href="/docs/create-card-share/">Share and publish a card</a>.</p>
 
   <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Errors</h2>
-  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Raise a normal Python exception. The message reaches the interface and
-    the run log, so make it say what a user can act on: which parameter, which
-    channel, what was expected.</p>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Raise a normal Python exception with a sentence a person can act on. The Console shows it,
+    with the line of <code>run.py</code>, on a line that starts with <code>[python card] FAILED</code>,
+    and the signal goes on unchanged. Common messages and their fixes:
+    <a class="link" href="/docs/create-card-test/">Test and fix a card</a>.</p>
+
 </div>
 
 </main>

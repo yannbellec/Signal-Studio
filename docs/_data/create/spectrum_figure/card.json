@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "user.spectrum_figure",
+  "display_name": "Spectrum Figure",
+  "version": "1.0.0",
+  "category": "user.my_cards",
+  "description": "Draws the power spectrum of each channel with a plot card. The signal goes through unchanged.",
+  "execution": {
+    "kind": "python",
+    "entry": "run.py",
+    "timeout_sec": 600
+  },
+  "run": {
+    "phase": "signal_pre_reject",
+    "topological": false,
+    "requires_epochs_bundle": false
+  },
+  "ports": {
+    "signal_in": true,
+    "signal_out": true
+  },
+  "params": [
+    {
+      "key": "fmax_hz",
+      "label": "Up to (Hz)",
+      "widget": "float",
+      "default": 45.0,
+      "min": 1.0,
+      "max": 500.0,
+      "step": 1.0,
+      "description": "Highest frequency shown on the figure."
+    }
+  ],
+  "ui": {
+    "kind": "juce_generic",
+    "bridge_version": 1,
+    "params_binding": "by_key"
+  },
+  "license": {
+    "required": false,
+    "product_id": "user.spectrum_figure"
+  },
+  "author": {
+    "name": "",
+    "contact": "",
+    "url": ""
+  },
+  "marketplace": {
+    "listing_id": "",
+    "url": "",
+    "tier": "free"
+  }
+}
