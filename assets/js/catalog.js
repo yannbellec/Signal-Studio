@@ -55,7 +55,9 @@
     model:     { label:'model',     plural:'models',     accept:'.json,.pt,.onnx',
                  badge:'MODEL',     hint:'Trained weights or a model manifest.' },
     skin:      { label:'skin',      plural:'skins',      accept:'.sscard,.json',
-                 badge:'SKIN',      hint:'A card faceplate (.sscard).' }
+                 badge:'SKIN',      hint:'A card faceplate (.sscard).' },
+    instrument:{ label:'instrument',plural:'instruments',accept:'.ssinstrument',
+                 badge:'INSTRUMENT',hint:'A signed instrument package (.ssinstrument).' }
   };
 
   /* ── Utils ───────────────────────────────────────────────── */

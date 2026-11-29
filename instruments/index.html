@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Signal Studio: Instruments - beta</title>
-<meta name="description" content="Faceplates and skins for cards. Purely visual: they change how a card looks, never what it computes." />
+<meta name="description" content="Official Signal Studio instruments (Frequency Filter, Band Dynamics, Signal Quality, Burst Gate) and community faceplates for cards." />
 <link rel="canonical" href="https://eeg.studio/instruments/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Signal Studio: Instruments" />
-<meta property="og:description" content="Faceplates and skins for cards. Purely visual: they change how a card looks, never what it computes." />
+<meta property="og:description" content="Official Signal Studio instruments (Frequency Filter, Band Dynamics, Signal Quality, Burst Gate) and community faceplates for cards." />
 <meta property="og:url" content="https://eeg.studio/instruments/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -158,6 +158,7 @@ d.setAttribute('data-theme',m);})();
 <link rel="stylesheet" href="/assets/css/dark.css" />
 <link rel="stylesheet" href="/assets/css/carbon.css" />
 <link rel="stylesheet" href="/assets/css/mockup.css">
+<link rel="stylesheet" href="/assets/css/instruments.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -201,6 +202,116 @@ d.setAttribute('data-theme',m);})();
   </div>
 </section>
 
+
+<!-- ====================== OFFICIAL INSTRUMENTS ====================== -->
+<section class="oi" id="official">
+  <div class="container">
+    <div class="oi-head">
+      <div class="eyebrow">SIGNAL STUDIO INSTRUMENTS / 1.0</div>
+      <h2>Official instruments</h2>
+      <p>Full editors for four Signal Studio cards. Each one opens from its card, shows the recording it works on, and writes the settings back to the card, so the pipeline stays the same with or without it. Each package is signed and encrypted, and opens only on a computer that holds its license.</p>
+    </div>
+    <div class="oi-grid">
+      <article class="oi-card" data-slug="frequency-filter">
+        <figure><img src="/assets/img/instruments/frequency-filter.png" width="1199" height="720" loading="lazy" alt="Frequency Filter instrument window on an EEG recording"></figure>
+        <div class="oi-body">
+          <div class="oi-top"><h3 class="oi-name">Frequency Filter</h3><span class="oi-ver">v1.0.0</span></div>
+          <p class="oi-desc">Bell, shelf, low and high cut, notch, band-pass, tilt and all-pass bands on one response curve over the live EEG spectrum, with linear, natural or zero phase. The C++ and MNE/SciPy engines give the same result.</p>
+          <dl class="oi-specs">
+            <dt>Use</dt><dd>Filtering for ERP, clinical review, sleep, rhythms and mains removal (28 factory presets).</dd>
+            <dt>Drives</dt><dd>the Frequency Filter card</dd>
+            <dt>Platform</dt><dd>Windows x64</dd>
+            <dt>License</dt><dd>one license per computer, works offline</dd>
+            <dt>File</dt><dd>FrequencyFilter-1.0.0.ssinstrument, 11.0 MB</dd>
+            <dt>SHA-256</dt><dd><code>fc1b6fc8d79579edfc08774b0a584aefdf4c0543c42510cea69e037d524c1f75</code></dd>
+          </dl>
+          <div class="oi-actions">
+            <a class="btn btn-primary oi-dl" href="/api/files/instruments/frequency-filter/1.0.0/FrequencyFilter-1.0.0.ssinstrument" download>Download</a>
+            <a class="btn btn-secondary" href="#get-a-license">Get a license</a>
+          </div>
+        </div>
+      </article>
+      <article class="oi-card" data-slug="band-dynamics">
+        <figure><img src="/assets/img/instruments/band-dynamics.png" width="1200" height="779" loading="lazy" alt="Band Dynamics instrument window on an EEG recording"></figure>
+        <div class="oi-body">
+          <div class="oi-top"><h3 class="oi-name">Band Dynamics</h3><span class="oi-ver">v1.0.0</span></div>
+          <p class="oi-desc">Multiband dynamics: up to six bands, each following its own envelope and lowered or raised above or below a threshold. Sub-band thresholding of muscle bursts, blinks and the noise floor, with look-ahead and an EOG side chain.</p>
+          <dl class="oi-specs">
+            <dt>Use</dt><dd>Artefact limiting and rhythm emphasis, offline on the whole recording (11 factory presets).</dd>
+            <dt>Drives</dt><dd>the Band Dynamics card</dd>
+            <dt>Platform</dt><dd>Windows x64</dd>
+            <dt>License</dt><dd>one license per computer, works offline</dd>
+            <dt>File</dt><dd>BandDynamics-1.0.0.ssinstrument, 10.0 MB</dd>
+            <dt>SHA-256</dt><dd><code>47746e98aa7ebaa6287380125e75ccab85fb6f890fabc70554a3f728f6d9c21d</code></dd>
+          </dl>
+          <div class="oi-actions">
+            <a class="btn btn-primary oi-dl" href="/api/files/instruments/band-dynamics/1.0.0/BandDynamics-1.0.0.ssinstrument" download>Download</a>
+            <a class="btn btn-secondary" href="#get-a-license">Get a license</a>
+          </div>
+        </div>
+      </article>
+      <article class="oi-card" data-slug="signal-quality">
+        <figure><img src="/assets/img/instruments/signal-quality.png" width="1200" height="779" loading="lazy" alt="Signal Quality instrument window on an EEG recording"></figure>
+        <div class="oi-body">
+          <div class="oi-top"><h3 class="oi-name">Signal Quality</h3><span class="oi-ver">v1.0.0</span></div>
+          <p class="oi-desc">RMS, peaks, flat and clipped channels, robust deviation, neighbour correlation, mains share, spectrum and 1/f background on one screen (PREP-style rules). Marks bad channels for the rest of the pipeline and lists or limits peaks above a ceiling.</p>
+          <dl class="oi-specs">
+            <dt>Use</dt><dd>Channel screening before filtering, ICA or epoching.</dd>
+            <dt>Drives</dt><dd>the Signal Quality card</dd>
+            <dt>Platform</dt><dd>Windows x64</dd>
+            <dt>License</dt><dd>one license per computer, works offline</dd>
+            <dt>File</dt><dd>SignalQuality-1.0.0.ssinstrument, 9.1 MB</dd>
+            <dt>SHA-256</dt><dd><code>db75b29aa73a57e093f5d0e303618d7e017f0de2da086a466340a07306d93735</code></dd>
+          </dl>
+          <div class="oi-actions">
+            <a class="btn btn-primary oi-dl" href="/api/files/instruments/signal-quality/1.0.0/SignalQuality-1.0.0.ssinstrument" download>Download</a>
+            <a class="btn btn-secondary" href="#get-a-license">Get a license</a>
+          </div>
+        </div>
+      </article>
+      <article class="oi-card" data-slug="burst-gate">
+        <figure><img src="/assets/img/instruments/burst-gate.png" width="1200" height="779" loading="lazy" alt="Burst Gate instrument window on an EEG recording"></figure>
+        <div class="oi-body">
+          <div class="oi-top"><h3 class="oi-name">Burst Gate</h3><span class="oi-ver">v1.0.0</span></div>
+          <p class="oi-desc">Band-pass and Hilbert envelope of one channel or of the channel mean, relative threshold (percentile or times the median), hysteresis, minimum and maximum duration, look-ahead and release. Bursts are written as markers for epoching.</p>
+          <dl class="oi-specs">
+            <dt>Use</dt><dd>Beta bursts, spindles, alpha bursts, blinks (10 factory presets).</dd>
+            <dt>Drives</dt><dd>the Burst Gate card</dd>
+            <dt>Platform</dt><dd>Windows x64</dd>
+            <dt>License</dt><dd>one license per computer, works offline</dd>
+            <dt>File</dt><dd>BurstGate-1.0.0.ssinstrument, 9.1 MB</dd>
+            <dt>SHA-256</dt><dd><code>c21e66d09f8aeef28d81bdffb42b87a55fbfa3a553ba7fda7da5239c675661dd</code></dd>
+          </dl>
+          <div class="oi-actions">
+            <a class="btn btn-primary oi-dl" href="/api/files/instruments/burst-gate/1.0.0/BurstGate-1.0.0.ssinstrument" download>Download</a>
+            <a class="btn btn-secondary" href="#get-a-license">Get a license</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="oi-license" id="get-a-license">
+      <div class="oi-box">
+        <h3>Get a license</h3>
+        <ol>
+          <li>Download the instrument and drag the <code>.ssinstrument</code> file onto the Signal Studio window (or use File &gt; Import).</li>
+          <li>Find this computer's machine code in <code>%AppData%\Signal Studio\machine_code.txt</code>, or run <code>"Signal Studio.exe" --machine-code</code>.</li>
+          <li>Send the machine code, your name and the instrument name to <a href="mailto:licenses@eeg.studio">licenses@eeg.studio</a>. You get back a <code>.sslicense</code> file made for that computer.</li>
+          <li>Drag the <code>.sslicense</code> file onto Signal Studio. The instrument opens from its card's visual editor.</li>
+        </ol>
+      </div>
+      <div class="oi-box">
+        <h3>How the license works</h3>
+        <ul>
+          <li>Checked on your computer only: no account, no server, no internet connection needed.</li>
+          <li>Bound to the machine codes it lists. A license for more than one computer lists each code.</li>
+          <li>Covers every 1.x version of the instrument it names, and only that instrument.</li>
+          <li>Signed with Ed25519. It carries the key that decrypts the instrument; a modified license or package is refused.</li>
+        </ul>
+        <p class="oi-note">Needs a Signal Studio build with signed-instrument support (after 0.9.0-beta.2). Without a license the card still runs with its normal settings panel.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band shot-band-alt">
@@ -280,5 +391,6 @@ d.setAttribute('data-theme',m);})();
 <script src="/assets/js/theme.js"></script>
 <script src="/assets/js/a11y.js"></script>
 <script src="/assets/js/shots.js"></script>
+<script src="/assets/js/instruments.js"></script>
 </body>
 </html>
