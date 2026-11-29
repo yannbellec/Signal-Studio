@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Test and fix a card - Signal Studio Docs - beta</title>
-<meta name="description" content="Something does not work? This page lists what you may see, what it means, and what to do. Where messages appear When you install a card (File &gt; Import, " />
+<meta name="description" content="Something does not work? This page lists what you may see, what it means, and what to do. The Test button Open your card in the CODE tab (right-click it in" />
 <link rel="canonical" href="https://eeg.studio/docs/create-card-test/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Test and fix a card - Signal Studio Docs" />
-<meta property="og:description" content="Something does not work? This page lists what you may see, what it means, and what to do. Where messages appear When you install a card (File &gt; Import, " />
+<meta property="og:description" content="Something does not work? This page lists what you may see, what it means, and what to do. The Test button Open your card in the CODE tab (right-click it in" />
 <meta property="og:url" content="https://eeg.studio/docs/create-card-test/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -300,9 +300,18 @@ d.setAttribute('data-theme',m);})();
 <p class="doc-lede">Something does not work? This page lists what
 you may see, what it means, and what to do.</p>
 
+<h2 id="test-button">The Test button</h2>
+<p>Open your <span class="gloss" data-term="card">card</span> in the <b>CODE</b> tab (right-click it in User Cards, then <b>Edit in CODE...</b>)
+and click <b>Test</b>, at the right of the toolbar. The card runs once, exactly as during Run,
+on the first 60 seconds of the recording selected in the Builder (or on a small test signal if
+none is loaded), with the settings it has on the <span class="gloss" data-term="canvas">canvas</span>. One line comes back, for example:</p>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>CODE tab</span></div></div><pre class="code-body" style="margin:0">Test: OK on S001R03.edf, first 60 s in 0.46 s: gain x2 on 64 channels. Largest change: 680 µV.</pre></div>
+<p>On success, the line offers <b>Place on canvas</b>. A feature card is tested on the recording
+cut into 1 s epochs.</p>
+
 <h2 id="where">Where messages appear</h2>
 <ul>
-  <li><b>When you install</b> a <span class="gloss" data-term="card">card</span> (File &gt; Import, or drag and drop): the window lists the
+  <li><b>When you install</b> a card (File &gt; Import, or drag and drop): the window lists the
     problems found in <code>card.json</code>, under <i>"To fix in card.json before it can run"</i>.</li>
   <li><b>When you press Run</b>: open the <b>Console</b> (the <code>&gt;_</code> icon at the bottom
     of the left rail). A card that fails writes one line that starts with
@@ -349,6 +358,7 @@ convenience.</p>
   </main>
 <aside class="doc-toc" id="docToc">
   <h5>On this page</h5>
+  <a href="#test-button">The Test button</a>
   <a href="#where">Where messages appear</a>
   <a href="#table">Common messages</a>
   <a href="#tool">Test a card outside the app (optional)</a>

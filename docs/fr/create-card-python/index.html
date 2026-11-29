@@ -342,6 +342,12 @@ if __name__ == &quot;__main__&quot;:
   <tr><td><code>ctx.work_dir</code></td><td>a private folder for this run, to write your files in</td></tr>
 </table>
 
+<h2 id="figure">Draw a figure</h2>
+<table class="spec">
+  <tr><th>Call</th><th>Does</th></tr>
+  <tr><td><code>ctx.write_fiche(data, dims, measure)</code></td><td>gives a table of numbers to the plot cards connected after this card. <code>dims</code> names each axis (<code>channel</code>, <code>time</code>, <code>frequency</code>, <code><span class="gloss" data-term="epoch">epoch</span></code>...), with <code>labels</code> (names) or <code>values</code> (numbers); <code>measure</code> says what the numbers are, with their unit. Example: the <a class="link" href="/docs/create-card-recipes/#spectrum_figure">Spectrum figure</a> recipe.</td></tr>
+</table>
+
 <h2 id="end">Ending well</h2>
 <table class="spec">
   <tr><th>Call</th><th>Meaning</th></tr>
@@ -372,6 +378,7 @@ standard library. Write <code>import scipy.signal</code> and it works: nothing t
   <a href="#settings">Settings</a>
   <a href="#signal">The signal (signal cards)</a>
   <a href="#epochs">Epochs (feature cards)</a>
+  <a href="#figure">Draw a figure</a>
   <a href="#end">Ending well</a>
   <a href="#libs">Libraries you can use</a>
   <div class="doc-toc-tools">

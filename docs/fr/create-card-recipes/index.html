@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Card recipes to copy - Signal Studio Docs - beta</title>
-<meta name="description" content="Six small signal cards that work. Each one was run with the same test the app uses. Download the zip, drag it onto the Signal Studio window, and it is in U" />
+<meta name="description" content="Seven small signal cards that work. Each one was run with the same test the app uses. Download the zip, drag it onto the Signal Studio window, and it is in" />
 <link rel="canonical" href="https://eeg.studio/docs/fr/create-card-recipes/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Card recipes to copy - Signal Studio Docs" />
-<meta property="og:description" content="Six small signal cards that work. Each one was run with the same test the app uses. Download the zip, drag it onto the Signal Studio window, and it is in U" />
+<meta property="og:description" content="Seven small signal cards that work. Each one was run with the same test the app uses. Download the zip, drag it onto the Signal Studio window, and it is in" />
 <meta property="og:url" content="https://eeg.studio/docs/fr/create-card-recipes/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -297,7 +297,7 @@ d.setAttribute('data-theme',m);})();
   <main class="doc-main">
     <div class="doc-crumbs"><a href="/docs/fr/">Docs</a> / Create your own</div>
     <h1>Card recipes to copy</h1>
-<p class="doc-lede">Six small signal cards that work. Each one was run with the
+<p class="doc-lede">Seven small signal cards that work. Each one was run with the
 same test the app uses. Download the zip, drag it onto the Signal Studio window, and it
 is in <b>User Cards</b>. Then open it in the CODE tab and make it yours.</p>
 <div class="callout"><div>To open a <span class="gloss" data-term="card">card</span>'s code: right-click it in <b>User Cards</b>, then <b>Edit in CODE...</b></div></div>
@@ -412,6 +412,35 @@ def main(ctx: CardContext) -&gt; None:
 if __name__ == &quot;__main__&quot;:
     CardContext.run_main(main)</pre></div>
 <p><a class="link" href="/assets/downloads/create/notch_scipy.zip" download>Download Notch with SciPy (notch_scipy.zip)</a></p>
+<h2 id="spectrum_figure">Spectrum figure</h2><p>A card can also <b>draw</b>. <code>ctx.write_fiche(...)</code> hands a table (here: power per channel and frequency) to the plot cards: connect a plot card after this card and press Run. The signal itself goes on unchanged, because the card never calls <code>save_signal</code>.</p>
+<table class="spec"><tr><th>key</th><th>label</th><th>widget</th><th>default</th><th>limits</th></tr><tr><td><code>fmax_hz</code></td><td>Up to (Hz)</td><td><code>float</code></td><td><code>45.0</code></td><td>min 1.0; max 500.0; step 1.0</td></tr></table>
+<div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div><pre class="code-body" style="margin:0">import numpy as np
+from scipy.signal import welch
+
+from signalstudio_sdk import CardContext
+
+
+def main(ctx: CardContext) -&gt; None:
+    fmax = ctx.float_param(&quot;fmax_hz&quot;, 45.0)
+    data, meta = ctx.load_signal()                      # microvolts
+
+    freqs, power = welch(data, fs=ctx.sfreq, nperseg=int(2 * ctx.sfreq), axis=1)
+    keep = freqs &lt;= fmax
+
+    # Figure data for the plot cards: one value per (channel, frequency).
+    ctx.write_fiche(
+        power[:, keep],
+        dims=[{&quot;name&quot;: &quot;channel&quot;, &quot;label&quot;: &quot;Channel&quot;, &quot;labels&quot;: ctx.channel_names},
+              {&quot;name&quot;: &quot;frequency&quot;, &quot;label&quot;: &quot;Frequency&quot;, &quot;unit&quot;: &quot;Hz&quot;, &quot;values&quot;: freqs[keep].tolist()}],
+        measure={&quot;name&quot;: &quot;power&quot;, &quot;label&quot;: &quot;Power&quot;, &quot;unit&quot;: &quot;uV²/Hz&quot;, &quot;signed&quot;: False},
+    )
+    # No save_signal(): the signal goes on unchanged.
+    ctx.succeed(f&quot;spectrum of {data.shape[0]} channels up to {fmax:g} Hz&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    CardContext.run_main(main)</pre></div>
+<p><a class="link" href="/assets/downloads/create/spectrum_figure.zip" download>Download Spectrum figure (spectrum_figure.zip)</a></p>
 <h2 id="band_pass_mne">Band pass with <span class="gloss" data-term="MNE">MNE</span></h2><p><code>ctx.load_raw()</code> gives an MNE <code>Raw</code>, so every MNE method is one line away. <code>ctx.save_raw(raw)</code> hands it back.</p>
 <table class="spec"><tr><th>key</th><th>label</th><th>widget</th><th>default</th><th>limits</th></tr><tr><td><code>low_hz</code></td><td>Low (Hz)</td><td><code>float</code></td><td><code>1.0</code></td><td>min 0.0; max 500.0; step 0.5</td></tr><tr><td><code>high_hz</code></td><td>High (Hz)</td><td><code>float</code></td><td><code>40.0</code></td><td>min 1.0; max 1000.0; step 1.0</td></tr></table>
 <div class="code-block"><div class="code-head"><div class="code-head-left"><span>run.py</span></div></div><pre class="code-body" style="margin:0">from signalstudio_sdk import CardContext
@@ -432,7 +461,7 @@ if __name__ == &quot;__main__&quot;:
     CardContext.run_main(main)</pre></div>
 <p><a class="link" href="/assets/downloads/create/band_pass_mne.zip" download>Download Band pass with MNE (band_pass_mne.zip)</a></p>
 <h2 id="card-json">Their card.json</h2>
-<p>The six <code>card.json</code> files are the starter one with another <code>id</code>,
+<p>The seven <code>card.json</code> files are the starter one with another <code>id</code>,
 <code>display_name</code>, <code>description</code> and <code>params</code>. The
 settings tables above show their <code>params</code>; the zips hold the complete files.</p>
 <nav class="doc-pager">
@@ -452,6 +481,7 @@ settings tables above show their <code>params</code>; the zips hold the complete
   <a href="#mute_channel">Mute one channel</a>
   <a href="#rectify">Rectify</a>
   <a href="#notch_scipy">Notch with SciPy</a>
+  <a href="#spectrum_figure">Spectrum figure</a>
   <a href="#band_pass_mne">Band pass with MNE</a>
   <a href="#card-json">Their card.json</a>
   <div class="doc-toc-tools">

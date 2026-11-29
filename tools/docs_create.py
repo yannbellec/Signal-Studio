@@ -105,6 +105,10 @@ RECIPES = [
     ("notch_scipy", "Notch with SciPy",
      "Any Python library that ships with the app works. Here SciPy designs a notch filter, and "
      "<code>filtfilt</code> runs it forward and backward so nothing is shifted in time."),
+    ("spectrum_figure", "Spectrum figure",
+     "A card can also <b>draw</b>. <code>ctx.write_fiche(...)</code> hands a table (here: power per channel and "
+     "frequency) to the plot cards: connect a plot card after this card and press Run. The signal itself goes on "
+     "unchanged, because the card never calls <code>save_signal</code>."),
     ("band_pass_mne", "Band pass with MNE",
      "<code>ctx.load_raw()</code> gives an MNE <code>Raw</code>, so every MNE method is one line away. "
      "<code>ctx.save_raw(raw)</code> hands it back."),
@@ -165,7 +169,8 @@ when you press Run, and passes what comes out to the next card.</p>
       <a class="link" href="/assets/downloads/create/mute_channel.zip" download>mute_channel.zip</a>,
       <a class="link" href="/assets/downloads/create/rectify.zip" download>rectify.zip</a>,
       <a class="link" href="/assets/downloads/create/notch_scipy.zip" download>notch_scipy.zip</a>,
-      <a class="link" href="/assets/downloads/create/band_pass_mne.zip" download>band_pass_mne.zip</a>: the recipes</li>
+      <a class="link" href="/assets/downloads/create/band_pass_mne.zip" download>band_pass_mne.zip</a>,
+      <a class="link" href="/assets/downloads/create/spectrum_figure.zip" download>spectrum_figure.zip</a>: the recipes</li>
   <li><a class="link" href="/assets/downloads/create/channel_variance.zip" download>channel_variance.zip</a>: a card for Machine Learning</li>
   <li><a class="link" href="/assets/downloads/create/hello_world.zip" download>hello_world.zip</a>: the starter extension</li>
 </ul>
@@ -215,6 +220,8 @@ Each step is checked off as you go.</p>
       <code>data = data * gain</code> with <code>data = -data * gain</code>. The file is saved
       as you type. Press <b>Run</b> again: the signal is now upside down. You just
       programmed a card.</p>
+    <p>Faster: click <b>Test</b> at the right of the CODE toolbar. The card runs once on
+      the first 60 seconds of the selected recording, and one line tells you what happened.</p>
   </div>
 </div>
 
@@ -301,7 +308,7 @@ the right control for each one.</p>
   <tr><td><code>default</code></td><td>The value of a brand new card.</td></tr>
   <tr><td><code>min</code>, <code>max</code>, <code>step</code></td><td>For numbers: the limits, and how much one click on the arrows adds.</td></tr>
   <tr><td><code>options</code></td><td>For a menu: the list of choices.</td></tr>
-  <tr><td><code>description</code></td><td>Optional: one sentence that explains the setting.</td></tr>
+  <tr><td><code>description</code></td><td>Optional: one sentence that explains the setting. It appears when the mouse rests on the setting's name.</td></tr>
 </table>
 
 <h2 id="widgets">The controls you can ask for</h2>
@@ -381,6 +388,12 @@ if __name__ == "__main__":
   <tr><td><code>ctx.work_dir</code></td><td>a private folder for this run, to write your files in</td></tr>
 </table>
 
+<h2 id="figure">Draw a figure</h2>
+<table class="spec">
+  <tr><th>Call</th><th>Does</th></tr>
+  <tr><td><code>ctx.write_fiche(data, dims, measure)</code></td><td>gives a table of numbers to the plot cards connected after this card. <code>dims</code> names each axis (<code>channel</code>, <code>time</code>, <code>frequency</code>, <code>epoch</code>...), with <code>labels</code> (names) or <code>values</code> (numbers); <code>measure</code> says what the numbers are, with their unit. Example: the <a class="link" href="/docs/create-card-recipes/#spectrum_figure">Spectrum figure</a> recipe.</td></tr>
+</table>
+
 <h2 id="end">Ending well</h2>
 <table class="spec">
   <tr><th>Call</th><th>Meaning</th></tr>
@@ -396,7 +409,7 @@ standard library. Write <code>import scipy.signal</code> and it works: nothing t
 <code>ctx.work_dir</code>. A card should do one job on the data it is given.</p>
 """, titles["create-card-python"])
 
-    recipe_html = ["""<p class="doc-lede">Six small signal cards that work. Each one was run with the
+    recipe_html = ["""<p class="doc-lede">Seven small signal cards that work. Each one was run with the
 same test the app uses. Download the zip, drag it onto the Signal Studio window, and it
 is in <b>User Cards</b>. Then open it in the CODE tab and make it yours.</p>
 """ + callout("To open a card's code: right-click it in <b>User Cards</b>, then <b>Edit in CODE...</b>")]
@@ -406,7 +419,7 @@ is in <b>User Cards</b>. Then open it in the CODE tab and make it yours.</p>
         recipe_html.append(file_block(f"{folder}/run.py"))
         recipe_html.append(dl(folder, name))
     recipe_html.append("""<h2 id="card-json">Their card.json</h2>
-<p>The six <code>card.json</code> files are the starter one with another <code>id</code>,
+<p>The seven <code>card.json</code> files are the starter one with another <code>id</code>,
 <code>display_name</code>, <code>description</code> and <code>params</code>. The
 settings tables above show their <code>params</code>; the zips hold the complete files.</p>""")
     P["create-card-recipes"] = ("\n".join(recipe_html), titles["create-card-recipes"])
@@ -419,6 +432,11 @@ numbers, one row per epoch, that the Machine Learning cards can learn from.</p>
 a Machine Learning card (for example the classifier of a model), with the labels coming
 from a <b>Label Extractor</b>.</p>
 <p><b>EEG &rarr; filters &rarr; Epoching &rarr; Channel Variance &rarr; (DATA) &rarr; classifier</b></p>
+
+<h2 id="make">Let the app write it</h2>
+<p>Right-click an empty spot of the card list (or the <b>User Cards</b> folder), then
+<b>New feature card (Machine Learning)...</b>. Give it a name: the app writes the two files
+below, with your name in them, and lists the card in User Cards.</p>
 
 <h2 id="files">The two files</h2>
 """ + file_block("channel_variance/card.json") + """
@@ -473,6 +491,15 @@ because a signal card must keep the shape.</p>
 
     P["create-card-test"] = ("""<p class="doc-lede">Something does not work? This page lists what
 you may see, what it means, and what to do.</p>
+
+<h2 id="test-button">The Test button</h2>
+<p>Open your card in the <b>CODE</b> tab (right-click it in User Cards, then <b>Edit in CODE...</b>)
+and click <b>Test</b>, at the right of the toolbar. The card runs once, exactly as during Run,
+on the first 60 seconds of the recording selected in the Builder (or on a small test signal if
+none is loaded), with the settings it has on the canvas. One line comes back, for example:</p>
+""" + code("CODE tab", "Test: OK on S001R03.edf, first 60 s in 0.46 s: gain x2 on 64 channels. Largest change: 680 µV.") + """
+<p>On success, the line offers <b>Place on canvas</b>. A feature card is tested on the recording
+cut into 1 s epochs.</p>
 
 <h2 id="where">Where messages appear</h2>
 <ul>
@@ -548,8 +575,10 @@ window says so first).</p>
 </ul>
 
 <h2 id="publish">Publish on the marketplace</h2>
-<p>Go to the <a class="link" href="/publish/">publishing page</a>, choose the type
-<b>card</b>, and upload the <code>.sscard</code> or zip. Submissions are reviewed before
+<p>In <b>User Cards</b>, right-click your card, then <b>Publish on eeg.studio...</b> The app
+saves the <code>.sscard</code> in <code>Documents &rsaquo; Signal Studio &rsaquo; Publish</code> and opens the
+<a class="link" href="/publish/">publishing page</a> with the type, the name and the description
+already filled in. Sign in, add the file, an icon and a short readme. Submissions are reviewed before
 they appear on the <a class="link" href="/extensions/">marketplace</a>. Once published,
 anyone can install it from the <b>Market</b> panel inside the app.</p>
 """, titles["create-card-share"])
