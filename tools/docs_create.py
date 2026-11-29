@@ -257,6 +257,7 @@ draw. Here is the one the app writes for you, then every line explained.</p>
   <tr><td><code>version</code></td><td>Three numbers, like <code>1.0.0</code>. Raise it each time you share a new version.</td><td>Yes</td></tr>
   <tr><td><code>category</code></td><td>A label used to sort cards.</td><td>Yes</td></tr>
   <tr><td><code>description</code></td><td>One or two sentences shown when someone installs the card.</td><td>Yes</td></tr>
+  <tr><td><code>min_app</code> (optional)</td><td>The oldest Signal Studio version your card works with, like <code>"0.9.0"</code>. Older apps warn before installing.</td><td>If you use something new</td></tr>
   <tr><td><code>execution.kind</code></td><td>Always <code>"python"</code> for your cards.</td><td>No</td></tr>
   <tr><td><code>execution.entry</code></td><td>The Python file to run, next to <code>card.json</code>.</td><td>Rarely</td></tr>
   <tr><td><code>execution.timeout_sec</code></td><td>After this many seconds the app stops the card. 600 = 10 minutes.</td><td>If your card is slow</td></tr>
@@ -494,7 +495,9 @@ you may see, what it means, and what to do.</p>
   <tr><td><i>signal shape (8, 1250) != input (8, 2500)</i></td><td>The card gave back a signal of another size.</td><td>Keep all channels and all samples.</td></tr>
   <tr><td><i>Setting 'gain' must be a number (got 'abc')</i></td><td>Someone typed letters in a number setting.</td><td>Type a number on the card.</td></tr>
   <tr><td><i>Python timeout</i></td><td>The card ran longer than <code>execution.timeout_sec</code>.</td><td>Raise the timeout, or make the code faster (NumPy on whole tables, not Python loops on samples).</td></tr>
-  <tr><td>The card is not in User Cards after you copied its folder by hand</td><td>The app reads card folders when it starts.</td><td>Import a zip instead (instant), or restart the app.</td></tr>
+  <tr><td>The card is not in User Cards after you copied its folder by hand</td><td>The app looks for new card folders when the Cards panel opens.</td><td>Close and open the Cards panel (click another icon of the left rail, then the cards icon), or import a zip instead.</td></tr>
+  <tr><td><i>This card needs the Python package 'xyz', which is not in Signal Studio's Python</i></td><td>The code imports a library the app does not ship.</td><td>Use NumPy, SciPy, MNE or scikit-learn instead, or copy the few functions you need into your card's folder.</td></tr>
+  <tr><td><i>this card needs Signal Studio 1.2.0 or newer</i></td><td>The card's <code>min_app</code> is newer than your app.</td><td>Update Signal Studio.</td></tr>
   <tr><td>The card runs but nothing seems to change</td><td>It is not on the signal line, or <code>save_signal</code> is never called.</td><td>Wire <b>EEG &rarr; your card &rarr; next card</b>, and check that the code reaches <code>ctx.save_signal</code>.</td></tr>
 </table>
 
@@ -571,12 +574,15 @@ saved chain.</p>
 <h2 id="share">Share it</h2>
 <ul>
   <li><b>Just the chain:</b> send the <code>.sbuilder</code> file.</li>
-  <li><b>The chain and its results:</b> <b>File &gt; Export pipeline with artifacts...</b> makes a zip
-    with the graph and what the last Run produced.</li>
+  <li><b>The chain, its results and your cards:</b> <b>File &gt; Export pipeline with artifacts...</b> makes a
+    zip with the graph, what the last Run produced, and every card of yours that the chain uses.
+    The person who imports it gets those cards installed too.</li>
   <li><b>On the marketplace:</b> the <a class="link" href="/publish/">publishing page</a>, type <b>workflow</b>.</li>
 </ul>
 """ + callout("<b>If your workflow uses a card you made</b>, the other person needs that card too. "
-              "Send the card's <code>.sscard</code> with it, or make a pack (below).") + """
+              "<b>Export pipeline with artifacts</b> puts it in the zip for you. With a plain "
+              "<code>.sbuilder</code>, the install window names the cards that are missing; send their "
+              "<code>.sscard</code> too, or make a pack (below).") + """
 <h2 id="pack">A pack: cards and workflow in one file</h2>
 <p>A pack is a zip with a small <code>pack.json</code> that lists what is inside. One import
 installs everything.</p>

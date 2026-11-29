@@ -328,6 +328,7 @@ draw. Here is the one the app writes for you, then every line explained.</p>
   <tr><td><code>version</code></td><td>Three numbers, like <code>1.0.0</code>. Raise it each time you share a new version.</td><td>Yes</td></tr>
   <tr><td><code>category</code></td><td>A label used to sort cards.</td><td>Yes</td></tr>
   <tr><td><code>description</code></td><td>One or two sentences shown when someone installs the card.</td><td>Yes</td></tr>
+  <tr><td><code>min_app</code> (optional)</td><td>The oldest Signal Studio version your card works with, like <code>"0.9.0"</code>. Older apps warn before installing.</td><td>If you use something new</td></tr>
   <tr><td><code>execution.kind</code></td><td>Always <code>"python"</code> for your cards.</td><td>No</td></tr>
   <tr><td><code>execution.entry</code></td><td>The Python file to run, next to <code>card.json</code>.</td><td>Rarely</td></tr>
   <tr><td><code>execution.timeout_sec</code></td><td>After this many seconds the app stops the card. 600 = 10 minutes.</td><td>If your card is slow</td></tr>
