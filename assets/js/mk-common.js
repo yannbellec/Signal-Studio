@@ -58,20 +58,27 @@ window.MK = (function () {
     return '<span class="mk-stars">' + '★'.repeat(full) + '☆'.repeat(5 - full) + '</span>';
   }
 
-  /* Picture of an entry: its own icon, else its paper figure, else a figure of its kind. */
+  /* Picture of an entry, always its own: its icon, else the figure of its paper, else the view
+     of its own instrument window. Nothing is shared between entries: without one, its initial. */
   function iconSrc(it){
     if(it.icon_url) return it.icon_url;
-    var k=String(it.kind||'').toLowerCase();
-    if(k==='paper'&&it.slug) return '/assets/img/papers/'+encodeURIComponent(it.slug)+'.png';
-    return '/assets/img/kinds/'+(['card','workflow','extension','model','skin','paper'].indexOf(k)>=0?k:'card')+'.png';
+    var k=String(it.kind||'').toLowerCase(), s=it.slug?encodeURIComponent(it.slug):'';
+    if(s&&k==='paper') return '/assets/img/papers/'+s+'.png';
+    if(s&&k==='instrument') return '/assets/img/instruments/icon-'+s+'.png';
+    return '';
   }
-  function iconFallback(it){
-    var k=String(it.kind||'').toLowerCase();
-    return '/assets/img/kinds/'+(['card','workflow','extension','model','skin','paper'].indexOf(k)>=0?k:'card')+'.png';
-  }
+  window.ssIconFail = window.ssIconFail || function (img) {
+    var s = document.createElement('span'); s.className = 'ph'; s.textContent = img.getAttribute('data-ab') || '';
+    img.replaceWith(s);
+  };
   function icon(item, cls) {
-    return '<div class="' + cls + '"><img src="' + esc(iconSrc(item)) + '" alt="" loading="lazy" data-fb="' +
-           esc(iconFallback(item)) + '" onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0){this.src=this.dataset.fb;}else{this.onerror=null;}" /></div>';
+    var first = esc((item.name || '?').slice(0, 1).toUpperCase());
+    var src = iconSrc(item);
+    if (src) {
+      return '<div class="' + cls + '"><img src="' + esc(src) + '" alt="" loading="lazy" data-ab="' + first +
+             '" onerror="ssIconFail(this)" /></div>';
+    }
+    return '<div class="' + cls + '"><span class="ph">' + first + '</span></div>';
   }
 
   /* Markdown leger. Le texte vient d'un utilisateur, donc il est
