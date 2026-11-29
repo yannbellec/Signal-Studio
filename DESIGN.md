@@ -231,7 +231,3 @@ inline between `<!-- fig:NAME -->` markers. Colours come from
 `assets/css/figures.css` (two data colours: the result and the
 reference), so a figure follows the light and dark themes. Every
 figure has a caption that names the recording.
-
-No fluid simulations, cursor glows, rotating words, parallax or
-colour washes: they were removed because they made the site look
-like a generated launch page.
