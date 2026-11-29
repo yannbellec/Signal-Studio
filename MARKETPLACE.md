@@ -113,3 +113,22 @@ review.
 ```bash
 wrangler d1 execute signalstudio --remote --file=backend/d1/migrate-003-marketplace-depth.sql
 ```
+
+## Team cards (AI cards)
+
+Cards made by the Signal Studio team are put on the marketplace with
+`tools/publish_card.py`. It zips each card folder of the app repository
+(the zip holds `card.json` at its root, as the app's installer expects),
+stores it in R2 and writes an approved `card` row in the catalog.
+
+```bash
+# test on the local wrangler state
+python tools/publish_card.py ../signalstudio/Resources/cards/signalstudio/ai_claude --local --persist-to .wrangler/state
+# production
+python tools/publish_card.py ../signalstudio/Resources/cards/signalstudio/ai_{claude,chatgpt,gemini,ollama} --remote --min-app 0.9.0
+```
+
+The four AI cards (Claude, ChatGPT, Gemini, Ollama) open a chat tab in the
+app. The user connects their own account with an API key (Ollama runs on
+their computer and needs none). The zip is deterministic, so republishing
+an unchanged card gives the same SHA-256.
