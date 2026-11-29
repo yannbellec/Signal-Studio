@@ -1,0 +1,74 @@
+/* One page per official instrument (/instruments/<slug>/). Carbon tokens, square, no gradients. */
+.ip-hero { background: #161616; color: #f4f4f4; padding: 96px 0 56px; border-bottom: 1px solid #393939; }
+.ip-hero-in { max-width: 1312px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+@media (max-width: 980px) { .ip-hero-in { grid-template-columns: minmax(0, 1fr); gap: 32px; } .ip-hero { padding-top: 80px; } }
+.ip-kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #a8a8a8; }
+.ip-kicker a { color: #a8a8a8; text-decoration: none; border-bottom: 1px solid #525252; }
+.ip-kicker a:hover { color: #f4f4f4; }
+.ip-hero h1 { font-weight: 300; font-size: clamp(2.4rem, 5vw, 3.75rem); line-height: 1.08; margin: 14px 0 16px; color: #f4f4f4; }
+.ip-tagline { font-size: 20px; line-height: 1.45; color: #c6c6c6; margin: 0 0 28px; max-width: 30em; }
+.ip-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.ip-hero .btn-secondary { background: transparent; color: #f4f4f4; border: 1px solid #8d8d8d; }
+.ip-hero .btn-secondary:hover { background: #262626; }
+.ip-meta { margin: 20px 0 0; font-family: var(--mono); font-size: 12px; color: #8d8d8d; line-height: 1.7; }
+.ip-screen { margin: 0; border: 1px solid #393939; background: #0b0b0b; }
+.ip-screen video, .ip-screen img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 1200 / 779); object-fit: cover; }
+.ip-screen figcaption { font-size: 13px; color: #8d8d8d; padding: 10px 12px; border-top: 1px solid #262626; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ip-screen button { font: inherit; font-size: 12px; color: #c6c6c6; background: transparent; border: 1px solid #525252; padding: 2px 10px; cursor: pointer; }
+.ip-screen button:hover { border-color: #c6c6c6; }
+
+.ip-sec { padding: 72px 0; border-bottom: 1px solid var(--line); }
+.ip-in { max-width: 1312px; margin: 0 auto; padding: 0 16px; }
+.ip-lede { font-size: clamp(22px, 2.4vw, 28px); font-weight: 300; line-height: 1.4; color: var(--ink); max-width: 38em; margin: 0; }
+.ip-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 40px; }
+@media (max-width: 860px) { .ip-points { grid-template-columns: minmax(0, 1fr); } }
+.ip-point { background: var(--bg); padding: 22px 22px 24px; }
+.ip-point b { display: block; font-family: var(--mono); font-size: 28px; font-weight: 400; color: var(--ink); margin-bottom: 6px; }
+.ip-point span { color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+
+.ip-feat { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; padding: 40px 0; }
+.ip-feat + .ip-feat { border-top: 1px solid var(--line); }
+.ip-feat:nth-of-type(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ip-feat:nth-of-type(even) figure { order: 2; }
+@media (max-width: 860px) { .ip-feat, .ip-feat:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 20px; } .ip-feat:nth-of-type(even) figure { order: 0; } }
+.ip-feat figure { margin: 0; border: 1px solid var(--line); background: #161616; }
+.ip-feat img { display: block; width: 100%; height: auto; }
+.ip-feat figure button { all: unset; display: block; cursor: zoom-in; width: 100%; }
+.ip-feat h3 { font-size: 24px; font-weight: 400; margin: 0 0 12px; color: var(--ink); }
+.ip-feat p { margin: 0 0 10px; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+.ip-feat .ip-num { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: .1em; }
+
+.ip-h2 { font-weight: 300; font-size: clamp(28px, 3.4vw, 40px); margin: 0 0 24px; color: var(--ink); }
+.ip-uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0; padding: 0; list-style: none; }
+.ip-uses li { background: var(--bg); padding: 16px 18px; }
+.ip-uses b { display: block; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.ip-uses span { color: var(--ink-3); font-size: 14px; line-height: 1.5; }
+
+.ip-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+@media (max-width: 860px) { .ip-flow { grid-template-columns: minmax(0, 1fr); } }
+.ip-flow div { border-top: 2px solid var(--ink); padding-top: 14px; }
+.ip-flow div::before { counter-increment: s; content: "0" counter(s); font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.ip-flow h3 { font-size: 18px; font-weight: 500; margin: 6px 0 8px; color: var(--ink); }
+.ip-flow p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+
+.ip-specs { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ip-specs th, .ip-specs td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+.ip-specs th { width: 30%; font-weight: 400; color: var(--ink-3); font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding-top: 15px; }
+.ip-specs td { color: var(--ink); overflow-wrap: anywhere; }
+.ip-specs code { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+
+.ip-others { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 860px) { .ip-others { grid-template-columns: minmax(0, 1fr); } }
+.ip-other { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); background: var(--bg); }
+.ip-other:hover { border-color: var(--ink-3); }
+.ip-other img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.ip-other div { padding: 14px 16px 16px; }
+.ip-other b { display: block; font-weight: 500; color: var(--ink); }
+.ip-other span { font-size: 14px; color: var(--ink-3); }
+
+.ip-lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, .88); display: none; align-items: center; justify-content: center; z-index: 400; padding: 24px; cursor: zoom-out; }
+.ip-lightbox.open { display: flex; }
+.ip-lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.ip-uses { background: none; border: 0; gap: 0; padding-left: 1px; padding-top: 1px; }
+.ip-uses li { border: 1px solid var(--line); margin: -1px 0 0 -1px; }
+.ip-specs th, .ip-specs td { background: none; }
