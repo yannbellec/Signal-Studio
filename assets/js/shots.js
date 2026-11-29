@@ -35,6 +35,18 @@
       }
       fig.classList.add('has-img');
     };
+    probe.onerror = function () {
+      if (/[?&]slots/.test(location.search)) return;   // keep it visible when slots are inspected
+      fig.hidden = true;
+      var band = fig.closest('.shot-band');
+      if (band && !band.querySelector('[data-shot]:not([hidden]), .shot.has-img')) band.hidden = true;
+      var grid = fig.parentElement;
+      if (grid && grid.classList.contains('shots')) {
+        var left = grid.querySelectorAll('.shot:not([hidden])').length;
+        grid.classList.remove('shots-2', 'shots-3');
+        if (left > 1) grid.classList.add('shots-' + left);
+      }
+    };
     probe.src = src;
   }
 

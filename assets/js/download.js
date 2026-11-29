@@ -85,7 +85,8 @@
     box.innerHTML = '<table class="cp-table"><thead><tr><th>Platform</th><th>Architecture</th><th>File</th>' +
       '<th class="num">Size</th><th>SHA-256</th></tr></thead><tbody>' +
       files.map(function (a) {
-        return '<tr><td>' + esc(PLAT[a.platform] || a.platform || '') + '</td>' +
+        var plat = a.platform || (/linux/i.test(a.name) ? 'linux' : /mac|darwin|\.dmg$/i.test(a.name) ? 'macos' : /win|\.msi$|\.exe$/i.test(a.name) ? 'windows' : '');
+        return '<tr><td>' + esc(PLAT[plat] || plat) + '</td>' +
           '<td>' + esc(a.arch || '') + '</td>' +
           '<td><a href="' + esc(a.url) + '" download><code>' + esc(a.name) + '</code></a></td>' +
           '<td class="num">' + size(a.size) + '</td>' +
@@ -106,7 +107,7 @@
 
   /* ---------- release notes, rendered ---------- */
   function md(src) {
-    return esc(src || '').split(/\n{2,}/).map(function (b) {
+    return esc(String(src || '').replace(/\r\n?/g, '\n')).split(/\n{2,}/).map(function (b) {
       b = b.trim();
       if (!b) return '';
       if (/^#{1,3} /.test(b)) return '<h3 style="font-size:16px;margin:16px 0 6px">' +
@@ -117,7 +118,10 @@
           .map(function (l) { return '<li>' + l.trim().slice(2) + '</li>'; }).join('') + '</ul>';
       }
       return '<p style="margin-bottom:10px">' + b.replace(/\n/g, '<br />') + '</p>';
-    }).join('').replace(/`([^`]+)`/g, '<code>$1</code>');
+    }).join('')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a class="link" href="$2" rel="noopener">$2</a>');
   }
 
   function notes(rel) {
@@ -150,6 +154,18 @@
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (rel) {
         if (!rel || rel.ok === false) throw new Error('empty');
+
+        /* Only a beta is published for now. The feed then answers every
+           channel with that beta: say so, or the three tabs look dead. */
+        var note = document.getElementById('dlNote');
+        if (note) {
+          var fb = note.querySelector('.cp-switch-fallback');
+          if (!fb) { fb = document.createElement('span'); fb.className = 'cp-switch-fallback'; note.appendChild(fb); }
+          fb.innerHTML = rel.channel && rel.channel !== channel
+            ? '<br><b>No ' + esc(CHANNELS[channel].label.toLowerCase()) + ' build is published yet.</b> ' +
+              'The files below are the newest build, ' + esc(rel.version) + ' (' + esc(rel.channel) + ').'
+            : '';
+        }
 
         document.querySelectorAll('[data-release-version]').forEach(function (el) {
           el.textContent = rel.version;
