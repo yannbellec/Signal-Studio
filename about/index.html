@@ -18,7 +18,7 @@ d.setAttribute('data-theme',m);})();
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-<meta name="theme-color" content="#1d4ed8" />
+<meta name="theme-color" content="#161616" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="About Signal Studio" />
@@ -237,10 +237,13 @@ d.setAttribute('data-theme',m);})();
     approximation of it.
   </p>
   <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">
-    And every built-in card is checked against an independent reference
-    implementation on real recordings, because "it compiles" is not the same as
-    "it computes the right thing". The agreement figures are published in the
-    <a class="link" href="/docs/validation/">validation method</a>.
+    When a card has an established reference, such as an MNE-Python function,
+    we run both on the same recordings and publish how closely they agree,
+    because "it runs" is not the same as "it computes the right thing". The
+    figures are in the <a class="link" href="/validation/">validation report</a>.
+    Whole studies are checked the same way: the ERP CORE P3 and N170 analyses
+    give the same trials and the same measures as the published results for
+    every participant.
   </p>
 
   <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Where it is now</h2>
@@ -249,7 +252,54 @@ d.setAttribute('data-theme',m);})();
     it is being used on real data. If you want to help push it forward, the
     <a class="link" href="/beta/">beta programme</a> is open.
   </p>
+
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">What it is not</h2>
+  <ul class="about-list">
+    <li><b>Not a medical device.</b> It is a research tool, with no clinical certification. Do not use it to make decisions about a patient.</li>
+    <li><b>Not a replacement for MNE-Python or EEGLAB.</b> Many cards call MNE-Python, and the ERP cards follow ERPLAB's rules. If you already script your analyses, the two can be used side by side.</li>
+    <li><b>Not for live recording.</b> Signal Studio works on recordings saved to disk. It does not acquire data from an amplifier.</li>
+    <li><b>Not finished.</b> Some cards are better tested than others. The documentation page of each card says what it is compared with, and the changelog lists what was fixed.</li>
+  </ul>
+
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">In numbers, version 0.9</h2>
+  <div class="about-facts" role="table" aria-label="Signal Studio in numbers">
+    <div role="row"><span role="cell">Cards in the public edition</span><span role="cell" class="mono">about 80</span></div>
+    <div role="row"><span role="cell">Classification models that train and predict in the end-to-end test</span><span role="cell" class="mono">16</span></div>
+    <div role="row"><span role="cell">Pipelines from published papers, in the Workflows library</span><span role="cell" class="mono">16</span></div>
+    <div role="row"><span role="cell">Studies reproduced exactly, participant by participant</span><span role="cell" class="mono">2 (ERP CORE P3, N170)</span></div>
+    <div role="row"><span role="cell">Platforms</span><span role="cell" class="mono">Windows, macOS, Linux</span></div>
+    <div role="row"><span role="cell">License</span><span role="cell" class="mono">MIT</span></div>
+  </div>
+
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Thanks</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">
+    Signal Studio stands on other people's work: MNE-Python, SciPy and NumPy
+    for the computations; EEGLAB and ERPLAB, whose conventions the ERP cards
+    reproduce; the ERP CORE team, who published their data and their exact
+    results; and PhysioNet, whose open recordings are used for the figures on
+    this site and in the tests.
+  </p>
+
+  <h2 style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Contact</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">
+    Bugs and requests go to <a class="link" href="https://github.com/NeuraCrypt/signalstudio-releases/issues" rel="noopener">GitHub</a>
+    or to the <a class="link" href="https://discord.gg/ck29uvFtm" rel="noopener">Discord server</a>.
+    Questions about the methods are welcome on the <a class="link" href="/community/">forum</a>,
+    where the answer can help the next person too. Security issues: see the
+    <a class="link" href="/security/">security page</a>.
+  </p>
 </div>
+<style>
+.about-list { max-width: 72ch; margin: 0 0 14px; padding: 0; list-style: none; }
+.about-list li { padding: 12px 0 12px 22px; border-top: 1px solid var(--border); color: var(--fg2); line-height: 1.6; position: relative; }
+.about-list li::before { content: ""; position: absolute; left: 0; top: 24px; width: 10px; height: 1.5px; background: var(--accent); }
+.about-list b { color: var(--fg); font-weight: 600; }
+.about-facts { max-width: 72ch; border: 1px solid var(--border); background: var(--layer); font-size: 15px; }
+.about-facts > div { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.about-facts > div:last-child { border-bottom: 0; }
+.about-facts .mono { text-align: right; color: var(--fg); }
+@media (max-width: 560px) { .about-facts > div { grid-template-columns: 1fr; gap: 2px; } .about-facts .mono { text-align: left; } }
+</style>
 
 </main>
 
