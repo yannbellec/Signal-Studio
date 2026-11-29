@@ -132,3 +132,25 @@ The four AI cards (Claude, ChatGPT, Gemini, Ollama) open a chat tab in the
 app. The user connects their own account with an API key (Ollama runs on
 their computer and needs none). The zip is deterministic, so republishing
 an unchanged card gives the same SHA-256.
+
+## Official instruments
+
+Kind `instrument`: signed, encrypted `.ssinstrument` packages made by the Signal Studio team
+(Frequency Filter, Band Dynamics, Signal Quality, Burst Gate). They are listed on
+`/instruments/` and in the marketplace under "Instruments".
+
+The package is built in the app repository (`tools/pack_instrument.py`) and uploaded unchanged:
+its signature covers every file inside, so the site never repacks it.
+
+```bash
+python tools/publish_instrument.py path/to/*.ssinstrument --local --persist-to ../state   # test
+python tools/publish_instrument.py path/to/*.ssinstrument --remote                        # production
+```
+
+The file goes to R2 at `instruments/<slug>/<version>/<file>` (the link the Instruments page
+uses) and an approved, public row goes to the D1 catalog. The screenshot shown with the entry
+is `assets/img/instruments/<slug>.png`.
+
+An instrument opens only with a `.sslicense` made for the buyer's computer (machine code), which
+also carries the key that decrypts that instrument. Licenses are issued from the app repository
+with `tools/make_license.py`; the signing keys never leave the publisher's computer.

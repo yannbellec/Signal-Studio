@@ -1,0 +1,29 @@
+/* Official instruments (Instruments page). Plain, square, Carbon tokens. */
+.oi { padding: 72px 0 80px; border-top: 1px solid var(--line); }
+.oi-head { max-width: 52em; margin-bottom: 32px; }
+.oi-head h2 { font-weight: 300; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.2; margin: 6px 0 12px; color: var(--ink); }
+.oi-head p { margin: 0; color: var(--ink-2); font-size: 1.02rem; line-height: 1.55; }
+.oi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 860px) { .oi-grid { grid-template-columns: minmax(0, 1fr); } }
+.oi-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--bg); }
+.oi-card figure { margin: 0; border-bottom: 1px solid var(--line); background: #161616; }
+.oi-card img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 779; object-fit: contain; }
+.oi-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
+.oi-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.oi-name { margin: 0; font-size: 1.2rem; font-weight: 500; color: var(--ink); }
+.oi-ver { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.oi-desc { margin: 0; color: var(--ink-2); font-size: .93rem; line-height: 1.55; }
+.oi-specs { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 4px 0 0; font-size: 13px; }
+.oi-specs dt { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+.oi-specs dd { margin: 0; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.oi-specs code { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.oi-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+.oi-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+.oi-license { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 860px) { .oi-license { grid-template-columns: minmax(0, 1fr); } }
+.oi-box { border: 1px solid var(--line); background: var(--bg-card); padding: 20px 22px; }
+.oi-box h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 500; color: var(--ink); }
+.oi-box ol, .oi-box ul { margin: 0; padding-left: 1.2em; color: var(--ink-2); font-size: .93rem; line-height: 1.6; }
+.oi-box li + li { margin-top: 6px; }
+.oi-box code { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; overflow-wrap: anywhere; }
+.oi-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }

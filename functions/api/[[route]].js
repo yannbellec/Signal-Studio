@@ -500,7 +500,7 @@ async function recordMentions(env, text, from, postId, replyId) {
 
 /* ---------- catalog ---------------------------------------- */
 
-const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin', 'paper']);
+const KINDS = new Set(['extension', 'card', 'workflow', 'model', 'skin', 'paper', 'instrument']);
 
 /* ---------- papers ------------------------------------------
    A paper is one published EEG article whose pipeline was rebuilt
