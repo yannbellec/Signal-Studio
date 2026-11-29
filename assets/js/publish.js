@@ -103,6 +103,25 @@
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
 
+  /* Arriving from the app (right-click a card > Publish on eeg.studio...): the app passes
+     what card.json already says, so the person only adds the file, the icon and the readme. */
+  (function prefillFromApp() {
+    var q = new URLSearchParams(window.location.search);
+    var set = function (id, key, max) {
+      var v = (q.get(key) || '').slice(0, max);
+      if (v && $(id) && !$(id).value) $(id).value = v;
+    };
+    var kind = q.get('kind');
+    if (kind && $('f-kind').querySelector('option[value="' + kind.replace(/[^a-z]/g, '') + '"]')) {
+      $('f-kind').value = kind;
+      $('f-kind').dispatchEvent(new Event('change'));
+    }
+    set('f-name', 'name', 80);
+    if (q.get('name') && !slugTouched) $('f-slug').value = M.slugify($('f-name').value);
+    set('f-summary', 'summary', 300);
+    set('f-minapp', 'min_app', 20);
+  })();
+
   /* ---- icone ---- */
   $('f-icon').addEventListener('change', function (e) {
     var f = e.target.files[0];
