@@ -12,17 +12,17 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Signal Studio: Software - beta</title>
-<meta name="description" content="The node editor, the visualization tabs and the macro controls, in detail." />
+<meta name="description" content="What Signal Studio does in version 0.9: the canvas, the cards, the two compute engines, and what it does not do yet." />
 <link rel="canonical" href="https://eeg.studio/software/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-<meta name="theme-color" content="#1d4ed8" />
+<meta name="theme-color" content="#161616" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Signal Studio: Software" />
-<meta property="og:description" content="The node editor, the visualization tabs and the macro controls, in detail." />
+<meta property="og:description" content="What Signal Studio does in version 0.9: the canvas, the cards, the two compute engines, and what it does not do yet." />
 <meta property="og:url" content="https://eeg.studio/software/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -56,6 +56,7 @@ d.setAttribute('data-theme',m);})();
 <link rel="stylesheet" href="/assets/css/carbon.css" />
 <link rel="stylesheet" href="/assets/css/home.css" />
 <link rel="stylesheet" href="/assets/css/mockup.css">
+<link rel="stylesheet" href="/assets/css/figures.css" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -89,86 +90,83 @@ d.setAttribute('data-theme',m);})();
 <section class="page-hero">
   <div class="page-hero-grid"></div>
   <div class="page-hero-content">
-    <div class="eyebrow" style="margin-left:auto;margin-right:auto">THE SOFTWARE</div>
-    <h1>Every signal, every step, <em>visible.</em></h1>
-    <p>A complete tour of Signal Studio: what it does, what makes it different, and the small details that make hours of pipeline work feel like minutes.</p>
+    <h1>What Signal Studio does</h1>
+    <p>A tour of the application as it is in version 0.9: what it can do today, how it computes, and what it does not do yet.</p>
   </div>
 </section>
 
 <!-- ====================== BIG PREVIEW ====================== -->
 <section class="section" style="padding-top:40px">
   <div class="container">
-      
-
     <figure class="hm-frame has-img app-shot"><picture><source srcset="/assets/img/app/builder.avif" type="image/avif"><img src="/assets/img/app/builder.webp" alt="The Signal Studio builder canvas with a pipeline of seven cards" width="2996" height="1456" decoding="async"></picture></figure>
+    <p class="sw-caption">The builder: a recording on the left, then Band Pass, Notch, reference, epochs and a spectrum. Windows, version 0.9.</p>
   </div>
 </section>
 
 <!-- ====================== CORE PILLARS ====================== -->
 <section class="section">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow" style="margin-left:auto;margin-right:auto">CORE</div>
-      <h2>One workspace. Every step of the pipeline.</h2>
-      <p>From raw recording to publication-ready figures: without ever leaving the application.</p>
+    <div class="section-head">
+      <h2>The parts of the application</h2>
+      <p>Eight things you will use in a normal analysis.</p>
     </div>
 
-    <div class="pillars-grid reveal">
+    <div class="pillars-grid">
       <div class="pillar">
         <div class="pillar-icon">
           <svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="2.2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11l8-4M8 13l8 4" stroke="currentColor" stroke-width="1.5"/></svg>
         </div>
-        <h3>Node graph editor</h3>
-        <p>Infinite canvas. Snap-to-grid. Multi-select. Group, comment, reroute. The fluency of Figma, the precision of a DAW.</p>
+        <h3>The canvas</h3>
+        <p>Cards are placed on a canvas and wired from left to right, in the order the data goes through them. A wire only connects outputs and inputs of the same kind.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 h2 l2-5 3 11 3-7 2 4 h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="13" height="13" stroke="currentColor" stroke-width="1.6"/><path d="M7 4h13v13" stroke="currentColor" stroke-width="1.6"/></svg>
         </div>
-        <h3>Live waveform inspect</h3>
-        <p>Click any edge to scope the signal at that point. Zoom, pan, scrub. GPU-rendered at 60fps even on 256-channel arrays.</p>
+        <h3>About 80 cards</h3>
+        <p>Import, filters, references, ICA, epochs, rejection, averaging, spectra, time-frequency, connectivity, statistics, source estimates, classifiers and plots.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke="currentColor" stroke-width="1.6"/></svg>
         </div>
-        <h3>Macro knobs</h3>
-        <p>Map any parameter to a macro knob. Sweep through the parameter space in real time, watch every downstream node react.</p>
+        <h3>The gears</h3>
+        <p>Each card has a gears tab with every value it used, including the ones it chose on its own, such as the number of taps of a filter. Nothing is hidden behind a default.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M9 3v18" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h2l2-5 3 11 3-7 2 4h6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
-        <h3>Eight visualization tabs</h3>
-        <p>Waveforms / spectrogram / topomap / ICA / ERP / source / connectivity / stats. Synchronized scrubbing across all of them.</p>
+        <h3>Monitors and plots</h3>
+        <p>Monitor cards show the signal, the spectrum or a topography at their place in the pipeline. Plot cards draw the final figures: lines, heat maps, spectrograms.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4M4 7l8 4 8-4M4 7v10l8 4M20 7v10l-8 4M12 11v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7l8-4 8 4M4 7l8 4 8-4M4 7v10l8 4M20 7v10l-8 4M12 11v10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
         </div>
-        <h3>BIDS-compatible</h3>
-        <p>Native read/write of BIDS-EEG datasets. Auto-validate, auto-fill metadata, auto-export supplementary materials.</p>
+        <h3>Many recordings at once</h3>
+        <p>Load a whole dataset and run the same pipeline on every recording. Group cards collect the results of all participants for a grand average or a statistical test.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6"/><path d="M14 3v4h4M9 13h6" stroke="currentColor" stroke-width="1.6"/></svg>
         </div>
-        <h3>Versioned workflows</h3>
-        <p>Every workflow is a tracked artifact. Diff your changes, roll back, fork a colleague's pipeline at any point in its history.</p>
+        <h3>Workflows and papers</h3>
+        <p>Start from a ready pipeline instead of an empty canvas. Papers go further: a published study rebuilt card by card, with each step marked as exact, close or missing.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 0 0 0 18M12 3a9 9 0 0 1 0 18M3 12h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" stroke="currentColor" stroke-width="1.6"/></svg>
         </div>
-        <h3>Cross-platform</h3>
-        <p>Native builds for macOS (Apple Silicon &amp; Intel), Windows, and Linux. The same workspace file runs identically on all three.</p>
+        <h3>Your own cards</h3>
+        <p>A card is a folder with a <span class="mono">card.json</span> and a <span class="mono">run.py</span>. The app draws its settings and runs it like the built-in ones.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h2l2-6 4 12 2-9 2 5h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="21" cy="12" r="1" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 0 0 0 18M12 3a9 9 0 0 1 0 18M3 12h18" stroke="currentColor" stroke-width="1.6"/></svg>
         </div>
-        <h3>Four built-in themes</h3>
-        <p>Studio (dark, default), Daylight (high-contrast print), Lab (cream + blue), Focus (minimal). All themable via JSON.</p>
+        <h3>Windows, macOS, Linux</h3>
+        <p>The same pipeline file opens on the three systems. macOS builds are for Apple Silicon only for now.</p>
       </div>
     </div>
   </div>
@@ -178,11 +176,11 @@ d.setAttribute('data-theme',m);})();
 <!-- ====================== SCREENSHOTS ====================== -->
 <section class="shot-band shot-band-alt">
   <div class="wrap">
-    <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13"/><path d="M8 21h8M12 17v4M6 13l3-4 3 2 3-4 3 3"/></svg></span><span>Inside the interface</span></h2><p>Each part of the window, up close.</p></div>
+    <div class="shot-band-head"><h2 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13"/><path d="M8 21h8M12 17v4M6 13l3-4 3 2 3-4 3 3"/></svg></span><span>Inside the interface</span></h2><p>Screen captures of version 0.9 on Windows.</p></div>
     <div class="shots shots-3">
-      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/psd.avif" type="image/avif"><img src="/assets/img/app/psd.webp" alt="The PsdWelch card with its parameters" width="948" height="1656" loading="lazy" decoding="async"></picture><figcaption>One card with its parameter panel open</figcaption></figure>
-      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/gears.avif" type="image/avif"><img src="/assets/img/app/gears.webp" alt="The gears of Band Pass, with taps resolved to 413" width="2782" height="1584" loading="lazy" decoding="async"></picture><figcaption>Gears for Band Pass: auto resolved to 413 taps</figcaption></figure>
-      <figure class="shot" data-shot="/assets/img/shots/inspector.png" style="--ratio:4/3"><figcaption>Click a wire: the signal at that point, live</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/psd.avif" type="image/avif"><img src="/assets/img/app/psd.webp" alt="The PsdWelch card with its parameters" width="948" height="1656" loading="lazy" decoding="async"></picture><figcaption>The PSD Welch card with its settings open</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/gears.avif" type="image/avif"><img src="/assets/img/app/gears.webp" alt="The gears of Band Pass, with taps resolved to 413" width="2782" height="1584" loading="lazy" decoding="async"></picture><figcaption>The gears of Band Pass: the filter length was set to 413 taps</figcaption></figure>
+      <figure class="shot has-img" style="--ratio:4/3"><picture><source srcset="/assets/img/app/viz.avif" type="image/avif"><img src="/assets/img/app/viz.webp" alt="The visualizer showing EEG channels" width="2096" height="1858" loading="lazy" decoding="async"></picture><figcaption>The visualizer, one trace per channel</figcaption></figure>
     </div>
   </div>
 </section>
@@ -190,54 +188,87 @@ d.setAttribute('data-theme',m);})();
 <section class="section section-divider">
   <div class="container">
 
-    <div class="feature-pair reveal">
+    <div class="feature-pair">
       <div class="feature-pair-text">
-        <div class="eyebrow">PREPROCESSING</div>
-        <h3>From raw file to clean epochs without writing a line of code.</h3>
-        <p>Drop a BrainVision, EDF, FIF, BDF, or Neuralynx file onto the canvas. Signal Studio introspects channel types, montages, and event triggers automatically. A starter pipeline appears: ready to run, or yours to break apart.</p>
+        <h3>From the raw file to clean epochs, without code.</h3>
+        <p>Drop a recording on the window. The file is read with MNE-Python, so the formats MNE reads are the formats Signal Studio reads: EDF and BDF, BrainVision, FIF, EEGLAB, BIDS folders and several clinical systems.</p>
         <ul>
-          <li>10+ native formats: including newer mobile EEG headsets</li>
-          <li>Automatic channel-type detection &amp; montage matching</li>
-          <li>Interactive bad-channel rejection with topographic context</li>
-          <li>ICA component review with auto-classification suggestions</li>
+          <li>Channel names are matched to a standard montage when they can be</li>
+          <li>Bad channels can be marked and interpolated</li>
+          <li>ICA, with automatic removal of artefact components</li>
+          <li>Rejection by threshold or with autoreject</li>
+        </ul>
+        <a class="hm-link" href="/formats/">The list of formats, with what is read and written <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+      </div>
+      <figure class="fig-pane sw-fig">
+        <div class="fig-pane-bar"><b>Cz, S001R03.edf</b><span>Welch, 4 s windows</span></div>
+        <div class="fig-pane-body"><!-- fig:filter --><svg class="fig fig-filter" viewBox="0 0 560 300" role="img" aria-label="Power spectrum of channel Cz, subject S001 run 3, before and after a 1 to 40 Hz band-pass. Inside the passband the two curves overlap; outside it the power drops." preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect class="fg-band" x="56.2" y="16" width="240.8" height="244"/><text class="fg-lab" x="176.6" y="28" text-anchor="middle">passband 1 to 40 Hz</text><line class="fg-grid" x1="50" y1="260.0" x2="544" y2="260.0"/><text class="fg-lab" x="44" y="264.0" text-anchor="end">-40</text><line class="fg-grid" x1="50" y1="202.6" x2="544" y2="202.6"/><text class="fg-lab" x="44" y="206.6" text-anchor="end">-20</text><line class="fg-grid" x1="50" y1="145.2" x2="544" y2="145.2"/><text class="fg-lab" x="44" y="149.2" text-anchor="end">0</text><line class="fg-grid" x1="50" y1="87.8" x2="544" y2="87.8"/><text class="fg-lab" x="44" y="91.8" text-anchor="end">20</text><line class="fg-grid" x1="50" y1="30.4" x2="544" y2="30.4"/><text class="fg-lab" x="44" y="34.4" text-anchor="end">40</text><text class="fg-lab" x="50.0" y="276" text-anchor="middle">0</text><text class="fg-lab" x="173.5" y="276" text-anchor="middle">20</text><text class="fg-lab" x="297.0" y="276" text-anchor="middle">40</text><text class="fg-lab" x="420.5" y="276" text-anchor="middle">60</text><text class="fg-lab" x="544.0" y="276" text-anchor="middle">80</text><polyline class="fg-b" points="51.5,53.5 53.1,54.6 54.6,60.2 56.2,62.0 57.7,63.8 59.3,74.0 60.8,73.6 62.4,71.8 63.9,72.2 65.4,72.4 67.0,79.5 68.5,81.2 70.1,82.6 71.6,80.7 73.2,79.8 74.7,80.3 76.2,81.0 77.8,81.9 79.3,87.9 80.9,87.2 82.4,90.4 84.0,94.0 85.5,91.8 87.0,92.6 88.6,92.9 90.1,92.8 91.7,96.5 93.2,95.9 94.8,97.3 96.3,94.8 97.9,92.2 99.4,91.7 100.9,94.1 102.5,92.6 104.0,93.2 105.6,97.6 107.1,101.1 108.7,102.0 110.2,103.9 111.8,103.8 113.3,100.8 114.8,98.7 116.4,97.8 117.9,103.6 119.5,102.1 121.0,100.7 122.6,97.6 124.1,100.5 125.6,104.7 127.2,99.7 128.7,100.7 130.3,99.4 131.8,103.4 133.4,103.6 134.9,106.8 136.4,107.1 138.0,109.2 139.5,108.2 141.1,108.9 142.6,109.4 144.2,115.4 145.7,110.7 147.3,111.4 148.8,110.5 150.3,111.8 151.9,110.3 153.4,109.3 155.0,110.5 156.5,108.7 158.1,109.8 159.6,109.5 161.2,109.3 162.7,113.4 164.2,118.3 165.8,113.0 167.3,112.5 168.9,111.0 170.4,111.4 172.0,115.0 173.5,118.0 175.0,118.0 176.6,115.2 178.1,114.7 179.7,118.6 181.2,119.3 182.8,117.9 184.3,116.0 185.9,117.6 187.4,119.1 188.9,119.1 190.5,117.5 192.0,114.8 193.6,119.5 195.1,118.7 196.7,116.7 198.2,117.5 199.7,120.1 201.3,118.6 202.8,119.8 204.4,121.5 205.9,122.2 207.5,119.3 209.0,117.6 210.6,119.7 212.1,120.7 213.6,122.3 215.2,121.5 216.7,122.4 218.3,125.4 219.8,122.5 221.4,121.3 222.9,125.6 224.4,121.3 226.0,123.9 227.5,124.9 229.1,123.6 230.6,125.2 232.2,123.4 233.7,123.1 235.2,130.8 236.8,129.6 238.3,123.8 239.9,126.0 241.4,131.0 243.0,130.5 244.5,133.5 246.1,129.2 247.6,124.9 249.1,128.2 250.7,131.8 252.2,130.8 253.8,130.5 255.3,131.3 256.9,127.9 258.4,129.3 259.9,132.1 261.5,136.4 263.0,134.3 264.6,131.8 266.1,132.4 267.7,130.6 269.2,127.7 270.8,128.9 272.3,131.6 273.8,130.7 275.4,131.2 276.9,129.9 278.5,131.5 280.0,132.8 281.6,131.5 283.1,130.2 284.6,132.2 286.2,131.1 287.7,127.4 289.3,130.3 290.8,131.9 292.4,138.6 293.9,134.5 295.5,131.4 297.0,133.4 298.5,134.3 300.1,132.0 301.6,131.0 303.2,131.9 304.7,134.0 306.3,133.0 307.8,131.5 309.4,131.1 310.9,133.2 312.4,132.7 314.0,133.5 315.5,134.5 317.1,134.8 318.6,133.5 320.2,136.2 321.7,137.2 323.2,136.9 324.8,135.4 326.3,135.2 327.9,131.6 329.4,132.0 331.0,135.4 332.5,138.2 334.0,135.2 335.6,135.6 337.1,138.1 338.7,135.0 340.2,135.4 341.8,133.8 343.3,139.2 344.9,136.5 346.4,137.8 347.9,135.0 349.5,137.7 351.0,140.3 352.6,138.8 354.1,134.6 355.7,136.2 357.2,136.3 358.8,140.0 360.3,139.3 361.8,138.2 363.4,137.7 364.9,140.0 366.5,139.6 368.0,141.4 369.6,136.0 371.1,133.6 372.6,136.5 374.2,138.3 375.7,137.5 377.3,135.3 378.8,138.8 380.4,138.8 381.9,138.2 383.5,139.7 385.0,141.1 386.5,140.2 388.1,141.0 389.6,139.1 391.2,144.7 392.7,142.0 394.3,138.3 395.8,141.5 397.3,140.3 398.9,138.1 400.4,137.8 402.0,139.6 403.5,138.3 405.1,143.0 406.6,142.7 408.1,139.9 409.7,141.7 411.2,147.9 412.8,142.3 414.3,140.8 415.9,140.1 417.4,143.0 419.0,140.3 420.5,129.3 422.0,139.6 423.6,142.6 425.1,141.9 426.7,143.7 428.2,143.6 429.8,143.6 431.3,142.9 432.9,139.9 434.4,145.8 435.9,148.2 437.5,149.9 439.0,147.0 440.6,145.8 442.1,145.6 443.7,145.0 445.2,145.1 446.7,148.6 448.3,148.0 449.8,150.7 451.4,147.9 452.9,145.6 454.5,149.8 456.0,150.3 457.5,149.0 459.1,154.4 460.6,152.1 462.2,150.7 463.7,151.9 465.3,151.4 466.8,153.7 468.4,150.6 469.9,151.1 471.4,152.6 473.0,151.1 474.5,151.0 476.1,151.4 477.6,152.7 479.2,152.2 480.7,150.2 482.2,152.4 483.8,154.6 485.3,151.1 486.9,155.7 488.4,156.9 490.0,158.7 491.5,155.9 493.1,155.5 494.6,155.9 496.1,158.8 497.7,157.8 499.2,153.8 500.8,153.3 502.3,158.4 503.9,159.4 505.4,155.2 507.0,154.7 508.5,161.1 510.0,158.3 511.6,157.8 513.1,157.5 514.7,159.9 516.2,158.6 517.8,156.9 519.3,157.5 520.8,157.6 522.4,156.7 523.9,160.4 525.5,161.4 527.0,157.7 528.6,157.3 530.1,160.3 531.6,156.0 533.2,158.3 534.7,161.9 536.3,159.8 537.8,164.8 539.4,161.0 540.9,159.8 542.5,162.1 544.0,174.0"/><polyline class="fg-a" points="51.5,90.2 53.1,73.3 54.6,64.8 56.2,62.6 57.7,63.8 59.3,73.9 60.8,73.7 62.4,71.8 63.9,72.3 65.4,72.4 67.0,79.6 68.5,81.3 70.1,82.7 71.6,80.8 73.2,79.9 74.7,80.3 76.2,81.0 77.8,81.9 79.3,87.9 80.9,87.2 82.4,90.4 84.0,94.0 85.5,91.8 87.0,92.6 88.6,92.9 90.1,92.8 91.7,96.5 93.2,95.9 94.8,97.4 96.3,94.8 97.9,92.3 99.4,91.7 100.9,94.1 102.5,92.6 104.0,93.3 105.6,97.7 107.1,101.1 108.7,102.1 110.2,103.9 111.8,103.9 113.3,100.8 114.8,98.8 116.4,97.8 117.9,103.5 119.5,102.2 121.0,100.7 122.6,97.6 124.1,100.5 125.6,104.6 127.2,99.6 128.7,100.7 130.3,99.4 131.8,103.4 133.4,103.6 134.9,106.9 136.4,107.2 138.0,109.3 139.5,108.3 141.1,108.9 142.6,109.5 144.2,115.4 145.7,110.8 147.3,111.5 148.8,110.6 150.3,111.9 151.9,110.4 153.4,109.3 155.0,110.5 156.5,108.7 158.1,109.8 159.6,109.5 161.2,109.3 162.7,113.3 164.2,118.3 165.8,113.0 167.3,112.5 168.9,111.0 170.4,111.4 172.0,115.1 173.5,118.0 175.0,118.1 176.6,115.2 178.1,114.8 179.7,118.7 181.2,119.3 182.8,118.1 184.3,116.0 185.9,117.7 187.4,119.1 188.9,119.2 190.5,117.6 192.0,114.8 193.6,119.4 195.1,118.8 196.7,116.7 198.2,117.5 199.7,120.1 201.3,118.6 202.8,119.8 204.4,121.5 205.9,122.2 207.5,119.3 209.0,117.6 210.6,119.8 212.1,120.8 213.6,122.3 215.2,121.6 216.7,122.5 218.3,125.5 219.8,122.6 221.4,121.4 222.9,125.7 224.4,121.3 226.0,123.9 227.5,124.9 229.1,123.6 230.6,125.2 232.2,123.4 233.7,123.1 235.2,130.7 236.8,129.6 238.3,123.7 239.9,126.0 241.4,131.0 243.0,130.5 244.5,133.5 246.1,129.2 247.6,125.0 249.1,128.3 250.7,131.8 252.2,130.9 253.8,130.5 255.3,131.5 256.9,127.9 258.4,129.3 259.9,132.1 261.5,136.5 263.0,134.3 264.6,131.8 266.1,132.3 267.7,130.7 269.2,127.7 270.8,128.9 272.3,131.5 273.8,130.8 275.4,131.2 276.9,129.9 278.5,131.6 280.0,132.8 281.6,131.5 283.1,130.2 284.6,132.2 286.2,131.1 287.7,127.5 289.3,130.3 290.8,131.9 292.4,138.6 293.9,134.5 295.5,131.5 297.0,133.5 298.5,134.5 300.1,132.4 301.6,131.5 303.2,132.7 304.7,135.0 306.3,134.4 307.8,133.2 309.4,133.3 310.9,135.9 312.4,136.2 314.0,137.8 315.5,139.6 317.1,140.9 318.6,140.8 320.2,144.6 321.7,147.2 323.2,148.5 324.8,148.7 326.3,150.4 327.9,149.1 329.4,151.4 331.0,157.1 332.5,162.8 334.0,163.4 335.6,166.0 337.1,172.5 338.7,172.8 340.2,178.0 341.8,179.1 343.3,190.5 344.9,192.4 346.4,198.7 347.9,201.6 349.5,210.4 351.0,217.9 352.6,223.4 354.1,226.8 355.7,234.4 357.2,235.4 358.8,240.7 360.3,239.6 361.8,240.0 363.4,240.6 364.9,240.2 366.5,240.4 368.0,240.5 369.6,240.1 371.1,241.6 372.6,241.1 374.2,240.9 375.7,241.6 377.3,241.7 378.8,241.4 380.4,241.5 381.9,242.1 383.5,241.9 385.0,242.1 386.5,242.2 388.1,242.3 389.6,242.3 391.2,242.6 392.7,242.5 394.3,242.5 395.8,242.9 397.3,242.5 398.9,242.8 400.4,243.1 402.0,243.1 403.5,243.0 405.1,243.1 406.6,243.3 408.1,243.3 409.7,243.5 411.2,243.5 412.8,243.4 414.3,243.7 415.9,243.8 417.4,243.6 419.0,243.8 420.5,243.7 422.0,244.2 423.6,243.8 425.1,244.1 426.7,244.1 428.2,244.2 429.8,244.3 431.3,244.3 432.9,244.3 434.4,244.5 435.9,244.3 437.5,244.4 439.0,244.8 440.6,244.5 442.1,244.7 443.7,244.7 445.2,244.8 446.7,244.9 448.3,244.8 449.8,244.9 451.4,245.0 452.9,244.9 454.5,245.1 456.0,245.1 457.5,245.1 459.1,245.2 460.6,245.2 462.2,245.3 463.7,245.3 465.3,245.4 466.8,245.4 468.4,245.3 469.9,245.6 471.4,245.4 473.0,245.5 474.5,245.5 476.1,245.6 477.6,245.6 479.2,245.7 480.7,245.7 482.2,245.7 483.8,245.7 485.3,245.7 486.9,245.9 488.4,245.7 490.0,245.9 491.5,245.8 493.1,245.9 494.6,245.9 496.1,245.9 497.7,246.0 499.2,246.0 500.8,246.0 502.3,246.0 503.9,246.0 505.4,246.0 507.0,246.1 508.5,246.1 510.0,246.1 511.6,246.1 513.1,246.2 514.7,246.1 516.2,246.2 517.8,246.2 519.3,246.2 520.8,246.2 522.4,246.1 523.9,246.2 525.5,246.2 527.0,246.2 528.6,246.2 530.1,246.2 531.6,246.3 533.2,246.2 534.7,246.3 536.3,246.2 537.8,246.3 539.4,246.2 540.9,246.3 542.5,246.2 544.0,254.9"/><line class="fg-axis" x1="50" y1="260" x2="544" y2="260"/><text class="fg-lab" x="544" y="296" text-anchor="end">frequency (Hz)</text><text class="fg-lab" x="12" y="138" text-anchor="middle" transform="rotate(-90 12 138)">power (dB µV²/Hz)</text><text class="fg-key-b" x="432.9" y="129.9">before</text><text class="fg-key-a" x="358.8" y="260.3">after</text></svg><!-- /fig:filter --></div>
+        <figcaption>
+          <span class="fig-key"><span><i class="b"></i>before</span><span><i></i>after Band Pass 1 to 40 Hz</span></span><br>
+          The spectrum of one channel before and after a band-pass filter. Inside the passband the two curves are the same; outside it the power drops by several orders of magnitude.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="feature-pair reverse">
+      <div class="feature-pair-text">
+        <h3>Measures you can put in a paper.</h3>
+        <p>Spectra, band power, time-frequency maps, ERP peaks and areas, connectivity and cluster-based permutation tests. Each card calls the published method through its reference library, and its documentation page says which one to cite.</p>
+        <ul>
+          <li>PSD by Welch or multitaper, band power, specparam</li>
+          <li>Morlet time-frequency, ERP measures in the ERPLAB way</li>
+          <li>Spectral connectivity, t-tests, cluster permutation, FDR</li>
+          <li>Group results collected over all recordings of a dataset</li>
         </ul>
       </div>
-      <div class="feature-media">
-        <div class="feature-media-inner"><div class="app-media-label">FILE IMPORT FLOW<small>video / GIF / 4:3</small></div></div>
+      <figure class="fig-pane sw-fig">
+        <div class="fig-pane-bar"><b>O1, Oz, O2</b><span>8 subjects &middot; runs 1 and 2</span></div>
+        <div class="fig-pane-body"><!-- fig:alpha --><svg class="fig fig-alpha" viewBox="0 0 560 300" role="img" aria-label="Power spectrum over O1, Oz and O2, mean of eight subjects with the standard error shaded. With the eyes closed, power rises around 10 Hz: the alpha rhythm." preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect class="fg-band" x="138.7" y="16" width="63.3" height="244"/><text class="fg-lab" x="170.3" y="28" text-anchor="middle">alpha</text><line class="fg-grid" x1="50" y1="260.0" x2="544" y2="260.0"/><text class="fg-lab" x="44" y="264.0" text-anchor="end">-10</text><line class="fg-grid" x1="50" y1="199.0" x2="544" y2="199.0"/><text class="fg-lab" x="44" y="203.0" text-anchor="end">0</text><line class="fg-grid" x1="50" y1="138.0" x2="544" y2="138.0"/><text class="fg-lab" x="44" y="142.0" text-anchor="end">10</text><line class="fg-grid" x1="50" y1="77.0" x2="544" y2="77.0"/><text class="fg-lab" x="44" y="81.0" text-anchor="end">20</text><line class="fg-grid" x1="50" y1="16.0" x2="544" y2="16.0"/><text class="fg-lab" x="44" y="20.0" text-anchor="end">30</text><text class="fg-lab" x="50.0" y="276" text-anchor="middle">1</text><text class="fg-lab" x="164.0" y="276" text-anchor="middle">10</text><text class="fg-lab" x="290.7" y="276" text-anchor="middle">20</text><text class="fg-lab" x="417.3" y="276" text-anchor="middle">30</text><text class="fg-lab" x="544.0" y="276" text-anchor="middle">40</text><polygon class="fg-b-area" points="50.0,62.3 56.3,73.2 62.7,81.0 69.0,89.6 75.3,94.6 81.7,99.1 88.0,105.0 94.3,110.2 100.7,114.5 107.0,117.5 113.3,119.4 119.7,117.6 126.0,118.1 132.3,118.4 138.7,118.1 145.0,118.2 151.3,118.4 157.7,117.5 164.0,117.7 170.3,116.1 176.7,109.7 183.0,107.1 189.3,114.5 195.7,120.2 202.0,125.3 208.3,126.9 214.7,134.3 221.0,137.6 227.3,138.1 233.7,140.3 240.0,143.4 246.3,146.7 252.7,145.9 259.0,145.7 265.3,146.3 271.7,149.0 278.0,152.1 284.3,150.8 290.7,152.0 297.0,150.7 303.3,150.7 309.7,152.9 316.0,156.0 322.3,155.4 328.7,158.8 335.0,159.8 341.3,158.4 347.7,157.8 354.0,160.0 360.3,161.7 366.7,162.7 373.0,164.0 379.3,165.1 385.7,166.6 392.0,167.4 398.3,169.4 404.7,169.7 411.0,168.1 417.3,169.4 423.7,172.2 430.0,172.8 436.3,173.3 442.7,173.9 449.0,176.5 455.3,180.2 461.7,182.7 468.0,179.5 474.3,180.2 480.7,182.5 487.0,185.1 493.3,186.0 499.7,185.9 506.0,186.8 512.3,187.0 518.7,190.6 525.0,190.2 531.3,190.2 537.7,194.7 544.0,197.9 544.0,207.8 537.7,206.0 531.3,200.0 525.0,198.7 518.7,198.9 512.3,196.9 506.0,196.4 499.7,198.2 493.3,196.9 487.0,197.4 480.7,194.5 474.3,193.0 468.0,194.8 461.7,194.7 455.3,193.1 449.0,191.1 442.7,188.5 436.3,187.4 430.0,187.5 423.7,186.3 417.3,184.3 411.0,186.4 404.7,186.3 398.3,186.5 392.0,184.9 385.7,183.2 379.3,182.2 373.0,181.3 366.7,178.8 360.3,175.9 354.0,174.7 347.7,174.8 341.3,174.3 335.0,173.9 328.7,175.6 322.3,173.3 316.0,174.3 309.7,170.8 303.3,168.4 297.0,168.6 290.7,168.7 284.3,168.0 278.0,170.6 271.7,167.8 265.3,166.1 259.0,164.8 252.7,163.0 246.3,163.3 240.0,160.4 233.7,161.4 227.3,159.6 221.0,158.0 214.7,156.8 208.3,151.3 202.0,149.4 195.7,146.2 189.3,144.1 183.0,139.6 176.7,142.3 170.3,143.8 164.0,141.0 157.7,136.5 151.3,137.8 145.0,138.8 138.7,135.8 132.3,135.8 126.0,134.5 119.7,130.6 113.3,131.5 107.0,134.1 100.7,130.9 94.3,126.9 88.0,120.6 81.7,116.1 75.3,113.2 69.0,105.4 62.7,97.5 56.3,87.8 50.0,77.4"/><polyline class="fg-b" points="50.0,69.9 56.3,80.5 62.7,89.2 69.0,97.5 75.3,103.9 81.7,107.6 88.0,112.8 94.3,118.5 100.7,122.7 107.0,125.8 113.3,125.5 119.7,124.1 126.0,126.3 132.3,127.1 138.7,126.9 145.0,128.5 151.3,128.1 157.7,127.0 164.0,129.3 170.3,129.9 176.7,126.0 183.0,123.4 189.3,129.3 195.7,133.2 202.0,137.4 208.3,139.1 214.7,145.6 221.0,147.8 227.3,148.9 233.7,150.9 240.0,151.9 246.3,155.0 252.7,154.4 259.0,155.2 265.3,156.2 271.7,158.4 278.0,161.3 284.3,159.4 290.7,160.4 297.0,159.7 303.3,159.5 309.7,161.8 316.0,165.2 322.3,164.3 328.7,167.2 335.0,166.9 341.3,166.3 347.7,166.3 354.0,167.3 360.3,168.8 366.7,170.8 373.0,172.6 379.3,173.6 385.7,174.9 392.0,176.1 398.3,177.9 404.7,178.0 411.0,177.3 417.3,176.9 423.7,179.3 430.0,180.1 436.3,180.3 442.7,181.2 449.0,183.8 455.3,186.7 461.7,188.7 468.0,187.1 474.3,186.6 480.7,188.5 487.0,191.3 493.3,191.5 499.7,192.0 506.0,191.6 512.3,192.0 518.7,194.7 525.0,194.4 531.3,195.1 537.7,200.4 544.0,202.9"/><polygon class="fg-a-area" points="50.0,68.5 56.3,78.6 62.7,89.2 69.0,95.5 75.3,99.9 81.7,103.1 88.0,103.5 94.3,109.0 100.7,111.4 107.0,110.8 113.3,107.8 119.7,109.4 126.0,109.1 132.3,105.6 138.7,99.2 145.0,91.3 151.3,80.8 157.7,66.3 164.0,54.0 170.3,46.3 176.7,47.4 183.0,63.4 189.3,84.8 195.7,101.5 202.0,112.8 208.3,123.7 214.7,125.8 221.0,131.2 227.3,131.4 233.7,135.5 240.0,132.6 246.3,130.0 252.7,128.4 259.0,127.9 265.3,130.5 271.7,128.3 278.0,129.5 284.3,127.5 290.7,127.8 297.0,127.9 303.3,123.3 309.7,128.4 316.0,131.0 322.3,136.0 328.7,140.6 335.0,144.9 341.3,148.6 347.7,152.4 354.0,156.4 360.3,160.0 366.7,159.0 373.0,161.1 379.3,161.5 385.7,161.0 392.0,163.2 398.3,163.2 404.7,164.4 411.0,167.6 417.3,167.4 423.7,167.4 430.0,168.8 436.3,171.2 442.7,174.1 449.0,173.0 455.3,173.6 461.7,177.0 468.0,179.3 474.3,179.9 480.7,179.5 487.0,180.6 493.3,183.0 499.7,183.8 506.0,188.8 512.3,190.3 518.7,189.9 525.0,190.1 531.3,189.9 537.7,191.6 544.0,194.7 544.0,200.3 537.7,197.6 531.3,197.3 525.0,200.1 518.7,197.8 512.3,200.1 506.0,196.3 499.7,192.1 493.3,193.0 487.0,192.6 480.7,192.1 474.3,192.4 468.0,190.2 461.7,188.4 455.3,186.0 449.0,184.4 442.7,186.2 436.3,185.2 430.0,183.4 423.7,181.6 417.3,180.2 411.0,181.1 404.7,180.9 398.3,180.0 392.0,178.1 385.7,176.8 379.3,176.6 373.0,176.8 366.7,173.7 360.3,175.1 354.0,172.4 347.7,169.6 341.3,165.2 335.0,162.5 328.7,158.6 322.3,157.3 316.0,154.3 309.7,150.8 303.3,145.5 297.0,150.0 290.7,151.4 284.3,149.9 278.0,149.4 271.7,149.3 265.3,152.1 259.0,151.1 252.7,151.5 246.3,152.5 240.0,153.5 233.7,155.7 227.3,151.0 221.0,150.2 214.7,144.3 208.3,140.8 202.0,134.9 195.7,127.9 189.3,119.2 183.0,105.8 176.7,90.7 170.3,89.3 164.0,95.0 157.7,103.5 151.3,109.1 145.0,116.2 138.7,124.3 132.3,127.6 126.0,126.1 119.7,125.5 113.3,125.0 107.0,127.4 100.7,129.7 94.3,128.2 88.0,122.1 81.7,122.7 75.3,118.7 69.0,111.3 62.7,105.4 56.3,96.2 50.0,85.2"/><polyline class="fg-a" points="50.0,76.8 56.3,87.4 62.7,97.3 69.0,103.4 75.3,109.3 81.7,112.9 88.0,112.8 94.3,118.6 100.7,120.5 107.0,119.1 113.3,116.4 119.7,117.4 126.0,117.6 132.3,116.6 138.7,111.8 145.0,103.7 151.3,95.0 157.7,84.9 164.0,74.5 170.3,67.8 176.7,69.1 183.0,84.6 189.3,102.0 195.7,114.7 202.0,123.8 208.3,132.2 214.7,135.0 221.0,140.7 227.3,141.2 233.7,145.6 240.0,143.0 246.3,141.3 252.7,139.9 259.0,139.5 265.3,141.3 271.7,138.8 278.0,139.4 284.3,138.7 290.7,139.6 297.0,138.9 303.3,134.4 309.7,139.6 316.0,142.7 322.3,146.7 328.7,149.6 335.0,153.7 341.3,156.9 347.7,161.0 354.0,164.4 360.3,167.5 366.7,166.3 373.0,168.9 379.3,169.1 385.7,168.9 392.0,170.7 398.3,171.6 404.7,172.6 411.0,174.3 417.3,173.8 423.7,174.5 430.0,176.1 436.3,178.2 442.7,180.2 449.0,178.7 455.3,179.8 461.7,182.7 468.0,184.7 474.3,186.2 480.7,185.8 487.0,186.6 493.3,188.0 499.7,188.0 506.0,192.5 512.3,195.2 518.7,193.8 525.0,195.1 531.3,193.6 537.7,194.6 544.0,197.5"/><line class="fg-axis" x1="50" y1="260" x2="544" y2="260"/><text class="fg-lab" x="544" y="296" text-anchor="end">frequency (Hz)</text><text class="fg-lab" x="12" y="138" text-anchor="middle" transform="rotate(-90 12 138)">power (dB µV²/Hz)</text><text class="fg-key-a" x="227.3" y="70.5">eyes closed</text><text class="fg-key-b" x="354.0" y="157.3">eyes open</text></svg><!-- /fig:alpha --></div>
+        <figcaption>
+          <span class="fig-key"><span><i class="b"></i>eyes open</span><span><i></i>eyes closed</span></span><br>
+          A textbook check: with the eyes closed, occipital power rises around 10 Hz. Mean of eight subjects of the PhysioNet dataset, standard error shaded.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="feature-pair">
+      <div class="feature-pair-text">
+        <h3>Two engines, checked against each other.</h3>
+        <p>The basic filters and references exist twice: a fast C++ version, used by default, and a version that calls MNE-Python. A setting in Preferences picks one. We run both on the same data and publish the differences; for most cards they agree to floating-point precision.</p>
+        <ul>
+          <li>The C++ filters copy the way MNE pads and designs them</li>
+          <li>If the MNE route fails, the card falls back to C++ and says so in the console</li>
+          <li>Cards that only exist in Python always run in Python</li>
+        </ul>
+        <a class="hm-link" href="/validation/">How the validation is done <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
+      </div>
+      <div class="sw-engines" aria-label="The two compute engines">
+        <div class="sw-eng-row sw-eng-head"><span>Card</span><span>C++ (default)</span><span>MNE-Python</span></div>
+        <div class="sw-eng-row"><span>High Pass, Low Pass</span><span>yes</span><span>yes</span></div>
+        <div class="sw-eng-row"><span>Band Pass, Notch</span><span>yes</span><span>yes</span></div>
+        <div class="sw-eng-row"><span>Average reference</span><span>yes</span><span>yes</span></div>
+        <div class="sw-eng-row"><span>Resample</span><span>no</span><span>always</span></div>
+        <div class="sw-eng-row"><span>Epochs, spectra</span><span>no</span><span>always</span></div>
+        <div class="sw-eng-row"><span>ICA, Bipolar, CSD</span><span>always</span><span>no</span></div>
       </div>
     </div>
 
-    <div class="feature-pair reverse reveal">
+    <div class="feature-pair reverse">
       <div class="feature-pair-text">
-        <div class="eyebrow">VISUALIZATION</div>
-        <h3>GPU-accelerated waveform engine. Yes, even on your laptop.</h3>
-        <p>Built on a custom WebGPU renderer that streams from disk. Scrub through twelve hours of 256-channel recording at 60fps. Zoom from days down to milliseconds without the UI ever stuttering.</p>
+        <h3>One file to hand over.</h3>
+        <p>A pipeline is saved as a <span class="mono">.sbuilder</span> file: the cards, the wires, every setting and the version of the app. Python and its libraries are inside the installer at fixed versions, so the file runs the same code on another computer.</p>
         <ul>
-          <li>WebGPU-backed rendering, Metal/Vulkan/DX12 transparently</li>
-          <li>Out-of-core: never loads the whole recording into RAM</li>
-          <li>Synchronized cursor across all eight visualization tabs</li>
-          <li>Export any view as SVG, PNG, or publication-ready PDF</li>
+          <li>Publish a workflow on the Marketplace under your name</li>
+          <li>A paper is a .sspaper file: the pipeline plus the dataset it was made for</li>
+          <li>Results export to CSV, and epochs to EEGLAB or EDF</li>
         </ul>
       </div>
-      <div class="feature-media">
-        <div class="feature-media-inner"><div class="app-media-label">WAVEFORM ENGINE<small>video / 4:3</small></div></div>
-      </div>
-    </div>
-
-    <div class="feature-pair reveal">
-      <div class="feature-pair-text">
-        <div class="eyebrow">COLLABORATION</div>
-        <h3>Workflows that travel between people, not just laptops.</h3>
-        <p>A workflow file is human-readable, deterministic, and self-describing. Send one to your collaborator, drop it into their Signal Studio, and they see exactly what you saw: same data, same parameters, same plots, same numbers.</p>
-        <ul>
-          <li>Single-file workflows with embedded environment manifest</li>
-          <li>Git-friendly: meaningful diffs, no binary noise</li>
-          <li>One-click publish to the community workflow hub</li>
-          <li>Cite-as block auto-generated for every published workflow</li>
-        </ul>
-      </div>
-      <div class="feature-media">
-        <div class="feature-media-inner"><div class="app-media-label">SHARE FLOW<small>video / 4:3</small></div></div>
+      <div class="sw-share">
+        <div class="hm-share">
+          <div class="hm-share-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 1h1.4v8.6l3-3 1 1L8 12.3 3.3 7.6l1-1 3 3zM2 13.6h12V15H2z" fill="currentColor"/></svg><div><b>p3_oddball.sbuilder</b><span>the cards, their settings, the app version</span></div></div>
+          <div class="hm-share-arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></div>
+          <div class="hm-share-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 11.6L2.6 8l1-1 2.6 2.6 6.2-6.2 1 1z" fill="currentColor"/></svg><div><b>Opened on another computer</b><span>same cards, same settings, same numbers</span></div></div>
+        </div>
       </div>
     </div>
 
@@ -247,47 +278,47 @@ d.setAttribute('data-theme',m);})();
 <!-- ====================== COMPARISON ====================== -->
 <section class="section">
   <div class="container">
-    <div class="section-head reveal">
-      <div class="eyebrow" style="margin-left:auto;margin-right:auto">vs. THE STATUS QUO</div>
-      <h2>What changes when the interface catches up to the science.</h2>
+    <div class="section-head">
+      <h2>Signal Studio or a script?</h2>
+      <p>Both are good ways to analyse EEG, and many people will use both. This is where each one helps.</p>
     </div>
 
-    <div class="reveal" style="background:var(--bg-card);border:1px solid var(--line);border-radius:18px;overflow:hidden">
-      <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;border-bottom:1px solid var(--line);padding:18px 24px;font-family:var(--mono);font-size:11px;letter-spacing:0.12em;color:var(--ink-3);text-transform:uppercase;background:var(--bg-soft)">
+    <div class="sw-comp">
+      <div class="comp-row comp-head">
         <div></div>
-        <div>TRADITIONAL TOOLS</div>
-        <div style="color:var(--blue)">Signal Studio</div>
+        <div>A script (MNE-Python, EEGLAB, FieldTrip)</div>
+        <div>Signal Studio</div>
       </div>
       <div class="comp-table">
         <div class="comp-row">
-          <div class="comp-label">Learning curve</div>
-          <div class="comp-old">Months of Matlab/Python scripting</div>
-          <div class="comp-new">Ninety seconds to first epoched plot</div>
+          <div class="comp-label">Getting started</div>
+          <div class="comp-old">You need to know the language and the library.</div>
+          <div class="comp-new">You need to know the analysis. No code.</div>
         </div>
         <div class="comp-row">
-          <div class="comp-label">Reproducing a colleague's pipeline</div>
-          <div class="comp-old">Pray their script still runs</div>
-          <div class="comp-new">Drop the .sigs file. Done.</div>
+          <div class="comp-label">Seeing what a step did</div>
+          <div class="comp-old">Add a plot, run again.</div>
+          <div class="comp-new">Every card keeps its output; open it.</div>
         </div>
         <div class="comp-row">
-          <div class="comp-label">Parameter exploration</div>
-          <div class="comp-old">Change number, re-run, wait</div>
-          <div class="comp-new">Turn the knob. Watch it ripple.</div>
+          <div class="comp-label">Flexibility</div>
+          <div class="comp-old">Anything you can write.</div>
+          <div class="comp-new">The cards that exist, or a card you write in Python.</div>
         </div>
         <div class="comp-row">
-          <div class="comp-label">Visualization</div>
-          <div class="comp-old">Matplotlib, eventually</div>
-          <div class="comp-new">Eight views, synchronized, GPU-driven</div>
+          <div class="comp-label">Handing it over</div>
+          <div class="comp-old">The script, plus the right versions of every library.</div>
+          <div class="comp-new">One file; the libraries ship with the app.</div>
         </div>
         <div class="comp-row">
-          <div class="comp-label">License</div>
-          <div class="comp-old">Often paid / paywalled features</div>
-          <div class="comp-new">MIT / free / no asterisks</div>
+          <div class="comp-label">Maturity</div>
+          <div class="comp-old">Years of use, large communities.</div>
+          <div class="comp-new">A public beta. Check results that matter.</div>
         </div>
         <div class="comp-row" style="border-bottom:0">
-          <div class="comp-label">Extending it</div>
-          <div class="comp-old">Read the C++ source. Good luck.</div>
-          <div class="comp-new">A Python function. 20 lines. Done.</div>
+          <div class="comp-label">Cost and license</div>
+          <div class="comp-old">Free and open source, except MATLAB itself.</div>
+          <div class="comp-new">Free, MIT license.</div>
         </div>
       </div>
     </div>
@@ -295,29 +326,38 @@ d.setAttribute('data-theme',m);})();
 </section>
 
 <style>
-.comp-row { display:grid; grid-template-columns:1.5fr 1fr 1fr; padding:18px 24px; border-bottom:1px solid var(--line); align-items:center; }
-.comp-label { font-size:15px; color:var(--ink); font-weight:500; }
-.comp-old { font-size:14px; color:var(--ink-3); }
-.comp-new { font-size:14px; color:var(--ink); display:flex; align-items:center; gap:8px; }
-.comp-new:before { content:''; width:14px; height:14px; background:var(--blue); border-radius:50%; flex-shrink:0; box-shadow: 0 0 0 4px var(--blue-soft); }
+.sw-caption { margin: 12px 0 0; font-size: 14px; color: var(--fg2); }
+.sw-fig { align-self: center; min-width: 0; }
+.sw-comp { border: 1px solid var(--border); background: var(--layer); }
+.comp-row { display:grid; grid-template-columns:1fr 1.4fr 1.4fr; gap: 16px; padding:16px 24px; border-bottom:1px solid var(--border); align-items:start; }
+.comp-head { font-size: 13px; font-weight: 600; color: var(--fg2); background: var(--layer2); }
+.comp-label { font-size:15px; color:var(--fg); font-weight:500; }
+.comp-old { font-size:14px; color:var(--fg2); }
+.comp-new { font-size:14px; color:var(--fg); }
+.sw-engines { border: 1px solid var(--border); background: var(--layer); font-size: 14px; align-self: center; }
+.sw-eng-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.sw-eng-row:last-child { border-bottom: 0; }
+.sw-eng-head { font-size: 12px; font-weight: 600; color: var(--fg2); background: var(--layer2); }
+.sw-eng-row span:not(:first-child) { font-family: var(--mono, 'IBM Plex Mono', monospace); font-size: 13px; }
+.sw-share { align-self: center; }
+.feature-pair-text .hm-link { margin-top: 8px; }
+@media (max-width: 900px) { .feature-pair, .feature-pair.reverse { grid-template-columns: minmax(0,1fr); gap: 32px; } .feature-pair.reverse .feature-pair-text { order: 0; } }
 @media (max-width: 720px) {
-  .comp-row { grid-template-columns:1fr; gap:8px; }
-  .comp-label { font-size:14px; }
-  .comp-old, .comp-new { font-size:13px; padding-left:8px; }
+  .comp-row { grid-template-columns:1fr; gap:6px; }
+  .comp-head { display: none; }
+  .comp-old::before { content: "Script: "; font-weight: 600; }
+  .comp-new::before { content: "Signal Studio: "; font-weight: 600; }
 }
 </style>
 
 <!-- ====================== FINAL CTA ====================== -->
 <section class="final-cta section-divider">
   <div class="container-narrow">
-    <h2>
-      Stop fighting the tools.<br />
-      <span class="serif-italic" style="color:var(--blue)">Start</span> doing the science.
-    </h2>
-    <p>Signal Studio 0.9 is out now. Download for your OS, drop in a file, run a template: be looking at clean epochs in under two minutes.</p>
+    <h2>Try it on one of your recordings.</h2>
+    <p>Version <span data-release-version>0.9.0-beta.2</span> is a public beta. If something looks wrong, tell us: a report with the version and the pipeline file is the most useful thing you can send.</p>
     <div class="final-cta-actions">
-      <a class="btn btn-primary btn-lg" href="/download/">Join the beta</a>
-      <a class="btn btn-secondary btn-lg" href="/workflows/">Browse workflows</a>
+      <a class="btn btn-primary btn-lg" href="/download/">Download</a>
+      <a class="btn btn-secondary btn-lg" href="/docs/first-pipeline/">First pipeline tutorial</a>
     </div>
   </div>
 </section>

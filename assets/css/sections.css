@@ -126,13 +126,12 @@
 .feature-pair-text ul { list-style: none; margin-top: 24px; }
 .feature-pair-text li {
   font-size: 14.5px; color: var(--ink-2);
-  padding: 10px 0; border-top: 1px solid var(--line);
-  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0 10px 22px; border-top: 1px solid var(--line);
+  position: relative;
 }
 .feature-pair-text li::before {
-  content: ''; width: 14px; height: 14px;
-  background: var(--blue-soft); border: 1.5px solid var(--blue);
-  border-radius: 4px; flex-shrink: 0;
+  content: ''; position: absolute; left: 0; top: 20px;
+  width: 10px; height: 1.5px; background: var(--blue);
 }
 .feature-media {
   aspect-ratio: 4 / 3; border: 1px solid var(--line-2);
