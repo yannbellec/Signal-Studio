@@ -24,15 +24,6 @@
 .fig .fg-a-area { fill: var(--fig-a); opacity: .16; stroke: none; }
 .fig .fg-b-area { fill: var(--fig-b); opacity: .16; stroke: none; }
 
-/* The filtered traces are written once, left to right, like a chart
-   recorder. Only when the reader has not asked for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .fig-traces.is-drawing .fg-filt { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fg-write 2.6s cubic-bezier(.3, 0, .2, 1) .2s forwards; }
-  .fig-traces.is-drawing .fg-evt, .fig-traces.is-drawing .fg-evt-lab { opacity: 0; animation: fg-show .4s ease 1.6s forwards; }
-}
-@keyframes fg-write { to { stroke-dashoffset: 0; } }
-@keyframes fg-show { to { opacity: .7; } }
-
 /* A figure pane: the site's pane with a caption under it. */
 .fig-pane { margin: 0; border: 1px solid var(--border); background: var(--layer); }
 .fig-pane-bar { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 14px; border-bottom: 1px solid var(--border); font-family: var(--mono, 'IBM Plex Mono', monospace); font-size: 12px; color: var(--fg2); }
