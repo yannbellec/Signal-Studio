@@ -10,8 +10,8 @@ once so they stop being re-made.
 
 ## What this is
 
-A desktop application for analysing neural recordings, written by
-one PhD student. Its distinguishing claim is that every
+A desktop application for analysing neural recordings, started by
+several PhD students in the United States and in France. Its distinguishing claim is that every
 processing step is visible, adjustable, and checked against an
 independent implementation.
 

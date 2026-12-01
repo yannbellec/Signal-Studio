@@ -39,9 +39,9 @@ VERSIONS = [
     {"id": "1.0", "label": "1.0 (in progress)", "current": False},
 ]
 
+# Public text is English only (rule set by the author). No other language is built.
 LANGS = [
     {"id": "en", "label": "English"},
-    {"id": "fr", "label": "Français"},
 ]
 
 # --------------------------------------------------------------------
@@ -112,12 +112,6 @@ UI = {
            "version": "Version", "lang": "Language", "search": "Search the documentation",
            "results": "results", "noresult": "Nothing found", "docs": "Docs",
            "tutorial": "Tutorial", "step": "Step", "done": "Done", "reset": "Reset progress"},
-    "fr": {"filter": "Filtrer la documentation…", "onpage": "Sur cette page",
-           "prev": "Précédent", "next": "Suivant", "edit": "Modifier cette page sur GitHub",
-           "copy": "copier", "copied": "copié", "print": "Imprimer ou enregistrer en PDF",
-           "version": "Version", "lang": "Langue", "search": "Rechercher dans la documentation",
-           "results": "résultats", "noresult": "Aucun résultat", "docs": "Docs",
-           "tutorial": "Tutoriel", "step": "Étape", "done": "Terminé", "reset": "Réinitialiser"},
 }
 
 
@@ -1007,7 +1001,7 @@ def build():
     index = []
     written = 0
 
-    for lang in ("en", "fr"):
+    for lang in [l["id"] for l in LANGS]:
         pref = lang_prefix(lang)
         seq = []
         for gname, gid, items in TREE:
@@ -1143,10 +1137,7 @@ def rail_html(active_slug, lang, seq):
     for v in VERSIONS:
         rows.append(f'      <option value="{v["id"]}"{" selected" if v["current"] else ""}>{v["label"]}</option>')
     rows.append('    </select>')
-    rows.append(f'    <select class="doc-switch" id="docLang" aria-label="{t["lang"]}">')
-    for l in LANGS:
-        rows.append(f'      <option value="{l["id"]}"{" selected" if l["id"] == lang else ""}>{l["label"]}</option>')
-    rows += ['    </select>', '  </div>',
+    rows += ['  </div>',
              '  <div class="doc-rail-search">',
              '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
              f'    <input type="search" id="docSearch" placeholder="{t["filter"]}" aria-label="{t["search"]}" />',

@@ -13,12 +13,10 @@
 (function () {
   'use strict';
 
-  var LANG = document.documentElement.lang === 'fr' ? 'fr' : 'en';
-  var T = LANG === 'fr'
-    ? { copy: 'copier', copied: 'copié', results: 'résultats', none: 'Aucun résultat',
-        done: 'Terminé', of: 'sur', reset: 'Réinitialiser' }
-    : { copy: 'copy', copied: 'copied', results: 'results', none: 'Nothing found',
-        done: 'Done', of: 'of', reset: 'Reset progress' };
+  // The documentation is published in English only.
+  var LANG = 'en';
+  var T = { copy: 'copy', copied: 'copied', results: 'results', none: 'Nothing found',
+            done: 'Done', of: 'of', reset: 'Reset progress' };
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -297,34 +295,21 @@
     });
   })();
 
-  /* ========== 7. version and language switchers ========== */
+  /* ========== 7. version switcher ========== */
   (function switchers() {
     var v = document.getElementById('docVersion');
-    var l = document.getElementById('docLang');
 
     if (v) {
       v.addEventListener('change', function () {
-        // Une seule version est publiee. Le selecteur existe pour que
-        // l'archivage des versions anterieures ne demande pas de refonte.
+        // Only one version is published. The selector exists so that archiving
+        // earlier versions does not need a redesign.
         if (v.value !== '0.9') {
-          alert(LANG === 'fr'
-            ? 'La documentation ' + v.value + " n'est pas encore publiée. La 0.9 reste affichée."
-            : 'Documentation for ' + v.value + ' is not published yet. Showing 0.9.');
+          alert('Documentation for ' + v.value + ' is not published yet. Showing 0.9.');
           v.value = '0.9';
         }
       });
     }
 
-    if (l) {
-      l.addEventListener('change', function () {
-        var path = location.pathname;
-        var isFr = path.indexOf('/docs/fr/') === 0;
-        var next = l.value === 'fr'
-          ? (isFr ? path : path.replace('/docs/', '/docs/fr/'))
-          : (isFr ? path.replace('/docs/fr/', '/docs/') : path);
-        location.href = next;
-      });
-    }
   })();
 
   placeDot();
