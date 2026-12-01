@@ -266,9 +266,9 @@ url: "https://eeg.studio"</pre></div>
     were re-referenced to a bipolar montage, band-pass filtered between 1 and 40 Hz
     with a Hamming-windowed FIR filter, and epoched from -500 to 1000 ms around
     stimulation onset. Trials exceeding four standard deviations of the channel
-    variance were rejected. Each processing step was validated against MNE-Python
-    1.8.0 on the same recording; agreement figures are published at
-    eeg.studio/validation. The complete pipeline file is available in the
+    variance were rejected. The filtering and re-referencing cards of this
+    version agree with MNE-Python 1.12.1, the version bundled with the application;
+    the comparison is published at eeg.studio/validation. The complete pipeline file is available in the
     supplementary material.
   </div></div>
   <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">That last sentence but one is worth keeping. It is the part that lets a
