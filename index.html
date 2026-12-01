@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <script>
-/* Applique le theme avant le premier rendu. Doit rester en ligne et
-   synchrone : un fichier externe arriverait apres le premier peint,
-   et la page clignoterait en clair. */
+/* Applies the theme before the first paint. Must stay inline and
+   synchronous: an external file would arrive after the first paint,
+   and the page would flash in the light theme. */
 (function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
 d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
 d.setAttribute('data-theme',m);})();
@@ -162,19 +162,21 @@ d.setAttribute('data-theme',m);})();
     <div class="hm-feature hm-flip">
       <div class="hm-feature-text">
         <h3 class="ico-h"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span>Checked against MNE, number by number</span></h3>
-        <p>The filters, references and epoching cards are compared with MNE-Python on recordings, and the agreement is published. Whole analyses are checked too: the ERP CORE P3 and N170 studies (Kappenman et al., 2021) give the same accepted trials and the same measures, to three decimals, for every participant the paper kept.</p>
+        <p>The filter, notch, re-referencing and current source density cards run on two engines, their own C++ code and MNE-Python, and both outputs are compared sample by sample on a public PhysioNet recording. Every comparison is published. Whole analyses are checked too: the ERP CORE P3 and N170 studies (Kappenman et al., 2021) give the same accepted trials and the same measures, to three decimals, for every participant the paper kept.</p>
         <a class="hm-link" href="/validation/">Read the validation report <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
         <a class="hm-link" href="/papers/">The two ERP CORE reproductions <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.3 3.3l4.7 4.7-4.7 4.7-1-1L11.3 8.7H2V7.3h9.3L8.3 4.3z" fill="currentColor"/></svg></a>
       </div>
       <figure class="hm-frame hm-pad">
         <div class="hm-val" role="table" aria-label="Validation of cards against reference implementations">
-          <div class="hm-val-row hm-val-head" role="row"><span role="columnheader">Card</span><span role="columnheader">Reference</span><span role="columnheader">Agreement</span></div>
-          <div class="hm-val-row" role="row"><span role="cell">Band Pass</span><span role="cell" class="mono">MNE FIR filter</span><span role="cell" class="mono hm-ok">r = 0.99</span></div>
-          <div class="hm-val-row" role="row"><span role="cell">Low Pass</span><span role="cell" class="mono">MNE FIR filter</span><span role="cell" class="mono hm-ok">r = 0.9998</span></div>
-          <div class="hm-val-row" role="row"><span role="cell">High Pass</span><span role="cell" class="mono">MNE FIR filter</span><span role="cell" class="mono hm-ok">r = 0.9963</span></div>
-          <div class="hm-val-row" role="row"><span role="cell">Bipolar Reference</span><span role="cell" class="mono">mne.set_bipolar_reference</span><span role="cell" class="mono hm-ok">r = 1.00</span></div>
-          <div class="hm-val-row" role="row"><span role="cell">Common Average Reference</span><span role="cell" class="mono">MNE average reference</span><span role="cell" class="mono hm-ok">r = 1.00</span></div>
-          <div class="hm-val-row" role="row"><span role="cell">Crowther Artefact Removal</span><span role="cell" class="mono">artefact-removal reference</span><span role="cell" class="mono hm-ok">max &Delta; 1.9e-9</span></div>
+          <!-- validation:home:start (written by tools/build_science.py from docs/_data/validation.json) -->
+          <div class="hm-val-row hm-val-head" role="row"><span role="columnheader">Card</span><span role="columnheader">MNE-Python call</span><span role="columnheader">Max relative difference</span></div>
+          <div class="hm-val-row" role="row"><span role="cell">Band Pass 8-13 Hz FIR</span><span role="cell" class="mono">mne.io.Raw.filter</span><span role="cell" class="mono hm-ok">1.3e-07</span></div>
+          <div class="hm-val-row" role="row"><span role="cell">Low Pass 40 Hz FIR zero-phase</span><span role="cell" class="mono">mne.io.Raw.filter</span><span role="cell" class="mono hm-ok">1.0e-07</span></div>
+          <div class="hm-val-row" role="row"><span role="cell">High Pass 1 Hz FIR zero-phase</span><span role="cell" class="mono">mne.io.Raw.filter</span><span role="cell" class="mono hm-ok">1.5e-07</span></div>
+          <div class="hm-val-row" role="row"><span role="cell">Notch 60 Hz x1 BUT zero-phase</span><span role="cell" class="mono">mne.io.Raw.notch_filter</span><span role="cell" class="mono hm-ok">0</span></div>
+          <div class="hm-val-row" role="row"><span role="cell">CAR</span><span role="cell" class="mono">mne.set_eeg_reference</span><span role="cell" class="mono hm-ok">5.7e-17</span></div>
+          <div class="hm-val-row" role="row"><span role="cell">CSD spherical spline</span><span role="cell" class="mono">mne.preprocessing.compute_current_source_density</span><span role="cell" class="mono hm-ok">4.2e-09</span></div>
+          <!-- validation:home:end -->
         </div>
       </figure>
     </div>
@@ -1084,9 +1086,9 @@ const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 <script src="/assets/js/releases.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
-<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
-     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
-     Aucune banniere de consentement n'est requise pour cela. -->
+<!-- Cloudflare Web Analytics: no cookie, no identifier, no profile.
+     Replace TOKEN with the token from the Cloudflare dashboard.
+     No consent banner is required for this. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
 <script src="/assets/js/toast.js"></script>

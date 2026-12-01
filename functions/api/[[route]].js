@@ -1671,7 +1671,7 @@ export async function onRequest(context) {
     if (method === 'POST') {
       const b = await request.json().catch(() => ({}));
       const rating = Math.max(1, Math.min(5, parseInt(b.rating, 10) || 0));
-      if (!rating) return bad('une note de 1 a 5 est requise');
+      if (!rating) return bad('a rating from 1 to 5 is required');
       await env.DB.prepare(
         `INSERT INTO reviews (id, item_id, author_id, author_name, rating, body)
          VALUES (?1,?2,?3,?4,?5,?6)
