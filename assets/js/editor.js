@@ -179,7 +179,7 @@ window.ItemEditor = (function () {
         if (!document.body.contains(back)) document.removeEventListener('keydown', esc2);
       });
 
-      /* ---- l'icone se remplace ici ---- */
+      /* ---- the icon is replaced here ---- */
       var newIcon = null;
       document.getElementById('ed-iconfile').addEventListener('change', function (e) {
         var f = e.target.files[0];
@@ -193,7 +193,7 @@ window.ItemEditor = (function () {
         document.getElementById('edIconPrev').innerHTML = '<img src="' + url + '" alt="" />';
       });
 
-      /* ---- captures : ajout et retrait, envoyees tout de suite ---- */
+      /* ---- screenshots: added and removed, uploaded at once ---- */
       var shots = (item.screenshots || []).slice();
       function shotSrc(u) { return /^(https?:)?\//.test(u) ? u : '/api/files/' + u; }
       function drawShots() {
@@ -220,12 +220,12 @@ window.ItemEditor = (function () {
         sm.textContent = '';
       });
 
-      /* ---- bloc reserve aux administrateurs ---- */
+      /* ---- block reserved for administrators ---- */
       M.api('/me').then(function (who) {
         isAdmin = !!(who.user && who.user.admin);
         if (!isAdmin) {
-          // Les champs reserves disparaissent plutot que de rester
-          // grises : un champ desactive invite a chercher pourquoi.
+          // Reserved fields disappear rather than staying
+          // greyed out: a disabled field invites a search for why.
           document.querySelectorAll('.ed-admin').forEach(function (b) {
             b.closest('.pub-field').style.display = 'none';
           });
@@ -315,8 +315,8 @@ window.ItemEditor = (function () {
 
           await M.api('/catalog/' + encodeURIComponent(item.id), { method: 'PATCH', body: body });
 
-          // L'etat de relecture passe par sa propre route, qui journalise
-          // et previent l'auteur.
+          // The review state goes through its own route, which logs
+          // and notifies the author.
           var approved = val('approved');
           if (isAdmin && approved !== undefined && String(item.approved) !== approved) {
             await M.api('/admin/review/' + encodeURIComponent(item.id), {

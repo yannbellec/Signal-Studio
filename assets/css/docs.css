@@ -1,9 +1,9 @@
 /* ==========================================================
    docs.css — documentation multi-pages
    ----------------------------------------------------------
-   Rail de gauche facon Visual Studio Code : une echelle
-   verticale, un point lumineux qui glisse jusqu'a l'entree
-   courante, et des groupes repliables.
+   Left rail in the style of Visual Studio Code: a vertical
+   scale, a lit dot that slides to the current
+   entry, and collapsible groups.
    ========================================================== */
 
 :root { --doc-rail: 292px; --doc-toc: 208px; --doc-top: 64px; }
@@ -15,7 +15,7 @@
   padding-top: var(--doc-top);
 }
 
-/* ---------- le rail ---------- */
+/* ---------- the rail ---------- */
 .doc-rail {
   position: sticky; top: var(--doc-top); align-self: start;
   height: calc(100vh - var(--doc-top));
@@ -40,7 +40,7 @@
 }
 .doc-rail-search svg { width: 13px; height: 13px; flex: none; }
 
-/* la piste verticale + le point lumineux */
+/* the vertical track + the lit dot */
 .doc-rail-inner { position: relative; padding-left: 16px; }
 .doc-rail-track {
   position: absolute; left: 3px; top: 0; bottom: 0; width: 2px;
@@ -93,7 +93,7 @@
   margin-left: auto; flex: none;
 }
 
-/* ---------- la page ---------- */
+/* ---------- the page ---------- */
 .doc-main { padding: 34px 52px 120px; min-width: 0; }
 .doc-crumbs {
   font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
@@ -112,7 +112,7 @@
 .doc-main code { font-family: var(--mono); font-size: .88em; background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; }
 .doc-main table { margin-bottom: 22px; }
 
-/* pagination bas de page */
+/* pagination at the bottom of the page */
 .doc-pager {
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
   margin-top: 64px; padding-top: 26px; border-top: 1px solid var(--line);
@@ -128,7 +128,7 @@
 .doc-pager .ttl { font-size: 15px; color: var(--ink); margin-top: 4px; font-weight: 500; }
 .doc-pager .next { text-align: right; }
 
-/* ---------- sommaire de droite ---------- */
+/* ---------- right hand table of contents ---------- */
 .doc-toc {
   position: sticky; top: var(--doc-top); align-self: start;
   height: calc(100vh - var(--doc-top)); overflow-y: auto;
@@ -154,7 +154,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .doc-rail-dot, .doc-group-body, .chev { transition: none; } }
 
-/* ---------- accueil de la doc ---------- */
+/* ---------- docs home ---------- */
 .doc-hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 34px; }
 .doc-hub-group {
   border: 1px solid var(--line); border-radius: var(--r-md);
@@ -171,7 +171,7 @@
 .doc-hub-group a:hover { color: var(--blue); }
 
 /* ==========================================================
-   Sélecteurs de version et de langue
+   Version selector
    ========================================================== */
 .doc-switchers { display: flex; gap: 6px; margin-bottom: 14px; }
 .doc-switch {
@@ -182,7 +182,7 @@
 }
 .doc-switch:hover { border-color: var(--blue); }
 
-/* ---------- résultats de recherche ---------- */
+/* ---------- search results ---------- */
 .doc-results {
   border: 1px solid var(--line); border-radius: var(--r-xs);
   background: var(--bg-card); margin-bottom: 14px;
@@ -214,7 +214,7 @@
 .code-copy:hover { background: rgba(255,255,255,.14); color: #fff; }
 .code-copy.done { color: #7fce7a; border-color: rgba(127,206,122,.4); }
 
-/* ---------- pied de page d'article ---------- */
+/* ---------- article footer ---------- */
 .doc-foot {
   display: flex; gap: 10px; flex-wrap: wrap;
   margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line);
@@ -227,7 +227,7 @@
 .doc-tool:hover { border-color: var(--blue); color: var(--blue); }
 .doc-toc-tools { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 
-/* ---------- glossaire au survol ---------- */
+/* ---------- glossary on hover ---------- */
 .gloss {
   border-bottom: 1px dotted var(--ink-4);
   cursor: help; position: relative;

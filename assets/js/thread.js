@@ -33,7 +33,7 @@
     return d.toLocaleDateString();
   }
 
-  /* ---------- l'arbre, reconstruit depuis parent_id ---------- */
+  /* ---------- the tree, rebuilt from parent_id ---------- */
   function tree(list) {
     var byId = {}, roots = [];
     list.forEach(function (r) { r._kids = []; byId[r.id] = r; });
@@ -153,7 +153,7 @@
   }
 
   function bind() {
-    /* repondre a une reponse : l'editeur s'ouvre sous elle */
+    /* replying to a reply: the editor opens under it */
     root.querySelectorAll('[data-reply-to]').forEach(function (b) {
       b.addEventListener('click', function () {
         var rid = b.getAttribute('data-reply-to');

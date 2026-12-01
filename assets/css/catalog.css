@@ -245,13 +245,13 @@
 .cat-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .cat-toast.err { background: #b3392c; }
 
-/* ── Etat d'echec du catalogue ───────────────────────────────
-   Ajoute avec la migration vers /api. L'ancien code injectait
-   e.message brut dans la grille, donc une base en pause
-   affichait "NetworkError when attempting to fetch resource"
-   en rouge au milieu de la page. C'est une trace d'execution,
-   pas une interface.
-   Style repris tel quel sur .cat-empty d'origine.            */
+/* ── Catalogue failure state ───────────────────────────────
+   Added with the migration to /api. The old code injected
+   the raw e.message into the grid, so a paused database
+   showed "NetworkError when attempting to fetch resource"
+   in red in the middle of the page. That is an execution trace,
+   not an interface.
+   Style taken as is from the original .cat-empty.            */
 .cat-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cat-empty b {
   font-family: var(--sans); font-size: 16px; font-weight: 500;

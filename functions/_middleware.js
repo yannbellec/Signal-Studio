@@ -18,10 +18,10 @@ const SECURITY_HEADERS = {
   'cross-origin-opener-policy': 'same-origin',
 };
 
-/* Limites par minute et par IP. Les lectures sont larges, les
-   ecritures serrees, et le televersement de fichiers separement,
-   parce qu'un envoi legitime de 200 Mo ne doit pas compter comme
-   soixante requetes. */
+/* Limits per minute and per IP address. Reads are generous,
+   writes tight, and file uploads counted separately,
+   because a legitimate 200 MB upload must not count as
+   sixty requests. */
 const LIMITS = [
   { test: (p, m) => p.startsWith('/api/files/') && m === 'PUT', max: 20,  window: 10, name: 'upload' },
   { test: (p, m) => p.startsWith('/api/') && m !== 'GET',        max: 60,  window: 1,  name: 'write' },
@@ -50,8 +50,8 @@ async function limit(env, key, max, windowMinutes) {
           .bind(key).run();
     return { ok: true, remaining: max - row.count - 1, reset: bucket };
   } catch {
-    // Si le compteur lui-meme echoue, on laisse passer. Une panne du
-    // limiteur ne doit pas fermer le site.
+    // If the counter itself fails, the request goes through. A failure of the
+    // limiter must not close the site.
     return { ok: true };
   }
 }
@@ -107,15 +107,15 @@ export async function onRequest(context) {
   try {
     response = await next();
   } catch (err) {
-    // Une erreur non rattrapee devient une page blanche pour
-    // l'utilisateur et rien du tout pour nous. Ici elle devient les
-    // deux : une reponse lisible et une ligne dans error_log.
+    // An uncaught error becomes a blank page for
+    // the user and nothing at all for us. Here it becomes
+    // both: a readable response and a row in error_log.
     const ref = crypto.randomUUID().slice(0, 8);
-    // Visible dans "wrangler pages deployment tail" et dans les logs
-    // du tableau de bord, meme si la base elle-meme est en panne.
-    // Une contrainte de la base n'est pas une panne : c'est une
-    // demande qu'on refuse. Le visiteur doit savoir quoi changer, et
-    // error_log ne garde que les vraies pannes.
+    // Visible in "wrangler pages deployment tail" and in the logs
+    // of the dashboard, even when the database itself is down.
+    // A database constraint is not a failure: it is a
+    // request that is refused. The visitor must know what to change, and
+    // error_log keeps only real failures.
     const known = isApi && classifyDbError(err);
     if (!known) {
       console.error('[api] ' + request.method + ' ' + path + ' ref=' + ref + ' ' +
@@ -160,7 +160,7 @@ export async function onRequest(context) {
     }
   }
 
-  // Une reponse 5xx d'un handler compte aussi comme une erreur.
+  // A 5xx response from a handler also counts as an error.
   if (response.status >= 500) {
     context.waitUntil(logWorkerError(
       env, new Error(`handler returned ${response.status}`), request, path));
@@ -170,7 +170,7 @@ export async function onRequest(context) {
                                        statusText: response.statusText, headers });
 }
 
-/* Les erreurs de contrainte SQLite, traduites en reponse utile. */
+/* SQLite constraint errors, translated into a useful response. */
 function classifyDbError(err) {
   const m = String((err && err.message) || err);
   if (/UNIQUE constraint failed/i.test(m)) {
@@ -189,8 +189,8 @@ async function logWorkerError(env, err, request, path, ref) {
   if (!env.DB) return;
   try {
     const message = String((err && err.message) || err).slice(0, 500);
-    // La reference va dans la pile, pas dans le message : le message
-    // sert d'empreinte, et des erreurs identiques doivent se regrouper.
+    // The reference goes into the stack, not the message: the message
+    // serves as a fingerprint, and identical errors must group together.
     const stack = ((ref ? 'ref ' + ref + '\n' : '') + String((err && err.stack) || '')).slice(0, 4000);
     const raw = ['worker', message, path].join('|');
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
@@ -204,7 +204,7 @@ async function logWorkerError(env, err, request, path, ref) {
     ).bind(request.method, message, stack, path,
            request.cf ? String(request.cf.colo) : '', fp).run();
   } catch {
-    // Si l'enregistrement de l'erreur echoue, il n'y a plus rien a
-    // faire : on ne va pas enregistrer l'echec de l'enregistrement.
+    // If recording the error fails, there is nothing left to
+    // do: the failure of the recording is not recorded.
   }
 }

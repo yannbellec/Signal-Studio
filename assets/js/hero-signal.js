@@ -14,8 +14,8 @@
 (function () {
   'use strict';
 
-  // id propre : le hero d'origine utilise deja #signalCanvas pour sa
-  // propre couche, et getElementById aurait rendu dans celle-la.
+  // own id: the original hero already uses #signalCanvas for its
+  // own layer, and getElementById would have drawn into that one.
   var c = document.getElementById('appSignalCanvas');
   if (!c) return;
 

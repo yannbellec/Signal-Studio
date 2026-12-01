@@ -1,5 +1,5 @@
 /* ==========================================================
-   account.css — le tableau de bord du compte
+   account.css: the account dashboard
    ========================================================== */
 .acc-shell { max-width: 1180px; margin: 0 auto; padding: calc(var(--doc-top,64px) + 34px) 28px 90px; }
 
@@ -26,7 +26,7 @@
 .acc-tab:hover { color: var(--ink); }
 .acc-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
 
-/* liste des publications */
+/* list of publications */
 .acc-item { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 14px; align-items: center;
   padding: 14px 16px; border: 1px solid var(--line); border-radius: 3px;
   background: var(--bg-card); margin-bottom: 10px; }
@@ -55,7 +55,7 @@
 }
 
 /* ==========================================================
-   Jetons, organisations, confidentialité
+   Tokens, organisations, privacy
    ========================================================== */
 .tok-new {
   border: 1px solid rgba(46,125,50,.35); background: rgba(46,125,50,.05);

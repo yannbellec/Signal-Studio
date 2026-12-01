@@ -55,8 +55,8 @@ jobs:
             echo "${name}_ms=$ms" >> "$GITHUB_OUTPUT"
           }
 
-          # Une page qui renvoie 200 avec un corps vide est en panne
-          # sans le dire : on verifie le contenu, pas seulement le code.
+          # A page that returns 200 with an empty body is down
+          # without saying so: the content is checked, not only the status code.
           check home     "https://eeg.studio/"                    "Signal Studio"
           check api      "https://eeg.studio/api/status"          '"ok":true'
           check catalog  "https://eeg.studio/api/catalog?limit=1" '"ok":true'

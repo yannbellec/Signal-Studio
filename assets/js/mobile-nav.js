@@ -116,11 +116,11 @@
     setTimeout(function () {
       if (!isOpen) { backdrop.style.display = 'none'; drawer.style.display = 'none'; }
     }, 240);
-    // Le focus revient d'ou il venait, sinon il repart en haut de page.
+    // Focus returns to where it came from, otherwise it starts again at the top of the page.
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  // Le focus reste dans le tiroir tant qu'il est ouvert.
+  // Focus stays in the drawer while it is open.
   document.addEventListener('keydown', function (e) {
     if (!isOpen) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
@@ -132,7 +132,7 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  /* le bouton, insere dans la barre */
+  /* the button, inserted in the bar */
   var burger = document.createElement('button');
   burger.className = 'nav-burger';
   burger.setAttribute('aria-label', 'Open navigation');

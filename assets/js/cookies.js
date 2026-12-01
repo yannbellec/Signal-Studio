@@ -17,9 +17,9 @@
   var ANALYTICS = null;          // ex. function () { loadPlausible(); }
   var KEY = 'ss-consent';
 
-  // Aucune mesure d'audience : rien a demander, donc pas de banniere.
-  // Une banniere qui apparait quand il n'y a rien a consentir entraine
-  // les gens a cliquer sans lire.
+  // No audience measurement: nothing to ask, so no banner.
+  // A banner that appears when there is nothing to consent to trains
+  // people to click without reading.
   if (!ANALYTICS) return;
 
   function stored() {
@@ -58,7 +58,7 @@
     save('no'); bar.remove();
   });
 
-  // Le premier bouton recoit le focus : une bannière qu'on ne peut
-  // pas atteindre au clavier est un piège.
+  // The first button receives focus: a banner that cannot
+  // be reached with the keyboard is a trap.
   document.getElementById('ckNo').focus();
 })();

@@ -111,9 +111,9 @@ const dir = join(ROOT, 'backend/d1');
 const files = ['schema.sql', ...readdirSync(dir).filter(f => /^migrate-\d+.*\.sql$/.test(f)).sort()];
 for (const f of files) {
   const sql = readFileSync(join(dir, f), 'utf8');
-  // Les migrations ajoutent des colonnes que schema.sql a peut-etre
-  // deja : on joue chaque instruction seule et on tolere seulement
-  // "duplicate column".
+  // Migrations add columns that schema.sql may already
+  // have: each statement is run alone and only
+  // "duplicate column" is tolerated.
   for (const part of splitSql(sql)) {
     try { db.exec(part); }
     catch (e) { if (!/duplicate column|already exists/i.test(e.message)) throw new Error(f + ': ' + e.message + '\n' + part.slice(0, 200)); }

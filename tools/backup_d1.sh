@@ -27,8 +27,8 @@ cmd_export() {
   echo "Exporting $DB …"
   wrangler d1 export "$DB" --remote --output "$out"
 
-  # Un export vide vaut pire que pas d'export : il donne
-  # l'impression d'une sauvegarde. On verifie avant de se rejouir.
+  # An empty export is worse than no export: it gives
+  # the impression of a backup. It is checked before celebrating.
   local lines
   lines=$(wc -l < "$out")
   if [ "$lines" -lt 10 ]; then

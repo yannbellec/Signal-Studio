@@ -1,10 +1,10 @@
 /* ==========================================================
-   home-visuals.js - zones visuelles et onglets de code de l'accueil
+   home-visuals.js: visual areas and code tabs of the home page
 
-   Dessine deux illustrations en SVG tant qu'il n'y a pas de vraie
-   capture : la fenetre de l'application et un spectre avant/apres
-   filtre. Pour mettre une capture, mets une <img> dans la <figure>
-   data-visual : ce script ne touche pas une figure deja remplie.
+   Draws two SVG illustrations while there is no real
+   screenshot: the application window and a spectrum before/after
+   filtering. To use a screenshot, put an <img> in the <figure>
+   data-visual: this script does not touch a figure that is already filled.
    ========================================================== */
 (function () {
   function trace(seed, w, h, amp, f, spike) {
@@ -77,7 +77,7 @@
     if (fn) fig.innerHTML = fn();
   });
 
-  /* onglets de code : clic et fleches gauche/droite */
+  /* code tabs: click and left/right arrow keys */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.hm-code-tabs [role="tab"]'));
   function select(t) {
     tabs.forEach(function (x) {

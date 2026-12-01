@@ -75,8 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           pip install bsdiff4
-          # La release precedente, quelle qu'elle soit. S'il n'y en a
-          # pas, il n'y a rien a diff : on sort sans echouer.
+          # The previous release, whatever it is. If there is
+          # none, there is nothing to diff: exit without failing.
           PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 5 \
                  --json tagName --jq '.[].tagName' | grep -v "^$TAG$" | head -1 || true)
           if [ -z "$PREV" ]; then echo "no previous release"; exit 0; fi

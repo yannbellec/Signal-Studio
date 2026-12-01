@@ -5,8 +5,8 @@
 
    Bandeau d'identite, cinq onglets, colonne de metadonnees.
    Une fiche pending ou rejectede reste accessible a son auteur
-   et aux administrateurs, avec un bandeau qui dit pourquoi ; le
-   filtrage reel se fait cote serveur.
+   and to administrators, with a band that says why; the
+   real filtering is done on the server.
    ============================================================ */
 (function () {
   'use strict';
@@ -18,8 +18,8 @@
   var id = q.get('id'), slug = q.get('slug');
   var current = null;
 
-  /* Une extension execute du Python avec les droits de l'utilisateur.
-     L'avertissement se lit avant le bouton de telechargement, jamais apres. */
+  /* An extension runs Python with the rights of the user.
+     The warning is read before the download button, never after. */
   function security(it) {
     if (it.kind !== 'extension') return '';
     return '<div class="mk-security">' +
@@ -63,8 +63,8 @@
            'You can see it because you are its author or a moderator.</div>';
   }
 
-  /* Matrice de compatibilite : ce qui marche, ce qui ne marche pas,
-     compare a la version courante de l'application. */
+  /* Compatibility matrix: what works, what does not,
+     compared with the current version of the application. */
   var APP_VERSION = '0.9.0';
   function cmpVer(a, b) {
     var A = String(a || '0').split('.').map(Number), B = String(b || '0').split('.').map(Number);
@@ -267,9 +267,9 @@
       M.api('/catalog/' + encodeURIComponent(it.id) + '/download', { method: 'POST' }).catch(function () {});
     });
 
-    /* Le bouton d'edition n'apparait que pour l'auteur ou un
-       moderateur. Le controle qui compte est cote serveur ; ceci
-       evite seulement d'afficher un bouton qui echouerait. */
+    /* The edit button appears only for the author or a
+       moderator. The check that matters is on the server; this
+       only avoids showing a button that would fail. */
     M.api('/me').then(function (who) {
       var me = who.user;
       if (!me) return;

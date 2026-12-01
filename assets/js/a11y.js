@@ -19,17 +19,17 @@
 
   /* ==========================================================
      ONGLETS
-     Motif ARIA : tablist / tab / tabpanel, flèches pour changer
-     d'onglet, Home et End pour les extrémités. Un seul onglet est
-     dans l'ordre de tabulation ; les flèches font le reste, ce
-     qui évite d'avoir à traverser dix onglets pour atteindre le
-     contenu.
+     ARIA pattern: tablist / tab / tabpanel, arrow keys to change
+     tab, Home and End for the ends. Only one tab is
+     in the tab order; the arrow keys do the rest, which
+     avoids going through ten tabs to reach the
+     content.
      ========================================================== */
   function tabs(listSelector, tabSelector, panelAttr) {
     document.querySelectorAll(listSelector).forEach(function (list) {
       var items = Array.prototype.slice.call(list.querySelectorAll(tabSelector));
       if (items.length < 2) return;
-      if (list.getAttribute('role') === 'tablist') return;   // déjà fait
+      if (list.getAttribute('role') === 'tablist') return;   // already done
 
       list.setAttribute('role', 'tablist');
 
@@ -44,7 +44,7 @@
         tab.setAttribute('role', 'tab');
         var active = tab.classList.contains('active');
         tab.setAttribute('aria-selected', String(active));
-        // Un seul onglet atteignable par Tab ; les flèches naviguent.
+        // Only one tab reachable with Tab; the arrow keys navigate.
         tab.setAttribute('tabindex', active ? '0' : '-1');
 
         if (panel) {
@@ -80,10 +80,10 @@
   }
 
   /* ==========================================================
-     ACCORDÉON
-     Le bouton porte aria-expanded ; le panneau est masqué à
-     l'arbre d'accessibilité quand il est fermé, sinon un lecteur
-     d'écran lit du contenu invisible.
+     ACCORDION
+     The button carries aria-expanded; the panel is hidden from
+     the accessibility tree when closed, otherwise a screen
+     reader reads invisible content.
      ========================================================== */
   function accordion(itemSelector, buttonSelector, panelSelector, openClass) {
     document.querySelectorAll(itemSelector).forEach(function (item) {
@@ -95,8 +95,8 @@
       var btnId = btn.id || nextId('acc-btn');
       panel.id = panelId; btn.id = btnId;
 
-      // Un <div> cliquable n'est ni un bouton ni atteignable au
-      // clavier. On lui donne les deux.
+      // A clickable <div> is neither a button nor reachable with the
+      // keyboard. It is given both.
       if (btn.tagName !== 'BUTTON') {
         btn.setAttribute('role', 'button');
         if (!btn.hasAttribute('tabindex')) btn.setAttribute('tabindex', '0');
@@ -124,9 +124,9 @@
 
   /* ==========================================================
      RAIL DE DOCUMENTATION
-     Une navigation, pas une liste de liens anonymes. Les groupes
-     repliables sont des boutons avec aria-expanded, et la page
-     courante porte aria-current.
+     A navigation, not a list of anonymous links. Collapsible
+     groups are buttons with aria-expanded, and the current
+     page carries aria-current.
      ========================================================== */
   function docRail() {
     var rail = document.getElementById('docRail');
@@ -156,13 +156,13 @@
 
     var active = rail.querySelector('a.active');
     if (!active) {
-      // Le hub n'a pas de classe active : on retrouve le lien par
-      // son adresse plutot que de laisser la navigation muette.
+      // The hub has no active class: the link is found by
+      // its address rather than leaving the navigation silent.
       active = rail.querySelector('a[href="' + location.pathname + '"]');
     }
     if (active) active.setAttribute('aria-current', 'page');
 
-    // Flèches haut et bas dans le rail, comme dans une vraie liste.
+    // Up and down arrows in the rail, as in a real list.
     var links = Array.prototype.slice.call(rail.querySelectorAll('a'));
     links.forEach(function (a, i) {
       a.addEventListener('keydown', function (e) {
@@ -190,7 +190,7 @@
   }
 
   /* ==========================================================
-     Tout ce qui se comporte comme un bouton doit être un bouton
+     Everything that behaves like a button must be a button
      ========================================================== */
   function fakeButtons() {
     document.querySelectorAll('[onclick]').forEach(function (el) {
@@ -205,9 +205,9 @@
   }
 
   /* ==========================================================
-     Annonce des changements de contenu chargés en asynchrone.
-     Sans cela, une liste qui se remplit après une recherche est
-     silencieuse pour un lecteur d'écran.
+     Announcing content changes loaded asynchronously.
+     Without this, a list that fills after a search is
+     silent for a screen reader.
      ========================================================== */
   function liveRegions() {
     ['#mkRows', '#accBody', '#admList', '#docResults', '#arcList',
@@ -243,7 +243,7 @@
     run();
   }
 
-  // Le contenu chargé après coup a besoin du même traitement.
+  // Content loaded afterwards needs the same treatment.
   var pending = null;
   new MutationObserver(function () {
     clearTimeout(pending);

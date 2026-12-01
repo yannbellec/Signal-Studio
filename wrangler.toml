@@ -1,17 +1,17 @@
 # ============================================================
-# Cloudflare Pages — configuration complete.
+# Cloudflare Pages: complete configuration.
 #
-# Tout est deja rempli. Rien a completer.
+# Everything is filled in. Nothing to complete.
 #
-#   projet Pages ........ signastudio
-#   base D1 ............. signalstudio  (4091e62c-…)
+#   Pages project ....... signastudio
+#   D1 database ......... signalstudio  (4091e62c-…)
 #   bucket R2 ........... signalstudio-files
-#   depot du site ....... yannbellec/Signal-Studio  (prive, OK)
-#   depot des releases .. yannbellec/signalstudio-releases  (a creer, PUBLIC)
+#   site repository ..... yannbellec/Signal-Studio
+#   releases repository . NeuraCrypt/signalstudio-releases  (must be PUBLIC)
 #
-# Rappel : un projet Pages relie a git ne lit PAS ces bindings.
-# Il faut les declarer aussi dans le dashboard. Les commandes
-# exactes sont dans DEPLOIEMENT.md.
+# Reminder: a Pages project linked to git does NOT read these bindings.
+# They must also be declared in the dashboard. The exact
+# commands are in DEPLOYMENT.md.
 # ============================================================
 
 name = "signastudio"
@@ -30,32 +30,32 @@ bucket_name = "signalstudio-files"
 [vars]
 CLERK_ISSUER = "https://clerk.eeg.studio"
 
-# Le depot des releases doit etre PUBLIC : les assets d'un depot
-# prive exigent un en-tete Authorization, qu'un <a href> dans un
-# navigateur ne peut pas envoyer.
+# The releases repository must be PUBLIC: the assets of a private
+# repository require an Authorization header, which an <a href> in a
+# browser cannot send.
 GITHUB_REPO = "NeuraCrypt/signalstudio-releases"
 
-# Liste des comptes autorises a moderer. Ce ne sont pas des
-# secrets : ce sont des identifiants publics Clerk. Les connaitre
-# ne donne aucun acces — il faut toujours s'authentifier comme
-# cet utilisateur. Donc ils peuvent vivre ici plutot que dans un
-# secret, et tu n'as rien a taper.
+# List of the accounts allowed to moderate. These are not
+# secrets: they are public Clerk identifiers. Knowing them
+# gives no access: one must still sign in as
+# that user. So they can live here rather than in a
+# secret, and nothing has to be typed.
 ADMIN_IDS = "user_3EYx8kBaljL9VAvopTuXkglq5p4,user_3EYb8oojRswAAldsSlfAvpL3IC0"
 
-# Secret optionnel, seulement si le depot des releases reste prive :
+# Optional secret, only if the releases repository stays private:
 #   wrangler pages secret put GITHUB_TOKEN --project-name signastudio
 
 
 # ============================================================
-# Apercus par branche (pull requests).
+# Previews per branch (pull requests).
 #
-# Pas de bloc [env.preview] : les apercus utilisent la MEME base
-# D1 et le MEME bucket R2 que la production. Comme ca, la page
-# d'apercu d'une branche montre le vrai catalogue, comme le site.
-# Attention : ce qu'on publie depuis un apercu va dans le vrai
+# No [env.preview] block: previews use the SAME D1 database
+# and the SAME R2 bucket as production. That way, the preview
+# page of a branch shows the real catalogue, like the site.
+# Careful: what is published from a preview goes into the real
 # catalogue.
 #
-# Avant, un bloc [env.preview] pointait vers une base
-# "signalstudio-staging" jamais creee (database_id
-# "REPLACE_AFTER_CREATING") : chaque apercu echouait.
+# Before, an [env.preview] block pointed to a database
+# "signalstudio-staging" that was never created (database_id
+# "REPLACE_AFTER_CREATING"): every preview failed.
 # ============================================================

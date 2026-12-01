@@ -1,14 +1,14 @@
 /* ==========================================================
-   dark.css - thème sombre
+   dark.css: dark theme
 
-   Trois états : clair, sombre, ou le réglage du système. Le
-   choix est appliqué avant le premier rendu par un script dans
-   le <head>, sinon la page clignote en clair avant de basculer.
+   Three states: light, dark, or the system setting. The
+   choice is applied before the first paint by a script in
+   the <head>, otherwise the page flashes light before switching.
 
-   Ce n'est pas le thème clair avec les couleurs inversées. Un
-   noir pur sur blanc pur fatigue en écriture longue ; les fonds
-   sont légèrement chauds, comme le papier du thème clair, et les
-   contrastes sont mesurés séparément.
+   This is not the light theme with inverted colours. Pure
+   black on pure white tires the eye in long text; the backgrounds
+   are slightly warm, like the paper of the light theme, and the
+   contrasts are measured separately.
    ========================================================== */
 
 :root[data-theme="dark"] {
@@ -17,18 +17,18 @@
   --bg-card:   #202329;
   --bg-tint:   #1b2233;
 
-  /* Blanc cassé plutôt que blanc pur : 15,8:1 sur le fond, encore
-     bien au-delà de AA, sans l'éblouissement du blanc pur. */
+  /* Off white rather than pure white: 15.8:1 on the background, still
+     well beyond AA, without the glare of pure white. */
   --ink:       #e8e6e1;
   --ink-2:     #b9b6ae;   /* 9,1:1  */
   --ink-3:     #8f8b83;   /* 5,3:1  */
-  --ink-4:     #74716a;   /* 3,7:1 — réservé aux éléments larges */
+  --ink-4:     #74716a;   /* 3.7:1, for large elements only */
 
   --line:      #2b2f36;
   --line-2:    #3a3f47;
 
-  /* Le bleu du thème clair descend à 2,9:1 sur un fond sombre.
-     Éclairci jusqu'à 7,1:1. */
+  /* The blue of the light theme falls to 2.9:1 on a dark background.
+     Lightened up to 7.1:1. */
   --blue:      #7ba7f5;
   --blue-soft: rgba(123,167,245,.12);
 
@@ -39,10 +39,10 @@
   color-scheme: dark;
 }
 
-/* Le réglage du système ne s'applique QUE si la personne a choisi
-   "system" explicitement. Le défaut du site est clair : un visiteur
-   dont la machine est en sombre ne doit pas découvrir un site sombre
-   sans l'avoir demandé. */
+/* The system setting applies ONLY if the person chose
+   "system" explicitly. The site default is light: a visitor
+   whose machine is in dark mode must not find a dark site
+   without asking for it. */
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     --bg: #16171a; --bg-soft: #1c1e22; --bg-card: #202329; --bg-tint: #1b2233;
@@ -53,7 +53,7 @@
   }
 }
 
-/* ---------- ce qui ne suit pas les variables ---------- */
+/* ---------- what does not follow the variables ---------- */
 
 :root[data-theme="dark"] .beta-bar,
 :root[data-theme="system"] .beta-bar {
@@ -69,8 +69,8 @@
   color: #e8e6e1;
 }
 
-/* Les blocs de code sont déjà sombres en thème clair : en sombre
-   ils doivent se détacher du fond, pas s'y fondre. */
+/* Code blocks are already dark in the light theme: in dark
+   they must stand out from the background, not blend into it. */
 :root[data-theme="dark"] .code-block,
 :root[data-theme="dark"] .code,
 :root[data-theme="dark"] pre {
@@ -79,8 +79,8 @@
 }
 :root[data-theme="dark"] .code-head { background: #16171a; border-bottom-color: #2b2f36; }
 
-/* Les états colorés, réaccordés : les fonds pâles du thème clair
-   deviennent illisibles sur du sombre. */
+/* Coloured states, retuned: the pale backgrounds of the light theme
+   become unreadable on dark. */
 :root[data-theme="dark"] .th-badge.resolved,
 :root[data-theme="dark"] .mk-verified-review,
 :root[data-theme="dark"] .ds-licence,
@@ -119,11 +119,11 @@
 :root[data-theme="dark"] .mk-no { color: #f0938a; }
 :root[data-theme="dark"] .mk-stars { color: #e6c56b; }
 
-/* Le grain du fond clair devient du bruit sur du sombre. */
+/* The grain of the light background becomes noise on dark. */
 :root[data-theme="dark"] body::before { opacity: .015; }
 
-/* Une image lumineuse sur fond sombre éblouit. Assombrie
-   légèrement, et rendue franche au survol. */
+/* A bright image on a dark background dazzles. Slightly
+   darkened, and shown as is on hover. */
 :root[data-theme="dark"] .mk-tile-icon img,
 :root[data-theme="dark"] .pal-icon img,
 :root[data-theme="dark"] .brand-img {
@@ -131,7 +131,7 @@
 }
 :root[data-theme="dark"] .mk-tile:hover .mk-tile-icon img { filter: none; }
 
-/* ---------- le sélecteur ---------- */
+/* ---------- the switch ---------- */
 .theme-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px;
@@ -147,32 +147,32 @@
   :root[data-theme="system"] .theme-btn .icon-dark  { display: block; }
 }
 
-/* La transition ne s'applique qu'au basculement volontaire, jamais
-   au chargement : sinon la page fond en couleur à chaque visite. */
+/* The transition only applies to a deliberate switch, never
+   on load: otherwise the page fades in colour at every visit. */
 :root.theme-switching,
 :root.theme-switching * {
   transition: background-color .18s, border-color .18s, color .18s !important;
 }
 
 /* ==========================================================
-   Le héros
+   The hero
    ----------------------------------------------------------
-   Il a ses propres couleurs codées en dur, parce qu'il pilote
-   une simulation WebGL dont le fond doit correspondre au canvas.
-   Les variables ne l'atteignent donc pas : il faut le reprendre
-   explicitement.
+   It has its own hard coded colours, because it drives
+   a WebGL simulation whose background must match the canvas.
+   The variables therefore do not reach it: it has to be
+   restyled explicitly.
    ========================================================== */
 :root[data-theme="dark"] .hero-mobile-bg { background: #16171a; }
 :root[data-theme="dark"] #signalCanvas,
 :root[data-theme="dark"] .hero-canvas { background: #14161b; }
 
-/* Le dégradé de sortie du héros vers la page. */
+/* The fade from the hero into the page. */
 :root[data-theme="dark"] .hero::after,
 :root[data-theme="dark"] .hero-fade {
   background: linear-gradient(180deg, transparent, var(--bg) 92%);
 }
 
-/* La pastille "nouveau" en tête de héros. */
+/* The "new" pill at the top of the hero. */
 :root[data-theme="dark"] .hero-chip,
 :root[data-theme="dark"] .chip {
   background: rgba(32,35,41,.82);
@@ -180,8 +180,8 @@
   color: var(--ink-2);
 }
 
-/* Les boutons de verre du héros : translucides sur clair, ils
-   disparaissent sur sombre. */
+/* The glass buttons of the hero: translucent on light, they
+   disappear on dark. */
 :root[data-theme="dark"] .btn-glass,
 :root[data-theme="dark"] .hero-cta-row .btn-secondary {
   background: rgba(32,35,41,.7);
@@ -191,21 +191,21 @@
 }
 :root[data-theme="dark"] .btn-glass:hover { background: rgba(42,46,53,.85); }
 
-/* Le cadre de capture d'écran. */
+/* The screenshot frame. */
 :root[data-theme="dark"] .app-frame,
 :root[data-theme="dark"] .app-media-slot {
   background: var(--bg-soft);
   border-color: var(--line);
 }
 
-/* La grille de fond, presque invisible sur sombre si on ne la
-   reprend pas. */
+/* The background grid, almost invisible on dark unless it is
+   restyled. */
 :root[data-theme="dark"] .hero-grid,
 :root[data-theme="dark"] .grid-overlay { opacity: .5; }
 
-/* La barre de navigation est translucide sur le papier clair et
-   codée en dur : elle reste crème sur un fond sombre si on ne la
-   reprend pas. */
+/* The navigation bar is translucent on the light paper and
+   hard coded: it stays cream on a dark background unless it is
+   restyled. */
 :root[data-theme="dark"] nav.topnav.scrolled,
 :root[data-theme="system"] nav.topnav.scrolled {
   background: rgba(28, 30, 34, .86);

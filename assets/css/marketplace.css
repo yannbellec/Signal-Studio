@@ -1,10 +1,10 @@
 /* ==========================================================
-   marketplace.css — la fiche d'une extension
+   marketplace.css: the page of an extension
    ----------------------------------------------------------
    Disposition reprise du marketplace Visual Studio Code :
-   un bandeau d'identite en haut, des onglets, une colonne de
-   contenu a gauche et une colonne de metadonnees a droite.
-   Angles droits, comme le reste du fil de discussion.
+   an identity band at the top, tabs, a content column
+   on the left and a metadata column on the right.
+   Square corners, like the rest of the discussion thread.
    ========================================================== */
 
 .mk-shell { max-width: 1180px; margin: 0 auto; padding: calc(var(--doc-top, 64px) + 34px) 28px 100px; }
@@ -57,7 +57,7 @@
 .mk-shot { border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin: 18px 0; background: var(--bg-soft); }
 .mk-shot img { width: 100%; display: block; }
 
-/* ---------- colonne de droite ---------- */
+/* ---------- right column ---------- */
 .mk-side { font-size: 13.5px; }
 .mk-side section { border-top: 1px solid var(--line); padding: 16px 0; }
 .mk-side section:first-child { border-top: 0; padding-top: 0; }
@@ -70,7 +70,7 @@
 .mk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .mk-tags span { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink-2); background: var(--bg-card); }
 
-/* ---------- table des versions ---------- */
+/* ---------- versions table ---------- */
 .mk-versions { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .mk-versions th { text-align: left; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); padding: 8px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line); }
 .mk-versions td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
@@ -109,7 +109,7 @@
 .mk-row-head h2 { font-size: 21px; font-weight: 400; letter-spacing: -0.02em; margin: 0; }
 .mk-row-head a { font-size: 13px; color: var(--blue); text-decoration: none; font-family: var(--mono); }
 
-/* la grille de tuiles, comme les rangees du marketplace VS Code */
+/* the tile grid, like the rows of the VS Code marketplace */
 .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
 .mk-tile {
   display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -144,7 +144,7 @@
 .mk-cat:hover { border-color: var(--blue); color: var(--blue); }
 .mk-cat.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-/* bandeau d'etat pour une fiche en attente */
+/* status band for an entry awaiting review */
 .mk-banner {
   display: flex; align-items: center; gap: 12px;
   padding: 11px 16px; border-radius: 3px; margin-bottom: 22px;
@@ -167,7 +167,7 @@
 .mk-review-head b { color: var(--ink); font-weight: 500; }
 
 /* ==========================================================
-   PAGE DE PUBLICATION — un formulaire, pas une fenetre
+   PUBLISH PAGE: a form, not a window
    ========================================================== */
 .pub-shell { max-width: 1120px; margin: 0 auto; padding: calc(var(--doc-top,64px) + 34px) 28px 100px; }
 .pub-layout { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 44px; align-items: start; }
@@ -268,10 +268,10 @@
 .adm-note { width: 100%; margin-top: 12px; padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 3px; font-family: var(--sans); font-size: 13.5px; }
 
 /* ==========================================================
-   Avertissement de securite sur les fiches
+   Security warning on the entry pages
    ----------------------------------------------------------
-   Une extension execute du code Python avec les droits de
-   l'utilisateur. Ca doit se lire avant le bouton, pas apres.
+   An extension runs Python code with the rights of the
+   user. That must be read before the button, not after.
    ========================================================== */
 .mk-security {
   display: flex; gap: 12px; align-items: flex-start;
@@ -287,7 +287,7 @@
 .mk-security b { color: var(--ink); font-weight: 600; }
 .mk-security a { color: var(--blue); }
 
-/* type d'entree, sur la tuile et la fiche */
+/* entry type, on the tile and on the page */
 .mk-kind {
   font-family: var(--mono); font-size: 10px;
   letter-spacing: .1em; text-transform: uppercase;
@@ -408,7 +408,7 @@
 }
 
 /* ==========================================================
-   Éditeur d'entrée
+   Entry editor
    ========================================================== */
 .ed-backdrop {
   position: fixed; inset: 0; z-index: 620;

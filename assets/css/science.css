@@ -3,7 +3,7 @@
    roadmap. The pages that carry the claims.
    ========================================================== */
 
-/* ---------- bandeau de validation ---------- */
+/* ---------- validation banner ---------- */
 .val-banner {
   display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
   padding: 18px 22px; margin-bottom: 26px;
@@ -27,7 +27,7 @@
 .val-dot.pass { background: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,.14); }
 .val-dot.fail { background: #a3341f; box-shadow: 0 0 0 3px rgba(163,52,31,.14); }
 
-/* ---------- matrice des formats ---------- */
+/* ---------- format matrix ---------- */
 .fmt-full, .fmt-read, .fmt-partial, .fmt-planned, .fmt-none {
   font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
   text-transform: uppercase; padding: 2px 7px; border-radius: 3px; white-space: nowrap;
@@ -38,7 +38,7 @@
 .fmt-planned { color: var(--ink-3); background: var(--bg-soft); border: 1px dashed var(--line-2); }
 .fmt-none    { color: var(--ink-4); background: transparent; border: 1px solid var(--line); }
 
-/* ---------- jeux de donnees ---------- */
+/* ---------- datasets ---------- */
 .ds-card {
   border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--bg-card); padding: 22px; margin-bottom: 14px;
@@ -54,7 +54,7 @@
 .ds-card p { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin-bottom: 8px; max-width: 72ch; }
 .ds-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 
-/* ---------- feuille de route ---------- */
+/* ---------- roadmap ---------- */
 .rm-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 26px 0; }
 .rm-col { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; }
 .rm-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
@@ -103,7 +103,7 @@
 @media (max-width: 640px)  { .rm-board { grid-template-columns: 1fr; } .ds-head { flex-direction: column; } }
 
 /* ==========================================================
-   Téléchargements : canaux, empreintes, archive
+   Downloads: channels, checksums, archive
    ========================================================== */
 .dl-channels {
   display: flex; gap: 0; border: 1px solid var(--line);
@@ -184,11 +184,11 @@
 }
 
 /* ==========================================================
-   Panneaux encadrés
+   Framed panels
    ----------------------------------------------------------
-   Utilisés par « Verify what you downloaded » et « What changed »
-   sur la page téléchargement. Le balisage existait, les styles
-   non : les deux blocs s'affichaient sans cadre, en texte nu.
+   Used by "Verify what you downloaded" and "What changed"
+   on the download page. The markup existed, the styles did
+   not: both blocks showed without a frame, as bare text.
    ========================================================== */
 .pane {
   border: 1px solid var(--line);
@@ -219,15 +219,15 @@
   border: 1px solid var(--line);
 }
 
-/* Le tableau des empreintes est déjà encadré par le panneau :
-   il ne doit pas ajouter le sien. */
+/* The checksum table is already framed by the panel:
+   it must not add its own. */
 .pane .sum-table { border: 0; }
 .pane .sum-table th:first-child,
 .pane .sum-table td:first-child { padding-left: 16px; }
 .pane .sum-table th:last-child,
 .pane .sum-table td:last-child { padding-right: 16px; }
 
-/* En-tête de section avec une action à droite. */
+/* Section header with an action on the right. */
 .head-row {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 20px; flex-wrap: wrap; margin-bottom: 18px;
@@ -239,7 +239,7 @@
 .head-row .btn { flex: none; }
 .mt-8 { margin-top: 8px; }
 
-/* Les notes de version dans le panneau. */
+/* The release notes in the panel. */
 #dlNotes .pane-body h3 { font-size: 15px; margin: 14px 0 6px; }
 #dlNotes .pane-body h3:first-child { margin-top: 0; }
 #dlNotes .cl-breaking { margin-top: 0; }

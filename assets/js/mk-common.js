@@ -1,6 +1,6 @@
 /* ============================================================
-   mk-common.js - le socle partage par le marketplace.
-   Charge avant marketplace-browse, publish, admin et account.
+   mk-common.js: the base shared by the marketplace.
+   Loaded before marketplace-browse, publish, admin and account.
    ============================================================ */
 window.MK = (function () {
   'use strict';
@@ -81,8 +81,8 @@ window.MK = (function () {
     return '<div class="' + cls + '"><span class="ph">' + first + '</span></div>';
   }
 
-  /* Markdown leger. Le texte vient d'un utilisateur, donc il est
-     echappe d'abord et on ne rend que ce qu'on a decide de rendre. */
+  /* Light Markdown. The text comes from a user, so it is
+     escaped first and only what was decided is rendered. */
   function md(src) {
     var out = esc(src || '').split(/\n{2,}/).map(function (b) {
       b = b.trim();
@@ -107,10 +107,10 @@ window.MK = (function () {
     return (window.Clerk && window.Clerk.user) ? window.Clerk.user : null;
   }
 
-  // Lance fn des que Clerk est pret. Si Clerk ne charge pas (bloqueur,
-  // reseau, apercu *.pages.dev ou la cle de production est refusee),
-  // fn part quand meme apres 3 s en visiteur deconnecte : la page
-  // s'affiche au lieu de rester sur "Loading" pour toujours.
+  // Runs fn as soon as Clerk is ready. If Clerk does not load (blocker,
+  // network, *.pages.dev preview where the production key is refused),
+  // fn runs anyway after 3 s as a signed out visitor: the page
+  // shows instead of staying on "Loading" forever.
   function onClerk(fn) {
     var waited = 0, ranSignedOut = false;
     function ready() {
@@ -131,16 +131,16 @@ window.MK = (function () {
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
   }
 
-  /* Etiquette d'etat, la meme partout : marketplace, compte, admin. */
+  /* Status label, the same everywhere: marketplace, account, admin. */
   function badge(approved) {
     if (approved === 1)  return '<span class="tag tag-ok">approved</span>';
     if (approved === -1) return '<span class="tag tag-red">rejected</span>';
     return '<span class="tag tag-wait">pending</span>';
   }
 
-  /* Televersement d'un fichier vers R2, sous u/<compte>/<dossier>/.
-     Le serveur refuse tout autre prefixe. Utilise par toutes les pages
-     qui envoient une image : icone, captures, avatar, logo. */
+  /* Upload of a file to R2, under u/<account>/<folder>/.
+     The server refuses any other prefix. Used by every page
+     that sends an image: icon, screenshots, avatar, logo. */
   var IMAGE_TYPES = /^image\/(png|jpeg|webp|svg\+xml|gif)$/;
   async function upload(file, folder, opts) {
     opts = opts || {};
@@ -158,9 +158,9 @@ window.MK = (function () {
     return { key: j.key, url: '/api/files/' + j.key, size: j.size, sha256: j.sha256 };
   }
 
-  /* Un champ image complet : apercu, bouton Choisir, bouton Retirer,
-     et un champ URL pour qui prefere coller une adresse. bind() rend
-     une fonction qui donne l'URL finale (televersee ou collee). */
+  /* A complete image field: preview, Choose button, Remove button,
+     and a URL field for those who prefer to paste an address. bind() returns
+     a function that gives the final URL (uploaded or pasted). */
   function imageField(id, label, current, hint) {
     return '<div class="pub-field cm-imgfield" id="' + id + '-wrap"><label for="' + id + '">' + esc(label) + '</label>' +
       '<div class="cm-img">' +

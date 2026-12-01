@@ -62,7 +62,7 @@
       pop.style.visibility = 'hidden';
       pop.style.display = 'block';
       var h = pop.offsetHeight, w = pop.offsetWidth;
-      // au-dessus si la place manque en dessous
+      // above if there is not enough room below
       var top = r.bottom + 8 + h > window.innerHeight ? r.top - h - 8 : r.bottom + 8;
       var left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
       pop.style.top = top + 'px';
@@ -198,7 +198,7 @@
         if (g.indexOf(w) !== -1) s += 8;
         var n = b.split(w).length - 1;
         if (n) s += Math.min(n, 5) * 3;
-        // aucun mot trouve : l'entree ne compte pas
+        // no word found: the entry does not count
         if (t.indexOf(w) === -1 && b.indexOf(w) === -1 && g.indexOf(w) === -1) return 0;
       }
       return s;
@@ -240,7 +240,7 @@
         : '<div class="doc-results-empty">' + T.none + '</div>';
     }
 
-    /* le filtre du rail reste, en plus des resultats */
+    /* the rail filter stays, in addition to the results */
     function filterRail(q) {
       var needle = q.toLowerCase();
       rail.querySelectorAll('.doc-group').forEach(function (g) {
@@ -281,7 +281,7 @@
       }
     });
 
-    /* Ctrl/Cmd + K ouvre la recherche, comme partout ailleurs */
+    /* Ctrl/Cmd + K opens the search, as everywhere else */
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();

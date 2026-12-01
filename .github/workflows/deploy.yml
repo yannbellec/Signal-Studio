@@ -92,8 +92,8 @@ jobs:
           URL="${{ steps.deploy.outputs.url }}"
           [ -n "$URL" ] || { echo "no deployment URL"; exit 1; }
           sleep 8
-          # Un deploiement qui rend 200 avec une page blanche est un
-          # deploiement casse. On verifie le contenu.
+          # A deployment that returns 200 with a blank page is a
+          # broken deployment. The content is checked.
           curl -sS --max-time 20 "$URL/" | grep -q "Signal Studio" \
             || { echo "::error::home page does not contain the product name"; exit 1; }
           curl -sS --max-time 20 "$URL/api/status" | grep -q '"ok":true' \

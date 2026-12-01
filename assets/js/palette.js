@@ -214,8 +214,8 @@
     if (!q) { defaults(); return; }
     var mine = ++reqId;
 
-    // La navigation et la doc sont locales : elles s'affichent
-    // immediatement, sans attendre le reseau.
+    // Navigation and docs are local: they show
+    // immediately, without waiting for the network.
     var groups = [];
     var nav = navMatches(q);
     if (nav.length) groups.push({ label: 'Go to', items: nav });
@@ -224,10 +224,10 @@
     if (d.length) groups.push({ label: 'Documentation', items: d });
     render(groups, q);
 
-    // Puis le catalogue et le forum arrivent.
+    // Then the catalogue and the forum arrive.
     try {
       var r = await fetch('/api/search?q=' + encodeURIComponent(q));
-      if (mine !== reqId) return;      // une frappe plus recente a gagne
+      if (mine !== reqId) return;      // a more recent keystroke won
       var j = await r.json();
       (j.groups || []).forEach(function (g) { groups.push(g); });
       render(groups, q);
@@ -255,8 +255,8 @@
 
   document.addEventListener('keydown', function (e) {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      // La doc a son propre champ ; Cmd+K y reste sur ce champ plutot
-      // que d'ouvrir une palette par-dessus une recherche existante.
+      // The docs have their own field; Cmd+K stays on that field rather
+      // than opening a palette over an existing search.
       var docField = document.getElementById('docSearch');
       if (docField && !open) { e.preventDefault(); docField.focus(); docField.select(); return; }
       e.preventDefault();
@@ -272,8 +272,8 @@
     }
   });
 
-  /* Le champ de recherche de l'en-tete ouvre la palette, avec ce qui
-     a deja ete tape. */
+  /* The search field of the header opens the palette, with what
+     was already typed. */
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-palette-input]').forEach(function (f) {
       function go(e) { if (e) e.preventDefault(); var q = f.value; f.value = ''; f.blur(); show(q); }

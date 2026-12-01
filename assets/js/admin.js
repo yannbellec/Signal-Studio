@@ -1,9 +1,9 @@
 /* ============================================================
-   admin.js - la file de relecture
+   admin.js: the review queue
 
-   Visible uniquement pour les comptes listes dans ADMIN_IDS.
-   Le controle qui compte est cote serveur : cette page se
-   contente de ne pas afficher ce que l'API refuserait.
+   Visible only to accounts listed in ADMIN_IDS.
+   The check that matters is on the server: this page only
+   avoids showing what the API would refuse.
    ============================================================ */
 (function () {
   'use strict';
@@ -13,8 +13,8 @@
 
   var state = 'pending';
 
-  /* Le rapport d'analyse statique, produit a la publication.
-     C'est ce que le relecteur lit avant d'ouvrir le code. */
+  /* The static analysis report, produced at publication.
+     It is what the reviewer reads before opening the code. */
   function scanBlock(it) {
     var rep = it.scan_report && typeof it.scan_report === 'object' ? it.scan_report : null;
     var verdict = it.scan_status || 'pending';
@@ -230,11 +230,11 @@
     }
   }
 
-  /* ---------- toutes les entrees, editables ----------
-     La file de relecture ne montre qu'un etat a la fois. Ici on
-     atteint n'importe quelle entree, approuvee ou non, pour la
-     corriger. C'est ce qui manquait : l'API l'autorisait deja,
-     rien ne permettait de le faire. */
+  /* ---------- every entry, editable ----------
+     The review queue only shows one state at a time. Here any
+     entry, approved or not, can be reached to
+     correct it. That is what was missing: the API already allowed it,
+     nothing made it possible. */
   async function loadAll(q) {
     var bar = document.getElementById('admSearch');
     if (bar) bar.style.display = '';

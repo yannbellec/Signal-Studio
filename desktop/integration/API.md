@@ -1,37 +1,37 @@
-# API Signal Studio — contrat pour le logiciel desktop
+# Signal Studio API: contract for the desktop application
 
-Tout est servi depuis **https://eeg.studio/api** (Cloudflare Pages
-Functions, D1 + R2). Aucune authentification n'est requise pour
-lire ; publier depuis l'app n'est pas prevu pour l'instant.
+Everything is served from **https://eeg.studio/api** (Cloudflare Pages
+Functions, D1 + R2). No authentication is required to read; publishing
+from the app is not planned for now.
 
-Le logiciel doit continuer a passer par ses processus Python
-enfants (`market_search.py`, `market_install.py`, `update_check.py`),
-comme aujourd'hui : le build a `JUCE_USE_CURL=0` et aucun appel
-HTTP natif. Seule l'URL de base change.
+The application keeps going through its child Python processes
+(`market_search.py`, `market_install.py`, `update_check.py`), as today:
+the build has `JUCE_USE_CURL=0` and no native HTTP call. Only the base
+URL changes.
 
 ## Base
 
     https://eeg.studio/api
 
-Remplace l'ancienne base Supabase
-`https://rzhvbfkppvzynfescydf.supabase.co/rest/v1` partout ou elle
-apparait. Il n'y a plus de cle `apikey` ni d'en-tete
-`Authorization` a envoyer pour lire.
+Replaces the former Supabase base
+`https://rzhvbfkppvzynfescydf.supabase.co/rest/v1` wherever it appears.
+There is no `apikey` key and no `Authorization` header to send for
+reading anymore.
 
-## Rechercher / lister le catalogue
+## Search / list the catalogue
 
-    GET /api/catalog?kind=<type>&q=<texte>&sort=<tri>&limit=<n>
+    GET /api/catalog?kind=<type>&q=<text>&sort=<order>&limit=<n>
 
-- `kind` : `card` | `workflow` | `extension` | `model` | `skin` (optionnel)
-- `q` : recherche plein texte (optionnel)
-- `sort` : `downloads` (defaut) | `recent`
-- `limit` : defaut 200, max 500
+- `kind`: `card` | `workflow` | `extension` | `model` | `skin` (optional)
+- `q`: full text search (optional)
+- `sort`: `downloads` (default) | `recent`
+- `limit`: default 200, max 500
 
-Reponse :
+Response:
 
-    { "ok": true, "items": [ <entree>, ... ] }
+    { "ok": true, "items": [ <entry>, ... ] }
 
-Une entree :
+An entry:
 
     {
       "id": "uuid",
@@ -48,13 +48,13 @@ Une entree :
       "display_name": "…",
       "publisher": "yann-bellec",
       "unique_id": "yann-bellec.band-pass",
-      "icon_url": "/api/files/…"    ou une URL absolue, ou null,
-      "url": "/api/files/…"         le fichier a telecharger,
+      "icon_url": "/api/files/…"    or an absolute URL, or null,
+      "url": "/api/files/…"         the file to download,
       "file_name": "band-pass.zip",
       "file_size": 12345,
       "sha256": "…",
       "downloads": 42,
-      "rating": 4.5,               ou null,
+      "rating": 4.5,               or null,
       "rating_count": 8,
       "min_app": "0.9.0",
       "platforms": ["windows","macos"],
@@ -62,52 +62,50 @@ Une entree :
       "version_from": "…", "updated_at": "…", "created_at": "…"
     }
 
-IMPORTANT : `url` et `icon_url` peuvent etre **relatifs**
-(`/api/files/...`). Le client doit les prefixer avec
-`https://eeg.studio` s'ils commencent par `/`.
+IMPORTANT: `url` and `icon_url` can be **relative**
+(`/api/files/...`). The client must prefix them with
+`https://eeg.studio` when they start with `/`.
 
-Seules les entrees approuvees (approved = 1) sont renvoyees ici.
+Only approved entries (approved = 1) are returned here.
 
-## Recuperer une entree precise
+## Get one entry
 
     GET /api/catalog/<id>
-    -> { "ok": true, "item": <entree> }
+    -> { "ok": true, "item": <entry> }
 
-## Telecharger un fichier
+## Download a file
 
-L'entree porte deja `url`. Il suffit de le suivre (en le
-prefixant du domaine s'il est relatif). Le fichier arrive avec
-un `content-disposition: attachment`.
+The entry already carries `url`. Follow it (prefixing the domain if it
+is relative). The file arrives with a `content-disposition: attachment`.
 
-Pour compter l'installation (optionnel, sans consequence si omis) :
+To count the installation (optional, no consequence if omitted):
 
     POST /api/catalog/<id>/download
     -> { "ok": true }
 
-## Verifier l'integrite
+## Check integrity
 
-Chaque entree porte `sha256`. Apres telechargement, l'app
-recalcule l'empreinte du fichier et la compare. En cas d'ecart,
-ne pas installer.
+Every entry carries `sha256`. After download, the app recomputes the
+checksum of the file and compares it. If they differ, do not install.
 
-## Mises a jour du logiciel
+## Software updates
 
     GET /api/release/latest
     -> { "ok": true, "version": "0.9.2", "assets": [ … ], … }
 
-Voir `desktop/updater/README.md` pour le detail. `update_check.py`
-et `update_download.py` sont deja ecrits.
+See `desktop/updater/README.md` for the details. `update_check.py` and
+`update_download.py` are already written.
 
-## Ce qui a change par rapport a Supabase
+## What changed compared with Supabase
 
-| Avant (Supabase) | Maintenant (eeg.studio) |
+| Before (Supabase) | Now (eeg.studio) |
 |---|---|
 | `…supabase.co/rest/v1/cards?select=*` | `/api/catalog?kind=card` |
-| en-tete `apikey: <cle>` | rien |
-| `…/storage/v1/object/public/cards/<path>` | champ `url` de l'entree |
-| filtre `?kind=eq.card` (PostgREST) | `?kind=card` |
-| tri `?order=downloads.desc` | `?sort=downloads` |
+| header `apikey: <key>` | nothing |
+| `…/storage/v1/object/public/cards/<path>` | `url` field of the entry |
+| filter `?kind=eq.card` (PostgREST) | `?kind=card` |
+| sort `?order=downloads.desc` | `?sort=downloads` |
 
-Le point d'acces PostgREST reste disponible en compatibilite sous
-`/api/db/<table>` si du code en depend encore, mais le nouveau
-code devrait viser `/api/catalog`.
+The PostgREST endpoint stays available for compatibility under
+`/api/db/<table>` if some code still depends on it, but new code should
+target `/api/catalog`.

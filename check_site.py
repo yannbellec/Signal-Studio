@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Vérifie que chaque lien interne et chaque asset résout vers un fichier réel."""
+"""Checks that every internal link and every asset resolves to a real file."""
 import re, pathlib, sys
 
 
 API_PREFIX = "/api/"
 
 
-# Pages dont le hash selectionne un onglet en JS plutot qu'une ancre
-# de document. Chercher un id correspondant n'aurait pas de sens.
+# Pages whose hash selects a tab in JS rather than a document
+# anchor. Looking for a matching id would make no sense.
 TAB_HASH = ("/account/", "/extensions/", "/admin/")
 
 
@@ -16,14 +16,14 @@ def is_tab_hash(page_url: str) -> bool:
 
 
 def is_api(url: str) -> bool:
-    """Routes servies par functions/, pas par un fichier sur le disque."""
+    """Routes served by functions/, not by a file on disk."""
     return url.startswith(API_PREFIX)
 
 
 def strip_comments(html):
-    """Un lien dans un commentaire HTML n'est pas un lien. Les emplacements
-    captures portent un <img> commente vers un fichier pas encore depose :
-    c'est voulu, et ca ne doit pas faire echouer la verification."""
+    """A link in an HTML comment is not a link. Screenshot
+    slots carry a commented <img> pointing to a file not yet uploaded:
+    that is intended, and it must not fail the check."""
     return re.sub(r"<!--.*?-->", "", html, flags=re.S)
 
 ROOT = pathlib.Path(".")
@@ -48,7 +48,7 @@ def resolve(url: str) -> pathlib.Path | None:
         return p
     return None
 
-# --- 1. liens et assets internes -------------------------------------------
+# --- 1. internal links and assets -------------------------------------------
 for page in pages:
     html = strip_comments(page.read_text(encoding="utf-8"))
     rel = page.relative_to(ROOT)
@@ -60,7 +60,7 @@ for page in pages:
         if resolve(url) is None:
             errors.append(f"[LIEN MORT]   {rel} -> {url}")
 
-# --- 2. ancres : la cible existe-t-elle dans la page visée ? ----------------
+# --- 2. anchors: does the target exist in the page it points to? ----------------
 for page in pages:
     html = strip_comments(page.read_text(encoding="utf-8"))
     rel = page.relative_to(ROOT)
@@ -73,7 +73,7 @@ for page in pages:
         if target_page:
             tp = resolve(target_page)
             if tp is None:
-                continue  # déjà signalé
+                continue  # already reported
             tids = set(re.findall(r'id="([a-zA-Z0-9_-]+)"',
                                   strip_comments(tp.read_text(encoding="utf-8"))))
             if frag not in tids:
@@ -84,14 +84,14 @@ for page in pages:
             if frag not in ids:
                 errors.append(f"[ANCRE MORTE] {rel} -> #{frag}")
 
-# --- 3. CSS présents --------------------------------------------------------
+# --- 3. CSS present --------------------------------------------------------
 css_needed = {"tokens.css", "nav.css", "base.css", "hero.css",
               "sections.css", "utilities.css", "auth.css"}
 css_have = {p.name for p in (ROOT / "assets/css").glob("*.css")}
 if css_needed - css_have:
     errors.append(f"[CSS MANQUANT] {css_needed - css_have}")
 
-# --- 4. chaque page charge bien les 7 feuilles ------------------------------
+# --- 4. every page loads the 7 stylesheets ------------------------------
 for page in pages:
     html = strip_comments(page.read_text(encoding="utf-8"))
     miss = [c for c in css_needed if f"/assets/css/{c}" not in html]
@@ -100,10 +100,10 @@ for page in pages:
 
 # --- rapport ----------------------------------------------------------------
 print(f"pages   : {len(pages)}")
-print(f"refs    : {checked} vérifiées")
+print(f"refs    : {checked} checked")
 if errors:
-    print(f"\n❌ {len(errors)} problème(s) :")
+    print(f"\n❌ {len(errors)} problem(s):")
     for e in errors:
         print("  " + e)
     sys.exit(1)
-print("\n✅ tout résout : aucun lien mort, aucune ancre cassée, CSS lié partout")
+print("\n✅ everything resolves: no dead link, no broken anchor, CSS linked everywhere")

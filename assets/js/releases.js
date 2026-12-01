@@ -19,7 +19,7 @@
 (function () {
   'use strict';
 
-  // Pendant la beta publique, c'est la pre-release qui fait foi.
+  // During the public beta, the pre-release is the reference.
   var API      = '/api/release/latest?channel=beta';
   var FALLBACK = '/releases.json';
 
@@ -57,8 +57,8 @@
       });
   }
 
-  // Tant qu'aucune beta n'est publiee, le canal beta repond 404 :
-  // on prend alors la version stable, puis le fichier statique.
+  // As long as no beta is published, the beta channel answers 404:
+  // the stable version is used instead, then the static file.
   var STABLE = '/api/release/latest?channel=stable';
   function load() {
     return getJSON(API)
@@ -100,8 +100,8 @@
     document.querySelectorAll('[data-release-date]').forEach(function (el) {
       el.textContent = fmtDate(rel.published_at);
     });
-    /* Pendant la beta, la version courante est une pre-release GitHub.
-       On l'affiche telle quelle plutot que de faire semblant. */
+    /* During the beta, the current version is a GitHub pre-release.
+       It is shown as it is rather than pretending otherwise. */
     document.querySelectorAll('[data-release-channel]').forEach(function (el) {
       el.textContent = rel.channel === 'beta' ? 'beta' : 'stable';
     });

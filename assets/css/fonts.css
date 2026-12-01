@@ -1,26 +1,26 @@
 /* ==========================================================
-   fonts.css - IBM Plex, auto-hébergé
+   fonts.css: IBM Plex, self hosted
 
-   Servi depuis notre domaine plutôt que depuis Google Fonts.
-   Trois raisons, dans l'ordre :
+   Served from our domain rather than from Google Fonts.
+   Three reasons, in order:
 
-   1. Vie privée. Une requête vers fonts.gstatic.com envoie
-      l'adresse IP du visiteur à un tiers sur chaque page. Un
-      tribunal allemand a jugé cela contraire au RGPD en 2022.
-      Notre page de confidentialité affirme qu'aucun tiers ne
-      reçoit rien : ce fichier est ce qui rend l'affirmation vraie.
-   2. Vitesse. Plus de résolution DNS ni de poignée de main TLS
-      vers un domaine séparé avant le premier texte.
-   3. Fiabilité. Le site ne dépend plus de la disponibilité d'un
-      service qui n'est pas le nôtre.
+   1. Privacy. A request to fonts.gstatic.com sends the
+      visitor's IP address to a third party on every page. A
+      German court ruled this contrary to the GDPR in 2022.
+      Our privacy page states that no third party receives
+      anything: this file is what makes that statement true.
+   2. Speed. No more DNS lookup or TLS handshake
+      to a separate domain before the first text.
+   3. Reliability. The site no longer depends on the availability
+      of a service that is not ours.
 
-   Sous-ensembles au latin et à la ponctuation réellement
-   employée : 465 Ko de fichiers complets ramenés à 119 Ko.
+   Subset to Latin and to the punctuation actually
+   used: 465 KB of full files reduced to 119 KB.
    ========================================================== */
 
-/* font-display: swap — le texte s'affiche immédiatement dans la
-   police de secours, puis bascule. L'alternative, "block", laisse
-   trois secondes de page blanche pour une raison typographique. */
+/* font-display: swap. The text shows at once in the
+   fallback font, then switches. The alternative, "block", leaves
+   three seconds of blank page for a typographic reason. */
 
 @font-face {
   font-family: 'IBM Plex Sans';
@@ -64,9 +64,9 @@
   font-weight: 600; font-style: normal; font-display: swap;
 }
 
-/* Métriques de la police de secours ajustées sur celles de Plex.
-   Sans cela, le texte se décale au moment de la bascule et compte
-   comme un décalage de mise en page. */
+/* Metrics of the fallback font adjusted to those of Plex.
+   Without this, the text shifts at the moment of the switch and counts
+   as a layout shift. */
 @font-face {
   font-family: 'Plex Fallback';
   src: local('Segoe UI'), local('Helvetica Neue'), local('Arial');

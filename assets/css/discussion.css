@@ -1,16 +1,16 @@
 /* ==========================================================
-   discussion.css — le fil de discussion, en commentaires
+   discussion.css: the discussion thread, as comments
    ----------------------------------------------------------
-   Avant : des bulles arrondies empilees, qui donnaient au fil
-   l'air d'un chat de jeu. Ici c'est un fil de commentaires de
-   documentation : angles droits, une seule regle de separation,
-   un filet vertical qui rattache les reponses a leur message.
-   Aucune fonction n'est retiree — c'est de la presentation.
+   Before: stacked rounded bubbles, which made the thread
+   look like a game chat. Here it is a documentation comment
+   thread: square corners, a single separating rule,
+   a vertical line that ties replies to their message.
+   No feature is removed: this is presentation only.
    ========================================================== */
 
 .forum-wrap { max-width: 940px; margin: 0 auto; }
 
-/* ---------- la barre d'outils ---------- */
+/* ---------- the toolbar ---------- */
 .forum-toolbar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 12px; margin-bottom: 0;
@@ -38,7 +38,7 @@
 .forum-cats .pill:hover { background: var(--bg-card); }
 .forum-cats .pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-/* ---------- le fil ---------- */
+/* ---------- the thread ---------- */
 .forum-list, .posts { border: 1px solid var(--line); border-radius: 0 0 var(--r-md) var(--r-md); overflow: hidden; }
 
 .post {
@@ -91,7 +91,7 @@
 .act-btn.voted, .act-btn.active { color: var(--blue); border-color: rgba(29,78,216,.3); background: rgba(29,78,216,.06); }
 .act-btn.danger:hover { color: #c0392b; border-color: #e8c4be; background: #fdf3f1; }
 
-/* ---------- les reponses : rattachees par un filet ---------- */
+/* ---------- replies: tied by a vertical line ---------- */
 .replies, .post-replies {
   margin: 14px 0 0 12px;
   padding-left: 18px;
@@ -104,7 +104,7 @@
 .reply:last-child { border-bottom: 0; padding-bottom: 0; }
 .reply-body { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 
-/* ---------- le composeur ---------- */
+/* ---------- the composer ---------- */
 .composer {
   border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--bg-card); padding: 16px 18px; margin-bottom: 22px;
@@ -145,10 +145,10 @@
 .load-more:hover { background: var(--bg-card); color: var(--ink); }
 
 /* ==========================================================
-   Le meme fil, en section commentaires sous une page
+   The same thread, as a comments section under a page
    ----------------------------------------------------------
-   Monte sous la doc et sous les pages du marketplace. C'est
-   le meme composant et la meme API ; seul l'en-tete change.
+   Mounted under the docs and under the marketplace pages. It is
+   the same component and the same API; only the header changes.
    ========================================================== */
 .discussion-section {
   margin-top: 72px; padding-top: 34px;
@@ -165,7 +165,7 @@
 .discussion-section .forum-toolbar { display: none; }
 
 /* ==========================================================
-   Éditeur markdown
+   Markdown editor
    ========================================================== */
 .md-editor { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-card); overflow: hidden; }
 .md-editor.over { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(29,78,216,.14); }
@@ -219,7 +219,7 @@
 .md-mention-item b { color: var(--ink); }
 
 /* ==========================================================
-   Fil : imbrication, états, modération
+   Thread: nesting, states, moderation
    ========================================================== */
 .th-post { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-card); padding: 22px 24px; margin-bottom: 18px; }
 .th-title { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; }

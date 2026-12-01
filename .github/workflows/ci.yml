@@ -39,9 +39,9 @@ jobs:
 
       - name: Fail if a generated page was committed stale
         run: |
-          # Les pages generees ne doivent jamais diverger de leurs
-          # sources : si le rebuild ci-dessus a change quelque chose,
-          # quelqu'un a edite une page a la main.
+          # Generated pages must never drift from their
+          # sources: if the rebuild above changed anything,
+          # someone edited a page by hand.
           if ! git diff --quiet -- docs/ validation/ benchmarks/ formats/ datasets/ roadmap/ changelog/; then
             echo "::error::Generated pages are out of date. Run the build scripts and commit."
             git diff --stat
@@ -57,8 +57,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Publish, edit, post and read back on SQLite built from backend/d1
-        # Un INSERT avec un "?" de trop peu est du SQL valide : seule
-        # l'execution le montre. C'est ce qui a casse Publish en 500.
+        # An INSERT with one "?" too few is valid SQL: only
+        # running it shows the error. That is what broke Publish with a 500.
         run: node --no-warnings tools/api_smoke.mjs
 
   # ---------- HTML validity ----------
@@ -73,8 +73,8 @@ jobs:
 
       - name: Validate a representative sample
         run: |
-          # Toutes les pages seraient long et redondant : les pages
-          # generees partagent un gabarit. On valide une par famille.
+          # Every page would be long and redundant: generated
+          # pages share one template. One page per family is validated.
           npx html-validate \
             index.html download/index.html extensions/index.html \
             publish/index.html account/index.html community/index.html \

@@ -227,7 +227,7 @@
             '" value="' + M.esc(v) + '"><span>' + M.esc(v) + '</span><span class="n">' + map[v] + '</span></button>';
         }).join('');
         el.insertAdjacentHTML('beforebegin', html);
-        // retire les boutons deja montres en double avant celui-ci
+        // removes the buttons already shown twice before this one
         var seen = {};
         Array.prototype.slice.call(side.querySelectorAll('[data-facet="' + k + '"]')).forEach(function (b) {
           if (seen[b.value]) b.remove(); else seen[b.value] = 1;

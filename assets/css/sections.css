@@ -275,13 +275,13 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 
 
 /* ==========================================================
-   LISSAGE — normalisation des angles et de l'alignement
+   SMOOTHING: normalising corners and alignment
    ----------------------------------------------------------
    Le site portait quatorze valeurs de border-radius
    differentes (3,4,5,6,8,10,12,14,16,18,20,22,100,999px).
-   On ramene les BOITES a une seule valeur. Les pastilles,
-   les puces et les boutons gardent leur forme : c'est
-   volontairement partiel.
+   BOXES are brought down to a single value. Pills,
+   bullets and buttons keep their shape: this is
+   deliberately partial.
    ========================================================== */
 .platform-card,
 .wf-card,
@@ -305,26 +305,26 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 .wf-tag, .chip, .cat-tag, .pillar-num { border-radius: var(--r-xs); }
 .hero-badge, .badge, .pill { border-radius: var(--r-pill); }
 
-/* Les media internes suivent le conteneur, sinon on voit un
-   angle vif dans un coin arrondi. */
+/* Inner media follow the container, otherwise a sharp
+   corner shows inside a rounded one. */
 .app-frame, .wf-thumb, .feature-media, .cat-thumb { overflow: hidden; }
 .app-media-slot { border-radius: 0; }
 
-/* ---- centralisation ----------------------------------------
-   Une seule largeur de contenu, un seul centrage. Les sections
-   qui derivaient de quelques pixels sont ramenees dessus.     */
+/* ---- centring ----------------------------------------
+   One content width, one centring. The sections
+   that drifted by a few pixels are brought back onto it.     */
 .container, .container-narrow { margin-left: auto; margin-right: auto; }
 .section-head { margin-left: auto; margin-right: auto; }
 .section-head h2, .section-head p { margin-left: auto; margin-right: auto; }
 .manifesto blockquote, .manifesto cite { margin-left: auto; margin-right: auto; }
 
 /* ==========================================================
-   FAQ — le deploiement des boites
+   FAQ: opening the boxes
    ----------------------------------------------------------
-   Avant : une seule transition sur max-height, avec une valeur
-   fixe de 260px qui coupait les reponses longues. Maintenant
-   la hauteur suit le contenu, le corps monte en meme temps
-   qu'il s'ouvre, et le bouton tourne avec la meme courbe.
+   Before: a single transition on max-height, with a fixed
+   value of 260px that cut long answers. Now
+   the height follows the content, the body rises as
+   it opens, and the button turns on the same curve.
    ========================================================== */
 .faq-item {
   transition: background .28s cubic-bezier(.2,.7,.3,1);
@@ -343,7 +343,7 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
   opacity: 0;
 }
 .faq-item.open .faq-body {
-  max-height: 900px;      /* assez large pour ne jamais couper */
+  max-height: 900px;      /* large enough never to cut */
   opacity: 1;
 }
 .faq-body-inner {
@@ -364,11 +364,11 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 }
 
 /* ==========================================================
-   Le cadre de l'app, en direct
+   The app frame, live
    ----------------------------------------------------------
-   A la place du carre "APP SCREENSHOT SLOT", les traces se
-   dessinent une fois au chargement. C'est la seule animation
-   orchestree de la page.
+   In place of the "APP SCREENSHOT SLOT" square, the traces
+   draw once on load. It is the only orchestrated
+   animation of the page.
    ========================================================== */
 .app-media-live {
   position: relative;
@@ -398,13 +398,13 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 /* ==========================================================
    MODE BETA
    ----------------------------------------------------------
-   Signal Studio est en beta publique. Le site doit le dire
-   partout, clairement, sans s'en excuser : c'est une
-   information utile pour un chercheur qui decide s'il met
-   son analyse dessus.
+   Signal Studio is in public beta. The site must say so
+   everywhere, clearly, without apologising: it is
+   useful information for a researcher deciding whether to put
+   an analysis on it.
    ========================================================== */
 
-/* --- le bandeau en haut de chaque page --- */
+/* --- the band at the top of every page --- */
 .beta-bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 120;
   background: var(--ink, #16171a);
@@ -427,7 +427,7 @@ footer.site-footer { border-top: 1px solid var(--line); background: var(--bg-sof
 .beta-bar a:hover { color: #fff; }
 .beta-bar .hide-sm { display: inline; }
 
-/* la nav et les heros descendent sous le bandeau */
+/* the nav and the heroes move down under the band */
 body.has-beta-bar nav.topnav { top: 33px; }
 body.has-beta-bar { padding-top: 33px; }
 
@@ -449,7 +449,7 @@ body.has-beta-bar { padding-top: 33px; }
 }
 .brand .beta-tag { margin-left: 6px; }
 
-/* --- encart d'avertissement, sur download et software --- */
+/* --- warning box, on download and software --- */
 .beta-notice {
   border: 1px solid rgba(217,155,30,.4);
   background: rgba(217,155,30,.07);
@@ -468,7 +468,7 @@ body.has-beta-bar { padding-top: 33px; }
 .beta-notice ul { margin: 8px 0 0 20px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
 .beta-notice li { margin-bottom: 4px; }
 
-/* le mot beta, sans encadre : juste le mot, en minuscules */
+/* the word beta, without a frame: just the word, in lower case */
 .beta-word {
   font-family: var(--mono);
   font-size: 11px;
@@ -484,10 +484,10 @@ body.has-beta-bar { padding-top: 33px; }
 .beta-bar b { display: none; }
 
 /* ==========================================================
-   Bannière de consentement
+   Consent banner
    ----------------------------------------------------------
-   N'apparaît pas aujourd'hui : aucun cookie non essentiel n'est
-   posé, donc rien à demander. Prête pour le jour où.
+   Not shown today: no non essential cookie is
+   set, so there is nothing to ask. Ready for the day it is.
    ========================================================== */
 .cookie-bar {
   position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 400;

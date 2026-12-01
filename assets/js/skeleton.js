@@ -1,14 +1,14 @@
 /* ============================================================
    skeleton.js - loading placeholders
 
-       Skeleton.tiles(el, 8);     grille du marketplace
-       Skeleton.rows(el, 5);      listes
-       Skeleton.article(el);      pages de contenu
-       Skeleton.table(el, 6);     tableaux
+       Skeleton.tiles(el, 8);     marketplace grid
+       Skeleton.rows(el, 5);      lists
+       Skeleton.article(el);      content pages
+       Skeleton.table(el, 6);     tables
 
-   Un squelette a la forme du contenu attendu, donc la page ne
-   saute pas quand les donnees arrivent. C'est la difference
-   avec un spinner, qui ne dit rien de ce qui va apparaitre.
+   A skeleton shaped like the expected content, so the page does
+   not jump when the data arrives. That is the difference
+   with a spinner, which says nothing about what will appear.
    ============================================================ */
 window.Skeleton = (function () {
   'use strict';
@@ -63,9 +63,9 @@ window.Skeleton = (function () {
         '</div>') + '</div>';
   }
 
-  /* Etat vide, avec la meme forme partout. Un etat vide doit dire
-     pourquoi c'est vide et quoi faire, pas seulement "aucun
-     resultat". */
+  /* Empty state, with the same shape everywhere. An empty state must say
+     why it is empty and what to do, not only "no
+     results". */
   function empty(el, opts) {
     if (!el) return;
     opts = opts || {};

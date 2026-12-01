@@ -27,7 +27,7 @@
     return String(v || '0').replace(/^v/, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
   }
 
-  /* Le pas de version se deduit en comparant a la release precedente. */
+  /* The version step is deduced by comparing with the previous release. */
   function step(cur, prev) {
     if (!prev) return 'minor';
     var a = parts(cur), b = parts(prev);
@@ -36,7 +36,7 @@
     return 'patch';
   }
 
-  /* Les lignes BREAKING: sortent du corps et vont dans leur propre encadre. */
+  /* BREAKING: lines leave the body and go into their own box. */
   function splitBreaking(notes) {
     var breaking = [], rest = [];
     String(notes || '').split('\n').forEach(function (line) {

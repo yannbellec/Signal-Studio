@@ -256,9 +256,9 @@ function ghHeaders(env, accept = 'application/vnd.github+json') {
   return h;
 }
 
-/* Trois canaux. Le canal se lit sur le tag, pas sur une liste tenue
-   a la main : -nightly ou -beta dans le tag suffit a le classer, donc
-   publier dans un canal, c'est nommer le tag correctement. */
+/* Three channels. The channel is read from the tag, not from a list kept
+   by hand: -nightly or -beta in the tag is enough to classify it, so
+   publishing in a channel means naming the tag correctly. */
 function channelOf(rel) {
   const tag = String(rel.tag_name || '').toLowerCase();
   if (/nightly|-dev|-alpha/.test(tag)) return 'nightly';
@@ -277,18 +277,18 @@ async function latestRelease(env, ctx, channel = 'stable') {
   let manifest = null;
   if (repo) {
     try {
-      // Pendant la beta, une pre-release EST la version courante.
-      // L'endpoint /releases/latest de GitHub exclut les pre-releases,
-      // donc on liste et on prend la plus recente non-brouillon.
+      // During the beta, a pre-release IS the current version.
+      // The /releases/latest endpoint of GitHub excludes pre-releases,
+      // so the list is fetched and the most recent non draft is taken.
       const url = `https://api.github.com/repos/${repo}/releases?per_page=20`;
       const r = await fetch(url, { headers: ghHeaders(env) });
       if (r.ok) {
         let rel = await r.json();
         if (Array.isArray(rel)) {
           const live = rel.filter(x => !x.draft);
-          // Un canal montre son propre contenu, et retombe sur le canal
-          // plus stable si rien n'y a encore ete publie. Sinon un
-          // utilisateur qui bascule sur nightly verrait une page vide.
+          // A channel shows its own content, and falls back on the more
+          // stable channel if nothing has been published there yet. Otherwise a
+          // user who switches to nightly would see an empty page.
           const order = { nightly: ['nightly', 'beta', 'stable'],
                           beta: ['beta', 'stable'],
                           stable: ['stable'] }[channel] || ['stable'];
@@ -886,10 +886,10 @@ export async function onRequest(context) {
   const method = request.method.toUpperCase();
   const seg = (i) => parts[i] || '';
 
-  // Deux fichiers statiques vivent sous /api/ : la page de doc de
-  // l'API et le rapport de validation. La Function attrape tout
-  // /api/*, donc sans ceci les deux repondaient 404 (le lien "API
-  // docs" du pied de page sur les 154 pages, et "Raw JSON").
+  // Two static files live under /api/: the docs page of
+  // the API and the validation report. The Function catches all of
+  // /api/*, so without this both answered 404 (the "API
+  // docs" link of the footer on the 154 pages, and "Raw JSON").
   if ((seg(0) === 'docs' || seg(0) === 'validation.json') && (method === 'GET' || method === 'HEAD')) {
     if (env.ASSETS) return env.ASSETS.fetch(request);
   }
@@ -921,8 +921,8 @@ export async function onRequest(context) {
       const mine     = url.searchParams.get('mine') === '1';
       const limit    = Math.min(parseInt(url.searchParams.get('limit') || '200', 10) || 200, 500);
 
-      // Quatre tris. `name` trie sans tenir compte de la casse, sinon
-      // "Zeta" passerait avant "alpha".
+      // Four sort orders. `name` sorts without regard to case, otherwise
+      // "Zeta" would come before "alpha".
       const SORTS = {
         downloads: 'downloads DESC, updated_at DESC',
         recent:    'updated_at DESC',
@@ -939,9 +939,9 @@ export async function onRequest(context) {
       if (mine && !user) return bad('sign in required', 401);
       const admin = isAdmin(user, env);
       const seeAll = admin || (mine && !!user);
-      // `all=1` est reserve aux administrateurs : la file de moderation
-      // doit pouvoir atteindre n'importe quelle entree, quel que soit
-      // son etat de visibilite.
+      // `all=1` is reserved for administrators: the moderation queue
+      // must be able to reach any entry, whatever
+      // its visibility state.
       const seeEverything = url.searchParams.get('all') === '1' && admin;
 
       let sql, binds = [];
@@ -955,13 +955,13 @@ export async function onRequest(context) {
       }
 
       where.push('c.published = 1');
-      if (seeEverything) { /* aucun filtre de visibilite */ }
+      if (seeEverything) { /* no visibility filter */ }
       else if (!seeAll) {
-        // Le public ne voit que l'approuve ET le public. Un auteur voit
-        // ses brouillons ; une entree "unlisted" reste accessible par son
-        // adresse directe mais ne sort jamais d'une liste.
-        // Un auteur connecte voit aussi ses propres entrees en attente,
-        // sinon ce qu'il vient de publier semble avoir disparu.
+        // The public sees only what is approved AND public. An author sees
+        // their drafts; an "unlisted" entry stays reachable by its
+        // direct address but never comes out of a list.
+        // A signed in author also sees their own pending entries,
+        // otherwise what they just published seems to have vanished.
         if (user) {
           binds.push(user.id);
           where.push(`((c.approved = 1 AND c.visibility = 'public') OR c.author_id = ?${binds.length})`);
@@ -971,9 +971,9 @@ export async function onRequest(context) {
         }
       }
       if (kind)     { binds.push(kind);            where.push(`c.kind = ?${binds.length}`); }
-      // `mine=1` liste vos publications. `all=1` est reserve aux
-      // administrateurs et liste tout, quel que soit l'etat, pour que
-      // la moderation puisse atteindre n'importe quelle entree.
+      // `mine=1` lists your publications. `all=1` is reserved for
+      // administrators and lists everything, whatever the state, so that
+      // moderation can reach any entry.
       if (mine && !seeEverything) { binds.push(user.id); where.push(`c.author_id = ?${binds.length}`); }
       if (author)   { binds.push(author);          where.push(`c.publisher = ?${binds.length}`); }
       if (category) { binds.push('%"' + category + '"%'); where.push(`c.categories LIKE ?${binds.length}`); }
@@ -989,7 +989,7 @@ export async function onRequest(context) {
       const { results } = await env.DB.prepare(sql).bind(...binds).all();
       let items = (results || []).map(rowToItem);
 
-      // Compatibilite : filtre cote serveur sur min_app / max_app.
+      // Compatibility: server side filter on min_app / max_app.
       if (compat) {
         const v = (x) => String(x || '0').split('.').map(n => parseInt(n, 10) || 0);
         const cmp = (a, b) => { const A = v(a), B = v(b);
@@ -999,8 +999,8 @@ export async function onRequest(context) {
           (!it.max_app || cmp(compat, it.max_app) <= 0));
       }
 
-      // Facettes calculees sur le resultat, pour que l'interface puisse
-      // afficher les compteurs sans une seconde requete.
+      // Facets computed on the result, so that the interface can
+      // show the counters without a second request.
       const facets = { kind: {}, category: {}, tag: {}, author: {} };
       for (const it of items) {
         facets.kind[it.kind] = (facets.kind[it.kind] || 0) + 1;
@@ -1011,8 +1011,8 @@ export async function onRequest(context) {
       }
 
       return json({ ok: true, items, facets, count: items.length },
-                   // une reponse qui contient les entrees en attente d'un
-                   // compte ne doit jamais etre servie a quelqu'un d'autre
+                   // a response that contains the pending entries of one
+                   // account must never be served to anyone else
                    200, { 'cache-control': user ? 'private, no-store' : 'public, max-age=20' });
     }
 
@@ -1048,7 +1048,7 @@ export async function onRequest(context) {
         if (!paperMeta.paper.doi && !paperMeta.paper.url) return bad('a paper needs a DOI or a URL');
       }
 
-      // slug editeur : stable, derive du compte, jamais choisi par le client
+      // publisher slug: stable, derived from the account, never chosen by the client
       const pub = slugify(b.publisher || user.name || user.id).slice(0, 40);
       const arr = (v, n) => JSON.stringify(Array.isArray(v) ? v.slice(0, n) : []);
 
@@ -1123,12 +1123,12 @@ export async function onRequest(context) {
 
     if (method === 'PATCH') {
       const b = await request.json().catch(() => ({}));
-      // Une modification de contenu par l'auteur repasse en attente.
-      // Un admin peut editer sans declencher ce retour.
+      // A content change by the author goes back to the review queue.
+      // An admin can edit without triggering this.
       const requeue = !isAdmin(user, env);
       if (!requeue && row.author_id !== user.id) {
-        // Un moderateur qui edite l'entree de quelqu'un d'autre laisse
-        // une trace. Sans cela, personne ne peut savoir qui a change quoi.
+        // A moderator who edits someone else's entry leaves
+        // a trace. Without it, nobody can know who changed what.
         await env.DB.prepare(
           `INSERT INTO moderation_log (actor_id, action, target, note) VALUES (?1,?2,?3,?4)`
         ).bind(user.id, 'catalog:edit', id,
@@ -1185,9 +1185,9 @@ export async function onRequest(context) {
         b.deprecated_note ?? null,
         b.superseded_by ?? null,
         b.max_app ?? null,
-        // Version, identifiant et nom d'auteur : administrateurs
-        // seulement. Un auteur qui renomme une version deja installee
-        // casse la reproductibilite de tous ceux qui l'ont prise.
+        // Version, identifier and author name: administrators
+        // only. An author who renames a version already installed
+        // breaks the reproducibility of everyone who took it.
         isAdmin(user, env) ? (b.version ?? null) : null,
         isAdmin(user, env) ? (b.slug ?? null) : null,
         isAdmin(user, env) ? (b.author_name ?? null) : null
@@ -1217,9 +1217,9 @@ export async function onRequest(context) {
     const id = seg(1);
     await env.DB.prepare(`UPDATE catalog SET downloads = downloads + 1 WHERE id = ?1`).bind(id).run();
 
-    // Si la personne est connectee, on retient qu'elle a installe cette
-    // entree. C'est ce qui permet de marquer un avis comme venant de
-    // quelqu'un qui s'en est reellement servi.
+    // If the person is signed in, the installation of this
+    // entry is recorded. That is what allows a review to be marked as coming from
+    // someone who really used it.
     const user = await verifyClerk(request, env);
     if (user) {
       const row = await env.DB.prepare(`SELECT slug, kind, version FROM catalog WHERE id = ?1`).bind(id).first();
@@ -1281,9 +1281,9 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/release/all --------------------------------
-     Toutes les versions, tous canaux. La page d'archive en a
-     besoin, et l'updater s'en sert pour trouver un chemin de
-     mise a jour differentielle. */
+     All versions, all channels. The archive page needs
+     them, and the updater uses them to find a
+     differential update path. */
   if (seg(0) === 'release' && seg(1) === 'all') {
     const repo = env.GITHUB_REPO;
     if (!repo) return json({ ok: false, error: 'no repository configured' }, 503);
@@ -1303,7 +1303,7 @@ export async function onRequest(context) {
       for (const rel of rels) {
         const m = manifestFromGithubRelease(rel);
         m.channel = channelOf(rel);
-        // Les deltas sont des assets nommes
+        // Deltas are assets named
         // SignalStudio-<from>-to-<to>-<platform>.patch
         m.deltas = (rel.assets || [])
           .filter(a => /\.patch$/i.test(a.name))
@@ -1319,7 +1319,7 @@ export async function onRequest(context) {
       ctx.waitUntil(cache.put(key, out.clone()));
       return out;
     } catch (e) {
-      // Repli sur la copie D1, pour que l'archive survive a une panne GitHub
+      // Fallback on the D1 copy, so that the archive survives a GitHub outage
       const { results } = await env.DB.prepare(
         `SELECT payload FROM releases ORDER BY published_at DESC LIMIT 100`).all();
       return json({ ok: true, items: (results || []).map(r => safeJson(r.payload, null)).filter(Boolean),
@@ -1328,9 +1328,9 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/release/delta ------------------------------
-     Le chemin de mise a jour le plus court entre deux versions.
-     L'application demande "je suis en X, quelle est la suite",
-     et recoit soit un correctif, soit l'installeur complet. */
+     The shortest update path between two versions.
+     The application asks "I am on X, what comes next",
+     and receives either a patch or the full installer. */
   if (seg(0) === 'release' && seg(1) === 'delta') {
     const from = url.searchParams.get('from');
     const platform = url.searchParams.get('platform') || 'windows';
@@ -1341,7 +1341,7 @@ export async function onRequest(context) {
     if (!latest) return json({ ok: false, error: 'no release published yet' }, 404);
     if (latest.version === from) return json({ ok: true, up_to_date: true });
 
-    // Cherche un correctif direct de `from` vers la derniere version
+    // Looks for a direct patch from `from` to the latest version
     let delta = null;
     try {
       const all = await fetch(new URL('/api/release/all', request.url).toString())
@@ -1350,7 +1350,7 @@ export async function onRequest(context) {
       if (target && target.deltas) {
         delta = target.deltas.find(d => d.from === from && d.platform === platform) || null;
       }
-    } catch { /* pas de correctif : on sert l'installeur complet */ }
+    } catch { /* no patch: the full installer is served */ }
 
     const full = (latest.assets || []).find(a => a.platform === platform);
     return json({
@@ -1359,9 +1359,9 @@ export async function onRequest(context) {
       version: latest.version,
       channel: latest.channel,
       notes_url: latest.notes_url,
-      delta,                       // null quand aucun correctif ne convient
+      delta,                       // null when no patch fits
       full: full || null,
-      // Le gain, pour que l'application puisse dire pourquoi c'est rapide
+      // The saving, so that the application can say why it is fast
       saving: (delta && full && full.size)
         ? Math.round(100 - (delta.size / full.size) * 100) : 0,
     }, 200, { 'cache-control': 'public, max-age=300' });
@@ -1396,8 +1396,8 @@ export async function onRequest(context) {
       const binds = [];
       let sql;
       if (q) {
-        // FTS5 sur titre et corps. Sans lui la recherche etait un LIKE
-        // dans le navigateur sur les cinquante derniers fils.
+        // FTS5 on title and body. Without it the search was a LIKE
+        // in the browser over the last fifty threads.
         binds.push(q.replace(/["']/g, ' ') + '*');
         sql = `SELECT p.* FROM posts_fts f JOIN posts p ON p.rowid = f.rowid
                WHERE posts_fts MATCH ?1 AND p.hidden = 0 AND p.merged_into = ''`;
@@ -1408,7 +1408,7 @@ export async function onRequest(context) {
       if (state === 'open')     sql += ' AND p.resolved = 0';
       if (state === 'resolved') sql += ' AND p.resolved = 1';
 
-      // Les fils epingles remontent toujours, quel que soit le tri.
+      // Pinned threads always come first, whatever the sort.
       sql += ` ORDER BY p.pinned DESC, ${sort}`;
       binds.push(limit);
       sql += ` LIMIT ?${binds.length}`;
@@ -1481,8 +1481,8 @@ export async function onRequest(context) {
         const b = await request.json().catch(() => ({}));
         if (!b.body) return bad('an empty reply cannot be posted');
 
-        // Profondeur bornee a 5. Au dela, un fil devient illisible et
-        // l'indentation mange la largeur.
+        // Depth capped at 5. Beyond that, a thread becomes unreadable and
+        // the indentation eats the width.
         let depth = 0, parent = '';
         if (b.parent_id) {
           const pr = await env.DB.prepare(
@@ -1555,15 +1555,15 @@ export async function onRequest(context) {
       ).all();
       return json((results || []).map(r => r.id));
     }
-    // Le tri "Unanswered" du forum attend des lignes { id }.
+    // The "Unanswered" sort of the forum expects rows { id }.
     if (name === 'unanswered_post_ids') {
       const { results } = await env.DB.prepare(
         `SELECT id FROM posts WHERE hidden = 0 AND reply_count = 0 ORDER BY created_at DESC LIMIT 200`
       ).all();
       return json(results || []);
     }
-    // Appele apres un vote. Les votes passent par /api/db/votes, qui
-    // recompte deja ; ceci recompte un fil, pour le cas ou.
+    // Called after a vote. Votes go through /api/db/votes, which
+    // already recounts; this recounts one thread, just in case.
     if (name === 'recount_votes') {
       const pid = body.p_id || body.post_id || body.id;
       if (!pid) return bad('p_id is required');
@@ -1572,8 +1572,8 @@ export async function onRequest(context) {
       ).bind(pid).run();
       return json({ ok: true });
     }
-    // La barre de chiffres du forum. Elle appelait cette procedure,
-    // qui n'existait pas : la barre restait vide.
+    // The number bar of the forum. It called this procedure,
+    // which did not exist: the bar stayed empty.
     if (name === 'forum_stats') {
       const row = await env.DB.prepare(
         `SELECT
@@ -1593,7 +1593,7 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/admin/queue --------------------------------- */
-  /* La file de moderation. Reservee aux comptes d'ADMIN_IDS. */
+  /* The moderation queue. Reserved for the accounts of ADMIN_IDS. */
   if (seg(0) === 'admin' && seg(1) === 'queue') {
     const user = await verifyClerk(request, env);
     if (!isAdmin(user, env)) return bad('reserve aux administrateurs', 403);
@@ -1635,15 +1635,15 @@ export async function onRequest(context) {
       `INSERT INTO moderation_log (actor_id, action, target, note) VALUES (?1,?2,?3,?4)`
     ).bind(user.id, decision, seg(2), String(b.note || '')).run();
 
-    // L'auteur est prevenu dans ses notifications.
+    // The author is told in their notifications.
     const row = await env.DB.prepare(`SELECT author_id, name FROM catalog WHERE id = ?1`)
                             .bind(seg(2)).first();
     if (row) {
       const msg = decision === 'approve'
-        ? `« ${row.name} » a ete approuve et est maintenant public.`
+        ? `"${row.name}" was approved and is now public.`
         : decision === 'reject'
-          ? `« ${row.name} » a ete refuse. ${b.note || ''}`.trim()
-          : `« ${row.name} » est repasse en attente de relecture.`;
+          ? `"${row.name}" was rejected. ${b.note || ''}`.trim()
+          : `"${row.name}" is back in the review queue.`;
       await env.DB.prepare(
         `INSERT INTO notifications (id, user_id, actor_name, kind, body)
          VALUES (lower(hex(randomblob(16))), ?1, 'Moderation', 'review', ?2)`
@@ -1715,8 +1715,8 @@ export async function onRequest(context) {
       if (!user) return bad('sign in required', 401);
       const b = await request.json().catch(() => ({}));
       const slug = slugify(b.slug || b.display_name || user.name || user.id).slice(0, 40);
-      // Un nom d'editeur appartient a qui l'a pris en premier. Sans ce
-      // test, la contrainte UNIQUE faisait tomber la requete en 500.
+      // A publisher name belongs to whoever took it first. Without this
+      // test, the UNIQUE constraint made the request fail with a 500.
       const taken = await env.DB.prepare(`SELECT id FROM publishers WHERE slug = ?1`).bind(slug).first();
       if (taken && taken.id !== user.id) return bad('that publisher name is already taken', 409);
       await env.DB.prepare(
@@ -1740,7 +1740,7 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/stats --------------------------------------- */
-  /* Ce que la page marketplace affiche en tete. Rien d'invente. */
+  /* What the marketplace page shows at the top. Nothing invented. */
   if (seg(0) === 'stats') {
     const byKind = await env.DB.prepare(
       `SELECT kind, COUNT(*) AS n, SUM(downloads) AS dl
@@ -1754,7 +1754,7 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/catalog/:id/versions ------------------------
-     L'historique complet d'un slug, avec l'obsolescence. */
+     The full history of a slug, with deprecation. */
   if (seg(0) === 'catalog' && seg(1) && seg(2) === 'versions' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT slug, kind FROM catalog WHERE id = ?1`).bind(seg(1)).first();
     if (!row) return bad('not found', 404);
@@ -1766,8 +1766,8 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/catalog/:id/related -------------------------
-     Entrees liees : meme categorie ou etiquettes communes,
-     jamais la meme entree ni une autre version d'elle-meme. */
+     Related entries: same category or shared tags,
+     never the same entry nor another version of itself. */
   if (seg(0) === 'catalog' && seg(1) && seg(2) === 'related' && method === 'GET') {
     const it = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(seg(1)).first();
     if (!it) return bad('not found', 404);
@@ -1883,7 +1883,7 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/admin/scan/:id ------------------------------ */
-  /* Le rapport d'analyse statique, stocke a la publication. */
+  /* The static analysis report, stored at publication. */
   if (seg(0) === 'admin' && seg(1) === 'scan' && seg(2)) {
     const user = await verifyClerk(request, env);
     if (!isAdmin(user, env)) return bad('administrators only', 403);
@@ -1905,9 +1905,9 @@ export async function onRequest(context) {
   }
 
   /* ---- /api/feed.xml and /api/feed.atom ----------------- */
-  /* Nouveautes du marketplace. Deux formats parce que les
-     lecteurs se partagent entre les deux, et que le cout est
-     une fonction de rendu de plus. */
+  /* Marketplace news. Two formats because
+     readers are split between them, and the cost is
+     one more rendering function. */
   if (seg(0) === 'feed.xml' || seg(0) === 'feed.atom') {
     const atom = seg(0) === 'feed.atom';
     const kind = url.searchParams.get('kind');
@@ -2054,8 +2054,8 @@ ${items.map(it => `  <item>
       return json({ ok: true, org: row }, 201);
     }
 
-    /* modifier : nom, description, site, ROR, logo. L'identifiant ne
-       change pas, pour que les liens et les entrees publiees suivent. */
+    /* edit: name, description, website, ROR, logo. The identifier does
+       not change, so that links and published entries follow. */
     if (seg(1) && !seg(2) && method === 'PATCH') {
       const user = await verifyClerk(request, env);
       if (!user) return bad('sign in required', 401);
@@ -2129,7 +2129,7 @@ ${items.map(it => `  <item>
       }
     }
 
-    /* accepter une invitation en attente */
+    /* accept a pending invitation */
     if (seg(1) === 'accept' && method === 'POST') {
       const user = await verifyClerk(request, env);
       if (!user) return bad('sign in required', 401);
@@ -2240,8 +2240,8 @@ ${items.map(it => `  <item>
   }
 
   /* ---- /api/forum/posts/:id/accept ----------------------
-     L'auteur du fil, ou un moderateur, marque une reponse comme
-     celle qui a resolu la question. */
+     The author of the thread, or a moderator, marks a reply as
+     the one that solved the question. */
   if (seg(0) === 'forum' && seg(1) === 'posts' && seg(2) && seg(3) === 'accept' && method === 'POST') {
     const user = await verifyClerk(request, env);
     if (!user) return bad('sign in required', 401);
@@ -2310,8 +2310,8 @@ ${items.map(it => `  <item>
   }
 
   /* ---- /api/forum/moderate/:action/:id ------------------
-     Epingler, verrouiller, masquer, fusionner, bannir. Toute
-     action passe par le journal d'audit. */
+     Pin, lock, hide, merge, ban. Every
+     action goes through the audit log. */
   if (seg(0) === 'forum' && seg(1) === 'moderate' && seg(2) && seg(3)) {
     const user = await verifyClerk(request, env);
     if (!isAdmin(user, env)) return bad('moderators only', 403);
@@ -2337,8 +2337,8 @@ ${items.map(it => `  <item>
       await env.DB.prepare(`UPDATE posts SET category = ?2 WHERE id = ?1`)
             .bind(id, String(b.category || 'general')).run();
     } else if (action === 'merge') {
-      // Les reponses migrent vers le fil cible, l'original devient une
-      // redirection plutot que de disparaitre.
+      // The replies move to the target thread, the original becomes a
+      // redirect rather than disappearing.
       const target = String(b.into || '');
       if (!target) return bad('a target thread is required');
       if (target === id) return bad('a thread cannot be merged into itself');
@@ -2410,8 +2410,8 @@ ${items.map(it => `  <item>
   }
 
   /* ---- /api/notify/unsubscribe -------------------------
-     Un lien de desabonnement doit marcher sans connexion, sinon
-     ce n'est pas un lien de desabonnement. */
+     An unsubscribe link must work without signing in, otherwise
+     it is not an unsubscribe link. */
   if (seg(0) === 'notify' && seg(1) === 'unsubscribe') {
     const token = url.searchParams.get('t');
     if (!token) return bad('missing token');
@@ -2442,14 +2442,14 @@ ${items.map(it => `  <item>
   }
 
   /* ---- /api/status --------------------------------------
-     Ce qui repond et ce qui ne repond pas, mesure a l'appel
-     plutot que declare. Une page d'etat qui dit "operationnel"
-     sans avoir rien teste est pire que pas de page d'etat. */
+     What answers and what does not, measured at call time
+     rather than declared. A status page that says "operational"
+     without having tested anything is worse than no status page. */
   if (seg(0) === 'status') {
     const checks = [];
     const t0 = Date.now();
 
-    // Base de donnees
+    // Database
     try {
       const a = Date.now();
       const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM catalog`).first();
@@ -2460,19 +2460,19 @@ ${items.map(it => `  <item>
                     ms: null, detail: 'not answering' });
     }
 
-    // Stockage des fichiers
+    // File storage
     try {
       const a = Date.now();
       if (env.FILES) { await env.FILES.head('__healthcheck__'); }
       checks.push({ id: 'storage', label: 'File storage', status: env.FILES ? 'up' : 'down',
                     ms: Date.now() - a, detail: env.FILES ? 'reachable' : 'binding missing' });
     } catch (e) {
-      // head() sur une cle absente n'est pas une panne : R2 a repondu.
+      // head() on a missing key is not a failure: R2 answered.
       checks.push({ id: 'storage', label: 'File storage', status: 'up',
                     ms: null, detail: 'reachable' });
     }
 
-    // Flux des versions
+    // Release feed
     try {
       const a = Date.now();
       const rel = await latestRelease(env, context, 'stable');
@@ -2533,21 +2533,21 @@ ${items.map(it => `  <item>
   }
 
   /* ---- /api/errors -------------------------------------
-     Suivi des erreurs, client et worker.
+     Error tracking, client and worker.
 
-     Rien d'identifiant n'est stocke : pas d'IP, pas de compte,
-     pas d'agent utilisateur complet. Une erreur sert a etre
-     corrigee, pas a savoir qui l'a rencontree. Les occurrences
-     identiques sont comptees sur une empreinte plutot que
-     dupliquees, sinon un bug sur la page d'accueil remplit la
-     table en une heure. */
+     Nothing identifying is stored: no IP address, no account,
+     no full user agent. An error is there to be
+     fixed, not to know who met it. Identical
+     occurrences are counted on a fingerprint rather than
+     duplicated, otherwise a bug on the home page fills the
+     table in an hour. */
   if (seg(0) === 'errors') {
     if (method === 'POST') {
       const b = await request.json().catch(() => ({}));
       if (!b.message) return bad('message is required');
 
-      // Limite par IP, sinon une page en boucle d'erreur devient
-      // une attaque involontaire contre notre propre base.
+      // Limit per IP address, otherwise a page stuck in an error loop becomes
+      // an involuntary attack on our own database.
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
       const rl = await rateLimit(env, 'err:' + ip, 30, 10);
       if (!rl.ok) return json({ ok: true, throttled: true });
@@ -2557,8 +2557,8 @@ ${items.map(it => `  <item>
       const fp = await sha256Hex([b.side || 'client', msg, page,
                                   String(b.line || ''), String(b.col || '')].join('|'));
 
-      // Famille de navigateur seulement. La chaine complete
-      // identifie une machine de facon surprenante.
+      // Browser family only. The full string
+      // identifies a machine surprisingly well.
       const ua = String(request.headers.get('user-agent') || '');
       const family = /Firefox/.test(ua) ? 'Firefox'
                    : /Edg\//.test(ua) ? 'Edge'
@@ -2610,7 +2610,7 @@ ${items.map(it => `  <item>
   /* ---- /api/uptime -------------------------------------- */
   if (seg(0) === 'uptime') {
     if (method === 'POST') {
-      // Ecrit par le controle externe, pas par le navigateur.
+      // Written by the external monitor, not by the browser.
       const key = request.headers.get('x-monitor-key') || '';
       if (!env.MONITOR_KEY || key !== env.MONITOR_KEY) return bad('forbidden', 403);
       const b = await request.json().catch(() => ({}));
@@ -2636,12 +2636,12 @@ ${items.map(it => `  <item>
   }
 
   /* ---- /api/search --------------------------------------
-     Recherche unifiee : catalogue, forum, documentation.
+     Unified search: catalogue, forum, documentation.
 
-     La doc est indexee cote client (assets/search-index.json,
-     statique et deja charge par les pages de doc), donc elle
-     n'est pas requetee ici : la palette fusionne les deux
-     sources. Ce qui suit couvre ce qui vit en base. */
+     The docs are indexed on the client (assets/search-index.json,
+     static and already loaded by the docs pages), so they
+     are not queried here: the palette merges the two
+     sources. What follows covers what lives in the database. */
   if (seg(0) === 'search' && method === 'GET') {
     const q = (url.searchParams.get('q') || '').trim();
     if (q.length < 2) return json({ ok: true, groups: [] });
