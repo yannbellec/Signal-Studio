@@ -10,18 +10,18 @@ import re
 import subprocess
 import sys
 
-BANNED = {
-    "—": "em dash", "–": "en dash", "…": "ellipsis",
-    "“": "curly quote", "”": "curly quote", "‘": "curly quote", "’": "curly quote",
-    "«": "guillemet", "»": "guillemet", "→": "arrow", "←": "arrow", "↔": "arrow",
-}
+BANNED = {chr(c): n for c, n in (
+    (0x2014, "em dash"), (0x2013, "en dash"), (0x2026, "ellipsis"),
+    (0x201C, "curly quote"), (0x201D, "curly quote"), (0x2018, "curly quote"), (0x2019, "curly quote"),
+    (0x00AB, "guillemet"), (0x00BB, "guillemet"), (0x2192, "arrow"), (0x2190, "arrow"), (0x2194, "arrow"),
+)}
 ATTRIBUTION = re.compile(r"co-authored-by:\s*claude|generated (with|by) claude|claude code|noreply@anthropic", re.I)
 SKIP = re.compile(r"\.(png|jpg|jpeg|webp|avif|zip|woff2?|ico|pdf|gif|mp4|webm|svg|ttf|otf)$"
                   r"|gears/gears\.|vendor/|\.min\.|package-lock|docs/_data/about/components\.json|docs/about-components/")
 
 problems = []
 for f in subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.splitlines():
-    if SKIP.search(f):
+    if SKIP.search(f) or f == "tools/check_text.py":
         continue
     try:
         lines = open(f, encoding="utf-8").read().splitlines()
