@@ -1596,7 +1596,7 @@ export async function onRequest(context) {
   /* The moderation queue. Reserved for the accounts of ADMIN_IDS. */
   if (seg(0) === 'admin' && seg(1) === 'queue') {
     const user = await verifyClerk(request, env);
-    if (!isAdmin(user, env)) return bad('reserve aux administrateurs', 403);
+    if (!isAdmin(user, env)) return bad('administrators only', 403);
 
     const state = url.searchParams.get('state') || 'pending';
     const flag = state === 'approved' ? 1 : state === 'rejected' ? -1 : 0;
@@ -1618,7 +1618,7 @@ export async function onRequest(context) {
   /* ---- /api/admin/review/:id ---------------------------- */
   if (seg(0) === 'admin' && seg(1) === 'review' && seg(2) && method === 'POST') {
     const user = await verifyClerk(request, env);
-    if (!isAdmin(user, env)) return bad('reserve aux administrateurs', 403);
+    if (!isAdmin(user, env)) return bad('administrators only', 403);
 
     const b = await request.json().catch(() => ({}));
     const decision = b.decision;                    // approve | reject | requeue
@@ -1962,7 +1962,7 @@ ${items.map(it => `  <item>
 
   /* ---- /api/tokens -------------------------------------- */
   if (seg(0) === 'tokens') {
-    const user = await verifyClerk(request, env);   // jamais via jeton
+    const user = await verifyClerk(request, env);   // never through a token
     if (!user) return bad('sign in required', 401);
 
     if (method === 'GET') {
@@ -2094,7 +2094,7 @@ ${items.map(it => `  <item>
       return json({ ok: true, org, members: members || [], items: (items || []).map(rowToItem) });
     }
 
-    /* membres */
+    /* members */
     if (seg(1) && seg(2) === 'members') {
       const user = await verifyClerk(request, env);
       if (!user) return bad('sign in required', 401);
@@ -2671,7 +2671,7 @@ ${items.map(it => `  <item>
           })),
         });
       }
-    } catch { /* FTS absent : on saute ce groupe plutot que d'echouer */ }
+    } catch { /* FTS missing: skip this group instead of failing */ }
 
     // --- forum ---
     try {
@@ -2694,7 +2694,7 @@ ${items.map(it => `  <item>
           })),
         });
       }
-    } catch { /* idem */ }
+    } catch { /* same */ }
 
     return json({ ok: true, q, groups },
                  200, { 'cache-control': 'public, max-age=30' });

@@ -34,7 +34,7 @@
 .mk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .mk-actions .btn { border-radius: 3px; }
 
-/* ---------- onglets ---------- */
+/* ---------- tabs ---------- */
 .mk-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 34px 0 0; }
 .mk-tab {
   padding: 10px 16px; border: 0; background: none; cursor: pointer;

@@ -32,9 +32,9 @@
   /* Radius scale. Before: 3,4,5,6,8,10,12,14,16,18,20,22,100,999px
      on the same site. Now four values, applied to boxes
      through the normalisation at the bottom of sections.css. */
-  --r-xs: 6px;    /* petits controles : puces, tags, boutons compacts */
-  --r-sm: 10px;   /* boutons, champs */
-  --r-md: 14px;   /* boites, cartes, panneaux */
+  --r-xs: 6px;    /* small controls: chips, tags, compact buttons */
+  --r-sm: 10px;   /* buttons, fields */
+  --r-md: 14px;   /* boxes, cards, panels */
   --r-pill: 999px;
 
   --mono:  'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;

@@ -117,7 +117,7 @@
     }
   }
 
-  /* ---------- signalements ---------- */
+  /* ---------- reports ---------- */
   async function loadReports() {
     if (window.Skeleton) Skeleton.rows(list, 4);
     else list.innerHTML = '<div class="mk-loading">Loading...</div>';
@@ -182,7 +182,7 @@
     }
   }
 
-  /* ---------- erreurs ---------- */
+  /* ---------- errors ---------- */
   async function loadErrors() {
     if (window.Skeleton) Skeleton.rows(list, 4);
     else list.innerHTML = '<div class="mk-loading">Loading...</div>';

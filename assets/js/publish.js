@@ -122,7 +122,7 @@
     set('f-minapp', 'min_app', 20);
   })();
 
-  /* ---- icone ---- */
+  /* ---- icon ---- */
   $('f-icon').addEventListener('change', function (e) {
     var f = e.target.files[0];
     if (!f) return;
@@ -188,7 +188,7 @@
     refresh();
   }
 
-  /* ---- televersement vers R2 ---- */
+  /* ---- upload to R2 ---- */
   async function upload(file, key) {
     var h = await M.headers({ 'content-type': file.type || 'application/octet-stream' });
     var r = await fetch('/api/files/' + key, { method: 'PUT', headers: h, body: file });
@@ -200,7 +200,7 @@
     return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
-  /* ---- soumission ---- */
+  /* ---- submission ---- */
   $('pubGo').addEventListener('click', async function () {
     var u = M.user();
     if (!u) { M.requireSignIn(); return; }
@@ -274,7 +274,7 @@
     }
   });
 
-  /* ---- brouillon local ---- */
+  /* ---- local draft ---- */
   var DRAFT = 'ss-publish-draft';
   $('pubDraft').addEventListener('click', function () {
     var d = {};

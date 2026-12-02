@@ -1,10 +1,10 @@
 /* ============================================================
-   marketplace.js - la fiche desizee
+   marketplace.js - the item page
 
-   /extensions/item/?id=<uuid>  ou  ?slug=<slug>
+   /extensions/item/?id=<uuid>  or  ?slug=<slug>
 
-   Bandeau d'identite, cinq onglets, colonne de metadonnees.
-   Une fiche pending ou rejectede reste accessible a son auteur
+   Identity band, five tabs, metadata column.
+   A pending or rejected item stays visible to its author
    and to administrators, with a band that says why; the
    real filtering is done on the server.
    ============================================================ */
@@ -338,7 +338,7 @@
     } catch (e) { box.style.display = 'none'; }
   }
 
-  /* ---------- signalement ---------- */
+  /* ---------- report ---------- */
   function bindReport(it) {
     var link = document.getElementById('mkReport');
     if (!link) return;

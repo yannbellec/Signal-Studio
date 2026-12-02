@@ -231,7 +231,7 @@
       var j = await r.json();
       (j.groups || []).forEach(function (g) { groups.push(g); });
       render(groups, q);
-    } catch (e) { /* le local reste affiche */ }
+    } catch (e) { /* the local list stays shown */ }
   }
 
   function show(prefill) {
@@ -263,7 +263,7 @@
       open ? close() : show();
       return;
     }
-    // "/" ouvre aussi, sauf en train d'ecrire quelque part.
+    // "/" also opens it, except while typing somewhere.
     if (e.key === '/' && !open) {
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;

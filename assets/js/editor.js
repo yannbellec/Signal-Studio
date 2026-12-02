@@ -253,7 +253,7 @@ window.ItemEditor = (function () {
           '</div></fieldset>';
       }).catch(function () {});
 
-      /* ---- enregistrement ---- */
+      /* ---- saving ---- */
       document.getElementById('edSave').addEventListener('click', async function () {
         var msg = document.getElementById('edMsg');
         var btn = this;

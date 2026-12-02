@@ -89,7 +89,7 @@ css_needed = {"tokens.css", "nav.css", "base.css", "hero.css",
               "sections.css", "utilities.css", "auth.css"}
 css_have = {p.name for p in (ROOT / "assets/css").glob("*.css")}
 if css_needed - css_have:
-    errors.append(f"[CSS MANQUANT] {css_needed - css_have}")
+    errors.append(f"[CSS MISSING] {css_needed - css_have}")
 
 # --- 4. every page loads the 7 stylesheets ------------------------------
 for page in pages:

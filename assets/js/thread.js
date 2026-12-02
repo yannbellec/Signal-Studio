@@ -41,7 +41,7 @@
       if (r.parent_id && byId[r.parent_id]) byId[r.parent_id]._kids.push(r);
       else roots.push(r);
     });
-    // La reponse acceptee remonte en tete, quel que soit son age.
+    // The accepted answer moves to the top, whatever its age.
     roots.sort(function (a, b) {
       if (a.accepted !== b.accepted) return b.accepted - a.accepted;
       return String(a.created_at).localeCompare(String(b.created_at));

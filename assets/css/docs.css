@@ -55,7 +55,7 @@
 }
 .doc-rail-dot.on { opacity: 1; }
 
-/* ---------- groupes repliables ---------- */
+/* ---------- collapsible groups ---------- */
 .doc-group { margin-bottom: 6px; }
 .doc-group-head {
   display: flex; align-items: center; gap: 7px; width: 100%;
@@ -201,7 +201,7 @@
 .doc-result mark { background: rgba(29,78,216,.18); color: inherit; padding: 0 1px; }
 .doc-results-empty { padding: 16px; text-align: center; color: var(--ink-3); font-size: 13px; }
 
-/* ---------- bouton copier ---------- */
+/* ---------- copy button ---------- */
 .code-block, .code { position: relative; }
 .code-copy {
   position: absolute; top: 7px; right: 8px;
@@ -242,7 +242,7 @@
 }
 .gloss-pop b { display: block; color: #fff; margin-bottom: 4px; font-size: 13px; }
 
-/* ---------- tutoriels ---------- */
+/* ---------- tutorials ---------- */
 .tut-step {
   border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--bg-card); padding: 18px 20px 18px 52px;
@@ -275,7 +275,7 @@
 .tut-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .tut-bar i { display: block; height: 100%; background: var(--blue); transition: width .3s; }
 
-/* ---------- niveaux d'erreur ---------- */
+/* ---------- error levels ---------- */
 .err-sev {
   font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
   text-transform: uppercase; padding: 2px 7px; border-radius: 3px;

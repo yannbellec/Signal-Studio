@@ -54,7 +54,7 @@ def shots(base_url, out_dir):
         for label, width in WIDTHS:
             page = browser.new_page(viewport={"width": width, "height": 1000},
                                     device_scale_factor=1)
-            # Le mouvement rend toute comparaison inutile.
+            # The motion makes any comparison useless.
             page.emulate_media(reduced_motion="reduce")
             for name, path in PAGES:
                 page.goto(base_url + path, wait_until="networkidle", timeout=30000)
