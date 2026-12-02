@@ -74,7 +74,7 @@
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
             '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>' +
           '<input class="pal-input" type="text" autocomplete="off" spellcheck="false" ' +
-            'placeholder="Search documentation, cards, discussions…" aria-label="Search" />' +
+            'placeholder="Search documentation, cards, discussions..." aria-label="Search" />' +
           '<span class="pal-esc">esc</span>' +
         '</div>' +
         '<div class="pal-results" role="listbox"></div>' +

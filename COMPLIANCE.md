@@ -89,7 +89,7 @@ enough to have an honest one. What is committed to instead: every
 incident affecting users gets written up with what broke, why, and what
 changed.
 
-The seeded incident is the August outage — the free-tier Supabase
+The seeded incident is the August outage, the free-tier Supabase
 project that paused after a week of inactivity and stopped resolving in
 DNS. It is not a flattering entry, which is the point.
 
@@ -108,7 +108,7 @@ fixed:
 | Touch targets under 44 px | 2.5.8 | Tabs |
 
 The contrast failure is the one worth naming. `--ink-4` was `#98938a`,
-measuring 2.75:1 against the background — well under the 4.5:1 AA
+measuring 2.75:1 against the background, well under the 4.5:1 AA
 threshold, and used for every hint and caption on the site. Darkened to
 `#6f6a61`, which measures 4.84:1. **Computed with the WCAG luminance
 formula, not judged by eye.**
@@ -125,7 +125,7 @@ with NVDA would be a lie that costs someone real time.
 ## Cookies
 
 **The banner does not appear**, because the site sets no analytics or
-advertising cookies — only the ones that keep you signed in. Under the
+advertising cookies, only the ones that keep you signed in. Under the
 ePrivacy directive no consent is required for those, and a banner that
 appears when there is nothing to consent to trains people to click
 without reading.
@@ -141,7 +141,7 @@ anything is set, rather than bolted on afterwards.
 2. **The jurisdiction.** Delaware is stated in the terms and the EULA,
    matching what we set earlier. If NeuraCrypt is established elsewhere,
    both need correcting together.
-3. **The email addresses** — `security@`, `privacy@`, `accessibility@` —
+3. **The email addresses**, `security@`, `privacy@`, `accessibility@`.
    need to exist and be read.
 4. **Screen reader testing.** The largest remaining accessibility gap,
    and the statement says so.

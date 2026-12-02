@@ -220,21 +220,21 @@
     var base = 'u/' + u.id + '/' + kind + '/' + slug + '/' + version + '/';
 
     try {
-      $('pubStatus').textContent = 'Uploading the icon…';
+      $('pubStatus').textContent = 'Uploading the icon...';
       var ic = await upload(uploaded.icon, base + 'icon-' + uploaded.icon.name.replace(/[^\w.-]/g, '_'));
 
-      $('pubStatus').textContent = 'Uploading the package…';
+      $('pubStatus').textContent = 'Uploading the package...';
       var fl = await upload(uploaded.file, base + uploaded.file.name.replace(/[^\w.-]/g, '_'));
 
       var shots = [];
       for (var si = 0; si < uploaded.shots.length; si++) {
-        $('pubStatus').textContent = 'Uploading screenshot ' + (si + 1) + ' of ' + uploaded.shots.length + '…';
+        $('pubStatus').textContent = 'Uploading screenshot ' + (si + 1) + ' of ' + uploaded.shots.length + '...';
         var sf = uploaded.shots[si];
         var sk = await upload(sf, base + 'shot-' + (si + 1) + '-' + sf.name.replace(/[^\w.-]/g, '_'));
         shots.push('/api/files/' + sk.key);
       }
 
-      $('pubStatus').textContent = 'Saving the entry…';
+      $('pubStatus').textContent = 'Saving the entry...';
       var res = await M.api('/catalog', { method: 'POST', body: {
         kind: kind, slug: slug, version: version,
         name: $('f-name').value.trim(),

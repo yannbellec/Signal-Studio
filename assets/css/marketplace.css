@@ -242,7 +242,7 @@
 }
 
 /* ==========================================================
-   ADMIN — file de moderation
+   ADMIN, file de moderation
    ========================================================== */
 .adm-shell { max-width: 1240px; margin: 0 auto; padding: calc(var(--doc-top,64px) + 34px) 28px 90px; }
 .adm-tabs { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; width: fit-content; margin-bottom: 24px; }

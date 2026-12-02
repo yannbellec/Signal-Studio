@@ -136,7 +136,7 @@ Then put the database id into `[env.staging]` in `wrangler.toml`.
 
 **Links and anchors** rebuilds the generated pages, runs `check_site.py`
 over all 12,408 references, and **fails if a generated page was committed
-stale** — which catches someone editing a generated page by hand instead
+stale**, which catches someone editing a generated page by hand instead
 of its source.
 
 **HTML validation** on one page per family, since generated pages share a

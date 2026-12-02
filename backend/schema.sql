@@ -1,6 +1,6 @@
 -- ============================================================
--- Signal Studio Forum — Supabase schema
--- Run this in: Supabase Dashboard → SQL Editor → New query → paste → Run
+-- Signal Studio Forum, Supabase schema
+-- Run this in: Supabase Dashboard -> SQL Editor -> New query -> paste -> Run
 -- ============================================================
 
 -- ---------- POSTS ----------
@@ -47,7 +47,7 @@ create index if not exists replies_post_idx  on replies (post_id, created_at);
 -- ============================================================
 -- ROW LEVEL SECURITY
 -- V1 approach: public read; inserts allowed (Clerk gates the UI).
--- Stage B will tighten writes via Clerk↔Supabase JWT so users can
+-- Stage B will tighten writes via Clerk<->Supabase JWT so users can
 -- only edit/delete their own rows. For now we allow open insert.
 -- ============================================================
 alter table posts   enable row level security;

@@ -45,8 +45,8 @@ def generate_key():
     print("Public key (embed in the app):")
     print(pub)
     print()
-    print("macOS  — Info.plist:   <key>SUPublicEDKey</key><string>%s</string>" % pub)
-    print("Windows — at startup:  win_sparkle_set_eddsa_public_key(\"%s\");" % pub)
+    print("macOS, Info.plist:   <key>SUPublicEDKey</key><string>%s</string>" % pub)
+    print("Windows, at startup:  win_sparkle_set_eddsa_public_key(\"%s\");" % pub)
 
 
 def sign_dir(directory: Path, out_path: Path):

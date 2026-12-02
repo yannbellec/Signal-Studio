@@ -37,6 +37,9 @@ jobs:
       - name: Fail on any dead link or broken anchor
         run: python3 check_site.py
 
+      - name: Fail on banned typography or AI tool attribution
+        run: python3 tools/check_text.py
+
       - name: Fail if a generated page was committed stale
         run: |
           # Generated pages must never drift from their

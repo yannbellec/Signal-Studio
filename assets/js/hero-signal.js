@@ -1,5 +1,5 @@
 /* ============================================================
-   hero-signal.js — the one orchestrated moment on the site.
+   hero-signal.js, the one orchestrated moment on the site.
 
    Draws a short stretch of multichannel signal into the hero
    pane, once, on load. It is not a loop and it is not

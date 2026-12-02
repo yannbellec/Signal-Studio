@@ -167,7 +167,7 @@ def main():
         f.write("\n")
 
     kinds = ", ".join(sorted({a["platform"] or "unknown" for a in manifest["assets"]}))
-    print(f"{args.out}: {manifest['version']} — {len(manifest['assets'])} assets ({kinds})")
+    print(f"{args.out}: {manifest['version']}, {len(manifest['assets'])} assets ({kinds})")
 
 
 if __name__ == "__main__":

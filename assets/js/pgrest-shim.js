@@ -1,12 +1,12 @@
 /* ============================================================
-   pgrest-shim.js — lets code written for the Supabase client
+   pgrest-shim.js, lets code written for the Supabase client
    talk to our own API instead.
 
    The community page is about five hundred lines written
    against `supabase-js`. Rewriting all of it to move off a
    backend that keeps pausing would be a large change with a
    large blast radius, for no behavioural gain. This shim
-   presents the same shape — from(...).select().eq().order() —
+   presents the same shape, from(...).select().eq().order().
    and sends it to /api/db/... on this origin.
 
    It implements only what that page uses. It is deliberately

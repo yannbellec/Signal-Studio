@@ -102,8 +102,8 @@ for page in pages:
 print(f"pages   : {len(pages)}")
 print(f"refs    : {checked} checked")
 if errors:
-    print(f"\n❌ {len(errors)} problem(s):")
+    print(f"\n{len(errors)} problem(s):")
     for e in errors:
         print("  " + e)
     sys.exit(1)
-print("\n✅ everything resolves: no dead link, no broken anchor, CSS linked everywhere")
+print("\neverything resolves: no dead link, no broken anchor, CSS linked everywhere")

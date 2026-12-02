@@ -153,7 +153,7 @@ window.MDEditor = (function () {
       var user = window.Clerk && window.Clerk.user;
       if (!user) { (window.Toast ? Toast.error : alert)('Sign in to attach an image.'); return; }
 
-      var mark = '![uploading…]()';
+      var mark = '![uploading...]()';
       var at = ta.selectionStart;
       ta.value = ta.value.slice(0, at) + mark + ta.value.slice(at);
 

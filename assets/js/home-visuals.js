@@ -22,7 +22,7 @@
   function appShot() {
     var nodes = [
       ['Load EDF', 'sub-01 · 112 ch', 14, 40], ['Notch', '60 Hz + harmonics', 14, 190],
-      ['Band Pass', '1 – 40 Hz · FIR', 176, 110], ['Epoch', '−0.1 – 0.5 s', 176, 250], ['N1 N2 Peaks', '2 windows', 338, 180]
+      ['Band Pass', '1 to 40 Hz · FIR', 176, 110], ['Epoch', '−0.1 to 0.5 s', 176, 250], ['N1 N2 Peaks', '2 windows', 338, 180]
     ];
     var W = 140, H = 62, g = '';
     [[0, 1], [1, 2], [2, 3], [3, 4]].forEach(function (w) {
@@ -46,7 +46,7 @@
     var side = pal.map(function (p, i) { return '<text x="18" y="' + (92 + i * 26) + '" class="sv-side' + (i === 2 ? ' sv-side-on' : '') + '">' + p + '</text>'; }).join('');
     return '<svg class="hm-svg" viewBox="0 0 1040 420" role="img" aria-label="Signal Studio: a pipeline from an EDF recording to N1 and N2 peaks, with the band-passed traces shown live">' +
       '<rect width="1040" height="420" class="sv-bg"/>' +
-      '<rect width="1040" height="34" class="sv-bar"/><text x="18" y="22" class="sv-title">Signal Studio — ccep_soz.ssp</text>' +
+      '<rect width="1040" height="34" class="sv-bar"/><text x="18" y="22" class="sv-title">Signal Studio, ccep_soz.ssp</text>' +
       '<rect y="34" width="150" height="362" class="sv-panel"/><text x="18" y="60" class="sv-label">CARDS</text>' + side +
       '<g transform="translate(160 40)">' + g + '</g>' +
       '<rect x="650" y="34" width="390" height="362" class="sv-panel"/><text x="670" y="60" class="sv-label">BAND PASS · OUTPUT</text>' + tr +
@@ -66,8 +66,8 @@
       '<text x="250" y="234" text-anchor="middle" class="sv-t2">frequency (Hz)</text>' +
       '<rect x="20" y="30" width="176" height="170" class="sv-band"/>' +
       '<polyline points="' + pts(raw) + '" class="sv-trace"/><polyline points="' + pts(filt) + '" class="sv-trace sv-trace-hi"/>' +
-      '<text x="26" y="24" class="sv-label">PASSBAND 1 – 40 Hz</text>' +
-      '<text x="330" y="44" class="sv-t2">— before</text><text x="330" y="62" class="sv-t2 sv-hi">— after</text></svg>';
+      '<text x="26" y="24" class="sv-label">PASSBAND 1 to 40 Hz</text>' +
+      '<text x="330" y="44" class="sv-t2">,  before</text><text x="330" y="62" class="sv-t2 sv-hi">,  after</text></svg>';
   }
 
   var draw = { app: appShot, psd: psdShot };

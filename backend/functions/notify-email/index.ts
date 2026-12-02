@@ -30,7 +30,7 @@ serve(async (req) => {
         from: FROM,
         to,
         subject: `${actor} replied to your post on Signal Studio`,
-        html: `<p><strong>${actor}</strong> replied to your post.</p><p><a href="https://eeg.studio/forum.html">View on the forum →</a></p>`,
+        html: `<p><strong>${actor}</strong> replied to your post.</p><p><a href="https://eeg.studio/forum.html">View on the forum -></a></p>`,
       }),
     });
     const out = await r.text();

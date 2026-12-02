@@ -211,7 +211,7 @@
       (it.changelog ? '<h2>Release notes</h2>' + M.md(it.changelog) : '') +
       '<h2>All versions</h2>' +
       '<table class="mk-versions"><thead><tr><th>Version</th><th>Date</th><th>Size</th><th>Status</th><th></th></tr></thead>' +
-      '<tbody id="mkVersions"><tr><td colspan="5" style="color:var(--ink-3)">Loading…</td></tr></tbody></table>' +
+      '<tbody id="mkVersions"><tr><td colspan="5" style="color:var(--ink-3)">Loading...</td></tr></tbody></table>' +
     '</div></div>' +
 
     /* --- Avis --- */
@@ -224,7 +224,7 @@
             (it.rating_count || 0) + ' reviews</div></div>' +
         '</div>' +
         '<div id="mkReviewForm"></div>' +
-        '<div id="mkReviews"><p style="color:var(--ink-3)">Loading reviews…</p></div>' +
+        '<div id="mkReviews"><p style="color:var(--ink-3)">Loading reviews...</p></div>' +
       '</div>' +
       '<aside class="mk-side"><section><h5>What matters</h5>' +
         '<p style="font-size:13px;color:var(--ink-3);line-height:1.6">Say what you ran it on, ' +
@@ -383,7 +383,7 @@
       formBox.innerHTML = '<div class="mk-rating-form">' +
         '<div class="mk-star-pick">' + [1,2,3,4,5].map(function (i) {
           return '<button type="button" data-v="' + i + '">★</button>'; }).join('') + '</div>' +
-        '<textarea rows="3" style="width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:3px;font-family:var(--sans);font-size:14px" placeholder="What you ran it on, and what came out…"></textarea>' +
+        '<textarea rows="3" style="width:100%;padding:9px 11px;border:1px solid var(--line-2);border-radius:3px;font-family:var(--sans);font-size:14px" placeholder="What you ran it on, and what came out..."></textarea>' +
         '<button class="btn btn-primary" style="margin-top:10px;border-radius:3px" type="button">Publish my review</button></div>';
 
       var pick = 0;

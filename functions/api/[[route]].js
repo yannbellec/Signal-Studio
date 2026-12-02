@@ -1,5 +1,5 @@
 /* ============================================================
-   functions/api/[[route]].js — the whole API, in one router.
+   functions/api/[[route]].js, the whole API, in one router.
 
    Bindings expected (see wrangler.toml):
      env.DB        D1 database  "signalstudio"
@@ -855,7 +855,7 @@ async function tableRoute(table, request, env, url, parts) {
 async function notifyModerators(env, row, origin) {
   if (!row) return;
   const ids = String(env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
-  const body = `New ${row.kind} waiting for review: « ${row.name} » ${row.version || ''} by ${row.display_name || row.author_name || 'someone'}.`.replace(/\s+\./, '.');
+  const body = `New ${row.kind} waiting for review: "${row.name}" ${row.version || ''} by ${row.display_name || row.author_name || 'someone'}.`.replace(/\s+\./, '.');
   for (const uid of ids) {
     await env.DB.prepare(
       `INSERT INTO notifications (id, user_id, actor_name, kind, body, link)

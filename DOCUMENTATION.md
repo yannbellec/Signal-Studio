@@ -49,7 +49,7 @@ link to `https://eeg.studio/docs/errors/<code>/`.
 
 Everything public is in English, and only in English. No other language
 tree is built: `LANGS` in `tools/build_docs.py` holds English alone, and
-the former `/docs/fr/…` URLs redirect to the English page (`_redirects`).
+the former `/docs/fr/...` URLs redirect to the English page (`_redirects`).
 Do not add a translation.
 
 ## Versioned

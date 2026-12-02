@@ -48,7 +48,7 @@ docs page** and **under every extension page**: same component, same
 API, same database, so a message posted under a page appears in the
 forum. No feature removed.
 
-**The marketplace.** `/extensions/item/?id=…`: identity band with icon,
+**The marketplace.** `/extensions/item/?id=...`: identity band with icon,
 publisher, version and statistics; Details / Installation / Versions /
 Discussion tabs; content column on the left, metadata on the right
 (information, categories, resources, SHA-256 checksum). Layout taken

@@ -190,7 +190,7 @@ window.MK = (function () {
     url.addEventListener('change', function () { show(url.value.trim()); });
     file.addEventListener('change', async function () {
       var f = file.files[0]; if (!f) return;
-      msg.textContent = 'Uploading…';
+      msg.textContent = 'Uploading...';
       try { var up = await upload(f, folder, { image: true }); url.value = up.url; show(up.url); msg.textContent = ''; }
       catch (e) { msg.textContent = e.message; }
       file.value = '';

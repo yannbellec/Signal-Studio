@@ -404,7 +404,7 @@ d.setAttribute('data-theme',m);})();
   const heroEl = document.querySelector('.hero');
   if (!heroEl) return;
 
-  // ── CSS fallback: fires if WebGL fails or on mobile ─────────────────────
+  // -- CSS fallback: fires if WebGL fails or on mobile ---------------------
   function applyCSSFallback() {
     const canvas = document.getElementById('fluidCanvas');
     if (canvas) canvas.style.display = 'none';
@@ -413,7 +413,7 @@ d.setAttribute('data-theme',m);})();
 
   if (typeof GPUIO === 'undefined') { applyCSSFallback(); return; }
 
-  // ── Mobile: skip WebGL entirely, CSS hero instead ────────────────────────
+  // -- Mobile: skip WebGL entirely, CSS hero instead ------------------------
   const IS_MOBILE = /Mobi|Android|iPhone|iPad|iPod|Touch/i.test(navigator.userAgent)
                  || window.innerWidth < 768
                  || ('ontouchstart' in window && window.innerWidth < 1024)
@@ -424,8 +424,8 @@ d.setAttribute('data-theme',m);})();
   const { GPUComposer, GPUProgram, GPULayer, SHORT, INT, FLOAT, HALF_FLOAT, REPEAT, NEAREST, LINEAR,
           WEBGL1, WEBGL2, GLSL1, GLSL3, isWebGL2Supported } = GPUIO;
 
-  // ── ANGLE/D3D detection (Edge, Chrome on Windows use ANGLE which translates
-  //    WebGL→D3D: FLOAT textures + LINEAR filter are non-native and slow on that path)
+  // -- ANGLE/D3D detection (Edge, Chrome on Windows use ANGLE which translates
+  //    WebGL->D3D: FLOAT textures + LINEAR filter are non-native and slow on that path)
   function detectANGLE() {
     try {
       const testCanvas = document.createElement('canvas');

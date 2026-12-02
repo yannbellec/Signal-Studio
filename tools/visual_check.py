@@ -2,7 +2,7 @@
 """
 Visual regression: screenshots compared against a committed baseline.
 
-Catches the class of breakage nobody notices in review — a CSS change
+Catches the class of breakage nobody notices in review, a CSS change
 that only affects one page, a layout that collapses at one width.
 
 Compares pixel by pixel with a tolerance, because font rendering and

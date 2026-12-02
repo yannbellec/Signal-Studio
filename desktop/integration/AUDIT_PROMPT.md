@@ -42,7 +42,7 @@ Search and list, exhaustively:
 ## 3. The expected data format
 - When the application receives the list of cards/extensions, which
   JSON keys does it read exactly? (name, slug, storage_path,
-  download_url, file, kind, version… precise list)
+  download_url, file, kind, version... precise list)
 - How does it build the download URL of a file from an entry? (Does it
   concatenate a Supabase storage path? Does it read a direct url
   field?)

@@ -103,5 +103,5 @@ useful thing a beta user can do, because it is.
 1. **Wire 404 and 500 in Cloudflare Pages.** `404.html` is picked up
    automatically; the 500 needs the middleware to serve it, which it
    currently does inline.
-2. **The palette does not yet search your own installed cards** — it
+2. **The palette does not yet search your own installed cards**, it
    covers the site, not the application.

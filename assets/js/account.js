@@ -146,7 +146,7 @@
 
   /* ================= profile ================= */
   async function renderProfile() {
-    body.innerHTML = '<div class="mk-loading">Loading the profile…</div>';
+    body.innerHTML = '<div class="mk-loading">Loading the profile...</div>';
     var p = {};
     try {
       var slug = M.slugify(me.fullName || me.username || me.id);
@@ -199,7 +199,7 @@
         msg.innerHTML = '<b style="color:#c0392b">ORCID should look like 0000-0000-0000-0000.</b>';
         return;
       }
-      msg.textContent = 'Saving…';
+      msg.textContent = 'Saving...';
       try {
         await M.api('/publishers', { method: 'POST', body: {
           display_name: document.getElementById('p-name').value,
@@ -250,7 +250,7 @@
     el.addEventListener('click', function (e) { if (e.target === el) close(); });
     el.querySelector('.m-ok').addEventListener('click', async function () {
       var st = el.querySelector('.cat-status');
-      st.textContent = 'Saving…';
+      st.textContent = 'Saving...';
       try {
         await M.api('/orgs/' + encodeURIComponent(o.slug), { method: 'PATCH', body: {
           name: el.querySelector('#oe-name').value.trim(),
@@ -266,7 +266,7 @@
   /* ================= API tokens ================= */
   async function renderTokens() {
     if (window.Skeleton) Skeleton.rows(body, 4);
-    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else body.innerHTML = '<div class="mk-loading">Loading...</div>';
     var items = [];
     try { items = (await M.api('/tokens')).items || []; }
     catch (e) {
@@ -277,7 +277,7 @@
     body.innerHTML =
       '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:18px">' +
       'A token lets a script or a CI job publish on your behalf, without your ' +
-      'password. Send it as <code>Authorization: Bearer ss_…</code>.</p>' +
+      'password. Send it as <code>Authorization: Bearer ss_...</code>.</p>' +
 
       '<div class="beta-notice" style="margin-bottom:22px">' +
         '<h4>A token is shown once</h4>' +
@@ -318,7 +318,7 @@
                 (t.scopes || []).map(function (sc) {
                   return ' <span class="tok-scope">' + M.esc(sc) + '</span>'; }).join('') +
               '</div>' +
-              '<div class="tok-meta">' + M.esc(t.prefix) + '… / created ' + M.date(t.created_at) +
+              '<div class="tok-meta">' + M.esc(t.prefix) + '... / created ' + M.date(t.created_at) +
                 (t.last_used ? ' / last used ' + M.date(t.last_used) : ' / never used') +
                 (t.expires_at ? ' / expires ' + M.date(t.expires_at) : ' / no expiry') +
               '</div></div>' +
@@ -365,7 +365,7 @@
   /* ================= organisations ================= */
   async function renderOrgs() {
     if (window.Skeleton) Skeleton.rows(body, 4);
-    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else body.innerHTML = '<div class="mk-loading">Loading...</div>';
     var items = [];
     try { items = (await M.api('/orgs')).items || []; }
     catch (e) {
@@ -404,13 +404,13 @@
           '<div class="pub-field"><label for="o-name">Name</label>' +
             '<input type="text" id="o-name" placeholder="NSPM Lab, UAB" /></div>' +
           '<div class="pub-field"><label for="o-ror">ROR identifier</label>' +
-            '<input type="text" id="o-ror" placeholder="https://ror.org/…" />' +
+            '<input type="text" id="o-ror" placeholder="https://ror.org/..." />' +
             '<div class="hint">The registry identifier of your institution, if it has one.</div></div>' +
         '</div>' +
         '<div class="pub-field"><label for="o-bio">Description</label>' +
           '<textarea id="o-bio" rows="3" placeholder="What the lab works on."></textarea></div>' +
         '<div class="pub-field"><label for="o-web">Website</label>' +
-          '<input type="url" id="o-web" placeholder="https://…" /></div>' +
+          '<input type="url" id="o-web" placeholder="https://..." /></div>' +
         M.imageField('o-logo', 'Logo', '', 'Square PNG, JPEG, WebP or SVG, 2 MB max. Shown next to everything the organisation publishes.') +
         '<button class="btn btn-primary" id="o-create">Create organisation</button>' +
         '<span id="o-msg" style="margin-left:12px;font-size:13px;color:var(--ink-3)"></span>' +
@@ -429,7 +429,7 @@
       var name = document.getElementById('o-name').value.trim();
       if (!name) { (window.Toast ? Toast.info('Give the organisation a name.') : alert('Give the organisation a name.')); return; }
       var msg = document.getElementById('o-msg');
-      msg.textContent = 'Creating…';
+      msg.textContent = 'Creating...';
       try {
         await M.api('/orgs', { method: 'POST', body: {
           name: name, ror: document.getElementById('o-ror').value,
@@ -457,7 +457,7 @@
   /* ================= notifications ================= */
   async function renderNotifs() {
     if (window.Skeleton) Skeleton.rows(body, 4);
-    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else body.innerHTML = '<div class="mk-loading">Loading...</div>';
     try {
       var rows = await M.api('/db/notifications?order=created_at.desc&limit=60');
       body.innerHTML = (rows && rows.length)
@@ -477,7 +477,7 @@
   /* ================= data and privacy ================= */
   async function renderPrivacy() {
     if (window.Skeleton) Skeleton.rows(body, 4);
-    else body.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else body.innerHTML = '<div class="mk-loading">Loading...</div>';
     var events = [];
     try { events = (await M.api('/account/events')).items || []; } catch (e) {}
 
@@ -503,7 +503,7 @@
         : '<p style="color:var(--ink-3)">Nothing recorded yet.</p>') +
 
       '<h3 style="font-size:17px;margin:34px 0 10px">Email notifications</h3>' +
-      '<div id="notifPrefs" class="acc-form"><div class="mk-loading">Loading…</div></div>' +
+      '<div id="notifPrefs" class="acc-form"><div class="mk-loading">Loading...</div></div>' +
 
       '<h3 style="font-size:17px;margin:34px 0 10px">Signed-in sessions</h3>' +
       '<p style="max-width:70ch;color:var(--ink-2);line-height:1.65;margin-bottom:12px">' +
@@ -558,7 +558,7 @@
 
       document.getElementById('n-save').addEventListener('click', async function () {
         var msg = document.getElementById('n-msg');
-        msg.textContent = 'Saving…';
+        msg.textContent = 'Saving...';
         try {
           await M.api('/notify/prefs', { method: 'POST', body: {
             email: document.getElementById('n-email').value,

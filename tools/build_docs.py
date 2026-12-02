@@ -106,7 +106,7 @@ TREE = [
 GROUP_FR = {g[0]: g[0] for g in TREE}
 
 UI = {
-    "en": {"filter": "Filter documentation…", "onpage": "On this page",
+    "en": {"filter": "Filter documentation...", "onpage": "On this page",
            "prev": "Previous", "next": "Next", "edit": "Edit this page on GitHub",
            "copy": "copy", "copied": "copied", "print": "Print or save as PDF",
            "version": "Version", "lang": "Language", "search": "Search the documentation",
@@ -846,12 +846,12 @@ responses agree with it.</p>
 
 <h2 id="pipeline">The pipeline</h2>
 <ol>
-  <li><b>Bipolar Reference</b> — intracranial data, so reference against the neighbouring contact.</li>
-  <li><b>Epoch</b> — tmin -0.5, tmax 1.0, around stimulation onset.</li>
-  <li><b>Reject by Variance</b> — 4 standard deviations, per channel.</li>
-  <li><b>Crowther Artefact Removal</b> — the stimulation pulse itself.</li>
+  <li><b>Bipolar Reference</b>, intracranial data, so reference against the neighbouring contact.</li>
+  <li><b>Epoch</b>, tmin -0.5, tmax 1.0, around stimulation onset.</li>
+  <li><b>Reject by Variance</b>, 4 standard deviations, per channel.</li>
+  <li><b>Crowther Artefact Removal</b>, the stimulation pulse itself.</li>
   <li>Average by stimulation site.</li>
-  <li><b>Morse Wavelet</b> — 2 to 200 Hz, 60 bins.</li>
+  <li><b>Morse Wavelet</b>, 2 to 200 Hz, 60 bins.</li>
   <li>Significance testing, then <b>FDR Correction</b> at alpha 0.05.</li>
   <li>Zone fractions and graph centrality.</li>
   <li>Compare against the clinical label.</li>
@@ -870,7 +870,7 @@ multiples dominates the spectrum.</p>
 
 <h2 id="pipeline">The pipeline</h2>
 <ol>
-  <li><b>Notch</b> — freq 50 or 60, harmonics 3, width 1 Hz.</li>
+  <li><b>Notch</b>, freq 50 or 60, harmonics 3, width 1 Hz.</li>
   <li>Look at the spectrum again before doing anything else.</li>
 </ol>
 
@@ -887,8 +887,8 @@ trial rejection removes everything.</p>
 
 <h2 id="pipeline">The pipeline</h2>
 <ol>
-  <li><b>High Pass</b> — l_freq 1 Hz for most work, 0.1 Hz if you need slow components.</li>
-  <li><b>Epoch</b> — after the filter, never before.</li>
+  <li><b>High Pass</b>, l_freq 1 Hz for most work, 0.1 Hz if you need slow components.</li>
+  <li><b>Epoch</b>, after the filter, never before.</li>
   <li><b>Reject by Variance</b>.</li>
 </ol>
 
@@ -906,7 +906,7 @@ high-density recording exhausts memory or takes hours.</p>
 <ol>
   <li>Filter and epoch first, so the decomposition sees only the trials.</li>
   <li>Decimate to twice the highest frequency you care about.</li>
-  <li><b>Morse Wavelet</b> — reduce <code>n_freqs</code> before reducing the range.</li>
+  <li><b>Morse Wavelet</b>, reduce <code>n_freqs</code> before reducing the range.</li>
 </ol>
 
 <h2 id="watch">What to watch</h2>

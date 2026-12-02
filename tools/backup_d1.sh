@@ -24,7 +24,7 @@ usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 cmd_export() {
   mkdir -p "$DIR"
   local out="$DIR/${DB}-${STAMP}.sql"
-  echo "Exporting $DB …"
+  echo "Exporting $DB ..."
   wrangler d1 export "$DB" --remote --output "$out"
 
   # An empty export is worse than no export: it gives
@@ -46,13 +46,13 @@ cmd_verify() {
   local file="${1:?give the backup file}"
   local tmpdb="verify-${STAMP}"
 
-  echo "Creating a throwaway database to restore into …"
+  echo "Creating a throwaway database to restore into ..."
   wrangler d1 create "$tmpdb" >/dev/null
 
   local sql="/tmp/${tmpdb}.sql"
   if [[ "$file" == *.gz ]]; then gunzip -c "$file" > "$sql"; else cp "$file" "$sql"; fi
 
-  echo "Restoring …"
+  echo "Restoring ..."
   wrangler d1 execute "$tmpdb" --remote --file="$sql" --yes
 
   echo
