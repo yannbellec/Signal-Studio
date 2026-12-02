@@ -9,7 +9,7 @@ nav, the cards, the footer: unchanged. What follows is added on top.
 
 **The EEG traces.** They draw once on load, in the application frame on
 the home page, under the title
-`ccep_soz_pipeline.sbuilder · 144ch · 2048Hz`, with the stimulation
+`ccep_soz_pipeline.sbuilder, 144ch, 2048Hz`, with the stimulation
 marker at t=0 and the legend, in place of the "APP SCREENSHOT SLOT"
 square. A comment in `index.html` says how to put a real screenshot
 there instead.

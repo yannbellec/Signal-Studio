@@ -116,7 +116,7 @@ def group_psd(run: int, picks: list[str]) -> tuple[np.ndarray, np.ndarray]:
         raw = load(s, run)
         sp = raw.compute_psd(method="welch", fmin=1, fmax=40, n_fft=320, picks=picks)
         p, freqs = sp.get_data(return_freqs=True)
-        out.append(10 * np.log10(p.mean(axis=0) * 1e12))  # dB re 1 µV²/Hz
+        out.append(10 * np.log10(p.mean(axis=0) * 1e12))  # dB re 1 µV^2/Hz
     return freqs, np.asarray(out)
 
 

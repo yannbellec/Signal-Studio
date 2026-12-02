@@ -54,7 +54,7 @@ in generated text. Once you see it you cannot stop seeing it.
 | 3 | Serif italic accent word | `.serif-italic` on *visible*, *deserves*, *tired*, *See* |
 | 7 to 8 | Gradients and glows | `box-shadow: 0 0 0 4px rgba(99,140,255,.2)`, `radial-gradient` in `.dev-band` and `.final-cta::before` |
 | 9 | Centred hero, generic sans | the whole hero |
-| 10 | Badge above the H1 | `NEW · 0.9: Workflow templates` |
+| 10 | Badge above the H1 | `NEW, 0.9: Workflow templates` |
 | 12 | Identical icon-top cards | `.pillars-grid`, four cards, same blue SVG chip |
 | 13 | Numbered sequences | `.app-annot` 1->4, `STEP 01`->`04`, `.flow` `01/02/03` |
 | 14 | Stat banner | `.stats` with animated counters |
@@ -94,7 +94,7 @@ Luck for ERP CORE, Riedner for sleep, Brookes for MEG. That is
 past a design problem.
 
 **A founding quote with a broken placeholder.** The cite line was
-`,  FOUNDING NOTE · 2025`, the orphan comma sat where a name was
+`,  FOUNDING NOTE, 2025`, the orphan comma sat where a name was
 meant to go.
 
 **Two contradictory APIs.** The home page showed a `@node`
@@ -123,7 +123,7 @@ The GitHub link in the navigation, on a project presenting itself
 as open source, pointed at `#`.
 
 **The logo.** `assets/img/logo.png` was a JPEG renamed `.png`,
-2000×2000, no alpha channel, so an opaque white square. On top of
+2000x2000, no alpha channel, so an opaque white square. On top of
 that, `nav.css` applied `filter: brightness(0)` while the nav was
 transparent, which flattened the whole image, background included
 to solid black. That was the "invalid logo".

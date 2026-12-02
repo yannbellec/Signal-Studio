@@ -177,7 +177,7 @@ curl https://eeg.studio/api/db/posts?limit=1   # the forum
 ```
 
 Then load `/community/` and `/cards/` and watch the status bar.
-It should read **catalog · N items**.
+It should read **catalog, N items**.
 
 **7. Keep Supabase for a fortnight**, read-only, in case a count
 turns out wrong. Then delete the project, leaving it there is
