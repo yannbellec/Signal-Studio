@@ -318,7 +318,7 @@
     }
   }
 
-  /* ---------- entrees liees ---------- */
+  /* ---------- linked entries ---------- */
   async function loadRelated(it) {
     var box = document.getElementById('mkRelated');
     if (!box) return;

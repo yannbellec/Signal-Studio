@@ -79,10 +79,10 @@ for page in pages:
             if frag not in tids:
                 if is_tab_hash(target_page):
                     continue
-                errors.append(f"[ANCRE MORTE] {rel} -> {target_page}#{frag}")
+                errors.append(f"[DEAD ANCHOR] {rel} -> {target_page}#{frag}")
         else:
             if frag not in ids:
-                errors.append(f"[ANCRE MORTE] {rel} -> #{frag}")
+                errors.append(f"[DEAD ANCHOR] {rel} -> #{frag}")
 
 # --- 3. CSS present --------------------------------------------------------
 css_needed = {"tokens.css", "nav.css", "base.css", "hero.css",
