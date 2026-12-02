@@ -1,9 +1,9 @@
 -- ============================================================
--- Migration 002 — marketplace complet (corrigee)
+-- Migration 002: complete marketplace (corrected)
 --
--- SQLite refuse ADD COLUMN ... DEFAULT (datetime('now')) : une
--- valeur par defaut doit etre constante. submitted_at est donc
--- ajoutee sans defaut, puis remplie par un UPDATE.
+-- SQLite refuses ADD COLUMN ... DEFAULT (datetime('now')): a
+-- default value must be constant. submitted_at is therefore
+-- added without a default, then filled by an UPDATE.
 --
 --   wrangler d1 execute signalstudio --remote --file=backend/d1/migrate-002-marketplace.sql
 -- ============================================================
@@ -32,12 +32,12 @@ ALTER TABLE catalog ADD COLUMN review_note  TEXT NOT NULL DEFAULT '';
 ALTER TABLE catalog ADD COLUMN reviewed_by  TEXT NOT NULL DEFAULT '';
 ALTER TABLE catalog ADD COLUMN reviewed_at  TEXT;
 
--- submitted_at : pas de defaut fonction. Colonne nullable, puis remplie.
+-- submitted_at: no function default. Nullable column, then filled.
 ALTER TABLE catalog ADD COLUMN submitted_at TEXT;
 UPDATE catalog SET submitted_at = COALESCE(created_at, datetime('now')) WHERE submitted_at IS NULL;
 
--- Les entrees deja presentes etaient publiques avant ce circuit :
--- on les approuve d'office.
+-- The entries already present were public before this workflow:
+-- they are approved by default.
 UPDATE catalog SET approved = 1 WHERE approved = 0;
 
 ALTER TABLE catalog ADD COLUMN rating_sum   INTEGER NOT NULL DEFAULT 0;

@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <script>
-/* Applique le theme avant le premier rendu. Doit rester en ligne et
-   synchrone : un fichier externe arriverait apres le premier peint,
-   et la page clignoterait en clair. */
+/* Applies the theme before the first paint. Must stay inline and
+   synchronous: an external file would arrive after the first paint,
+   and the page would flash in the light theme. */
 (function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
 d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
 d.setAttribute('data-theme',m);})();
@@ -341,15 +341,15 @@ d.setAttribute('data-theme',m);})();
 </section>
 
 
-<!-- La fenetre d'envoi qui vivait ici n'avait plus de script : elle ne
-     s'ouvrait jamais. Ses champs (carte habillee, style, image d'apercu)
-     sont dans la fenetre commune de catalog.js, ouverte par "Publish a skin". -->
+<!-- The upload window that lived here no longer had a script: it
+     never opened. Its fields (skinned card, style, preview image)
+     are in the shared window of catalog.js, opened by "Publish a skin". -->
 
-<!-- Le script marketplace sur mesure qui vivait ici a ete laisse derriere
-     quand la page est passee sur le controleur partage catalog.js. Il
-     cherchait encore #instGrid et #instError, qui n'existent plus, donc il
-     plantait au chargement et s'arretait avant de rien faire. La page est
-     pilotee par <div class="cat-root" data-kind="skin"> et catalog.js. -->
+<!-- The custom marketplace script that lived here was left behind
+     when the page moved to the shared controller catalog.js. It
+     still looked for #instGrid and #instError, which no longer exist, so it
+     crashed on load and stopped before doing anything. The page is
+     driven by <div class="cat-root" data-kind="skin"> and catalog.js. -->
 </main>
 
 <footer class="site-footer"><div class="wrap foot">
@@ -362,8 +362,8 @@ d.setAttribute('data-theme',m);})();
 
 <script src="/assets/js/catalog.js?v=icons2"></script>
 <script>
-/* Les trois chiffres du bandeau. Ils n'etaient jamais remplis :
-   la page montrait des virgules. */
+/* The three numbers of the band. They were never filled:
+   the page showed commas. */
 (function () {
   function set(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
   fetch('/api/catalog?kind=skin&limit=500', { headers: { accept: 'application/json' } })
@@ -379,9 +379,9 @@ d.setAttribute('data-theme',m);})();
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
-<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
-     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
-     Aucune banniere de consentement n'est requise pour cela. -->
+<!-- Cloudflare Web Analytics: no cookie, no identifier, no profile.
+     Replace TOKEN with the token from the Cloudflare dashboard.
+     No consent banner is required for this. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
 <script src="/assets/js/toast.js"></script>

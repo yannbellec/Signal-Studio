@@ -8,10 +8,10 @@ is a claim that drifts.
 
 | Path | What it carries |
 |---|---|
-| `/validation/` | Every card, its reference, its agreement, when it last ran. Green or red. |
-| `/benchmarks/` | Execution time per card, per montage size, plus whole pipelines |
+| `/validation/` | Every C++ against MNE-Python comparison, every other automated test, and the two PDF reports. Green or red. |
+| `/benchmarks/` | Execution time per card and engine, measured during the validation run |
 | `/formats/` | What is read and written, and what is not |
-| `/datasets/` | Four downloadable recordings, each the input to a recipe |
+| `/datasets/` | Three real public datasets, downloaded from their archive, each the input to a recipe |
 | `/roadmap/` | In progress, next, considering, shipped. Plus how to propose |
 | `/changelog/` | Live from GitHub, with the semver step and breaking changes lifted out |
 | `/cite/` | BibTeX, RIS, APA, CITATION.cff, and a worked methods paragraph |
@@ -23,43 +23,57 @@ Rebuild with `python3 tools/build_science.py` and
 
 ## The validation dashboard
 
-Twelve cards, each compared against an independent implementation on a
-real recording. The table shows the reference **and its version**, the
-dataset with a link where it is public, the channel count, the metric,
-the tolerance and the timestamp.
+Every number on `/validation/`, on `/benchmarks/` and in the small table of
+the home page comes from the reports of the application's own harness. Nothing
+is typed.
 
-Tolerances differ per card on purpose. Re-referencing is arithmetic and
-should agree to floating-point noise, so 1e-6. A FIR filter depends on
-how the transition band resolves, so a correlation of 0.99 is the honest
-target rather than exact equality. Stating one tolerance for everything
-would be tidier and less true.
+The harness is compiled into the application (`Source/Tools/EngineParity.cpp`
+in the application repository) and runs with `--engine-parity`. For each case it
+runs one card twice with the same settings on the same data, once with the C++
+engine and once with the MNE-Python engine bundled in the application, and
+compares the outputs on every channel and sample, leaving out 2 s at each edge.
+It covers the cards that have both engines: high pass, low pass, band pass,
+notch, Band B1, Poly Band Pass, CAR, linked mastoids and CSD, 23 cases per
+recording.
 
-The page also says plainly what the dashboard **does not** tell you:
-that the arithmetic being right says nothing about whether the card is
-the right choice for your data, and that community cards are reviewed
-but not run through the harness.
+Two recordings are used: the PhysioNet EEG Motor Movement/Imagery recording
+S001R01 (64 channels, 160 Hz, exported by `tools/validation/export_recording.py`
+with MNE's own reader, no resampling, no filtering), and a simulated 21 channel
+cap generated inside the application with a fixed seed.
 
-### The CI workflow
+Tolerances: 1e-4 relative difference when both engines compute the same
+arithmetic (only single against double precision can differ), 2e-2 for FIR
+filters, whose kernels are designed from the same specification and may differ
+by a tap.
 
-`.github/workflows/validation.yml` runs the harness, rebuilds the page,
-commits it, and **fails the run** if any card disagrees. Weekly as well
-as on demand, because the reference libraries move too: a card that
-passed can start failing without anything of ours changing.
+Every other automated test of the application (C++ self checks, Catch2,
+Vitest) is run by `tools/validation/run_test_suite.py`, and its result is listed
+on the same page, failures and tests that cannot run unattended included.
 
-That last point is why this is in CI rather than a page someone updates.
-A dashboard that only refreshes when somebody remembers is a claim, not
-a check.
+Two open access PDF reports are written by `tools/validation/make_reports.py`
+and published in `validation/reports/`.
+
+Update everything:
+
+```bash
+# in the application repository, after a build
+python -I tools/validation/export_recording.py --recording eegbci --out rec/eegbci_s001r01
+"Signal Studio" --engine-parity out/recording --input rec/eegbci_s001r01.json
+"Signal Studio" --engine-parity out/simulated
+python3 tools/validation/run_test_suite.py --build build --out out/test_suite.json
+python3 tools/validation/make_reports.py --parity out/recording out/simulated --suite out/test_suite.json --out reports/
+
+# in this repository
+python3 tools/import_engine_parity.py out/recording/engine_parity.json out/simulated/engine_parity.json --suite out/test_suite.json
+cp reports/*.pdf validation/reports/
+python3 tools/build_science.py
+```
 
 ## Benchmarks
 
-Four montages from 32-channel EEG to 144-contact iEEG. Per card and per
-pipeline, median of five runs, wall clock, machine stated. Presented as
-ratios to reason with rather than promises about anyone's hardware.
-
-The page explains the scaling: almost everything is linear in channels
-times samples, except time-frequency, where the output is trials times
-channels times frequencies times samples. Reducing frequency bins buys
-back more than anything else.
+The wall time of each card in each engine, measured during the same harness
+run, on the machine named on the page. The MNE time includes starting the
+bundled Python process for that card. No illustrative numbers.
 
 ## Formats
 
@@ -73,14 +87,9 @@ nothing and is the part a clinical reader checks first.
 
 ## Example datasets
 
-Four recordings, 18 to 420 MB, each openly licensed and each the input
-to a cookbook recipe. The resting-state one contains line noise on
-purpose so the notch recipe has something to remove; the oddball one has
-drift and genuinely bad trials.
-
-**Before publishing these, you need to actually place the files** at
-`/api/files/datasets/<id>.zip` in R2, and confirm the licences allow
-redistribution. The pages are ready; the archives are not uploaded.
+Three real, openly licensed datasets, each downloaded from the archive that
+publishes it (PhysioNet, OpenNeuro), never from us. Channel count, sampling
+rate, file size, DOI and licence are read from the archive's own metadata.
 
 ## Reproducibility on workflows
 
@@ -105,7 +114,7 @@ Zenodo archiving.
 ## Roadmap
 
 Four columns, fourteen items, each with an identifier and an area.
-Deliberately no dates: on a one-person project a date is a promise made
+Deliberately no dates: on a small project a date is a promise made
 with information nobody has, and the page says that.
 
 The proposal section asks for the problem rather than the feature, what
@@ -124,13 +133,10 @@ The compatibility promise is stated: from 1.0, a pipeline saved on any
 1.x opens on any later 1.x. Before 1.0 it does not hold, and the page
 says that too.
 
-## What still needs you
+## What still needs doing
 
-1. **Upload the example datasets** to R2 and confirm their licences.
-2. **Confirm the validation figures** against a current harness run. The
-   ones on the page came from your records; they should be regenerated
-   before anyone cites them.
-3. **Wire the CI workflow** in the application repository, where
-   `tools/gt.py` actually lives.
-4. **The benchmark numbers are illustrative.** Run them on your machine
-   and replace `docs/_data/benchmarks.json` before publishing.
+1. **Run the harness in CI** in the application repository, so that the
+   reports are refreshed on every release rather than by hand.
+2. **Extend the harness** to the cards that have no MNE engine yet
+   (epoching, rejection, time frequency, statistics), each against an
+   independent reference.

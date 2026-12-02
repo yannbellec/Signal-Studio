@@ -1,6 +1,6 @@
 /* ==========================================================
-   ui.css - palette de commandes, notifications passagères,
-   squelettes, états vides, tiroir mobile, démarrage.
+   ui.css: command palette, transient notifications,
+   skeletons, empty states, mobile drawer, onboarding.
    ========================================================== */
 
 /* ==========================================================
@@ -92,7 +92,7 @@
 .pal-empty b { display: block; color: var(--ink); margin-bottom: 5px; }
 
 /* ==========================================================
-   NOTIFICATIONS PASSAGÈRES
+   TRANSIENT NOTIFICATIONS
    ========================================================== */
 .toast-stack {
   position: fixed; right: 16px; bottom: 16px; z-index: 700;
@@ -134,8 +134,8 @@
 /* ==========================================================
    SQUELETTES DE CHARGEMENT
    ---------------------------------------------------------- 
-   Un squelette de la forme du contenu attendu, pas un spinner :
-   la page ne saute pas quand les données arrivent.
+   A skeleton shaped like the expected content, not a spinner:
+   the page does not jump when the data arrives.
    ========================================================== */
 .sk {
   background: linear-gradient(90deg,
@@ -166,7 +166,7 @@
 .sk-block { height: 120px; border-radius: var(--r-md); margin-bottom: 12px; }
 
 /* ==========================================================
-   ÉTATS VIDES
+   EMPTY STATES
    ========================================================== */
 .empty {
   display: flex; flex-direction: column; align-items: center;
@@ -252,7 +252,7 @@
 }
 
 /* ==========================================================
-   DÉMARRAGE
+   ONBOARDING
    ========================================================== */
 .start-card {
   border: 1px solid var(--line); border-radius: var(--r-md);
@@ -319,7 +319,7 @@
 .err-links a:hover { border-color: var(--blue); color: var(--blue); }
 .err-links span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 
-/* bouton de recherche dans la barre */
+/* search button in the bar */
 .nav-search-btn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 11px; border: 1px solid var(--line);

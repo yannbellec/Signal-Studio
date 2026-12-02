@@ -12,12 +12,12 @@
   'use strict';
 
   var RELEASE = '2026-09-03';
-  var MAX = 8;                 // par chargement de page
+  var MAX = 8;                 // per page load
   var sent = 0;
   var seen = {};
 
-  // Bruit connu qui ne vient pas de notre code : extensions de
-  // navigateur, scripts tiers, reseau coupe en plein chargement.
+  // Known noise that does not come from our code: browser
+  // extensions, third party scripts, network cut while loading.
   var IGNORE = [
     /ResizeObserver loop/i,
     /^Script error\.?$/i,
@@ -39,7 +39,7 @@
   function report(payload) {
     if (sent >= MAX) return;
     var key = payload.message + '|' + (payload.line || '');
-    if (seen[key]) return;             // une fois par page suffit
+    if (seen[key]) return;             // once per page is enough
     seen[key] = 1;
     sent++;
 
@@ -48,8 +48,8 @@
       kind: payload.kind || 'error',
       message: String(payload.message || '').slice(0, 500),
       stack: String(payload.stack || '').slice(0, 4000),
-      // Sans la chaine de requete : elle peut porter un terme de
-      // recherche, et un rapport d'erreur n'a pas a le contenir.
+      // Without the query string: it can carry a search
+      // term, and an error report has no business containing it.
       page: location.pathname,
       line: payload.line,
       col: payload.col,
@@ -57,8 +57,8 @@
     });
 
     try {
-      // sendBeacon survit a la fermeture de l'onglet, ce qui est
-      // exactement le moment ou une erreur fatale se produit.
+      // sendBeacon survives the closing of the tab, which is
+      // exactly the moment when a fatal error happens.
       if (navigator.sendBeacon) {
         navigator.sendBeacon('/api/errors', new Blob([body], { type: 'application/json' }));
       } else {
@@ -67,7 +67,7 @@
           body: body, keepalive: true,
         }).catch(function () {});
       }
-    } catch (e) { /* rapporter une erreur ne doit jamais en causer une */ }
+    } catch (e) { /* reporting an error must never cause one */ }
   }
 
   window.addEventListener('error', function (e) {
@@ -87,15 +87,15 @@
     report({ kind: 'rejection', message: msg, stack: r && r.stack });
   });
 
-  // Ressource qui ne charge pas : image, feuille de style, script.
-  // Silencieux autrement, et c'est souvent un chemin cassé après un
-  // déploiement.
+  // Resource that fails to load: image, stylesheet, script.
+  // Silent otherwise, and often a broken path after a
+  // deployment.
   window.addEventListener('error', function (e) {
     var t = e.target;
     if (!t || t === window || !t.tagName) return;
     var src = t.src || t.href;
     if (!src) return;
-    if (src.indexOf(location.origin) !== 0) return;   // tiers : pas notre affaire
+    if (src.indexOf(location.origin) !== 0) return;   // third party: not our business
     report({ kind: 'resource', message: t.tagName + ' failed to load: ' +
              src.replace(location.origin, '') });
   }, true);

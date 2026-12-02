@@ -39,13 +39,13 @@ VERSIONS = [
     {"id": "1.0", "label": "1.0 (in progress)", "current": False},
 ]
 
+# Public text is English only (rule set by the author). No other language is built.
 LANGS = [
     {"id": "en", "label": "English"},
-    {"id": "fr", "label": "Français"},
 ]
 
 # --------------------------------------------------------------------
-# The tree. Each entry: slug, English title, French title, source id.
+# The tree. Each entry: slug, title, second title slot (unused, kept for the tuple shape), source id.
 # --------------------------------------------------------------------
 import docs_app_folders  # noqa: E402,F401  (the Cards panel folders)
 import docs_app_pages  # noqa: E402
@@ -102,7 +102,7 @@ TREE = [
         ("migration", "Migration guides"))),
 ]
 
-# Public text is English only: the French tree reuses the English group names.
+# Public text is English only. GROUP_FR is kept as an identity map for the old call sites.
 GROUP_FR = {g[0]: g[0] for g in TREE}
 
 UI = {
@@ -112,12 +112,6 @@ UI = {
            "version": "Version", "lang": "Language", "search": "Search the documentation",
            "results": "results", "noresult": "Nothing found", "docs": "Docs",
            "tutorial": "Tutorial", "step": "Step", "done": "Done", "reset": "Reset progress"},
-    "fr": {"filter": "Filtrer la documentation…", "onpage": "Sur cette page",
-           "prev": "Précédent", "next": "Suivant", "edit": "Modifier cette page sur GitHub",
-           "copy": "copier", "copied": "copié", "print": "Imprimer ou enregistrer en PDF",
-           "version": "Version", "lang": "Langue", "search": "Rechercher dans la documentation",
-           "results": "résultats", "noresult": "Aucun résultat", "docs": "Docs",
-           "tutorial": "Tutoriel", "step": "Étape", "done": "Terminé", "reset": "Réinitialiser"},
 }
 
 
@@ -134,14 +128,9 @@ def card_reference(cards, lang):
     by_cat = {}
     for c in cards:
         by_cat.setdefault(c["category"], []).append(c)
-    if lang == "en":
-        lede = ('<p class="doc-lede">Generated from the card manifests. Every port, '
-                'every parameter and every default below is read from the same file '
-                'the application loads, so this page cannot drift from the software.</p>')
-    else:
-        lede = ('<p class="doc-lede">Générée depuis les manifestes des cards. Chaque port, '
-                'chaque paramètre et chaque valeur par défaut vient du fichier que '
-                "l'application charge, donc cette page ne peut pas diverger du logiciel.</p>")
+    lede = ('<p class="doc-lede">Generated from the card manifests. Every port, '
+            'every parameter and every default below is read from the same file '
+            'the application loads, so this page cannot drift from the software.</p>')
     out = [lede]
     for cat in sorted(by_cat):
         out.append(f'<h2 id="{cat.replace(".", "-")}">{html.escape(cat)}</h2>')
@@ -227,11 +216,7 @@ def card_page(c, lang):
 def errors_index(errors, lang):
     intro = ('<p class="doc-lede">When the application shows a code like '
              '<code>SS-E042</code>, this is where it points. Each entry says what '
-             'the code means, why it happens, and what to do.</p>'
-             if lang == "en" else
-             '<p class="doc-lede">Quand l\'application affiche un code comme '
-             '<code>SS-E042</code>, c\'est ici qu\'il renvoie. Chaque entrée dit ce '
-             'que le code signifie, pourquoi il survient, et quoi faire.</p>')
+             'the code means, why it happens, and what to do.</p>')
     rows = "".join(
         f'<tr><td><a class="link" href="/docs/{lang_prefix(lang)}errors/{e["code"]}/">'
         f'<code>{e["code"]}</code></a></td>'
@@ -243,8 +228,7 @@ def errors_index(errors, lang):
 
 
 def error_page(e, lang):
-    lab = ("What it means", "Why it happens", "What to do") if lang == "en" else \
-          ("Ce que ça veut dire", "Pourquoi ça arrive", "Quoi faire")
+    lab = ("What it means", "Why it happens", "What to do")
     return f'''<p class="doc-lede"><span class="err-sev {e["severity"]}">{e["severity"]}</span>
   {html.escape(e["title"])}</p>
 
@@ -262,10 +246,7 @@ def error_page(e, lang):
 def glossary_page(terms, lang):
     intro = ('<p class="doc-lede">Terms used across this documentation and inside '
              'the application. Anywhere one of these appears in the docs, hovering '
-             'it shows the definition.</p>' if lang == "en" else
-             '<p class="doc-lede">Termes employés dans cette documentation et dans '
-             "l'application. Partout où l'un d'eux apparaît, le survol affiche la "
-             'définition.</p>')
+             'it shows the definition.</p>')
     rows = "".join(
         f'<tr><td id="term-{html.escape(k.lower())}"><b>{html.escape(k)}</b></td>'
         f'<td>{html.escape(v)}</td></tr>'
@@ -290,9 +271,7 @@ def shortcuts_page(lang):
         ("Editing", [("Ctrl/Cmd + Z", "Undo"), ("Ctrl/Cmd + Shift + Z", "Redo"),
                      ("Ctrl/Cmd + C", "Copy"), ("Ctrl/Cmd + V", "Paste")]),
     ]
-    out = ['<p class="doc-lede">On macOS, use Cmd where Ctrl is written.</p>'
-           if lang == "en" else
-           '<p class="doc-lede">Sur macOS, utilisez Cmd là où Ctrl est écrit.</p>']
+    out = ['<p class="doc-lede">On macOS, use Cmd where Ctrl is written.</p>']
     for title, rows in groups:
         out.append(f'<h2 id="{title.lower()}">{title}</h2>')
         out.append('<table class="spec"><tr><th>Keys</th><th>Does</th></tr>' +
@@ -1007,7 +986,7 @@ def build():
     index = []
     written = 0
 
-    for lang in ("en", "fr"):
+    for lang in [l["id"] for l in LANGS]:
         pref = lang_prefix(lang)
         seq = []
         for gname, gid, items in TREE:
@@ -1065,7 +1044,7 @@ def build():
                   ROOT / "docs" / "errors" / e["code"] / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(page_html("errors", f'{e["code"]} {e["title"]}',
-                                     "Reference" if lang == "en" else "Référence",
+                                     "Reference",
                                      error_page(e, lang), None, None, shell, lang, seq,
                                      crumb_extra=e["code"]), encoding="utf-8")
             written += 1
@@ -1143,10 +1122,7 @@ def rail_html(active_slug, lang, seq):
     for v in VERSIONS:
         rows.append(f'      <option value="{v["id"]}"{" selected" if v["current"] else ""}>{v["label"]}</option>')
     rows.append('    </select>')
-    rows.append(f'    <select class="doc-switch" id="docLang" aria-label="{t["lang"]}">')
-    for l in LANGS:
-        rows.append(f'      <option value="{l["id"]}"{" selected" if l["id"] == lang else ""}>{l["label"]}</option>')
-    rows += ['    </select>', '  </div>',
+    rows += ['  </div>',
              '  <div class="doc-rail-search">',
              '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
              f'    <input type="search" id="docSearch" placeholder="{t["filter"]}" aria-label="{t["search"]}" />',
@@ -1252,10 +1228,7 @@ def hub_html(shell, lang, seq):
 
     lede = ("One page per component. The rail on the left follows where you are, "
             "and every page links to the next, so the documentation also reads "
-            "end to end." if lang == "en" else
-            "Une page par composant. Le rail de gauche suit où vous êtes, et chaque "
-            "page mène à la suivante, donc la documentation se lit aussi d'un bout "
-            "à l'autre.")
+            "end to end.")
 
     body = f'''<div class="doc-shell">
 {rail_html(None, lang, seq)}

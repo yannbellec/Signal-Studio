@@ -1,10 +1,10 @@
 /* ============================================================
-   publish.js — la page de publication
+   publish.js: the publish page
 
-   Validation champ par champ, televersement de l'icone et du
-   paquet vers R2, puis creation de l'entree. Toute soumission
-   part avec approved = 0 : c'est le serveur qui l'impose, pas
-   cette page, donc on ne peut pas le contourner depuis ici.
+   Field by field validation, upload of the icon and of the
+   package to R2, then creation of the entry. Every submission
+   leaves with approved = 0: the server enforces it, not
+   this page, so it cannot be bypassed from here.
    ============================================================ */
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var uploaded = { file: null, icon: null, shots: [] };
 
-  /* ---- regles de validation, une par champ ---- */
+  /* ---- validation rules, one per field ---- */
   var RULES = {
     name:      function () { return $('f-name').value.trim().length >= 2; },
     kind:      function () { return !!$('f-kind').value; },
@@ -57,7 +57,7 @@
       ? 'Submit (' + done + '/' + total + ')'
       : 'Submit for review';
 
-    // les etapes se marquent au fur et a mesure
+    // the steps are ticked as they are completed
     var groups = {
       identity: ['name', 'kind', 'slug', 'display', 'icon', 'summary'],
       file: ['file'], content: ['readme'],
@@ -86,15 +86,15 @@
     return first;
   }
 
-  /* ---- le nom propose un identifier, une seule fois ---- */
+  /* ---- the name suggests an identifier, once ---- */
   var slugTouched = false;
   $('f-slug').addEventListener('input', function () { slugTouched = true; });
   $('f-name').addEventListener('input', function () {
     if (!slugTouched) $('f-slug').value = M.slugify($('f-name').value);
   });
 
-  /* L'avertissement n'apparait que pour une extension : c'est le seul
-     type qui livre du code executable. */
+  /* The warning appears only for an extension: it is the only
+     type that ships executable code. */
   $('f-kind').addEventListener('change', function () {
     var w = $('pubExtWarn');
     if (w) w.style.display = $('f-kind').value === 'extension' ? 'flex' : 'none';
@@ -136,7 +136,7 @@
     refresh();
   });
 
-  /* ---- captures d'ecran : jusqu'a 8, dans l'ordre choisi ---- */
+  /* ---- screenshots: up to 8, in the chosen order ---- */
   function drawShots() {
     $('shotList').innerHTML = uploaded.shots.map(function (f, i) {
       return '<figure class="pub-shot"><img src="' + URL.createObjectURL(f) + '" alt="" />' +
@@ -290,7 +290,7 @@
     if (Object.keys(d).length) slugTouched = true;
   } catch (e) {}
 
-  /* Les organisations dont on est membre alimentent le selecteur. */
+  /* The organisations one is a member of feed the selector. */
   M.onClerk(async function () {
     var sel = $('f-org');
     if (sel && !sel.dataset.filled) {

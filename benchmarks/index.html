@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <script>
-/* Applique le theme avant le premier rendu. Doit rester en ligne et
-   synchrone : un fichier externe arriverait apres le premier peint,
-   et la page clignoterait en clair. */
+/* Applies the theme before the first paint. Must stay inline and
+   synchronous: an external file would arrive after the first paint,
+   and the page would flash in the light theme. */
 (function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
 d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
 d.setAttribute('data-theme',m);})();
@@ -12,7 +12,7 @@ d.setAttribute('data-theme',m);})();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Benchmarks - beta</title>
-<meta name="description" content="Execution time per card by montage size, measured on standard recordings." />
+<meta name="description" content="Execution time per card, C++ engine and MNE engine, measured during the validation run." />
 <link rel="canonical" href="https://eeg.studio/benchmarks/" />
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
@@ -22,7 +22,7 @@ d.setAttribute('data-theme',m);})();
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Signal Studio" />
 <meta property="og:title" content="Benchmarks" />
-<meta property="og:description" content="Execution time per card by montage size, measured on standard recordings." />
+<meta property="og:description" content="Execution time per card, C++ engine and MNE engine, measured during the validation run." />
 <meta property="og:url" content="https://eeg.studio/benchmarks/" />
 <meta property="og:image" content="https://eeg.studio/assets/img/og.png" />
 <meta property="og:image:width" content="1200" />
@@ -182,44 +182,41 @@ d.setAttribute('data-theme',m);})();
 <div class="page-head"><div class="wrap">
   <p class="crumbs"><a href="/">Signal Studio</a> / <a href="/docs/">Docs</a> / Benchmarks</p>
   <h1>Benchmarks</h1>
-  <p class="lede">Execution time per card by montage size, measured on standard recordings.</p>
+  <p class="lede">Execution time per card, C++ engine and MNE engine, measured during the validation run.</p>
 </div></div>
 <div class="pub-shell">
-<p class="doc-lede">How long each card takes, by montage size. Measured,
-not estimated, on one machine, so treat these as ratios rather than promises about
-your own hardware.</p>
+<p class="doc-lede">How long each card takes with each engine, measured
+on one machine during the validation run. Treat them as ratios rather than
+promises about your own hardware.</p>
 
-<div class="callout"><div><b>AMD Ryzen 9 5900X, 12 cores</b>, 64 GB RAM,
-  Windows 11, Python 3.12.
-  No GPU used. Times are wall clock, median of five runs.</div></div>
+<div class="callout"><div><b>Apple M1 Max</b> (Mac13,1), 10 cores, 64 GB RAM, Mac OSX 26.4.1. Signal Studio
+  0.9.0, measured 30 Nov 2026, 22:51 UTC. Wall clock,
+  one run per card, no GPU.</div></div>
 
-<h2 id="montages" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The test recordings</h2>
+<h2 id="recordings" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">The recordings</h2>
 <table class="spec">
-  <tr><th>Montage</th><th>Channels</th><th>Sampling rate</th><th>Duration</th></tr>
-  <tr><td>EEG 32 ch</td><td>32</td><td>512 Hz</td><td>10 min</td></tr><tr><td>EEG 64 ch</td><td>64</td><td>1024 Hz</td><td>10 min</td></tr><tr><td>EEG 256 ch</td><td>256</td><td>1024 Hz</td><td>10 min</td></tr><tr><td>iEEG 144 ch</td><td>144</td><td>2048 Hz</td><td>20 min</td></tr>
+  <tr><th>Recording</th><th>Channels</th><th>Sampling rate</th><th>Duration</th></tr>
+  <tr><td>EEG Motor Movement/Imagery, subject S001, run R01 (eyes open baseline)</td><td>64</td><td>160 Hz</td><td>61 s</td></tr><tr><td>Simulated 10-20 cap (21 channels)</td><td>21</td><td>250 Hz</td><td>40 s</td></tr>
 </table>
 
 <h2 id="cards" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Per card</h2>
 <table class="spec">
-  <tr><th>Card</th><th>EEG 32 ch</th><th>EEG 64 ch</th><th>EEG 256 ch</th><th>iEEG 144 ch</th></tr>
-  <tr><td><b>High Pass</b></td><td class="metric">0.4 s</td><td class="metric">0.8 s</td><td class="metric">3.6 s</td><td class="metric">4.9 s</td></tr><tr><td><b>Band Pass</b></td><td class="metric">0.5 s</td><td class="metric">1.1 s</td><td class="metric">4.4 s</td><td class="metric">6.1 s</td></tr><tr><td><b>Notch</b></td><td class="metric">0.6 s</td><td class="metric">1.3 s</td><td class="metric">5.2 s</td><td class="metric">7.0 s</td></tr><tr><td><b>Common Average Reference</b></td><td class="metric">0.2 s</td><td class="metric">0.3 s</td><td class="metric">1.4 s</td><td class="metric">1.9 s</td></tr><tr><td><b>Bipolar Reference</b></td><td class="metric">0.2 s</td><td class="metric">0.3 s</td><td class="metric">1.2 s</td><td class="metric">1.7 s</td></tr><tr><td><b>Epoch</b></td><td class="metric">0.3 s</td><td class="metric">0.5 s</td><td class="metric">2.1 s</td><td class="metric">3.4 s</td></tr><tr><td><b>Reject by Variance</b></td><td class="metric">0.3 s</td><td class="metric">0.6 s</td><td class="metric">2.6 s</td><td class="metric">3.8 s</td></tr><tr><td><b>Crowther Artefact Removal</b></td><td class="metric">1.1 s</td><td class="metric">2.2 s</td><td class="metric">9.4 s</td><td class="metric">12.8 s</td></tr><tr><td><b>Morse Wavelet</b><br /><span class="small muted">60 frequency bins. Time and memory scale with bins times channels times samples.</span></td><td class="metric">12.4 s</td><td class="metric">26.8 s</td><td class="metric">118.0 s</td><td class="metric">164.0 s</td></tr><tr><td><b>N1 N2 Peaks</b></td><td class="metric">0.4 s</td><td class="metric">0.7 s</td><td class="metric">2.9 s</td><td class="metric">4.0 s</td></tr><tr><td><b>FDR Correction</b></td><td class="metric">0.1 s</td><td class="metric">0.1 s</td><td class="metric">0.3 s</td><td class="metric">0.3 s</td></tr>
+  <tr><th>Card and setting</th><th>EEG Motor Movement/Imagery, subject S001, run R01 (eyes open baseline)<br /><span class="small muted">C++ / MNE</span></th><th>Simulated 10-20 cap (21 channels)<br /><span class="small muted">C++ / MNE</span></th></tr>
+  <tr><td><b>High Pass 1 Hz IIR zero-phase</b></td><td class="metric">16.0 ms / 1.47 s</td><td class="metric">5.8 ms / 1.34 s</td></tr><tr><td><b>Low Pass 40 Hz IIR zero-phase</b></td><td class="metric">67.2 ms / 1.37 s</td><td class="metric">58.4 ms / 1.24 s</td></tr><tr><td><b>High Pass 1 Hz IIR causal</b></td><td class="metric">51.8 ms / 1.48 s</td><td class="metric">2.5 ms / 1.45 s</td></tr><tr><td><b>Low Pass 40 Hz IIR causal</b></td><td class="metric">6.9 ms / 1.53 s</td><td class="metric">2.6 ms / 1.36 s</td></tr><tr><td><b>High Pass 1 Hz FIR zero-phase</b></td><td class="metric">763.0 ms / 1.64 s</td><td class="metric">1224.0 ms / 1.67 s</td></tr><tr><td><b>Low Pass 40 Hz FIR zero-phase</b></td><td class="metric">43.1 ms / 1.46 s</td><td class="metric">209.3 ms / 1.56 s</td></tr><tr><td><b>High Pass 1 Hz FIR causal</b></td><td class="metric">30.7 ms / 1.50 s</td><td class="metric">1317.6 ms / 1.49 s</td></tr><tr><td><b>Low Pass 40 Hz FIR causal</b></td><td class="metric">41.6 ms / 1.50 s</td><td class="metric">147.7 ms / 1.38 s</td></tr><tr><td><b>Band Pass 8-13 Hz IIR</b></td><td class="metric">31.8 ms / 1.54 s</td><td class="metric">11.1 ms / 1.41 s</td></tr><tr><td><b>Band Pass 8-13 Hz FIR</b></td><td class="metric">462.1 ms / 1.57 s</td><td class="metric">553.4 ms / 1.48 s</td></tr><tr><td><b>Notch 60 Hz x1 BUT zero-phase / Notch 50 Hz x2 BUT zero-phase</b></td><td class="metric">61.9 ms / 1.64 s</td><td class="metric">10.7 ms / 1.50 s</td></tr><tr><td><b>Notch 60 Hz x1 BUT causal / Notch 50 Hz x2 BUT causal</b></td><td class="metric">6.4 ms / 1.35 s</td><td class="metric">4.4 ms / 1.54 s</td></tr><tr><td><b>Notch 60 Hz x1 BES zero-phase / Notch 50 Hz x2 BES zero-phase</b></td><td class="metric">15.5 ms / 1.51 s</td><td class="metric">10.4 ms / 1.56 s</td></tr><tr><td><b>Notch 60 Hz x1 BES causal / Notch 50 Hz x2 BES causal</b></td><td class="metric">48.0 ms / 1.43 s</td><td class="metric">4.5 ms / 1.39 s</td></tr><tr><td><b>Notch 60 Hz x1 CHE zero-phase / Notch 50 Hz x2 CHE zero-phase</b></td><td class="metric">59.7 ms / 1.46 s</td><td class="metric">10.5 ms / 1.50 s</td></tr><tr><td><b>Notch 60 Hz x1 CHE causal / Notch 50 Hz x2 CHE causal</b></td><td class="metric">6.7 ms / 1.55 s</td><td class="metric">49.4 ms / 1.52 s</td></tr><tr><td><b>Notch 60 Hz x1 ELL zero-phase / Notch 50 Hz x2 ELL zero-phase</b></td><td class="metric">15.4 ms / 1.47 s</td><td class="metric">10.6 ms / 1.54 s</td></tr><tr><td><b>Notch 60 Hz x1 ELL causal / Notch 50 Hz x2 ELL causal</b></td><td class="metric">50.1 ms / 1.39 s</td><td class="metric">4.6 ms / 1.38 s</td></tr><tr><td><b>Band B1 8-12 Hz</b></td><td class="metric">35.6 ms / 1.52 s</td><td class="metric">12.5 ms / 1.65 s</td></tr><tr><td><b>Poly Band Pass theta+alpha (FIR)</b></td><td class="metric">33717.0 ms / 1.74 s</td><td class="metric">17151.1 ms / 1.70 s</td></tr><tr><td><b>CAR / CAR (T7 excluded)</b></td><td class="metric">6.0 ms / 1.66 s</td><td class="metric">2.1 ms / 1.55 s</td></tr><tr><td><b>Linked Mastoids T9/T10 / Linked Mastoids M1/M2</b></td><td class="metric">5.5 ms / 1.58 s</td><td class="metric">1.8 ms / 1.54 s</td></tr><tr><td><b>CSD spherical spline</b></td><td class="metric">23.1 ms / 1.49 s</td><td class="metric">2.5 ms / 1.39 s</td></tr>
 </table>
 
-<h2 id="pipelines" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Complete pipelines</h2>
-<table class="spec">
-  <tr><th>Pipeline</th><th>EEG 32 ch</th><th>EEG 64 ch</th><th>EEG 256 ch</th><th>iEEG 144 ch</th></tr>
-  <tr><td><b>CCEP to SOZ</b><br /><span class="small muted">Full pipeline, wavelet included.</span></td><td class="small muted">-</td><td class="small muted">-</td><td class="small muted">-</td><td class="metric">214.0 s</td></tr><tr><td><b>Standard preprocessing</b></td><td class="metric">1.8 s</td><td class="metric">3.6 s</td><td class="metric">15.9 s</td><td class="metric">21.0 s</td></tr>
-</table>
+<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">The same numbers, case by case and with the outputs of both engines, are in the
+<a class="link" href="/validation/reports/signal-studio-0.9.0-engine-parity.pdf">engine parity report (PDF)</a>.</p>
 
 <h2 id="reading" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Reading these numbers</h2>
-<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Almost everything scales linearly with channels times samples. Doubling the
-channel count roughly doubles the time, and so does doubling the sampling rate.
-The exception is the time-frequency decomposition, where the output is trials
-times channels times frequencies times samples: reducing the number of frequency
-bins buys back time and memory faster than anything else you can change.</p>
-<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">If a run is taking longer than these numbers suggest, the usual cause is
-memory pressure rather than computation. See
-<a class="link" href="/docs/errors/SS-E060/">SS-E060</a>.</p>
+<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">The C++ time is the card itself. The MNE time includes starting the
+bundled Python process and importing MNE for that card, which is most of it: the
+very first MNE card of a session is slower again, because Python fills its caches.
+This is why the C++ engine is the default and MNE is offered as a cross-check.</p>
+<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Filters, notch and re-referencing scale linearly with channels times
+samples: doubling either roughly doubles the C++ time. If a run takes much longer
+than these numbers suggest, the usual cause is memory pressure rather than
+computation. See <a class="link" href="/docs/errors/SS-E060/">SS-E060</a>.</p>
 
   <div data-thread="page/benchmarks"></div>
 </div>
@@ -240,9 +237,9 @@ memory pressure rather than computation. See
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
-<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
-     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
-     Aucune banniere de consentement n'est requise pour cela. -->
+<!-- Cloudflare Web Analytics: no cookie, no identifier, no profile.
+     Replace TOKEN with the token from the Cloudflare dashboard.
+     No consent banner is required for this. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
 <script src="/assets/js/toast.js"></script>

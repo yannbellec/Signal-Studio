@@ -1,10 +1,10 @@
 /* ============================================================
    discussion.js - la section commentaires
 
-   Le meme fil que la page community, monte sous une page de
-   doc ou une fiche du marketplace. Meme API, meme base : un
-   commentaire poste ici apparait dans le forum, et
-   inversement. Le sujet est identifie par data-thread.
+   The same thread as the community page, mounted under a
+   docs page or a marketplace entry. Same API, same database: a
+   comment posted here appears in the forum, and
+   the other way round. The subject is identified by data-thread.
 
        <div class="discussion-section" data-thread="docs/card-anatomy"></div>
    ============================================================ */

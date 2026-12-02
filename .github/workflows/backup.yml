@@ -40,8 +40,8 @@ jobs:
           wrangler d1 export signalstudio --remote --output backups/signalstudio.sql
           LINES=$(wc -l < backups/signalstudio.sql)
           echo "$LINES lines"
-          # Un export vide passerait silencieusement et donnerait
-          # l'illusion d'une sauvegarde pendant des mois.
+          # An empty export would pass silently and give the
+          # illusion of a backup for months.
           if [ "$LINES" -lt 10 ]; then
             echo "::error::Export has $LINES lines. That is not a backup."
             exit 1
@@ -74,9 +74,9 @@ jobs:
              UNION ALL SELECT 'publishers', COUNT(*) FROM publishers;" --json \
             | tee /tmp/counts.json
 
-          # Le test qui compte : les tables existent-elles avec des
-          # lignes ? Un fichier qui s'importe sans erreur mais produit
-          # une base vide n'est pas une sauvegarde restaurable.
+          # The test that matters: do the tables exist, with
+          # rows? A file that imports without error but yields
+          # an empty database is not a restorable backup.
           python3 - <<'PY'
           import json, sys
           rows = json.load(open('/tmp/counts.json'))[0]['results']

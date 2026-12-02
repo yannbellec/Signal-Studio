@@ -201,9 +201,9 @@
 
 
 /* ============ SIGNAL CHAIN ============
-   Le dispositif structurel du hero : les etapes reelles d'un pipeline,
-   ecrites comme sur un panneau d'instrument. Les fleches sont generees
-   entre les etapes, donc l'ordre porte l'information. */
+   The structural device of the hero: the real steps of a pipeline,
+   written as on an instrument panel. The arrows are generated
+   between the steps, so the order carries the information. */
 .signal-chain {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,6 @@
 /* Copy buttons on the citation blocks. */
 (function () {
-  /* Onglets des formats de citation. */
+  /* Tabs of the citation formats. */
   document.querySelectorAll('.cite-tab').forEach(function (t) {
     t.addEventListener('click', function () {
       document.querySelectorAll('.cite-tab').forEach(function (x) { x.classList.remove('active'); });

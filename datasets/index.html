@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <script>
-/* Applique le theme avant le premier rendu. Doit rester en ligne et
-   synchrone : un fichier externe arriverait apres le premier peint,
-   et la page clignoterait en clair. */
+/* Applies the theme before the first paint. Must stay inline and
+   synchronous: an external file would arrive after the first paint,
+   and the page would flash in the light theme. */
 (function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
 d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
 d.setAttribute('data-theme',m);})();
@@ -185,93 +185,75 @@ d.setAttribute('data-theme',m);})();
   <p class="lede">Small, openly licensed recordings so you can try Signal Studio without your own data.</p>
 </div></div>
 <div class="pub-shell">
-<p class="doc-lede">Small, openly licensed recordings so that someone can try Signal Studio without their own data. Each one is the input to a cookbook recipe.</p>
+<p class="doc-lede">Openly licensed recordings to try Signal Studio without your own data. Each one is downloaded from the archive that publishes it, not from us, and each one is the input to a cookbook recipe. Every number below is read from the archive&#x27;s own metadata.</p>
 
 <div class="beta-notice">
   <h4>Before you download</h4>
-  <p>These are real recordings from real people, redistributed under the licence
-    shown on each one. Keep the licence with the data if you pass it on, and cite
-    the original source rather than us if you publish anything based on it.</p>
+  <p>These are real recordings from real people, published by their authors under
+    the licence shown on each one. Keep the licence with the data if you pass it on,
+    and cite the dataset with its DOI, not us, if you publish anything based on it.</p>
 </div>
 
 <div class="ds-card">
   <div class="ds-head">
     <div>
-      <h3>CCEP single subject</h3>
-      <div class="ds-meta">144 ch / 2048 Hz / 22 min /
-        BIDS / 84 MB</div>
+      <h3>EEG Motor Movement/Imagery</h3>
+      <div class="ds-meta">64 ch / 160 Hz / EDF+ /
+        PhysioNet, Schalk et al. (2004) / doi <a class="link" href="https://doi.org/10.13026/C28G6P" rel="noopener">10.13026/C28G6P</a></div>
+    </div>
+    <span class="ds-licence">ODC-By-1.0</span>
+  </div>
+  <p>109 volunteers performing real and imagined hand and foot movements, plus one-minute eyes-open and eyes-closed baselines. 14 runs per volunteer.</p>
+  <p class="small muted">The same file is the real recording of the validation dashboard. Recorded in the United States with BCI2000, so mains noise is at 60 Hz.</p>
+  <div class="ds-foot">
+    <a class="btn btn-primary" style="border-radius:3px" href="https://physionet.org/files/eegmmidb/1.0.0/S001/S001R01.edf" rel="noopener">Download one file</a>
+    <a class="btn btn-secondary" style="border-radius:3px"
+       href="/docs/recipe-motor/">Follow the recipe</a>
+    <a class="link small" href="https://physionet.org/content/eegmmidb/1.0.0/" rel="noopener">Whole dataset</a>
+    <span class="small muted">S001R01.edf, 1 min, 1.2 MB</span>
+  </div>
+</div><div class="ds-card">
+  <div class="ds-head">
+    <div>
+      <h3>Resting and cognitive states, test-retest</h3>
+      <div class="ds-meta">64 ch / 500 Hz / BrainVision /
+        OpenNeuro ds004148, Wang et al. / doi <a class="link" href="https://doi.org/10.18112/openneuro.ds004148.v1.0.1" rel="noopener">10.18112/openneuro.ds004148.v1.0.1</a></div>
     </div>
     <span class="ds-licence">CC0</span>
   </div>
-  <p>One subject, 144 intracranial contacts, single-pulse stimulation at 12 sites.</p>
-  <p class="small muted">Trimmed to one session. The clinically labelled seizure onset zone is included, which is what makes the recipe checkable.</p>
+  <p>60 participants, three sessions each, eyes closed and eyes open at rest, then mental arithmetic and memory tasks.</p>
+  <p class="small muted">Five minutes per condition, referenced to FCz, 50 Hz mains. BrainVision needs its three files together: download the .vhdr and .vmrk next to the .eeg from the same folder.</p>
   <div class="ds-foot">
-    <a class="btn btn-primary" style="border-radius:3px"
-       href="/api/files/datasets/ccep-demo.zip" download>Download</a>
+    <a class="btn btn-primary" style="border-radius:3px" href="https://s3.amazonaws.com/openneuro.org/ds004148/sub-01/ses-session1/eeg/sub-01_ses-session1_task-eyesopen_eeg.eeg" rel="noopener">Download one file</a>
+    <a class="btn btn-secondary" style="border-radius:3px"
+       href="/docs/recipe-resting/">Follow the recipe</a>
+    <a class="link small" href="https://openneuro.org/datasets/ds004148/versions/1.0.1" rel="noopener">Whole dataset</a>
+    <span class="small muted">sub-01, session 1, eyes open, 36.6 MB</span>
+  </div>
+</div><div class="ds-card">
+  <div class="ds-head">
+    <div>
+      <h3>Auditory oddball (P300)</h3>
+      <div class="ds-meta">64 ch / 256 Hz / EEGLAB /
+        OpenNeuro ds003061, Delorme (2020) / doi <a class="link" href="https://doi.org/10.18112/openneuro.ds003061.v1.1.2" rel="noopener">10.18112/openneuro.ds003061.v1.1.2</a></div>
+    </div>
+    <span class="ds-licence">CC0</span>
+  </div>
+  <p>13 participants hearing frequent standard tones, rare oddball tones and rare noise sounds, three runs each.</p>
+  <p class="small muted">BioSemi, 64 EEG channels plus 11 auxiliary channels, 50 Hz mains. The events are in the file, so epoching on the oddball tones works straight away.</p>
+  <div class="ds-foot">
+    <a class="btn btn-primary" style="border-radius:3px" href="https://s3.amazonaws.com/openneuro.org/ds003061/sub-001/eeg/sub-001_task-P300_run-1_eeg.set" rel="noopener">Download one file</a>
     <a class="btn btn-secondary" style="border-radius:3px"
        href="/docs/recipe-erp/">Follow the recipe</a>
-    <a class="link small" href="https://openneuro.org/datasets/ds004457" rel="noopener">Original source</a>
-  </div>
-</div><div class="ds-card">
-  <div class="ds-head">
-    <div>
-      <h3>Resting-state EEG</h3>
-      <div class="ds-meta">64 ch / 1024 Hz / 10 min /
-        BrainVision / 31 MB</div>
-    </div>
-    <span class="ds-licence">CC-BY-4.0</span>
-  </div>
-  <p>64-channel scalp EEG, eyes open and eyes closed, five minutes each.</p>
-  <p class="small muted">Contains visible 50 Hz line noise on purpose, so the notch recipe has something to remove.</p>
-  <div class="ds-foot">
-    <a class="btn btn-primary" style="border-radius:3px"
-       href="/api/files/datasets/eeg-rest.zip" download>Download</a>
-    <a class="btn btn-secondary" style="border-radius:3px"
-       href="/docs/recipe-line-noise/">Follow the recipe</a>
-    <span class="small muted">Derived from a public resting-state corpus</span>
-  </div>
-</div><div class="ds-card">
-  <div class="ds-head">
-    <div>
-      <h3>Auditory oddball</h3>
-      <div class="ds-meta">32 ch / 512 Hz / 12 min /
-        EDF+ / 18 MB</div>
-    </div>
-    <span class="ds-licence">CC-BY-4.0</span>
-  </div>
-  <p>32-channel EEG, standard and deviant tones, 400 trials.</p>
-  <p class="small muted">Has slow drift and a handful of genuinely bad trials, which is the point.</p>
-  <div class="ds-foot">
-    <a class="btn btn-primary" style="border-radius:3px"
-       href="/api/files/datasets/erp-oddball.zip" download>Download</a>
-    <a class="btn btn-secondary" style="border-radius:3px"
-       href="/docs/recipe-drift/">Follow the recipe</a>
-    <span class="small muted">Public ERP teaching set</span>
-  </div>
-</div><div class="ds-card">
-  <div class="ds-head">
-    <div>
-      <h3>Long sEEG segment</h3>
-      <div class="ds-meta">96 ch / 1024 Hz / 120 min /
-        EDF / 420 MB</div>
-    </div>
-    <span class="ds-licence">CC0</span>
-  </div>
-  <p>Two hours of continuous stereo-EEG, 96 contacts, for testing throughput.</p>
-  <p class="small muted">Large on purpose. Use it to find out what your machine can do before you commit to a long analysis.</p>
-  <div class="ds-foot">
-    <a class="btn btn-primary" style="border-radius:3px"
-       href="/api/files/datasets/seeg-long.zip" download>Download</a>
-    <a class="btn btn-secondary" style="border-radius:3px"
-       href="/docs/wf-exec/">Follow the recipe</a>
-    <span class="small muted">Public epilepsy monitoring corpus</span>
+    <a class="link small" href="https://openneuro.org/datasets/ds003061/versions/1.1.2" rel="noopener">Whole dataset</a>
+    <span class="small muted">sub-001, run 1, 12.6 min, 63.5 MB</span>
   </div>
 </div>
 
 <h2 id="using" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Using one</h2>
-<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Unzip it anywhere, then <b>File / Import</b> in Signal Studio. Each dataset
-is the input to a recipe in the cookbook, so you can follow along rather than
-guessing what to do with it.</p>
+<p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Save the file anywhere, then <b>File / Import</b> in Signal Studio. Each
+dataset is the input to a recipe in the cookbook, so you can follow along rather
+than guessing what to do with it.</p>
 
   <div data-thread="page/datasets"></div>
 </div>
@@ -292,9 +274,9 @@ guessing what to do with it.</p>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
-<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
-     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
-     Aucune banniere de consentement n'est requise pour cela. -->
+<!-- Cloudflare Web Analytics: no cookie, no identifier, no profile.
+     Replace TOKEN with the token from the Cloudflare dashboard.
+     No consent banner is required for this. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
 <script src="/assets/js/toast.js"></script>

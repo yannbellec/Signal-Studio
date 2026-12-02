@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <script>
-/* Applique le theme avant le premier rendu. Doit rester en ligne et
-   synchrone : un fichier externe arriverait apres le premier peint,
-   et la page clignoterait en clair. */
+/* Applies the theme before the first paint. Must stay inline and
+   synchronous: an external file would arrive after the first paint,
+   and the page would flash in the light theme. */
 (function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
 d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
 d.setAttribute('data-theme',m);})();
@@ -266,9 +266,9 @@ url: "https://eeg.studio"</pre></div>
     were re-referenced to a bipolar montage, band-pass filtered between 1 and 40 Hz
     with a Hamming-windowed FIR filter, and epoched from -500 to 1000 ms around
     stimulation onset. Trials exceeding four standard deviations of the channel
-    variance were rejected. Each processing step was validated against MNE-Python
-    1.8.0 on the same recording; agreement figures are published at
-    eeg.studio/validation. The complete pipeline file is available in the
+    variance were rejected. The filtering and re-referencing cards of this
+    version agree with MNE-Python 1.12.1, the version bundled with the application;
+    the comparison is published at eeg.studio/validation. The complete pipeline file is available in the
     supplementary material.
   </div></div>
   <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">That last sentence but one is worth keeping. It is the part that lets a
@@ -306,9 +306,9 @@ url: "https://eeg.studio"</pre></div>
 <script src="/assets/js/auth.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
-<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
-     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
-     Aucune banniere de consentement n'est requise pour cela. -->
+<!-- Cloudflare Web Analytics: no cookie, no identifier, no profile.
+     Replace TOKEN with the token from the Cloudflare dashboard.
+     No consent banner is required for this. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
 <script src="/assets/js/toast.js"></script>

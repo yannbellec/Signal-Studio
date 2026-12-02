@@ -12,8 +12,8 @@
 
   var host = document.querySelector('.forum-list, .posts, #forumList');
   if (!host) {
-    // La page community garde son propre rendu ; on n'ajoute que la
-    // barre de recherche si le conteneur d'origine est absent.
+    // The community page keeps its own rendering; only the
+    // search bar is added if the original container is absent.
     host = document.querySelector('.forum-wrap');
     if (!host) return;
     var list = document.createElement('div');
@@ -88,7 +88,7 @@
     if (el) el.addEventListener('change', function () { state[pair[1]] = el.value; load(); });
   });
 
-  // La page community rafraichit la liste apres un nouveau fil.
+  // The community page refreshes the list after a new thread.
   window.ForumList = { reload: load };
   load();
 })();

@@ -13,8 +13,8 @@
   --ink:       #0d0d0c;
   --ink-2:     #3a3835;
   --ink-3:     #6b6860;
-  --ink-4:   #6f6a61;   /* Etait #98938a : 2.75:1 sur le papier, sous le seuil
-                          WCAG AA de 4.5:1. Assombri a 4.84:1. Mesure, pas estime. */
+  --ink-4:   #6f6a61;   /* Was #98938a: 2.75:1 on the paper, below the
+                          WCAG AA threshold of 4.5:1. Darkened to 4.84:1. Measured, not estimated. */
   --line:      #e0d9c5;
   --line-2:    #cfc6ad;
   --blue:      #1d4ed8;
@@ -22,16 +22,16 @@
   --blue-soft: #dde6fa;
   --blue-deep: #14328a;
   --signal:    #1d4ed8;
-  /* --display remplace l'ancienne --serif (Instrument Serif en italique).
-     IBM Plex Sans a ete dessinee par IBM Research pour la documentation
-     technique : c'est la meme famille qu'on retrouve dans les papiers et
-     sur les sites de labo. Fraiche, moderne, aucun air de magazine. */
+  /* --display replaces the former --serif (Instrument Serif in italics).
+     IBM Plex Sans was drawn by IBM Research for technical
+     documentation: it is the same family found in papers and
+     on lab websites. Fresh, modern, nothing of a magazine. */
   --display: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --serif:   var(--display);   /* alias, pour l'ancien markup */
+  --serif:   var(--display);   /* alias, for the old markup */
   --sans:    'IBM Plex Sans', 'Plex Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  /* Echelle de rayons. Avant : 3,4,5,6,8,10,12,14,16,18,20,22,100,999px
-     sur le meme site. Maintenant quatre valeurs, appliquees aux boites
-     via la normalisation en bas de sections.css. */
+  /* Radius scale. Before: 3,4,5,6,8,10,12,14,16,18,20,22,100,999px
+     on the same site. Now four values, applied to boxes
+     through the normalisation at the bottom of sections.css. */
   --r-xs: 6px;    /* petits controles : puces, tags, boutons compacts */
   --r-sm: 10px;   /* boutons, champs */
   --r-md: 14px;   /* boites, cartes, panneaux */

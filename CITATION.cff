@@ -4,18 +4,19 @@ title: "Signal Studio: a node-based workspace for EEG, sEEG and iEEG"
 abstract: >-
   Signal Studio is a desktop workspace for analysing neural recordings.
   Each processing step is a card whose parameters are all visible and
-  adjustable, and each built-in card is validated against an independent
-  reference implementation on real recordings. Pipelines are files, so an
+  adjustable. Filtering, notch, re-referencing and current source density
+  cards run on two engines, the application's C++ code and MNE-Python, and
+  their outputs are compared on a public recording. Pipelines are files, so an
   analysis can be handed to a colleague and re-run exactly.
 type: software
 authors:
   - name: "NeuraCrypt"
     website: "https://eeg.studio"
-repository-code: "https://github.com/NeuraCrypt/signalstudio-releases"
+repository-code: "https://github.com/NeuraCrypt/signalstudio"
 url: "https://eeg.studio"
 version: "0.9.0"
 date-released: "2026-09-02"
-license: "LicenseRef-Proprietary"
+license: "AGPL-3.0-or-later"
 keywords:
   - EEG
   - iEEG

@@ -14,7 +14,7 @@
   'use strict';
 
   var KEY = 'ss-theme';
-  // "system" d'abord : le site suit le reglage clair/sombre de l'ordinateur.
+  // "system" first: the site follows the light/dark setting of the computer.
   var ORDER = ['system', 'light', 'dark'];
 
   function stored() {
@@ -27,10 +27,10 @@
       root.classList.add('theme-switching');
       setTimeout(function () { root.classList.remove('theme-switching'); }, 240);
     }
-    // Toujours pose, y compris pour "system" : le CSS distingue les
-    // trois etats, et l'absence d'attribut vaut clair.
-    // Le CSS sombre est ecrit pour data-theme="dark". "system" est
-    // donc resolu ici en clair ou sombre, et le choix garde a part.
+    // Always set, including for "system": the CSS tells the
+    // three states apart, and no attribute means light.
+    // The dark CSS is written for data-theme="dark". "system" is
+    // therefore resolved here to light or dark, and the choice kept apart.
     try { localStorage.setItem(KEY, mode); } catch (e) {}
     root.setAttribute('data-theme-pref', mode);
     root.setAttribute('data-theme', effective());
@@ -81,8 +81,8 @@
     var nav = document.querySelector('.site-header .hdr-inner, nav.topnav');
     if (!nav) return;
     var host = nav.querySelector('.hdr-right, .nav-right, .nav-actions') || nav;
-    // Dans l'en-tete de la maquette : un bouton icone de 48 px, juste
-    // avant celui du compte.
+    // In the header of the mockup: a 48 px icon button, just
+    // before the account one.
     btn.classList.add('icon-btn');
     var before = host.querySelector('[data-open-auth]') || host.querySelector('.nav-search-btn');
     if (before && before.hasAttribute('data-open-auth')) host.insertBefore(btn, before);
@@ -90,8 +90,8 @@
     label();
   }
 
-  // Le système change pendant que la page est ouverte (coucher de
-  // soleil, réglage automatique) : on suit, sauf choix explicite.
+  // The system changes while the page is open (sunset,
+  // automatic setting): it is followed, unless chosen explicitly.
   window.matchMedia('(prefers-color-scheme: dark)')
     .addEventListener('change', function () { if (stored() === 'system') { document.documentElement.setAttribute('data-theme', effective()); label(); } });
 

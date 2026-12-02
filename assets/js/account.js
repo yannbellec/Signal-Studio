@@ -217,9 +217,9 @@
     });
   }
 
-  /* Modifier une organisation : nom, description, site, ROR, logo.
-     Avant, une organisation creee ne pouvait plus etre changee, et
-     son logo ne pouvait pas etre ajoute du tout. */
+  /* Edit an organisation: name, description, website, ROR, logo.
+     Before, an organisation once created could not be changed, and
+     its logo could not be added at all. */
   function editOrg(o) {
     var el = document.createElement('div');
     el.className = 'cat-modal open';
@@ -525,7 +525,7 @@
         '<button class="btn btn-danger" id="del-go">Delete my account</button>' +
       '</div>';
 
-    /* ---- preferences de notification ---- */
+    /* ---- notification preferences ---- */
     (async function () {
       var host = document.getElementById('notifPrefs');
       var pr = {};
@@ -614,8 +614,8 @@
   }
 
   function paint() {
-    // Le hash peut changer avant que la session soit resolue. Sans ce
-    // garde, renderProfile lisait me.imageUrl sur null.
+    // The hash can change before the session is resolved. Without this
+    // guard, renderProfile read me.imageUrl on null.
     if (!me) { gate('Sign in to access your account.'); return; }
     if (tab === 'overview') return renderOverview();
     if (tab === 'profile')  return renderProfile();

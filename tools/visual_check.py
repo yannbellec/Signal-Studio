@@ -37,11 +37,11 @@ PAGES = [
 
 WIDTHS = [("desktop", 1440), ("mobile", 390)]
 
-# Un pixel differe s'il s'ecarte de plus de ce seuil, et la page echoue
-# si plus de MAX_RATIO des pixels different. Le rendu des polices varie
-# d'une machine a l'autre ; une comparaison stricte echouerait toujours.
+# A pixel differs if it deviates by more than this threshold, and the page fails
+# if more than MAX_RATIO of the pixels differ. Font rendering varies
+# from one machine to another; a strict comparison would always fail.
 PIXEL_TOLERANCE = 12
-MAX_RATIO = 0.004          # 0,4 % des pixels
+MAX_RATIO = 0.004          # 0.4 % of the pixels
 
 
 def shots(base_url, out_dir):

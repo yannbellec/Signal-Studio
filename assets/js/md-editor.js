@@ -16,12 +16,12 @@ window.MDEditor = (function () {
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  /* Le rendu est volontairement restreint : on echappe d'abord, puis
-     on n'autorise que ce qu'on a decide d'autoriser. */
+  /* The rendering is deliberately restricted: everything is escaped first, then
+     only what was decided is allowed. */
   function render(src) {
     var out = esc(src || '');
 
-    // blocs de code en premier, pour que rien d'autre ne les touche
+    // code blocks first, so that nothing else touches them
     var blocks = [];
     out = out.replace(/```(\w*)\n([\s\S]*?)```/g, function (_, lang, code) {
       blocks.push('<div class="code-block"><div class="code-head">' +
@@ -195,7 +195,7 @@ window.MDEditor = (function () {
       attach(e.target.files[0]); e.target.value = '';
     });
 
-    /* ---- completion des mentions ---- */
+    /* ---- mention completion ---- */
     var people = null, mentionAt = -1;
     async function loadPeople() {
       if (people) return people;

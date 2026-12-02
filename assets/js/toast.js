@@ -23,9 +23,9 @@ window.Toast = (function () {
     if (!stack) {
       stack = document.createElement('div');
       stack.className = 'toast-stack';
-      // aria-live: annoncé sans voler le focus. Une notification qui
-      // prend le focus interrompt ce que la personne était en train
-      // de faire, ce qui est exactement l'inverse du but.
+      // aria-live: announced without stealing focus. A notification that
+      // takes focus interrupts what the person was
+      // doing, which is exactly the opposite of the goal.
       stack.setAttribute('aria-live', 'polite');
       stack.setAttribute('aria-atomic', 'false');
       document.body.appendChild(stack);
@@ -42,7 +42,7 @@ window.Toast = (function () {
   function show(opts) {
     opts = typeof opts === 'string' ? { title: opts } : (opts || {});
     var kind = opts.kind || 'info';
-    // Une erreur reste plus longtemps : on la lit, on ne la subit pas.
+    // An error stays longer: it is read, not endured.
     var timeout = opts.timeout != null ? opts.timeout
                 : kind === 'error' ? 8000 : 4000;
 
@@ -79,8 +79,8 @@ window.Toast = (function () {
 
     el.querySelector('.toast-close').addEventListener('click', dismiss);
 
-    // Le compte à rebours s'arrête au survol : sinon un message
-    // disparaît pendant qu'on le lit.
+    // The countdown stops on hover: otherwise a message
+    // disappears while it is being read.
     el.addEventListener('mouseenter', function () { clearTimeout(timer); });
     el.addEventListener('mouseleave', function () {
       if (timeout) timer = setTimeout(dismiss, 1800);
@@ -88,7 +88,7 @@ window.Toast = (function () {
 
     host().appendChild(el);
 
-    // Au-delà de quatre, les plus anciennes partent.
+    // Beyond four, the oldest ones go.
     var all = host().querySelectorAll('.toast');
     if (all.length > 4) all[0].remove();
 

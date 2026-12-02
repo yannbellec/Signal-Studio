@@ -55,8 +55,8 @@
     function paint() {
       var done = STEPS.filter(function (s) { return state[s.id]; }).length;
 
-      // Terminee : elle s'efface d'elle-meme plutot que de rester en
-      // permanence avec toutes les cases cochees.
+      // Finished: it removes itself rather than staying
+      // forever with every box ticked.
       if (done === STEPS.length) {
         host.innerHTML =
           '<div class="start-card"><div class="start-head">' +
@@ -110,9 +110,9 @@
     paint();
   }
 
-  // Marque automatiquement l'etape correspondant a la page visitee :
-  // demander a quelqu'un de cocher qu'il a lu la page qu'il est en
-  // train de lire est absurde.
+  // Ticks the step matching the visited page automatically:
+  // asking someone to tick that they read the page they are
+  // reading is absurd.
   (function autoTick() {
     var state = load();
     var hit = STEPS.find(function (s) {

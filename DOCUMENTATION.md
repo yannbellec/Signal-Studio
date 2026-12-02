@@ -45,16 +45,12 @@ what to do. Sixteen codes, each with a severity.
 Wire this in the application by making the code in the error message a
 link to `https://eeg.studio/docs/errors/<code>/`.
 
-## Bilingual
+## English only
 
-English at `/docs/…`, French at `/docs/fr/…`. The language selector
-swaps the prefix and keeps you on the same page. `<html lang>` is set
-per page, so screen readers and translation tools behave.
-
-Hand-written sections are currently English in both trees; the titles,
-the navigation and the generated pages are translated. Translating the
-prose is a matter of filling the French side of `HAND_WRITTEN` in the
-generator.
+Everything public is in English, and only in English. No other language
+tree is built: `LANGS` in `tools/build_docs.py` holds English alone, and
+the former `/docs/fr/…` URLs redirect to the English page (`_redirects`).
+Do not add a translation.
 
 ## Versioned
 
@@ -119,8 +115,8 @@ the real menu accelerators before anyone relies on them.
 
 ## Adding a page
 
-Add a tuple to `TREE` in `tools/build_docs.py`: slug, English title,
-French title, and the source id if the content comes from
+Add a tuple to `TREE` in `tools/build_docs.py`: slug, title, title
+(the tuple keeps a second title slot, unused), and the source id if the content comes from
 `_source.html`. If it is new prose, add it to `HAND_WRITTEN` instead.
 Rebuild.
 

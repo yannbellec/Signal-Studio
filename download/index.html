@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <script>
-/* Applique le theme avant le premier rendu. Doit rester en ligne et
-   synchrone : un fichier externe arriverait apres le premier peint,
-   et la page clignoterait en clair. */
+/* Applies the theme before the first paint. Must stay inline and
+   synchronous: an external file would arrive after the first paint,
+   and the page would flash in the light theme. */
 (function(){var d=document.documentElement,m='system';try{m=localStorage.getItem('ss-theme')||'system';}catch(e){}
 d.setAttribute('data-theme-pref',m);if(m==='system'){try{m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){m='light';}}
 d.setAttribute('data-theme',m);})();
@@ -183,7 +183,7 @@ d.setAttribute('data-theme',m);})();
 
   <h2 class="cp-sub">Questions before downloading</h2>
   <div class="cp-faq">
-    <details><summary>Is it really free? What's the catch?</summary><p>The application and its cards are free and open source, under the MIT license, with no account and no paid tier. Some optional instruments, sold separately, need a license; nothing in the application depends on them.</p></details>
+    <details><summary>Is it really free? What's the catch?</summary><p>The application and its cards are free and open source, under the GNU AGPL-3.0 license, with no account and no paid tier. Some optional instruments, sold separately, need a license; nothing in the application depends on them.</p></details>
     <details><summary>Does it send my data anywhere?</summary><p>No. Signal Studio runs on your computer and has no telemetry. It goes online only when you ask it to: checking for an update, installing something from the Marketplace, publishing, or using an AI card with an online model. Check your own institution's rules before you process patient data.</p></details>
     <details><summary>Can I keep using MNE-Python or EEGLAB alongside it?</summary><p>Yes. Files are read with MNE-Python, epochs can be exported to EEGLAB or EDF and results to CSV, and many cards call MNE-Python directly. You can do part of the work in the app and the rest in a script.</p></details>
     <details><summary>Can I use it for clinical decisions?</summary><p>No. Signal Studio is a research tool. It is not a medical device and has no clinical certification. The Software page compares it with writing scripts.</p></details>
@@ -221,9 +221,9 @@ d.setAttribute('data-theme',m);})();
 <script src="/assets/js/download.js"></script>
 <script src="/assets/js/cookies.js"></script>
 <script src="/assets/js/errors.js"></script>
-<!-- Cloudflare Web Analytics : sans cookie, sans identifiant, sans profil.
-     Remplace TOKEN par le jeton du tableau de bord Cloudflare.
-     Aucune banniere de consentement n'est requise pour cela. -->
+<!-- Cloudflare Web Analytics: no cookie, no identifier, no profile.
+     Replace TOKEN with the token from the Cloudflare dashboard.
+     No consent banner is required for this. -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "REPLACE_WITH_CF_ANALYTICS_TOKEN"}'></script>
 <script src="/assets/js/toast.js"></script>

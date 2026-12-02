@@ -1,69 +1,1535 @@
 {
-  "generated_at": "2026-09-02T14:00:00Z",
-  "harness": "tools/gt.py",
-  "app_version": "0.9.0",
-  "runs": [
-    {"card": "signalstudio.bipolar", "name": "Bipolar Reference",
-     "reference": "mne.set_bipolar_reference", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "ds004457 sub-1", "dataset_url": "https://openneuro.org/datasets/ds004457",
-     "channels": 144, "sfreq": 2048,
-     "metric": "pearson_r", "value": 1.0, "max_abs_delta": 4.7e-9,
-     "tolerance": 1e-6, "status": "pass", "at": "2026-09-02T13:41:00Z", "duration_s": 3.2},
-    {"card": "signalstudio.car", "name": "Common Average Reference",
-     "reference": "MNE average reference", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P05", "channels": 128, "sfreq": 1024,
-     "metric": "pearson_r", "value": 1.0, "max_abs_delta": 2e-10,
-     "tolerance": 1e-6, "status": "pass", "at": "2026-09-02T13:41:04Z", "duration_s": 2.1},
-    {"card": "signalstudio.low_pass", "name": "Low Pass",
-     "reference": "MNE FIR filter", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P01", "channels": 64, "sfreq": 1024,
-     "metric": "pearson_r", "value": 0.9998, "max_abs_delta": 1.4e-4,
-     "tolerance": 1e-3, "status": "pass", "at": "2026-09-02T13:41:09Z", "duration_s": 1.8},
-    {"card": "signalstudio.high_pass", "name": "High Pass",
-     "reference": "MNE FIR filter", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P01", "channels": 64, "sfreq": 1024,
-     "metric": "pearson_r", "value": 0.9963, "max_abs_delta": 8.2e-4,
-     "tolerance": 1e-3, "status": "pass", "at": "2026-09-02T13:41:13Z", "duration_s": 1.9},
-    {"card": "signalstudio.band_pass", "name": "Band Pass",
-     "reference": "MNE FIR filter", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P01", "channels": 64, "sfreq": 1024,
-     "metric": "pearson_r", "value": 0.9901, "max_abs_delta": 1.1e-3,
-     "tolerance": 5e-3, "status": "pass", "at": "2026-09-02T13:41:18Z", "duration_s": 2.4},
-    {"card": "signalstudio.notch", "name": "Notch",
-     "reference": "MNE notch_filter", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P01", "channels": 64, "sfreq": 1024,
-     "metric": "pearson_r", "value": 0.9994, "max_abs_delta": 3.1e-4,
-     "tolerance": 1e-3, "status": "pass", "at": "2026-09-02T13:41:22Z", "duration_s": 2.0},
-    {"card": "signalstudio.crowther", "name": "Crowther Artefact Removal",
-     "reference": "artefact-removal reference implementation",
-     "dataset": "ds004457 sub-1", "dataset_url": "https://openneuro.org/datasets/ds004457",
-     "channels": 144, "sfreq": 2048,
-     "metric": "max_abs_delta", "value": 1.9e-9,
-     "tolerance": 1e-6, "status": "pass", "at": "2026-09-02T13:41:31Z", "duration_s": 6.8},
-    {"card": "signalstudio.epoch", "name": "Epoch",
-     "reference": "mne.Epochs", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P01", "channels": 64, "sfreq": 1024,
-     "metric": "max_abs_delta", "value": 0.0,
-     "tolerance": 1e-12, "status": "pass", "at": "2026-09-02T13:41:35Z", "duration_s": 1.2},
-    {"card": "signalstudio.morse_tf", "name": "Morse Wavelet",
-     "reference": "jLab morse wavelets", "reference_version": "jLab 1.7.1",
-     "dataset": "P01", "channels": 32, "sfreq": 1024,
-     "metric": "pearson_r", "value": 0.9987, "max_abs_delta": 2.4e-3,
-     "tolerance": 5e-3, "status": "pass", "at": "2026-09-02T13:42:04Z", "duration_s": 28.6},
-    {"card": "signalstudio.fdr", "name": "FDR Correction",
-     "reference": "statsmodels multipletests", "reference_version": "statsmodels 0.14.2",
-     "dataset": "synthetic p-values, n=10000",
-     "metric": "max_abs_delta", "value": 0.0,
-     "tolerance": 1e-15, "status": "pass", "at": "2026-09-02T13:42:06Z", "duration_s": 0.4},
-    {"card": "signalstudio.n1n2", "name": "N1 N2 Peaks",
-     "reference": "hand-scored peaks, two raters",
-     "dataset": "ds004457 sub-1", "channels": 144, "sfreq": 2048,
-     "metric": "latency_agreement_ms", "value": 1.8,
-     "tolerance": 5.0, "status": "pass", "at": "2026-09-02T13:42:12Z", "duration_s": 4.1},
-    {"card": "signalstudio.reject_variance", "name": "Reject by Variance",
-     "reference": "mne.Epochs.drop_bad", "reference_version": "MNE-Python 1.8.0",
-     "dataset": "P01", "channels": 64, "sfreq": 1024,
-     "metric": "trial_set_agreement", "value": 1.0,
-     "tolerance": 1.0, "status": "pass", "at": "2026-09-02T13:42:15Z", "duration_s": 1.6}
-  ]
+ "generated_at": "2026-11-30T22:51:21.307-06:00",
+ "app_version": "0.9.0",
+ "harness": "Signal Studio --engine-parity (Source/Tools/EngineParity.cpp)",
+ "comparison": "same card, same settings, run once with the C++ engine and once with the MNE-Python engine",
+ "machine": {
+  "os": "Mac OSX 26.4.1",
+  "cpu": "Apple M1 Max",
+  "cpu_vendor": "Apple",
+  "logical_cpus": 10,
+  "physical_cpus": 10,
+  "ram_gb": 64,
+  "device": "Mac13,1"
+ },
+ "replay": [
+  "python3 -I tools/validation/export_recording.py --recording eegbci --out rec/eegbci_s001r01",
+  "\"Signal Studio\" --engine-parity out/recording --input rec/eegbci_s001r01.json",
+  "\"Signal Studio\" --engine-parity out/simulated",
+  "python3 tools/validation/run_test_suite.py --build build --out out/test_suite.json",
+  "python3 tools/validation/make_reports.py --parity out/recording out/simulated --suite out/test_suite.json --out reports/"
+ ],
+ "runs": [
+  {
+   "generated_at": "2026-11-30T22:50:24.797-06:00",
+   "app_version": "0.9.0",
+   "recording": {
+    "kind": "recording",
+    "sfreq": 160.0,
+    "seconds": 61.0,
+    "channels": 64,
+    "excluded": "",
+    "line_freq": 60.0,
+    "edge_skip_s": 2.0,
+    "traced_channel": "FC5",
+    "source": {
+     "name": "EEG Motor Movement/Imagery, subject S001, run R01 (eyes open baseline)",
+     "dataset": "PhysioNet EEG Motor Movement/Imagery Dataset v1.0.0",
+     "url": "https://physionet.org/content/eegmmidb/1.0.0/",
+     "doi": "10.13026/C28G6P",
+     "licence": "ODC-By-1.0",
+     "citation": [
+      "Schalk G, McFarland DJ, Hinterberger T, Birbaumer N, Wolpaw JR. BCI2000: a general-purpose brain-computer interface (BCI) system. IEEE Trans Biomed Eng. 2004;51(6):1034-1043.",
+      "Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation. 2000;101(23):e215-e220."
+     ],
+     "key": "eegbci",
+     "mne_version": "1.12.1",
+     "units": "uV"
+    }
+   },
+   "failures": 0,
+   "cases": [
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz IIR zero-phase",
+     "rel_err": 2.289307584405787e-13,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 1.164153218269348e-10,
+     "max_abs_cpp_uV": 508.5176086425781,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz IIR zero-phase",
+     "rel_err": 0.0,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 0.0,
+     "max_abs_cpp_uV": 591.6599731445312,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz IIR causal",
+     "rel_err": 6.072794711664618e-08,
+     "rel_err_middle_half": 6.072794711664618e-08,
+     "max_abs_diff_uV": 3.0517578125e-05,
+     "max_abs_cpp_uV": 502.5293884277344,
+     "correlation": 0.999999999999977,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "forward",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz IIR causal",
+     "rel_err": 1.012730836803287e-07,
+     "rel_err_middle_half": 1.012730836803287e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 602.678955078125,
+     "correlation": 0.999999999999973,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "forward",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz FIR zero-phase",
+     "rel_err": 1.490784417963475e-07,
+     "rel_err_middle_half": 1.490784417963475e-07,
+     "max_abs_diff_uV": 9.1552734375e-05,
+     "max_abs_cpp_uV": 614.1245727539062,
+     "correlation": 0.999999999999862,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "l_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz FIR zero-phase",
+     "rel_err": 1.025234401904393e-07,
+     "rel_err_middle_half": 1.025234401904393e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 595.3287963867188,
+     "correlation": 0.999999999999894,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "h_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz FIR causal",
+     "rel_err": 1.490784417963475e-07,
+     "rel_err_middle_half": 1.490784417963475e-07,
+     "max_abs_diff_uV": 9.1552734375e-05,
+     "max_abs_cpp_uV": 614.1245727539062,
+     "correlation": 0.999999999999871,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "causal (linear-phase kernel, scipy lfilter)",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "l_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz FIR causal",
+     "rel_err": 1.025234401904393e-07,
+     "rel_err_middle_half": 1.025234401904393e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 595.3287963867188,
+     "correlation": 0.999999999999899,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "causal (linear-phase kernel, scipy lfilter)",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "h_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "BAND PASS",
+     "label": "Band Pass 8-13 Hz IIR",
+     "rel_err": 8.057674253853321e-08,
+     "rel_err_middle_half": 8.057674253853321e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 94.68482208251953,
+     "correlation": 0.999999999999975,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.filter x2 (iir)",
+      "l_freq": 8.0,
+      "h_freq": 13.0,
+      "iir_params_low": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "iir_params_high": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "wet": null
+     }
+    },
+    {
+     "card": "BAND PASS",
+     "label": "Band Pass 8-13 Hz FIR",
+     "rel_err": 1.348732622928886e-07,
+     "rel_err_middle_half": 1.348732622928886e-07,
+     "max_abs_diff_uV": 2.2888183594e-05,
+     "max_abs_cpp_uV": 169.701416015625,
+     "correlation": 0.999999999999821,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "l_trans_bandwidth": "auto",
+      "h_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 8.0,
+      "h_freq": 13.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 BUT zero-phase",
+     "rel_err": 0.0,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 0.0,
+     "max_abs_cpp_uV": 598.8600463867188,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 BUT causal",
+     "rel_err": 1.019030392581459e-07,
+     "rel_err_middle_half": 1.019030392581459e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 598.9532470703125,
+     "correlation": 0.999999999999952,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "butter"
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 BES zero-phase",
+     "rel_err": 0.0,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 0.0,
+     "max_abs_cpp_uV": 599.3753662109375,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "bessel"
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 BES causal",
+     "rel_err": 1.018791922650872e-07,
+     "rel_err_middle_half": 1.018791922650872e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 599.0934448242188,
+     "correlation": 0.999999999999949,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "bessel"
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 CHE zero-phase",
+     "rel_err": 0.0,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 0.0,
+     "max_abs_cpp_uV": 474.9709777832031,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "cheby1",
+       "rp": 1.0
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 CHE causal",
+     "rel_err": 1.143646716550249e-07,
+     "rel_err_middle_half": 1.143646716550249e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 533.6889038085938,
+     "correlation": 0.999999999999954,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "cheby1",
+       "rp": 1.0
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 ELL zero-phase",
+     "rel_err": 0.0,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 0.0,
+     "max_abs_cpp_uV": 474.9774475097656,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "ellip",
+       "rp": 1.0,
+       "rs": 40.0
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 60 Hz x1 ELL causal",
+     "rel_err": 1.143673529699029e-07,
+     "rel_err_middle_half": 1.143673529699029e-07,
+     "max_abs_diff_uV": 6.103515625e-05,
+     "max_abs_cpp_uV": 533.6763916015625,
+     "correlation": 0.999999999999945,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       60.0
+      ],
+      "notch_widths": [
+       2.0
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "ellip",
+       "rp": 1.0,
+       "rs": 40.0
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "BAND B1",
+     "label": "Band B1 8-12 Hz",
+     "rel_err": 1.136555946795998e-07,
+     "rel_err_middle_half": 1.136555946795998e-07,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 67.12731170654297,
+     "correlation": 0.999999999999944,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.filter x2 (iir)",
+      "l_freq": 8.0,
+      "h_freq": 12.0,
+      "iir_params_low": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "iir_params_high": {
+       "order": 6,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "POLY BAND PASS",
+     "label": "Poly Band Pass theta+alpha (FIR)",
+     "rel_err": 1.10328550700989e-07,
+     "rel_err_middle_half": 1.10328550700989e-07,
+     "max_abs_diff_uV": 1.5258789062e-05,
+     "max_abs_cpp_uV": 138.3031768798828,
+     "correlation": 0.999999999999831,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "function": "mne.io.Raw.filter per band",
+      "bands": [
+       [
+        4.0,
+        8.0,
+        2.0,
+        2.0,
+        265
+       ],
+       [
+        8.0,
+        13.0,
+        2.0,
+        3.25,
+        265
+       ]
+      ],
+      "combine": "mean",
+      "wet": null
+     }
+    },
+    {
+     "card": "CAR",
+     "label": "CAR",
+     "rel_err": 5.670698819838538e-17,
+     "rel_err_middle_half": 5.670698819838538e-17,
+     "max_abs_diff_uV": 2.710505431213761e-14,
+     "max_abs_cpp_uV": 477.984375,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.set_eeg_reference",
+      "ref_channels": "average",
+      "excluded_from_mean": [],
+      "wet": null
+     }
+    },
+    {
+     "card": "LINKED MASTOIDS",
+     "label": "Linked Mastoids T9/T10",
+     "rel_err": 2.491273374277354e-17,
+     "rel_err_middle_half": 2.491273374277354e-17,
+     "max_abs_diff_uV": 1.355252715606881e-14,
+     "max_abs_cpp_uV": 544.0,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.set_eeg_reference",
+      "ref_channels": [
+       "T9",
+       "T10"
+      ],
+      "excluded_from_mean": [],
+      "wet": null
+     }
+    },
+    {
+     "card": "CSD",
+     "label": "CSD spherical spline",
+     "rel_err": 4.198554407487911e-09,
+     "rel_err_middle_half": 4.198554407487911e-09,
+     "max_abs_diff_uV": 0.0009765625,
+     "max_abs_cpp_uV": 232594.9375,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.preprocessing.compute_current_source_density",
+      "lambda2": 9.999999747378752e-06,
+      "stiffness": 4,
+      "n_legendre_terms": 14,
+      "sphere_radius_m": 0.1,
+      "excluded": [],
+      "wet": null
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-11-30T22:51:21.307-06:00",
+   "app_version": "0.9.0",
+   "recording": {
+    "kind": "simulated",
+    "sfreq": 250.0,
+    "seconds": 40.0,
+    "channels": 21,
+    "excluded": "T7",
+    "line_freq": 50.0,
+    "edge_skip_s": 2.0,
+    "traced_channel": "Fp1"
+   },
+   "failures": 0,
+   "cases": [
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz IIR zero-phase",
+     "rel_err": 7.523397682240817e-14,
+     "rel_err_middle_half": 7.523397682240817e-14,
+     "max_abs_diff_uV": 3.637978807091713e-12,
+     "max_abs_cpp_uV": 48.35552978515625,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz IIR zero-phase",
+     "rel_err": 0.0,
+     "rel_err_middle_half": 0.0,
+     "max_abs_diff_uV": 0.0,
+     "max_abs_cpp_uV": 118.74847412109375,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz IIR causal",
+     "rel_err": 8.17166778182693e-08,
+     "rel_err_middle_half": 8.17166778182693e-08,
+     "max_abs_diff_uV": 3.814697265625e-06,
+     "max_abs_cpp_uV": 46.68199157714844,
+     "correlation": 0.999999999999976,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "forward",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz IIR causal",
+     "rel_err": 6.258526459985924e-08,
+     "rel_err_middle_half": 6.258526459985924e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 121.90400695800781,
+     "correlation": 0.999999999999982,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "iir",
+      "iir_params": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "forward",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz FIR zero-phase",
+     "rel_err": 6.111327299314325e-07,
+     "rel_err_middle_half": 6.111327299314325e-07,
+     "max_abs_diff_uV": 3.0517578125e-05,
+     "max_abs_cpp_uV": 49.93608856201172,
+     "correlation": 0.999999999999878,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "l_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz FIR zero-phase",
+     "rel_err": 2.553691686929146e-07,
+     "rel_err_middle_half": 2.553691686929146e-07,
+     "max_abs_diff_uV": 3.0517578125e-05,
+     "max_abs_cpp_uV": 119.50376892089844,
+     "correlation": 0.999999999999947,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "h_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "HIGH PASS",
+     "label": "High Pass 1 Hz FIR causal",
+     "rel_err": 6.111327299314325e-07,
+     "rel_err_middle_half": 5.538390365003606e-07,
+     "max_abs_diff_uV": 3.0517578125e-05,
+     "max_abs_cpp_uV": 49.93608856201172,
+     "correlation": 0.999999999999873,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "causal (linear-phase kernel, scipy lfilter)",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "l_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 1.0,
+      "h_freq": null,
+      "wet": null
+     }
+    },
+    {
+     "card": "LOW PASS",
+     "label": "Low Pass 40 Hz FIR causal",
+     "rel_err": 2.553691686929146e-07,
+     "rel_err_middle_half": 2.553691686929146e-07,
+     "max_abs_diff_uV": 3.0517578125e-05,
+     "max_abs_cpp_uV": 119.50376892089844,
+     "correlation": 0.999999999999949,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "causal (linear-phase kernel, scipy lfilter)",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "h_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": null,
+      "h_freq": 40.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "BAND PASS",
+     "label": "Band Pass 8-13 Hz IIR",
+     "rel_err": 8.027036342728123e-08,
+     "rel_err_middle_half": 8.027036342728123e-08,
+     "max_abs_diff_uV": 9.5367431640625e-07,
+     "max_abs_cpp_uV": 11.880777359008789,
+     "correlation": 0.999999999999996,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.filter x2 (iir)",
+      "l_freq": 8.0,
+      "h_freq": 13.0,
+      "iir_params_low": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "iir_params_high": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "wet": null
+     }
+    },
+    {
+     "card": "BAND PASS",
+     "label": "Band Pass 8-13 Hz FIR",
+     "rel_err": 6.484590373142194e-07,
+     "rel_err_middle_half": 4.716065725921596e-07,
+     "max_abs_diff_uV": 1.049041748e-05,
+     "max_abs_cpp_uV": 16.17745590209961,
+     "correlation": 0.999999999999902,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "l_trans_bandwidth": "auto",
+      "h_trans_bandwidth": "auto",
+      "function": "mne.io.Raw.filter",
+      "l_freq": 8.0,
+      "h_freq": 13.0,
+      "wet": null
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 BUT zero-phase",
+     "rel_err": 6.274041735803992e-08,
+     "rel_err_middle_half": 6.274041735803992e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 121.60254669189453,
+     "correlation": 0.999999999999966,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 BUT causal",
+     "rel_err": 1.25815330522535e-07,
+     "rel_err_middle_half": 1.25815330522535e-07,
+     "max_abs_diff_uV": 1.5258789062e-05,
+     "max_abs_cpp_uV": 121.27925109863281,
+     "correlation": 0.999999999999942,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "butter"
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 BES zero-phase",
+     "rel_err": 6.27350564938594e-08,
+     "rel_err_middle_half": 6.27350564938594e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 121.6129379272461,
+     "correlation": 0.999999999999968,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "bessel"
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 BES causal",
+     "rel_err": 1.257453476893444e-07,
+     "rel_err_middle_half": 1.257453476893444e-07,
+     "max_abs_diff_uV": 1.5258789062e-05,
+     "max_abs_cpp_uV": 121.34674835205078,
+     "correlation": 0.99999999999996,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "bessel"
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 CHE zero-phase",
+     "rel_err": 9.926232212688187e-08,
+     "rel_err_middle_half": 9.926232212688187e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 76.86093139648438,
+     "correlation": 0.99999999999999,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "cheby1",
+       "rp": 1.0
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 CHE causal",
+     "rel_err": 1.586144960325756e-07,
+     "rel_err_middle_half": 1.586144960325756e-07,
+     "max_abs_diff_uV": 1.5258789062e-05,
+     "max_abs_cpp_uV": 96.20046997070312,
+     "correlation": 0.999999999999946,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "cheby1",
+       "rp": 1.0
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 ELL zero-phase",
+     "rel_err": 9.926208565523896e-08,
+     "rel_err_middle_half": 9.926208565523896e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 76.86111450195312,
+     "correlation": 0.99999999999996,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "ellip",
+       "rp": 1.0,
+       "rs": 40.0
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "NOTCH",
+     "label": "Notch 50 Hz x2 ELL causal",
+     "rel_err": 1.585306114684215e-07,
+     "rel_err_middle_half": 1.585306114684215e-07,
+     "max_abs_diff_uV": 1.5258789062e-05,
+     "max_abs_cpp_uV": 96.25137329101562,
+     "correlation": 0.99999999999996,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.notch_filter",
+      "freqs": [
+       50.0,
+       100.0
+      ],
+      "notch_widths": [
+       1.666666666666667,
+       3.333333333333333
+      ],
+      "method": "iir",
+      "iir_params": {
+       "order": 2,
+       "ftype": "ellip",
+       "rp": 1.0,
+       "rs": 40.0
+      },
+      "phase": "forward",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "BAND B1",
+     "label": "Band B1 8-12 Hz",
+     "rel_err": 8.099824177116587e-08,
+     "rel_err_middle_half": 8.099824177116587e-08,
+     "max_abs_diff_uV": 9.5367431640625e-07,
+     "max_abs_cpp_uV": 11.774012565612793,
+     "correlation": 0.999999999999972,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.io.Raw.filter x2 (iir)",
+      "l_freq": 8.0,
+      "h_freq": 12.0,
+      "iir_params_low": {
+       "order": 4,
+       "ftype": "butter"
+      },
+      "iir_params_high": {
+       "order": 6,
+       "ftype": "butter"
+      },
+      "phase": "zero",
+      "wet": 1.0
+     }
+    },
+    {
+     "card": "POLY BAND PASS",
+     "label": "Poly Band Pass theta+alpha (FIR)",
+     "rel_err": 7.721509848592774e-07,
+     "rel_err_middle_half": 5.791132386444581e-07,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 9.88070297241211,
+     "correlation": 0.999999999999899,
+     "tolerance": 0.02,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "method": "fir",
+      "fir_design": "firwin",
+      "phase": "zero",
+      "fir_window": "hamming",
+      "pad": "reflect_limited",
+      "filter_length": "auto",
+      "function": "mne.io.Raw.filter per band",
+      "bands": [
+       [
+        4.0,
+        8.0,
+        2.0,
+        2.0,
+        413
+       ],
+       [
+        8.0,
+        13.0,
+        2.0,
+        3.25,
+        413
+       ]
+      ],
+      "combine": "mean",
+      "wet": null
+     }
+    },
+    {
+     "card": "CAR",
+     "label": "CAR (T7 excluded)",
+     "rel_err": 1.132185101395101e-07,
+     "rel_err_middle_half": 1.132185101395101e-07,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 67.38645935058594,
+     "correlation": 0.999999999999923,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.set_eeg_reference",
+      "ref_channels": "average",
+      "excluded_from_mean": [
+       "T7"
+      ],
+      "wet": null
+     }
+    },
+    {
+     "card": "LINKED MASTOIDS",
+     "label": "Linked Mastoids M1/M2",
+     "rel_err": 8.6042251736053e-08,
+     "rel_err_middle_half": 8.6042251736053e-08,
+     "max_abs_diff_uV": 7.62939453125e-06,
+     "max_abs_cpp_uV": 88.67032623291016,
+     "correlation": 0.999999999999938,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.set_eeg_reference",
+      "ref_channels": [
+       "M1",
+       "M2"
+      ],
+      "excluded_from_mean": [],
+      "wet": null
+     }
+    },
+    {
+     "card": "CSD",
+     "label": "CSD spherical spline",
+     "rel_err": 1.175553601106262e-08,
+     "rel_err_middle_half": 7.347210006914136e-10,
+     "max_abs_diff_uV": 0.0009765625,
+     "max_abs_cpp_uV": 83072.5625,
+     "correlation": 1.0,
+     "tolerance": 0.0001,
+     "mne_ran": true,
+     "card_changed_signal": true,
+     "pass": true,
+     "verdict": "OK",
+     "mne_call": {
+      "function": "mne.preprocessing.compute_current_source_density",
+      "lambda2": 9.999999747378752e-06,
+      "stiffness": 4,
+      "n_legendre_terms": 9,
+      "sphere_radius_m": 0.1,
+      "excluded": [
+       "T7"
+      ],
+      "wet": null
+     }
+    }
+   ]
+  }
+ ],
+ "test_suite": {
+  "generated_at": "2026-12-01T04:58:00+00:00",
+  "git_commit": "2cc5d14773f53f951267806ac31ce733f7a18e09",
+  "machine": {
+   "os": "Darwin 26.4.1",
+   "arch": "arm64",
+   "python": "3.15.1"
+  },
+  "self_checks": [
+   {
+    "name": "AnnotationTsvSelfcheck",
+    "checks": "Merging of participants.tsv annotations used by the Relations tab.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "BandPassGearsBitIdenticalSelfcheck",
+    "checks": "Band Pass, Bipolar: the gears path gives bit identical automatic formulas, wiring and kernels to the original implementation.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "CarGearsBitIdenticalSelfcheck",
+    "checks": "Common average reference and cross channel execution: bit identical to the original implementation.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "EpochingOverlayGearsSelfcheck",
+    "checks": "Epoching, Epochs Overlay, Crowther, Reject by Variance, Average by Site, Morse TFR, TF Significance, TFZ Fractions, Graph Centrality, Functional Connectivity, SOZ Validation, Morse Induced Total: gears guard.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "FirFftVsDirectBench",
+    "checks": "FIR filtering by direct convolution against FFT overlap add on one channel: same output, wall time of each.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "ImportProgressSelfcheck",
+    "checks": "Byte weighted import progress helpers.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "OpenNeuroRobustSelfcheck",
+    "checks": "OpenNeuro download robustness: inactivity timeout and local integrity checks, offline.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "SampleStoreBackendSelfcheck",
+    "checks": "Sample store: default reader backend, HDF5 reader, BrainVision INT16 header dimensions.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "SampleStoreBvParitySelfcheck",
+    "checks": "BrainVision direct reader against MNE: markers and microvolt values identical to the HDF5 path.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "SampleStoreHyperslabSelfcheck",
+    "checks": "Sample store window reads over a sweep of offsets and sizes.",
+    "status": "pass",
+    "reason": null
+   },
+   {
+    "name": "StorageSettingsSelfcheck",
+    "checks": "Storage location fallback when the configured disk disappears, and deletion of downloaded OpenNeuro data in both caches.",
+    "status": "fail",
+    "reason": null
+   },
+   {
+    "name": "MarketSearchEmptyQuerySelfcheck",
+    "checks": "Marketplace search with an empty query still returns parseable JSON.",
+    "status": "does not build",
+    "reason": "the build of this target failed on this platform"
+   },
+   {
+    "name": "OpenNeuroDownloadImportSelfcheck",
+    "checks": "Live OpenNeuro download with progress, then conversion of the first EEG file through the bundled Python.",
+    "status": "does not build",
+    "reason": "the build of this target failed on this platform"
+   },
+   {
+    "name": "ImportPerfSampleStoreCheck",
+    "checks": "Sample store readback after an import.",
+    "status": "not run",
+    "reason": "needs the path of an imported .h5 recording"
+   },
+   {
+    "name": "InstrumentBadAbiSelfcheck",
+    "checks": "A plugin built for another ABI version is rejected.",
+    "status": "not run",
+    "reason": "needs a plugin library built for a wrong ABI"
+   },
+   {
+    "name": "InstrumentHostGateSelfcheck",
+    "checks": "A plugin in demo mode cannot save or publish.",
+    "status": "not run",
+    "reason": "needs the demo plugin library"
+   },
+   {
+    "name": "InstrumentProtectionSelfcheck",
+    "checks": "Protected instrument packages: signature, licence, decryption.",
+    "status": "not run",
+    "reason": "needs signed instrument packages and licences"
+   },
+   {
+    "name": "KestrelAssetsTraceSelfcheck",
+    "checks": "The Kestrel instrument loads its assets.",
+    "status": "not run",
+    "reason": "needs the staged Kestrel plugin library"
+   }
+  ],
+  "catch2": [
+   {
+    "name": "WaveformDecimatorTests",
+    "status": "pass",
+    "test_cases": 10
+   },
+   {
+    "name": "CardRuntimeTests",
+    "status": "does not build",
+    "test_cases": 0
+   }
+  ],
+  "vitest": {
+   "tests": 285,
+   "passed": 284,
+   "failed": [
+    {
+     "file": "src/views/gears/gearsGreyScreen.selfcheck.test.ts",
+     "test": "GEARS grey-screen defenses GEARS path modules resolve (no missing module / export)"
+    }
+   ]
+  }
+ }
 }

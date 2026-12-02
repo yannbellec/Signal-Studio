@@ -13,12 +13,10 @@
 (function () {
   'use strict';
 
-  var LANG = document.documentElement.lang === 'fr' ? 'fr' : 'en';
-  var T = LANG === 'fr'
-    ? { copy: 'copier', copied: 'copié', results: 'résultats', none: 'Aucun résultat',
-        done: 'Terminé', of: 'sur', reset: 'Réinitialiser' }
-    : { copy: 'copy', copied: 'copied', results: 'results', none: 'Nothing found',
-        done: 'Done', of: 'of', reset: 'Reset progress' };
+  // The documentation is published in English only.
+  var LANG = 'en';
+  var T = { copy: 'copy', copied: 'copied', results: 'results', none: 'Nothing found',
+            done: 'Done', of: 'of', reset: 'Reset progress' };
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -64,7 +62,7 @@
       pop.style.visibility = 'hidden';
       pop.style.display = 'block';
       var h = pop.offsetHeight, w = pop.offsetWidth;
-      // au-dessus si la place manque en dessous
+      // above if there is not enough room below
       var top = r.bottom + 8 + h > window.innerHeight ? r.top - h - 8 : r.bottom + 8;
       var left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
       pop.style.top = top + 'px';
@@ -200,7 +198,7 @@
         if (g.indexOf(w) !== -1) s += 8;
         var n = b.split(w).length - 1;
         if (n) s += Math.min(n, 5) * 3;
-        // aucun mot trouve : l'entree ne compte pas
+        // no word found: the entry does not count
         if (t.indexOf(w) === -1 && b.indexOf(w) === -1 && g.indexOf(w) === -1) return 0;
       }
       return s;
@@ -242,7 +240,7 @@
         : '<div class="doc-results-empty">' + T.none + '</div>';
     }
 
-    /* le filtre du rail reste, en plus des resultats */
+    /* the rail filter stays, in addition to the results */
     function filterRail(q) {
       var needle = q.toLowerCase();
       rail.querySelectorAll('.doc-group').forEach(function (g) {
@@ -283,7 +281,7 @@
       }
     });
 
-    /* Ctrl/Cmd + K ouvre la recherche, comme partout ailleurs */
+    /* Ctrl/Cmd + K opens the search, as everywhere else */
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -297,34 +295,21 @@
     });
   })();
 
-  /* ========== 7. version and language switchers ========== */
+  /* ========== 7. version switcher ========== */
   (function switchers() {
     var v = document.getElementById('docVersion');
-    var l = document.getElementById('docLang');
 
     if (v) {
       v.addEventListener('change', function () {
-        // Une seule version est publiee. Le selecteur existe pour que
-        // l'archivage des versions anterieures ne demande pas de refonte.
+        // Only one version is published. The selector exists so that archiving
+        // earlier versions does not need a redesign.
         if (v.value !== '0.9') {
-          alert(LANG === 'fr'
-            ? 'La documentation ' + v.value + " n'est pas encore publiée. La 0.9 reste affichée."
-            : 'Documentation for ' + v.value + ' is not published yet. Showing 0.9.');
+          alert('Documentation for ' + v.value + ' is not published yet. Showing 0.9.');
           v.value = '0.9';
         }
       });
     }
 
-    if (l) {
-      l.addEventListener('change', function () {
-        var path = location.pathname;
-        var isFr = path.indexOf('/docs/fr/') === 0;
-        var next = l.value === 'fr'
-          ? (isFr ? path : path.replace('/docs/', '/docs/fr/'))
-          : (isFr ? path.replace('/docs/fr/', '/docs/') : path);
-        location.href = next;
-      });
-    }
   })();
 
   placeDot();

@@ -135,10 +135,10 @@
           '</div>' +
         '</div>' +
         '<div class="ss-user-menu-body">' +
-          /* Chemins ABSOLUS. En relatif, depuis /docs/card/band-pass/ le
-             lien partait sur /docs/card/band-pass/profile.html, qui
-             n'existe pas, et Pages renvoyait a l'accueil. Le hash ouvre
-             directement le bon onglet du compte. */
+          /* ABSOLUTE paths. With relative paths, from /docs/card/band-pass/ the
+             link went to /docs/card/band-pass/profile.html, which
+             does not exist, and Pages sent back to the home page. The hash opens
+             the right tab of the account directly. */
           '<a href="/account/#profile"    class="ss-menu-item">' + ico('user') + 'My profile</a>' +
           '<a href="/account/#workflow"   class="ss-menu-item">' + ico('grid') + 'My workflows</a>' +
           '<a href="/account/#extension"  class="ss-menu-item">' + ico('plug') + 'My extensions</a>' +

@@ -1,9 +1,9 @@
-# Anciennes URLs .html -> nouvelles URLs propres (Cloudflare Pages)
+# Old .html URLs -> new clean URLs (Cloudflare Pages)
 #
-# Ces regles ne matchent qu'a la racine. Un lien RELATIF vers
-# profile.html depuis /docs/x/ vise /docs/x/profile.html et ne les
-# rencontre jamais : il finit en 404. Tous les liens applicatifs
-# doivent etre absolus.
+# These rules only match at the root. A RELATIVE link to
+# profile.html from /docs/x/ points to /docs/x/profile.html and never
+# meets them: it ends in a 404. Every application link
+# must be absolute.
 /index.html        /              301
 /software.html     /software/     301
 /download.html     /download/     301
@@ -16,7 +16,6 @@
 
 # Docs pages renamed when the docs were rewritten around the app
 /docs/workflows/          /docs/builder/            301
-/docs/fr/workflows/       /docs/fr/builder/         301
 /docs/recipe-ccep-soz/    /docs/card/bipolar/       301
 /docs/recipe-tf/          /docs/card/morlet-tfr/    301
 /docs/card/epoch/         /docs/card/epoching/      301
@@ -33,3 +32,6 @@
 /docs/cards-sources/      /docs/cards-source/       301
 /docs/cards-plots/        /docs/cards-viewers/      301
 /docs/cards-other/        /docs/cards-composite/    301
+
+# English only: the former French documentation sends readers to the English page.
+/docs/fr/*                 /docs/:splat              301
