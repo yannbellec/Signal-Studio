@@ -841,6 +841,674 @@ async function tableRoute(table, request, env, url, parts) {
 }
 
 /* ============================================================
+   PUBLISHING: submissions
+
+   One pipeline for everything that can be published (cards,
+   extensions, workflows, models, skins, papers, instruments):
+
+     draft  ->  automated checks  ->  in_review  ->  approved
+                                       |   ^
+                                       v   |
+                         changes_requested / rejected / withdrawn
+
+   A draft is saved on the server, step by step, so it follows the
+   account from one browser or computer to another. The server is
+   the only judge of what is valid: the page shows the errors it
+   returns, it never decides on its own. Submitting runs the
+   automated checks on the uploaded file, then writes the
+   catalogue row with approved = 0, so the review queue and the
+   public listing keep working as before. Every step leaves a line
+   in submission_events, which is the timeline the author and the
+   moderators both read.
+   ============================================================ */
+
+const SUB_EDITABLE = new Set(['draft', 'changes_requested', 'rejected', 'withdrawn']);
+const SUB_STEPS = ['type', 'package', 'listing', 'description', 'media', 'compat', 'links', 'review'];
+const SUB_LICENSES = ['MIT', 'BSD-3-Clause', 'Apache-2.0', 'GPL-3.0', 'AGPL-3.0', 'LGPL-3.0', 'MPL-2.0', 'CC-BY-4.0', 'CC0-1.0', 'Proprietary'];
+const SUB_PLATFORMS = ['windows', 'macos', 'linux'];
+
+/* What each kind of package must look like. `zip` lists the files
+   the archive must hold (anywhere in it). */
+const PUB_KINDS = {
+  card:       { ext: ['zip'], zip: ['card.json'] },
+  extension:  { ext: ['zip'], zip: ['card.json'], code: true },
+  workflow:   { ext: ['sbuilder', 'json', 'ssflow', 'sigs'] },
+  model:      { ext: ['onnx', 'safetensors', 'pt', 'json'] },
+  skin:       { ext: ['sscard', 'json'] },
+  paper:      { ext: ['sspaper'] },
+  instrument: { ext: ['ssinstrument'] },
+};
+
+let subTablesReady = null;
+/* The tables are created on first use as well as by the migration
+   file, so a deploy never answers 500 because a migration was not
+   applied by hand yet. */
+function ensureSubmissionTables(env) {
+  if (!subTablesReady) {
+    subTablesReady = (async () => {
+      const stmts = [
+        `CREATE TABLE IF NOT EXISTS submissions (
+           id TEXT PRIMARY KEY, author_id TEXT NOT NULL, author_name TEXT NOT NULL DEFAULT '',
+           kind TEXT NOT NULL DEFAULT '', mode TEXT NOT NULL DEFAULT 'new',
+           base_item_id TEXT NOT NULL DEFAULT '', item_id TEXT NOT NULL DEFAULT '',
+           state TEXT NOT NULL DEFAULT 'draft', step TEXT NOT NULL DEFAULT 'type',
+           data TEXT NOT NULL DEFAULT '{}', checks TEXT NOT NULL DEFAULT '[]',
+           review_note TEXT NOT NULL DEFAULT '',
+           created_at TEXT NOT NULL DEFAULT (datetime('now')),
+           updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+           submitted_at TEXT, decided_at TEXT)`,
+        `CREATE INDEX IF NOT EXISTS submissions_author_idx ON submissions (author_id, updated_at DESC)`,
+        `CREATE INDEX IF NOT EXISTS submissions_state_idx ON submissions (state, submitted_at DESC)`,
+        `CREATE INDEX IF NOT EXISTS submissions_item_idx ON submissions (item_id)`,
+        `CREATE TABLE IF NOT EXISTS submission_events (
+           id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL,
+           at TEXT NOT NULL DEFAULT (datetime('now')), actor_id TEXT NOT NULL DEFAULT '',
+           actor_name TEXT NOT NULL DEFAULT '', actor_role TEXT NOT NULL DEFAULT 'author',
+           kind TEXT NOT NULL, note TEXT NOT NULL DEFAULT '')`,
+        `CREATE INDEX IF NOT EXISTS submission_events_idx ON submission_events (submission_id, at)`,
+      ];
+      for (const s of stmts) await env.DB.prepare(s).run();
+    })().catch((e) => { subTablesReady = null; throw e; });
+  }
+  return subTablesReady;
+}
+
+function subEvent(env, subId, actor, role, kind, note) {
+  return env.DB.prepare(
+    `INSERT INTO submission_events (submission_id, actor_id, actor_name, actor_role, kind, note)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
+  ).bind(subId, (actor && actor.id) || '', (actor && actor.name) || '', role, kind,
+         String(note || '').slice(0, 4000)).run();
+}
+
+function notifyUser(env, userId, actorName, body, link) {
+  return env.DB.prepare(
+    `INSERT INTO notifications (id, user_id, actor_name, kind, body, link)
+     VALUES (lower(hex(randomblob(16))), ?1, ?2, 'review', ?3, ?4)`
+  ).bind(userId, actorName, String(body).slice(0, 400), link).run().catch(() => {});
+}
+
+/* ---- cleaning what the client sends --------------------------- */
+const s_ = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+const list_ = (v, n, each) => {
+  const a = Array.isArray(v) ? v : String(v || '').split(',');
+  const out = [];
+  for (const x of a) {
+    const t = s_(x, each || 60);
+    if (t && !out.includes(t)) out.push(t);
+    if (out.length >= n) break;
+  }
+  return out;
+};
+
+function cleanSubData(src, prev) {
+  const d = Object.assign({}, prev || {});
+  if (!src || typeof src !== 'object') return d;
+  const has = (k) => Object.prototype.hasOwnProperty.call(src, k);
+  const text = { name: 120, slug: 64, version: 32, display_name: 120, org_slug: 64, summary: 200,
+                 icon_path: 400, readme: 60000, changelog: 20000, min_app: 20, max_app: 20,
+                 license: 40, visibility: 16, repo_url: 400, homepage: 400, issues_url: 400 };
+  for (const [k, n] of Object.entries(text)) if (has(k)) d[k] = s_(src[k], n);
+  if (has('slug')) d.slug = d.slug ? slugify(d.slug) : '';
+  if (has('tags')) d.tags = list_(src.tags, 12, 40).map(t => t.toLowerCase());
+  if (has('categories')) d.categories = list_(src.categories, 6, 60);
+  if (has('platforms')) d.platforms = list_(src.platforms, 3, 10).filter(p => SUB_PLATFORMS.includes(p));
+  if (has('dependencies')) d.dependencies = list_(src.dependencies, 20, 120);
+  if (has('screenshots')) d.screenshots = list_(src.screenshots, 8, 400).filter(u => /^\/api\/files\/u\/|^https:\/\//.test(u));
+  if (has('file')) {
+    const f = src.file;
+    d.file = f && typeof f === 'object' && f.key
+      ? { key: s_(f.key, 400), name: s_(f.name, 200), size: parseInt(f.size, 10) || 0, sha256: s_(f.sha256, 64) }
+      : null;
+  }
+  if (has('code_ack')) d.code_ack = !!src.code_ack;
+  if (has('agree')) d.agree = !!src.agree;
+  return d;
+}
+
+/* ---- validation ------------------------------------------------
+   Returns { errors: {field: message}, steps: {step: true|false} }.
+   `deep` is the submit-time pass: it also reads the database for
+   slug ownership and version clashes. */
+const VER_RE = /^\d+\.\d+\.\d+$/;
+const URL_RE = /^https?:\/\/[^\s]+$/i;
+
+function fileExt(name) { const m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ''; }
+
+async function validateSub(env, sub, user) {
+  const d = safeJson(sub.data, {});
+  const e = {};
+  const kind = sub.kind;
+  const rules = PUB_KINDS[kind];
+
+  if (!rules) e.kind = 'Choose what you are publishing.';
+
+  if (!d.file || !d.file.key) e.file = 'Upload the file people will install.';
+  else if (rules && !rules.ext.includes(fileExt(d.file.name))) {
+    e.file = 'A ' + kind + ' must be a ' + rules.ext.map(x => '.' + x).join(', ') + ' file.';
+  } else if (d.file.key && !String(d.file.key).startsWith(`u/${sub.author_id}/`)) {
+    e.file = 'That file was not uploaded from this account.';
+  }
+  if (rules && rules.code && !d.code_ack) e.code_ack = 'Confirm that the description says what the code does and which services it contacts.';
+
+  if (!d.name || d.name.length < 2) e.name = 'A name of at least 2 characters is required.';
+  if (!/^[a-z0-9][a-z0-9-]{1,63}$/.test(d.slug || '')) e.slug = 'Lowercase letters, digits and hyphens, 2 to 64 characters.';
+  if (!VER_RE.test(d.version || '')) e.version = 'Three numbers, like 1.0.0.';
+  if (!d.display_name || d.display_name.length < 2) e.display_name = 'Say which name you publish under.';
+  if (!d.summary || d.summary.length < 10) e.summary = 'One sentence of at least 10 characters.';
+  if (!d.icon_path) e.icon = 'An icon is required. It is what people see in the marketplace grid.';
+
+  if (!d.readme || d.readme.length < 300) e.readme = 'At least 300 characters: what it does, its parameters, and a reference.';
+
+  if (!/^\d+\.\d+(\.\d+)?$/.test(d.min_app || '')) e.min_app = 'Give the oldest Signal Studio version it works with, like 0.9.0.';
+  if (d.max_app && !/^\d+\.\d+(\.\d+)?$/.test(d.max_app)) e.max_app = 'Leave empty, or give a version like 1.2.0.';
+  if (d.max_app && !e.min_app && !e.max_app && cmpVersion(d.max_app, d.min_app) < 0) e.max_app = 'The maximum version is lower than the minimum.';
+  if (!SUB_LICENSES.includes(d.license || '')) e.license = 'Choose a licence.';
+  if (!Array.isArray(d.platforms) || !d.platforms.length) e.platforms = 'Tick at least one platform.';
+  if (d.visibility && !['public', 'unlisted'].includes(d.visibility)) e.visibility = 'Public or unlisted.';
+
+  for (const k of ['repo_url', 'homepage', 'issues_url']) {
+    if (d[k] && !URL_RE.test(d[k])) e[k] = 'A full address starting with https://';
+  }
+
+  if (!d.agree) e.agree = 'Confirm that you have the right to publish this and accept the terms.';
+
+  // The database checks: the identifier and the version.
+  if (KINDS.has(kind) && !e.slug) {
+    const owner = await env.DB.prepare(
+      `SELECT author_id FROM catalog WHERE kind = ?1 AND slug = ?2 LIMIT 1`
+    ).bind(kind, d.slug).first();
+    if (owner && owner.author_id !== sub.author_id && !isAdmin(user, env)) {
+      e.slug = 'This identifier already belongs to another author. Choose another one.';
+    } else if (owner && sub.mode === 'new' && !sub.item_id) {
+      e.slug = 'You already published under this identifier. Publish a new version of it from your dashboard instead.';
+    }
+  }
+  if (KINDS.has(kind) && !e.slug && !e.version) {
+    const clash = await env.DB.prepare(
+      `SELECT id FROM catalog WHERE kind = ?1 AND slug = ?2 AND version = ?3 LIMIT 1`
+    ).bind(kind, d.slug, d.version).first();
+    if (clash && clash.id !== sub.item_id) e.version = 'Version ' + d.version + ' already exists. A published version is never replaced: raise the number.';
+    if (!e.version && sub.mode === 'version') {
+      // Higher than every version already listed, this one's own row aside.
+      const { results } = await env.DB.prepare(
+        `SELECT id, version FROM catalog WHERE kind = ?1 AND slug = ?2`
+      ).bind(kind, d.slug).all();
+      const top = (results || []).filter(r => r.id !== sub.item_id).map(r => r.version)
+        .sort((a, b) => cmpVersion(b, a))[0];
+      if (top && cmpVersion(d.version, top) <= 0) e.version = 'Must be higher than the current version, ' + top + '.';
+    }
+  }
+
+  const STEP_FIELDS = {
+    type: ['kind'], package: ['file', 'code_ack'],
+    listing: ['name', 'slug', 'version', 'display_name', 'summary', 'icon'],
+    description: ['readme'], media: [],
+    compat: ['min_app', 'max_app', 'license', 'platforms', 'visibility'],
+    links: ['repo_url', 'homepage', 'issues_url'], review: ['agree'],
+  };
+  const steps = {};
+  for (const [st, fields] of Object.entries(STEP_FIELDS)) steps[st] = fields.every(f => !e[f]);
+  return { errors: e, steps, ready: Object.keys(e).length === 0 };
+}
+
+/* ---- automated checks on the uploaded file ---------------------
+   Read in ranges, never whole: an R2 object can be 200 MB and a
+   worker has 128 MB. A failed check blocks the submission; a
+   warning goes to the moderator with it. */
+async function r2Bytes(env, key, range) {
+  const obj = await env.FILES.get(key, range ? { range } : undefined);
+  if (!obj) return null;
+  if (obj.arrayBuffer) return new Uint8Array(await obj.arrayBuffer());
+  const b = obj.body;
+  const all = b instanceof Uint8Array ? b : new Uint8Array(b);
+  if (!range) return all;
+  if (range.suffix) return all.slice(Math.max(0, all.length - range.suffix));
+  return all.slice(range.offset, range.offset + range.length);
+}
+
+async function zipEntries(env, key, size) {
+  const tailLen = Math.min(size, 65557);
+  const tail = await r2Bytes(env, key, { suffix: tailLen });
+  if (!tail) return null;
+  const dv = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+  let eocd = -1;
+  for (let i = tail.length - 22; i >= 0; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return null;
+  const count = dv.getUint16(eocd + 10, true);
+  const cdSize = dv.getUint32(eocd + 12, true);
+  const cdOff = dv.getUint32(eocd + 16, true);
+  if (cdOff === 0xffffffff || cdSize > 8 * 1048576) return { names: [], zip64: true };
+  const tailStart = size - tail.length;
+  let cd;
+  if (cdOff >= tailStart) cd = tail.slice(cdOff - tailStart, cdOff - tailStart + cdSize);
+  else cd = await r2Bytes(env, key, { offset: cdOff, length: cdSize });
+  if (!cd) return null;
+  const cv = new DataView(cd.buffer, cd.byteOffset, cd.byteLength);
+  const names = [];
+  const dec = new TextDecoder();
+  let p = 0;
+  for (let n = 0; n < count && p + 46 <= cd.length; n++) {
+    if (cv.getUint32(p, true) !== 0x02014b50) break;
+    const nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true);
+    names.push(dec.decode(cd.slice(p + 46, p + 46 + nl)));
+    p += 46 + nl + xl + cl;
+  }
+  return { names, zip64: false };
+}
+
+const EXEC_RE = /\.(exe|dll|so|dylib|bat|cmd|ps1|sh|msi|scr|jar|com|vbs)$/i;
+
+async function runSubChecks(env, sub) {
+  const d = safeJson(sub.data, {});
+  const rules = PUB_KINDS[sub.kind] || { ext: [] };
+  const out = [];
+  const add = (id, label, status, detail) => out.push({ id, label, status, detail: detail || '' });
+  const f = d.file || {};
+  let paperMeta = null;
+
+  if (!env.FILES || !f.key) {
+    add('file', 'Package uploaded', 'fail', 'No file is attached to this submission.');
+    return { checks: out, paperMeta };
+  }
+  const head = await env.FILES.head(f.key);
+  if (!head) {
+    add('file', 'Package uploaded', 'fail', 'The file could not be found in storage. Upload it again.');
+    return { checks: out, paperMeta };
+  }
+  const size = head.size || f.size || 0;
+  add('file', 'Package uploaded', 'pass', f.name + ', ' + (size ? Math.max(1, Math.round(size / 1024)) + ' KB' : 'size unknown'));
+
+  const ext = fileExt(f.name);
+  add('format', 'File type matches a ' + sub.kind, rules.ext.includes(ext) ? 'pass' : 'fail',
+      rules.ext.includes(ext) ? '.' + ext : 'Expected ' + rules.ext.map(x => '.' + x).join(', ') + ', got .' + (ext || 'nothing'));
+
+  add('integrity', 'Checksum recorded', f.sha256 && /^[0-9a-f]{64}$/.test(f.sha256) ? 'pass' : 'warn',
+      f.sha256 ? 'SHA-256 ' + f.sha256.slice(0, 16) + '...' : 'No checksum was returned by the upload.');
+
+  if (ext === 'zip') {
+    let z = null;
+    try { z = await zipEntries(env, f.key, size); } catch { z = null; }
+    if (!z) add('archive', 'Archive can be read', 'fail', 'This is not a readable zip archive.');
+    else if (z.zip64) add('archive', 'Archive can be read', 'warn', 'Large (zip64) archive: the contents will be checked by the moderator.');
+    else {
+      add('archive', 'Archive can be read', 'pass', z.names.length + ' files');
+      const slip = z.names.filter(n => n.startsWith('/') || n.split(/[\\/]/).includes('..') || /^[a-z]:/i.test(n));
+      add('paths', 'No file escapes the install folder', slip.length ? 'fail' : 'pass',
+          slip.length ? 'Unsafe paths: ' + slip.slice(0, 3).join(', ') : '');
+      for (const need of (rules.zip || [])) {
+        const found = z.names.some(n => n === need || n.endsWith('/' + need));
+        add('has-' + need, 'Contains ' + need, found ? 'pass' : 'fail', found ? '' : 'The archive has no ' + need + '.');
+      }
+      const exe = z.names.filter(n => EXEC_RE.test(n));
+      add('binaries', 'No executable files', exe.length ? 'warn' : 'pass',
+          exe.length ? 'A moderator will look at: ' + exe.slice(0, 5).join(', ') : '');
+      const py = z.names.filter(n => /\.py$/i.test(n)).length;
+      if (py) add('code', 'Python code to review', 'warn', py + ' Python file' + (py > 1 ? 's' : '') + '. A moderator reads the code before it goes live.');
+    }
+  }
+
+  if (['json', 'sbuilder', 'ssflow', 'sspaper'].includes(ext) || (ext === 'sscard' && size < 5 * 1048576)) {
+    if (size > 5 * 1048576) add('json', 'Content can be read', 'warn', 'Too large to read here; the moderator will open it.');
+    else {
+      let doc = null;
+      try { doc = JSON.parse(new TextDecoder().decode(await r2Bytes(env, f.key))); } catch { doc = null; }
+      add('json', 'Content can be read', doc ? 'pass' : (ext === 'sscard' ? 'warn' : 'fail'),
+          doc ? 'Valid JSON' : 'The file is not valid JSON.');
+      if (sub.kind === 'paper') {
+        if (!doc || doc.format !== 'signal-studio.paper' || !doc.paper || !doc.paper.title) {
+          add('paper', 'Paper citation', 'fail', 'A .sspaper needs format "signal-studio.paper" and a paper title.');
+        } else {
+          paperMeta = cleanPaperMeta(doc);
+          const ok = !!(paperMeta.paper.doi || paperMeta.paper.url);
+          add('paper', 'Paper citation', ok ? 'pass' : 'fail', ok ? paperMeta.paper.title.slice(0, 120) : 'The paper needs a DOI or a URL.');
+          const n = paperMeta.steps.length;
+          add('paper-steps', 'Reproduction steps', n ? 'pass' : 'warn', n ? n + ' steps' : 'No step list: readers will not see how each step compares to the paper.');
+        }
+      }
+    }
+  }
+
+  if (d.icon_path && !/^https?:/i.test(d.icon_path)) {
+    const ic = await env.FILES.head(d.icon_path);
+    add('icon', 'Icon uploaded', ic ? 'pass' : 'fail', ic ? '' : 'The icon could not be found. Upload it again.');
+  }
+  return { checks: out, paperMeta };
+}
+
+function subToJson(row) {
+  return {
+    id: row.id, kind: row.kind, mode: row.mode, state: row.state, step: row.step,
+    base_item_id: row.base_item_id, item_id: row.item_id,
+    author_id: row.author_id, author_name: row.author_name,
+    data: safeJson(row.data, {}), checks: safeJson(row.checks, []),
+    review_note: row.review_note, created_at: row.created_at, updated_at: row.updated_at,
+    submitted_at: row.submitted_at, decided_at: row.decided_at,
+  };
+}
+
+/* Writes the public side. A submission that already has a row which
+   is not live yet (sent back, rejected, withdrawn) updates that row:
+   the same entry goes back to the queue instead of piling up. */
+async function writeCatalogFromSub(env, sub, user, admin, scanStatus, scanReport, paperMeta) {
+  const d = safeJson(sub.data, {});
+  const f = d.file || {};
+  const pub = slugify(d.display_name || user.name || user.id).slice(0, 40);
+  const arr = (v) => JSON.stringify(Array.isArray(v) ? v : []);
+  const vals = {
+    kind: sub.kind, slug: d.slug, version: d.version, name: d.name,
+    summary: d.summary || '', description: d.summary || '',
+    tags: arr(d.tags), storage_path: f.key, file_name: f.name || '',
+    file_size: f.size || 0, sha256: f.sha256 || '',
+    icon_path: d.icon_path || '', display_name: d.display_name || user.name || '',
+    publisher: pub, unique_id: pub + '.' + d.slug,
+    readme: d.readme || '', changelog: d.changelog || '',
+    screenshots: arr(d.screenshots), categories: arr(d.categories),
+    repo_url: d.repo_url || '', homepage: d.homepage || '', issues_url: d.issues_url || '',
+    license: d.license || '', min_app: d.min_app || '', max_app: d.max_app || '',
+    platforms: arr(d.platforms), dependencies: arr(d.dependencies),
+    visibility: d.visibility === 'unlisted' ? 'unlisted' : 'public',
+    scan_status: scanStatus, scan_report: JSON.stringify(scanReport),
+    org_slug: d.org_slug || '', approved: admin ? 1 : 0,
+  };
+  const cols = Object.keys(vals);
+
+  let existing = null;
+  if (sub.item_id) existing = await env.DB.prepare(`SELECT id, approved FROM catalog WHERE id = ?1`).bind(sub.item_id).first();
+  let id;
+  if (existing && existing.approved !== 1) {
+    id = existing.id;
+    await env.DB.prepare(
+      `UPDATE catalog SET ${cols.map((c, i) => `${c} = ?${i + 2}`).join(', ')},
+         published = 1, review_note = '', submitted_at = datetime('now'), scan_at = datetime('now'),
+         updated_at = datetime('now')
+       WHERE id = ?1`
+    ).bind(id, ...cols.map(c => vals[c])).run();
+  } else {
+    id = uuid();
+    await env.DB.prepare(
+      `INSERT INTO catalog (id, author_id, author_name, ${cols.join(', ')}, submitted_at, scan_at)
+       VALUES (?1, ?2, ?3, ${cols.map((c, i) => `?${i + 4}`).join(', ')}, datetime('now'), datetime('now'))`
+    ).bind(id, sub.author_id, sub.author_name || user.name || '', ...cols.map(c => vals[c])).run();
+  }
+  if (paperMeta) {
+    await env.DB.prepare(`UPDATE catalog SET metadata = ?1 WHERE id = ?2`)
+      .bind(JSON.stringify(paperMeta), id).run().catch(() => {});
+  }
+  return id;
+}
+
+/* The moderator's decision on a catalogue row is mirrored on the
+   submission that produced it, and lands in its timeline. Called
+   from /api/admin/review. */
+async function syncSubmissionDecision(env, itemId, decision, note, actor) {
+  try { await ensureSubmissionTables(env); } catch { return; }
+  const sub = await env.DB.prepare(
+    `SELECT * FROM submissions WHERE item_id = ?1 ORDER BY updated_at DESC LIMIT 1`
+  ).bind(itemId).first().catch(() => null);
+  if (!sub) return;
+  const state = decision === 'approve' ? 'approved'
+    : decision === 'reject' ? 'rejected'
+    : decision === 'changes' ? 'changes_requested' : 'in_review';
+  await env.DB.prepare(
+    `UPDATE submissions SET state = ?2, review_note = ?3, decided_at = datetime('now'),
+       updated_at = datetime('now') WHERE id = ?1`
+  ).bind(sub.id, state, String(note || '').slice(0, 4000)).run();
+  await subEvent(env, sub.id, actor, 'moderator', state === 'in_review' ? 'requeued' : state, note);
+}
+
+async function submissionsRoute(context, env, request, url, parts, method) {
+  const seg = (i) => parts[i] || '';
+  await ensureSubmissionTables(env);
+  const user = await authenticate(request, env);
+  if (!user) return bad('sign in required', 401);
+  const admin = isAdmin(user, env);
+  const id = seg(1), action = seg(2);
+
+  /* ---- list ---- */
+  if (!id && method === 'GET') {
+    let rows;
+    if (url.searchParams.get('all') === '1' && admin) {
+      const state = url.searchParams.get('state') || 'in_review';
+      rows = (await env.DB.prepare(
+        `SELECT * FROM submissions WHERE state = ?1 ORDER BY submitted_at DESC LIMIT 200`
+      ).bind(state).all()).results || [];
+    } else {
+      rows = (await env.DB.prepare(
+        `SELECT * FROM submissions WHERE author_id = ?1 ORDER BY updated_at DESC LIMIT 200`
+      ).bind(user.id).all()).results || [];
+    }
+    return json({ ok: true, items: rows.map(subToJson) }, 200, { 'cache-control': 'private, no-store' });
+  }
+
+  /* ---- create ---- */
+  if (!id && method === 'POST') {
+    const rl = await rateLimit(env, 'sub:' + user.id, 30, 60);
+    if (!rl.ok) return bad('Too many new drafts in one hour. Finish or delete one first.', 429);
+    const open = await env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM submissions WHERE author_id = ?1 AND state = 'draft'`
+    ).bind(user.id).first();
+    if (open && open.n >= 50) return bad('You have 50 drafts open. Delete some before starting another.', 409);
+
+    const b = await request.json().catch(() => ({}));
+    let kind = PUB_KINDS[b.kind] ? b.kind : '';
+    let mode = 'new', baseId = '', data = {}, step = kind ? 'package' : 'type';
+
+    if (b.item_id) {
+      // A new version of an entry you own: everything carries over
+      // except the file, the version number and the release notes.
+      const base = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(String(b.item_id)).first();
+      if (!base) return bad('that entry does not exist', 404);
+      if (base.author_id !== user.id && !admin) return bad('not yours', 403);
+      const { results } = await env.DB.prepare(
+        `SELECT version FROM catalog WHERE kind = ?1 AND slug = ?2`).bind(base.kind, base.slug).all();
+      const top = (results || []).map(r => r.version).sort((a, c) => cmpVersion(c, a))[0] || base.version;
+      const p = String(top).split('.').map(n => parseInt(n, 10) || 0);
+      while (p.length < 3) p.push(0);
+      p[2] += 1;
+      kind = base.kind; mode = 'version'; baseId = base.id; step = 'package';
+      data = cleanSubData({
+        name: base.name, slug: base.slug, version: p.join('.'), display_name: base.display_name,
+        org_slug: base.org_slug, summary: base.summary, icon_path: base.icon_path, readme: base.readme,
+        tags: safeJson(base.tags, []), categories: safeJson(base.categories, []),
+        screenshots: safeJson(base.screenshots, []), min_app: base.min_app, max_app: base.max_app,
+        license: base.license, platforms: safeJson(base.platforms, []),
+        dependencies: safeJson(base.dependencies, []), visibility: base.visibility === 'unlisted' ? 'unlisted' : 'public',
+        repo_url: base.repo_url, homepage: base.homepage, issues_url: base.issues_url,
+      });
+    } else {
+      data = cleanSubData(Object.assign({
+        version: '1.0.0', min_app: '0.9.0', platforms: ['windows', 'macos', 'linux'],
+        visibility: 'public', display_name: user.name || '',
+      }, (b.prefill && typeof b.prefill === 'object') ? b.prefill : {}));
+      if (data.name && !data.slug) data.slug = slugify(data.name);
+      if (data.slug === 'untitled') data.slug = '';
+    }
+
+    const sid = uuid();
+    await env.DB.prepare(
+      `INSERT INTO submissions (id, author_id, author_name, kind, mode, base_item_id, step, data)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
+    ).bind(sid, user.id, user.name || '', kind, mode, baseId, step, JSON.stringify(data)).run();
+    await subEvent(env, sid, user, 'author', 'created', mode === 'version' ? 'New version of ' + data.name : '');
+    const row = await env.DB.prepare(`SELECT * FROM submissions WHERE id = ?1`).bind(sid).first();
+    return json({ ok: true, submission: subToJson(row) }, 201);
+  }
+
+  if (!id) return bad('method not allowed', 405);
+
+  const sub = await env.DB.prepare(`SELECT * FROM submissions WHERE id = ?1`).bind(id).first();
+  if (!sub) return bad('not found', 404);
+  const owns = sub.author_id === user.id;
+  if (!owns && !admin) return bad('not yours', 403);
+
+  const reread = async () => subToJson(await env.DB.prepare(`SELECT * FROM submissions WHERE id = ?1`).bind(id).first());
+
+  /* ---- read ---- */
+  if (!action && method === 'GET') {
+    const { results } = await env.DB.prepare(
+      `SELECT * FROM submission_events WHERE submission_id = ?1 ORDER BY at, id`
+    ).bind(id).all();
+    const v = await validateSub(env, sub, user);
+    let base = null;
+    if (sub.base_item_id) {
+      const b = await env.DB.prepare(`SELECT id, name, version, slug FROM catalog WHERE id = ?1`).bind(sub.base_item_id).first();
+      if (b) base = b;
+    }
+    let item = null;
+    if (sub.item_id) {
+      const it = await env.DB.prepare(`SELECT id, approved, visibility FROM catalog WHERE id = ?1`).bind(sub.item_id).first();
+      if (it) item = it;
+    }
+    return json({ ok: true, submission: subToJson(sub), events: results || [], validation: v, base, item, owner: owns },
+                200, { 'cache-control': 'private, no-store' });
+  }
+
+  /* ---- save (autosave and Next) ---- */
+  if (!action && method === 'PATCH') {
+    if (!owns) return bad('only the author edits a submission', 403);
+    if (!SUB_EDITABLE.has(sub.state)) {
+      return bad(sub.state === 'in_review'
+        ? 'This submission is in review. Withdraw it to make changes.'
+        : 'This submission is closed. Publish a new version instead.', 409);
+    }
+    const b = await request.json().catch(() => ({}));
+    let kind = sub.kind;
+    if (b.kind !== undefined && b.kind !== sub.kind) {
+      if (sub.mode === 'version' || sub.item_id) return bad('The type cannot change once an entry exists.', 409);
+      if (b.kind && !PUB_KINDS[b.kind]) return bad('unknown kind');
+      kind = b.kind || '';
+    }
+    const data = cleanSubData(b.data, safeJson(sub.data, {}));
+    if (sub.mode === 'version') {
+      // The identifier of an existing entry never changes.
+      data.slug = safeJson(sub.data, {}).slug;
+    }
+    if (data.file && data.file.key && !data.file.key.startsWith(`u/${sub.author_id}/`)) data.file = null;
+    if (data.icon_path && !/^https?:/i.test(data.icon_path) && !data.icon_path.startsWith(`u/${sub.author_id}/`)
+        && data.icon_path !== safeJson(sub.data, {}).icon_path) data.icon_path = '';
+    const step = SUB_STEPS.includes(b.step) ? b.step : sub.step;
+    await env.DB.prepare(
+      `UPDATE submissions SET kind = ?2, data = ?3, step = ?4, updated_at = datetime('now') WHERE id = ?1`
+    ).bind(id, kind, JSON.stringify(data), step).run();
+    const next = await env.DB.prepare(`SELECT * FROM submissions WHERE id = ?1`).bind(id).first();
+    return json({ ok: true, submission: subToJson(next), validation: await validateSub(env, next, user) });
+  }
+
+  /* ---- delete a draft ---- */
+  if (!action && method === 'DELETE') {
+    if (!owns && !admin) return bad('not yours', 403);
+    if (sub.state === 'in_review') return bad('Withdraw it from review first.', 409);
+    if (sub.state === 'approved') return bad('A live entry is removed from your account page, not from here.', 409);
+    if (sub.item_id) {
+      const it = await env.DB.prepare(`SELECT approved FROM catalog WHERE id = ?1`).bind(sub.item_id).first();
+      if (it && it.approved !== 1) await env.DB.prepare(`DELETE FROM catalog WHERE id = ?1`).bind(sub.item_id).run();
+    }
+    if (env.FILES && env.FILES.list) {
+      try {
+        const prefix = `u/${sub.author_id}/sub/${sub.id}/`;
+        const l = await env.FILES.list({ prefix });
+        for (const o of (l.objects || [])) if (String(o.key).startsWith(prefix)) await env.FILES.delete(o.key);
+      } catch { /* files are cheap; the row is what matters */ }
+    }
+    await env.DB.batch([
+      env.DB.prepare(`DELETE FROM submission_events WHERE submission_id = ?1`).bind(id),
+      env.DB.prepare(`DELETE FROM submissions WHERE id = ?1`).bind(id),
+    ]);
+    return json({ ok: true });
+  }
+
+  /* ---- automated checks, on demand (the Review step) ---- */
+  if (action === 'checks' && method === 'POST') {
+    const { checks } = await runSubChecks(env, sub);
+    await env.DB.prepare(`UPDATE submissions SET checks = ?2 WHERE id = ?1`).bind(id, JSON.stringify(checks)).run();
+    return json({ ok: true, checks });
+  }
+
+  /* ---- submit for review ---- */
+  if (action === 'submit' && method === 'POST') {
+    if (!owns) return bad('only the author submits', 403);
+    if (!SUB_EDITABLE.has(sub.state)) return bad('This submission is already ' + sub.state.replace('_', ' ') + '.', 409);
+    const v = await validateSub(env, sub, user);
+    if (!v.ready) return json({ ok: false, error: 'Some steps are not complete.', validation: v }, 422);
+    const { checks, paperMeta } = await runSubChecks(env, sub);
+    await env.DB.prepare(`UPDATE submissions SET checks = ?2 WHERE id = ?1`).bind(id, JSON.stringify(checks)).run();
+    const failed = checks.filter(c => c.status === 'fail');
+    if (failed.length) {
+      await subEvent(env, id, { id: '', name: 'Automated checks' }, 'system', 'checks',
+                     failed.length + ' check' + (failed.length > 1 ? 's' : '') + ' failed: ' + failed.map(c => c.label).join(', '));
+      return json({ ok: false, error: 'The automated checks found a problem with the package.', checks, validation: v }, 422);
+    }
+    const warns = checks.filter(c => c.status === 'warn');
+    const scan = warns.length ? 'review' : 'clean';
+    const wasSent = !!sub.submitted_at;
+
+    let itemId;
+    try {
+      itemId = await writeCatalogFromSub(env, sub, user, admin, scan, { checks }, paperMeta);
+    } catch (e) {
+      if (String(e.message || '').includes('UNIQUE')) return bad('That version already exists.', 409);
+      throw e;
+    }
+    const state = admin ? 'approved' : 'in_review';
+    await env.DB.prepare(
+      `UPDATE submissions SET state = ?2, item_id = ?3, submitted_at = datetime('now'),
+         decided_at = ?4, step = 'review', updated_at = datetime('now') WHERE id = ?1`
+    ).bind(id, state, itemId, admin ? nowIso() : null).run();
+    await subEvent(env, id, { id: '', name: 'Automated checks' }, 'system', 'checks',
+                   checks.length + ' checks, ' + (warns.length ? warns.length + ' for the moderator to look at' : 'all passed'));
+    await subEvent(env, id, user, 'author', wasSent ? 'resubmitted' : 'submitted', '');
+    if (admin) await subEvent(env, id, user, 'moderator', 'approved', 'Published by a moderator.');
+    else {
+      const row = await env.DB.prepare(`SELECT * FROM catalog WHERE id = ?1`).bind(itemId).first();
+      const job = notifyModerators(env, row, url.origin).catch(() => {});
+      if (context.waitUntil) context.waitUntil(job); else await job;
+    }
+    return json({ ok: true, submission: await reread(), checks });
+  }
+
+  /* ---- withdraw from review ---- */
+  if (action === 'withdraw' && method === 'POST') {
+    if (!owns) return bad('only the author withdraws', 403);
+    if (sub.state !== 'in_review') return bad('Only a submission in review can be withdrawn.', 409);
+    if (sub.item_id) {
+      const it = await env.DB.prepare(`SELECT approved FROM catalog WHERE id = ?1`).bind(sub.item_id).first();
+      if (it && it.approved !== 1) {
+        await env.DB.prepare(`UPDATE catalog SET approved = -1, review_note = 'Withdrawn by the author.' WHERE id = ?1`)
+          .bind(sub.item_id).run();
+      }
+    }
+    await env.DB.prepare(`UPDATE submissions SET state = 'withdrawn', updated_at = datetime('now') WHERE id = ?1`).bind(id).run();
+    await subEvent(env, id, user, 'author', 'withdrawn', '');
+    return json({ ok: true, submission: await reread() });
+  }
+
+  /* ---- messages between the author and the moderators ---- */
+  if (action === 'messages' && method === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    const note = s_(b.body || b.note, 4000);
+    if (note.length < 2) return bad('Write a message first.');
+    const rl = await rateLimit(env, 'submsg:' + user.id, 30, 60);
+    if (!rl.ok) return bad('Too many messages in one hour.', 429);
+    const role = owns ? 'author' : 'moderator';
+    await subEvent(env, id, user, role, 'message', note);
+    const name = safeJson(sub.data, {}).name || 'your submission';
+    if (role === 'moderator') {
+      await notifyUser(env, sub.author_id, 'Moderation', 'A moderator wrote about "' + name + '": ' + note.slice(0, 160), '/publish/edit/?id=' + id);
+    } else {
+      for (const uid of String(env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean)) {
+        await notifyUser(env, uid, user.name || 'Author', 'Message on "' + name + '": ' + note.slice(0, 160), '/publish/edit/?id=' + id);
+      }
+    }
+    return json({ ok: true }, 201);
+  }
+
+  return bad('method not allowed', 405);
+}
+
+/* ============================================================
    ROUTER
    ============================================================ */
 
@@ -895,6 +1563,11 @@ export async function onRequest(context) {
   }
 
   if (!env.DB) return bad('database binding missing', 503);
+
+  /* ---- /api/submissions: drafts, checks, review ---------- */
+  if (seg(0) === 'submissions') {
+    return submissionsRoute(context, env, request, url, parts, method);
+  }
 
   /* ---- /api/catalog/health ------------------------------- */
   if (seg(0) === 'catalog' && seg(1) === 'health') {
@@ -1612,7 +2285,24 @@ export async function onRequest(context) {
        FROM catalog`
     ).first();
 
-    return json({ ok: true, state, counts, items: (results || []).map(rowToItem) });
+    // The moderator also gets the report of the automated checks and
+    // a link to the submission (its timeline and messages).
+    const items = (results || []).map(r => Object.assign(rowToItem(r), { scan_report: safeJson(r.scan_report, {}) }));
+    try {
+      await ensureSubmissionTables(env);
+      const ids = items.map(i => i.id);
+      const by = {};
+      // D1 takes at most 100 bound values per statement.
+      for (let k = 0; k < ids.length; k += 90) {
+        const chunk = ids.slice(k, k + 90);
+        const { results: subs } = await env.DB.prepare(
+          `SELECT id, item_id FROM submissions WHERE item_id IN (${chunk.map((_, i) => '?' + (i + 1)).join(',')})`
+        ).bind(...chunk).all();
+        for (const x of (subs || [])) by[x.item_id] = x.id;
+      }
+      for (const it of items) if (by[it.id]) it.submission_id = by[it.id];
+    } catch { /* the queue still lists without the links */ }
+    return json({ ok: true, state, counts, items });
   }
 
   /* ---- /api/admin/review/:id ---------------------------- */
@@ -1621,9 +2311,12 @@ export async function onRequest(context) {
     if (!isAdmin(user, env)) return bad('administrators only', 403);
 
     const b = await request.json().catch(() => ({}));
-    const decision = b.decision;                    // approve | reject | requeue
-    const flag = decision === 'approve' ? 1 : decision === 'reject' ? -1 : 0;
-    if (!['approve', 'reject', 'requeue'].includes(decision)) return bad('decision inconnue');
+    const decision = b.decision;                    // approve | changes | reject | requeue
+    // "changes" keeps the entry out of the marketplace, like a
+    // rejection, but tells the author what to fix and lets them
+    // send the same submission again.
+    const flag = decision === 'approve' ? 1 : (decision === 'reject' || decision === 'changes') ? -1 : 0;
+    if (!['approve', 'changes', 'reject', 'requeue'].includes(decision)) return bad('unknown decision');
 
     await env.DB.prepare(
       `UPDATE catalog SET approved = ?2, review_note = ?3,
@@ -1643,12 +2336,23 @@ export async function onRequest(context) {
         ? `"${row.name}" was approved and is now public.`
         : decision === 'reject'
           ? `"${row.name}" was rejected. ${b.note || ''}`.trim()
-          : `"${row.name}" is back in the review queue.`;
+          : decision === 'changes'
+            ? `Changes requested on "${row.name}". ${b.note || ''}`.trim()
+            : `"${row.name}" is back in the review queue.`;
+      // The link opens the submission, where the note and the
+      // whole timeline are, when the entry came through one.
+      let link = '/account/';
+      try {
+        await ensureSubmissionTables(env);
+        const sub = await env.DB.prepare(`SELECT id FROM submissions WHERE item_id = ?1 LIMIT 1`).bind(seg(2)).first();
+        if (sub) link = '/publish/edit/?id=' + sub.id;
+      } catch { /* the notification still goes out */ }
       await env.DB.prepare(
-        `INSERT INTO notifications (id, user_id, actor_name, kind, body)
-         VALUES (lower(hex(randomblob(16))), ?1, 'Moderation', 'review', ?2)`
-      ).bind(row.author_id, msg).run().catch(() => {});
+        `INSERT INTO notifications (id, user_id, actor_name, kind, body, link)
+         VALUES (lower(hex(randomblob(16))), ?1, 'Moderation', 'review', ?2, ?3)`
+      ).bind(row.author_id, msg, link).run().catch(() => {});
     }
+    await syncSubmissionDecision(env, seg(2), decision, b.note, user);
 
     return json({ ok: true, approved: flag });
   }

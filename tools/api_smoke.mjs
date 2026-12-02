@@ -72,11 +72,23 @@ function r2() {
   const m = new Map();
   return {
     async put(k, body, o) { m.set(k, { body, o }); return {}; },
-    async get(k) {
+    async get(k, opts) {
       const v = m.get(k); if (!v) return null;
-      return { body: v.body, httpEtag: '"x"', writeHttpMetadata(h) { h.set('content-type', (v.o && v.o.httpMetadata && v.o.httpMetadata.contentType) || 'application/octet-stream'); } };
+      // Ranged reads, the way R2 answers them: the checks of an
+      // uploaded package never read a whole file.
+      let bytes = new Uint8Array(v.body instanceof ArrayBuffer ? v.body : (v.body.buffer ? v.body.buffer.slice(v.body.byteOffset, v.body.byteOffset + v.body.byteLength) : new TextEncoder().encode(String(v.body))));
+      const r = opts && opts.range;
+      if (r && r.suffix) bytes = bytes.slice(Math.max(0, bytes.length - r.suffix));
+      else if (r) bytes = bytes.slice(r.offset || 0, (r.offset || 0) + (r.length ?? bytes.length));
+      return { body: bytes, httpEtag: '"x"', size: bytes.length,
+        async arrayBuffer() { return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength); },
+        async text() { return new TextDecoder().decode(bytes); },
+        writeHttpMetadata(h) { h.set('content-type', (v.o && v.o.httpMetadata && v.o.httpMetadata.contentType) || 'application/octet-stream'); } };
     },
-    async head(k) { return m.has(k) ? {} : null; },
+    async head(k) {
+      const v = m.get(k); if (!v) return null;
+      const b = v.body; return { size: b.byteLength ?? b.length ?? 0 };
+    },
     async delete(k) { m.delete(k); },
     async list() { return { objects: [...m.keys()].map(key => ({ key })) }; },
   };
@@ -245,6 +257,112 @@ if (id) {
 const post = await expect('POST /forum/posts', call('POST', '/forum/posts', { as: USER, body: { title: 'Smoke thread', body: 'Hello @admin', category: 'general' } }), [200, 201]);
 const postId = (post.body && (post.body.id || (post.body.post && post.body.post.id))) || 'none';
 
+/* ---------- the publishing pipeline (/api/submissions) ----------
+   Draft saved step by step, refused while incomplete, automated
+   checks on the real bytes of the package, review, changes asked,
+   resubmitted, approved, then a new version. */
+function zipOf(names) {
+  // A stored zip, enough for the central directory reader.
+  const enc = new TextEncoder(); const parts = []; const cd = []; let off = 0;
+  for (const n of names) {
+    const nb = enc.encode(n), data = enc.encode('{}');
+    const lh = new Uint8Array(30 + nb.length); const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+    const ch = new Uint8Array(46 + nb.length); const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); ch.set(nb, 46);
+    parts.push(lh, data); cd.push(ch); off += lh.length + data.length;
+  }
+  const cdLen = cd.reduce((a, c) => a + c.length, 0);
+  const eocd = new Uint8Array(22); const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, names.length, true); ev.setUint16(10, names.length, true);
+  ev.setUint32(12, cdLen, true); ev.setUint32(16, off, true);
+  const all = [...parts, ...cd, eocd]; const out = new Uint8Array(all.reduce((a, c) => a + c.length, 0));
+  let p = 0; for (const c of all) { out.set(c, p); p += c.length; } return out;
+}
+await expect('GET /submissions signed out', call('GET', '/submissions'), 401);
+const sd = await expect('POST /submissions (new draft)', call('POST', '/submissions', { as: USER, body: { prefill: { name: 'Band Entropy' } } }),
+  (r) => r.status === 201 && r.body.submission.state === 'draft' && r.body.submission.data.slug === 'band-entropy' && r.body.submission.step === 'type');
+const sid = sd.body && sd.body.submission && sd.body.submission.id;
+await expect('GET /submissions/:id as a stranger', call('GET', '/submissions/' + sid, { as: 'user_other' }), 403);
+await expect('submit an empty draft is refused', call('POST', `/submissions/${sid}/submit`, { as: USER }),
+  (r) => r.status === 422 && r.body.validation && r.body.validation.errors.kind && r.body.validation.errors.file);
+await expect('PATCH type step', call('PATCH', '/submissions/' + sid, { as: USER, body: { kind: 'card', step: 'package' } }),
+  (r) => r.status === 200 && r.body.validation.steps.type === true && r.body.validation.steps.package === false);
+const bad1 = await call('PUT', `/files/u/${USER}/sub/${sid}/broken.zip`, { as: USER, raw: true, body: zipOf(['run.py', '../evil.py']), type: 'application/zip' });
+const icon = await call('PUT', `/files/u/${USER}/sub/${sid}/icon.png`, { as: USER, raw: true, body: new Uint8Array([137, 80, 78, 71]), type: 'image/png' });
+await expect('PATCH every step', call('PATCH', '/submissions/' + sid, { as: USER, body: { step: 'review', data: {
+  file: { key: bad1.body.key, name: 'broken.zip', size: bad1.body.size, sha256: bad1.body.sha256 },
+  version: '1.0.0', display_name: 'Smoke Lab', summary: 'Spectral entropy per channel and band.',
+  icon_path: icon.body.key, readme: 'x'.repeat(320), tags: 'entropy, Spectral', categories: ['Features'],
+  min_app: '0.9.0', license: 'MIT', platforms: ['windows', 'plan9'], repo_url: 'not a url', agree: true } } }),
+  (r) => r.status === 200 && r.body.validation.errors.repo_url && r.body.submission.data.platforms.length === 1
+         && r.body.submission.data.tags[1] === 'spectral');
+await call('PATCH', '/submissions/' + sid, { as: USER, body: { data: { repo_url: 'https://example.org/r' } } });
+await expect('checks catch a bad archive', call('POST', `/submissions/${sid}/submit`, { as: USER }),
+  (r) => r.status === 422 && r.body.checks.some(c => c.id === 'paths' && c.status === 'fail')
+         && r.body.checks.some(c => c.id === 'has-card.json' && c.status === 'fail'));
+const good = await call('PUT', `/files/u/${USER}/sub/${sid}/band-entropy.zip`, { as: USER, raw: true, body: zipOf(['band_entropy/card.json', 'band_entropy/run.py']), type: 'application/zip' });
+await call('PATCH', '/submissions/' + sid, { as: USER, body: { data: { file: { key: good.body.key, name: 'band-entropy.zip', size: good.body.size, sha256: good.body.sha256 } } } });
+const sent = await expect('submit for review', call('POST', `/submissions/${sid}/submit`, { as: USER }),
+  (r) => r.status === 200 && r.body.submission.state === 'in_review' && r.body.submission.item_id
+         && r.body.checks.some(c => c.id === 'code' && c.status === 'warn'));
+const subItem = sent.body && sent.body.submission && sent.body.submission.item_id;
+await expect('in review: editing is refused', call('PATCH', '/submissions/' + sid, { as: USER, body: { data: { name: 'x' } } }), 409);
+await expect('the entry waits in the queue', call('GET', '/admin/queue?state=pending', { as: ADMIN }),
+  (r) => r.status === 200 && r.body.items.some(i => i.id === subItem && i.scan_status === 'review'));
+await expect('hidden from visitors while in review', call('GET', '/catalog?kind=card'),
+  (r) => r.status === 200 && !r.body.items.some(i => i.id === subItem));
+await expect('moderator lists submissions in review', call('GET', '/submissions?all=1', { as: ADMIN }),
+  (r) => r.status === 200 && r.body.items.some(i => i.id === sid));
+await expect('moderator asks for changes', call('POST', '/admin/review/' + subItem, { as: ADMIN, body: { decision: 'changes', note: 'Cite the entropy paper.' } }), 200);
+await expect('the submission shows it', call('GET', '/submissions/' + sid, { as: USER }),
+  (r) => r.status === 200 && r.body.submission.state === 'changes_requested' && /entropy paper/.test(r.body.submission.review_note)
+         && r.body.events.some(e => e.kind === 'changes_requested' && e.actor_role === 'moderator'));
+await expect('the author is notified with a link to it', call('GET', '/db/notifications?order=created_at.desc&limit=20', { as: USER }),
+  (r) => r.status === 200 && r.body.some(n => /Changes requested/.test(n.body) && n.link === '/publish/edit/?id=' + sid));
+await expect('author replies', call('POST', `/submissions/${sid}/messages`, { as: USER, body: { body: 'Added the reference.' } }), 201);
+await call('PATCH', '/submissions/' + sid, { as: USER, body: { data: { readme: 'y'.repeat(400) } } });
+await expect('resubmit updates the same entry', call('POST', `/submissions/${sid}/submit`, { as: USER }),
+  (r) => r.status === 200 && r.body.submission.item_id === subItem && r.body.submission.state === 'in_review');
+await expect('withdraw', call('POST', `/submissions/${sid}/withdraw`, { as: USER }), (r) => r.status === 200 && r.body.submission.state === 'withdrawn');
+await expect('send again after withdrawing', call('POST', `/submissions/${sid}/submit`, { as: USER }), (r) => r.status === 200 && r.body.submission.state === 'in_review');
+await expect('moderator approves', call('POST', '/admin/review/' + subItem, { as: ADMIN, body: { decision: 'approve' } }), 200);
+await expect('approved submission is closed and live', call('GET', '/submissions/' + sid, { as: USER }),
+  (r) => r.status === 200 && r.body.submission.state === 'approved' && r.body.item && r.body.item.approved === 1);
+await expect('...visitors see it', call('GET', '/catalog?kind=card'), (r) => r.status === 200 && r.body.items.some(i => i.id === subItem));
+await expect('a second new draft cannot reuse the identifier', (async () => {
+  const d2 = await call('POST', '/submissions', { as: USER, body: { kind: 'card', prefill: { name: 'Band Entropy' } } });
+  const v = await call('GET', '/submissions/' + d2.body.submission.id, { as: USER });
+  await call('DELETE', '/submissions/' + d2.body.submission.id, { as: USER });
+  return v;
+})(), (r) => r.status === 200 && /already published/.test(r.body.validation.errors.slug || ''));
+await expect('another author cannot take it either', (async () => {
+  const d3 = await call('POST', '/submissions', { as: 'user_other', body: { kind: 'card', prefill: { name: 'Band Entropy' } } });
+  return call('GET', '/submissions/' + d3.body.submission.id, { as: 'user_other' });
+})(), (r) => r.status === 200 && /another author/.test(r.body.validation.errors.slug || ''));
+const nv = await expect('new version carries everything over', call('POST', '/submissions', { as: USER, body: { item_id: subItem } }),
+  (r) => r.status === 201 && r.body.submission.mode === 'version' && r.body.submission.data.version === '1.0.1'
+         && r.body.submission.data.slug === 'band-entropy' && !r.body.submission.data.file);
+const nvid = nv.body && nv.body.submission && nv.body.submission.id;
+await expect('a lower version is refused', call('PATCH', '/submissions/' + nvid, { as: USER, body: { data: { version: '0.9.0', slug: 'stolen' } } }),
+  (r) => r.status === 200 && /higher/.test(r.body.validation.errors.version || '') && r.body.submission.data.slug === 'band-entropy');
+await expect('someone else cannot version my entry', call('POST', '/submissions', { as: 'user_other', body: { item_id: subItem } }), 403);
+await expect('delete a draft', call('DELETE', '/submissions/' + nvid, { as: USER }), 200);
+await expect('an approved submission cannot be deleted here', call('DELETE', '/submissions/' + sid, { as: USER }), 409);
+// A paper: its citation is read from the .sspaper itself.
+const pd = await call('POST', '/submissions', { as: USER, body: { kind: 'paper', prefill: { name: 'P300 smoke paper' } } });
+const pid = pd.body.submission.id;
+const sp = await call('PUT', `/files/u/${USER}/sub/${pid}/p.sspaper`, { as: USER, raw: true, type: 'application/json',
+  body: new TextEncoder().encode(JSON.stringify({ format: 'signal-studio.paper', paper: { title: 'A P300 study', doi: '10.1/x' }, steps: [{ paper: 'Filter', status: 'exact' }] })) });
+await call('PATCH', '/submissions/' + pid, { as: USER, body: { data: {
+  file: { key: sp.body.key, name: 'p.sspaper', size: sp.body.size, sha256: sp.body.sha256 }, display_name: 'Smoke Lab',
+  summary: 'The P300 pipeline of a smoke paper.', icon_path: icon.body.key, readme: 'z'.repeat(320),
+  min_app: '0.9.0', license: 'CC-BY-4.0', platforms: ['linux'], agree: true } } });
+await expect('paper submission reads its citation', call('POST', `/submissions/${pid}/submit`, { as: USER }),
+  (r) => r.status === 200 && r.body.checks.some(c => c.id === 'paper' && c.status === 'pass'));
+
 // Every route, every verb, as an author and as an admin, with a body
 // that carries the usual fields. A refusal (4xx) is fine. A crash is not.
 const RICH = { title: 't', body: 'b', text: 'b', name: 'Org smoke', slug: 'org-smoke', kind: 'card', reason: 'spam',
@@ -264,7 +382,8 @@ const PATHS = ['account', 'account/events', 'account/export', 'admin/log', 'admi
   'forum/bans', `forum/moderate/${postId}`, 'forum/posts', `forum/posts/${postId}`, `forum/posts/${postId}/accept`,
   'forum/replies/none/vote', 'incidents', 'me', 'mentions', 'notify/prefs', 'notify/unsubscribe', 'orgs', 'orgs/org-smoke',
   'publishers', 'publishers/me', 'publishers/smoke-author', 'release', 'release/latest', 'release/all', 'release/delta?from=0.8.0',
-  `reviews/${itemId}`, 'rpc/none', 'rpc/forum_stats', 'rpc/post_reply_counts', 'rpc/unanswered_posts', 'search?q=smoke', 'stats', 'status', 'tokens', 'uptime'];
+  `reviews/${itemId}`, 'rpc/none', 'rpc/forum_stats', 'rpc/post_reply_counts', 'rpc/unanswered_posts', 'search?q=smoke', 'stats', 'status', 'tokens', 'uptime',
+  'submissions', 'submissions/none', 'submissions/none/submit', 'submissions/none/withdraw', 'submissions/none/messages', 'submissions/none/checks'];
 for (const path of PATHS) {
   for (const m of ['GET', 'POST', 'PUT', 'PATCH']) {
     for (const who of [USER, ADMIN, null]) {

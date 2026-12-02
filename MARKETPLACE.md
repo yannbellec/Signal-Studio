@@ -8,10 +8,61 @@
 | `/extensions/item/?id=` | Full entry: five tabs, version history, compatibility matrix, dependencies, reviews, related entries |
 | `/extensions/authoring/` | How to write an extension |
 | `/publisher/?slug=` | Everything one author has published, with the verified badge |
-| `/publish/` | Submission form, including visibility |
+| `/publish/` | Publisher dashboard: your drafts, submissions and published entries |
+| `/publish/edit/?id=` | One submission, step by step, with its state, checks and timeline |
 | `/admin/` | Review queue, reports, audit log, static analysis reports |
 | `/account/` | Your publications, visibility and deprecation controls |
 | `/api/feed.xml`, `/api/feed.atom` | New entries, both feed formats |
+
+## Publishing pipeline
+
+Every kind of entry (card, extension, workflow, model, skin, paper,
+instrument) is published the same way, on dedicated pages rather
+than in a window.
+
+1. **Draft.** `/publish/` creates a draft on the server and opens it
+   in `/publish/edit/`. Eight steps: type, package, listing,
+   description, media, compatibility, links, review. Each change is
+   saved a moment after it is made, so a draft follows the account
+   from one computer to another. The server returns the errors of
+   every step; the page only shows them.
+2. **Automated checks.** On submit, the package is read in ranges
+   (never whole) from R2: file type for the kind, zip central
+   directory, required files (`card.json`), unsafe paths, executables,
+   Python code to review, JSON validity, paper citation (DOI or URL)
+   and steps. A failed check blocks the submission; a warning goes to
+   the moderator with it, and the report is shown in the queue.
+3. **Review.** The submission writes the catalogue row with
+   `approved = 0`. A moderator approves, **requests changes**, or
+   rejects, always with a note for the last two. The decision is
+   mirrored on the submission and the author is notified with a link
+   to it.
+4. **Live.** An approved submission is closed. A later change is a
+   new version: a new submission with everything carried over except
+   the file, whose version must be higher than every existing one.
+
+States: `draft`, `in_review`, `changes_requested`, `rejected`,
+`withdrawn`, `approved`. Everything except `in_review` and `approved`
+is editable. Resubmitting updates the same catalogue row instead of
+creating a second one.
+
+Each submission keeps a timeline (`submission_events`): created,
+checks, submitted, decisions, and messages between the author and
+the moderators.
+
+API, all signed in: `GET/POST /api/submissions`,
+`GET/PATCH/DELETE /api/submissions/:id`, and `POST` on
+`/api/submissions/:id/checks`, `/submit`, `/withdraw`, `/messages`.
+
+The cards, workflows and instruments pages, and the app's
+"Publish on eeg.studio", open these pages instead of a window.
+
+```bash
+wrangler d1 execute signalstudio --remote --file=backend/d1/migrate-009-submissions.sql
+```
+
+The API also creates the two tables on first use, so nothing breaks
+before the migration is applied.
 
 ## Faceted search
 

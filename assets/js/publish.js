@@ -1,318 +1,172 @@
 /* ============================================================
-   publish.js: the publish page
+   publish.js: the publisher dashboard (/publish/)
 
-   Field by field validation, upload of the icon and of the
-   package to R2, then creation of the entry. Every submission
-   leaves with approved = 0: the server enforces it, not
-   this page, so it cannot be bypassed from here.
+   Lists your submissions (drafts, in review, sent back, live)
+   and your published entries. Starting something new creates a
+   draft on the server and opens it in /publish/edit/, where the
+   steps are. Nothing is published from this page.
+
+   Arriving with ?kind=&name=&summary=&min_app= (the app's
+   right click > Publish on eeg.studio), ?new=1 (a Publish button
+   of the site) or ?item=<entry id> (New version) creates the
+   draft at once, prefilled, and opens it.
    ============================================================ */
 (function () {
   'use strict';
   var M = window.MK;
-  var form = document.getElementById('pubForm');
-  if (!form) return;
-
+  var dash = document.getElementById('pubDash');
+  if (!dash) return;
   var $ = function (id) { return document.getElementById(id); };
-  var uploaded = { file: null, icon: null, shots: [] };
 
-  /* ---- validation rules, one per field ---- */
-  var RULES = {
-    name:      function () { return $('f-name').value.trim().length >= 2; },
-    kind:      function () { return !!$('f-kind').value; },
-    slug:      function () { return /^[a-z0-9][a-z0-9-]{1,63}$/.test($('f-slug').value.trim()); },
-    display:   function () { return $('f-display').value.trim().length >= 2; },
-    icon:      function () { return !!uploaded.icon; },
-    summary:   function () { return $('f-summary').value.trim().length >= 10; },
-    file:      function () { return !!uploaded.file; },
-    readme:    function () { return $('f-readme').value.trim().length >= 300; },
-    minapp:    function () { return /^\d+\.\d+/.test($('f-minapp').value.trim()); },
-    license:   function () { return !!$('f-license').value; },
-    platforms: function () { return platforms().length > 0; },
+  var STATE = {
+    draft:             ['Draft', 'tag-wait'],
+    in_review:         ['In review', 'tag-wait'],
+    changes_requested: ['Changes requested', 'tag-red'],
+    rejected:          ['Rejected', 'tag-red'],
+    withdrawn:         ['Withdrawn', 'tag-wait'],
+    approved:          ['Live', 'tag-ok'],
   };
+  var KIND = { card: 'Card', extension: 'Extension', workflow: 'Workflow', model: 'Model',
+               skin: 'Skin', paper: 'Paper', instrument: 'Instrument' };
 
-  var FIELD_OF = {
-    name: 'f-name', kind: 'f-kind', slug: 'f-slug', display: 'f-display',
-    summary: 'f-summary', readme: 'f-readme', minapp: 'f-minapp', license: 'f-license',
-  };
+  var subs = [], filter = 'all', started = false;
 
-  function platforms() {
-    return Array.prototype.slice.call(document.querySelectorAll('#platBoxes input:checked'))
-      .map(function (b) { return b.value; });
+  function tag(state) {
+    var s = STATE[state] || [state, 'tag-wait'];
+    return '<span class="tag ' + s[1] + '">' + M.esc(s[0]) + '</span>';
+  }
+  function status(t, bad) {
+    $('pubStatus').innerHTML = t ? (bad ? '<b class="pub-bad">' + M.esc(t) + '</b>' : M.esc(t)) : '';
+  }
+  function editUrl(id) { return '/publish/edit/?id=' + encodeURIComponent(id); }
+
+  async function create(body) {
+    var r = await M.api('/submissions', { method: 'POST', body: body });
+    location.replace(editUrl(r.submission.id));
   }
 
-  function refresh() {
-    var done = 0, total = 0;
-    Object.keys(RULES).forEach(function (k) {
-      total++;
-      var ok = RULES[k]();
-      if (ok) done++;
-      var li = document.querySelector('#pubCheck li[data-k="' + k + '"]');
-      if (li) {
-        li.classList.toggle('ok', ok);
-        li.querySelector('.mark').textContent = ok ? '✓' : '○';
-      }
-    });
-    $('pubGo').disabled = done < total;
-    $('pubGo').textContent = done < total
-      ? 'Submit (' + done + '/' + total + ')'
-      : 'Submit for review';
-
-    // the steps are ticked as they are completed
-    var groups = {
-      identity: ['name', 'kind', 'slug', 'display', 'icon', 'summary'],
-      file: ['file'], content: ['readme'],
-      compat: ['minapp', 'license', 'platforms'], links: [],
-    };
-    Object.keys(groups).forEach(function (g) {
-      var el = document.querySelector('.pub-step[data-step="' + g + '"]');
-      if (!el) return;
-      el.classList.toggle('done', groups[g].every(function (k) { return RULES[k](); }));
-    });
-
-    var pub = M.slugify($('f-display').value) || 'publisher';
-    $('uidPrev').textContent = pub + '.' + (M.slugify($('f-slug').value) || 'identifier');
-    $('sumCount').textContent = $('f-summary').value.length;
-  }
-
-  function markInvalid() {
-    var first = null;
-    Object.keys(FIELD_OF).forEach(function (k) {
-      var el = $(FIELD_OF[k]);
-      var wrap = el.closest('.pub-field');
-      var bad = !RULES[k]();
-      wrap.classList.toggle('invalid', bad);
-      if (bad && !first) first = el;
-    });
-    return first;
-  }
-
-  /* ---- the name suggests an identifier, once ---- */
-  var slugTouched = false;
-  $('f-slug').addEventListener('input', function () { slugTouched = true; });
-  $('f-name').addEventListener('input', function () {
-    if (!slugTouched) $('f-slug').value = M.slugify($('f-name').value);
-  });
-
-  /* The warning appears only for an extension: it is the only
-     type that ships executable code. */
-  $('f-kind').addEventListener('change', function () {
-    var w = $('pubExtWarn');
-    if (w) w.style.display = $('f-kind').value === 'extension' ? 'flex' : 'none';
-  });
-
-  form.addEventListener('input', refresh);
-  form.addEventListener('change', refresh);
-
-  /* Arriving from the app (right-click a card > Publish on eeg.studio...): the app passes
-     what card.json already says, so the person only adds the file, the icon and the readme. */
-  (function prefillFromApp() {
-    var q = new URLSearchParams(window.location.search);
-    var set = function (id, key, max) {
-      var v = (q.get(key) || '').slice(0, max);
-      if (v && $(id) && !$(id).value) $(id).value = v;
-    };
-    var kind = q.get('kind');
-    if (kind && $('f-kind').querySelector('option[value="' + kind.replace(/[^a-z]/g, '') + '"]')) {
-      $('f-kind').value = kind;
-      $('f-kind').dispatchEvent(new Event('change'));
+  /* ---- what the address asks for, once signed in ---- */
+  async function fromQuery() {
+    var q = new URLSearchParams(location.search);
+    var kind = (q.get('kind') || '').replace(/[^a-z]/g, '');
+    if (q.get('item')) { await create({ item_id: q.get('item') }); return true; }
+    if (q.get('new') || kind || q.get('name')) {
+      var prefill = {};
+      if (q.get('name')) prefill.name = q.get('name').slice(0, 120);
+      if (q.get('summary')) prefill.summary = q.get('summary').slice(0, 200);
+      if (q.get('min_app')) prefill.min_app = q.get('min_app').slice(0, 20);
+      await create({ kind: KIND[kind] ? kind : '', prefill: prefill });
+      return true;
     }
-    set('f-name', 'name', 80);
-    if (q.get('name') && !slugTouched) $('f-slug').value = M.slugify($('f-name').value);
-    set('f-summary', 'summary', 300);
-    set('f-minapp', 'min_app', 20);
-  })();
-
-  /* ---- icon ---- */
-  $('f-icon').addEventListener('change', function (e) {
-    var f = e.target.files[0];
-    if (!f) return;
-    if (f.size > 2 * 1024 * 1024) {
-      $('pubStatus').innerHTML = '<b class="pub-bad">The icon must be under 2 MB.</b>';
-      e.target.value = ''; return;
-    }
-    uploaded.icon = f;
-    var url = URL.createObjectURL(f);
-    $('iconPrev').innerHTML = '<img src="' + url + '" alt="" />';
-    refresh();
-  });
-
-  /* ---- screenshots: up to 8, in the chosen order ---- */
-  function drawShots() {
-    $('shotList').innerHTML = uploaded.shots.map(function (f, i) {
-      return '<figure class="pub-shot"><img src="' + URL.createObjectURL(f) + '" alt="" />' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-shot-rm="' + i + '">Remove</button></figure>';
-    }).join('');
-    $('shotAdd').hidden = uploaded.shots.length >= 8;
+    return false;
   }
-  $('shotAdd').addEventListener('click', function () { $('f-shots').click(); });
-  $('f-shots').addEventListener('change', function (e) {
-    var bad = [];
-    Array.prototype.forEach.call(e.target.files, function (f) {
-      if (uploaded.shots.length >= 8) return;
-      if (!/^image\//.test(f.type) || f.size > 2 * 1024 * 1024) { bad.push(f.name); return; }
-      uploaded.shots.push(f);
+
+  function needsAction(s) { return s.state === 'changes_requested' || s.state === 'rejected' || s.state === 'withdrawn'; }
+
+  function drawSubs() {
+    var counts = { all: subs.length, draft: 0, in_review: 0, action: 0, approved: 0 };
+    subs.forEach(function (s) {
+      if (s.state === 'draft') counts.draft++;
+      if (s.state === 'in_review') counts.in_review++;
+      if (needsAction(s)) counts.action++;
+      if (s.state === 'approved') counts.approved++;
     });
-    e.target.value = '';
-    $('pubStatus').innerHTML = bad.length ? '<b class="pub-bad">Not added (not an image, or over 2 MB): ' + M.esc(bad.join(', ')) + '</b>' : '';
-    drawShots();
-  });
-  $('shotList').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-shot-rm]'); if (!b) return;
-    uploaded.shots.splice(+b.dataset.shotRm, 1); drawShots();
-  });
-
-  /* ---- paquet ---- */
-  var drop = $('pubDrop');
-  drop.addEventListener('click', function () { $('f-file').click(); });
-  ['dragenter', 'dragover'].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
-  });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
-  });
-  drop.addEventListener('drop', function (e) { take(e.dataTransfer.files[0]); });
-  $('f-file').addEventListener('change', function (e) { take(e.target.files[0]); });
-
-  function take(f) {
-    if (!f) return;
-    if (f.size > 200 * 1024 * 1024) { (window.Toast ? Toast.info('The file is over 200 MB.') : alert('The file is over 200 MB.')); return; }
-    uploaded.file = f;
-    $('fileRow').style.display = '';
-    $('fileRow').innerHTML =
-      '<div class="pub-file-row"><span class="grow">' + M.esc(f.name) + '</span>' +
-      '<span>' + M.size(f.size) + '</span>' +
-      '<button type="button" class="act-btn" id="rmFile">remove</button></div>';
-    $('rmFile').addEventListener('click', function () {
-      uploaded.file = null; $('fileRow').style.display = 'none'; refresh();
+    document.querySelectorAll('#subTabs .adm-tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.f === filter);
+      b.setAttribute('aria-selected', b.dataset.f === filter ? 'true' : 'false');
+      b.querySelector('.n').textContent = counts[b.dataset.f];
     });
-    refresh();
-  }
-
-  /* ---- upload to R2 ---- */
-  async function upload(file, key) {
-    var h = await M.headers({ 'content-type': file.type || 'application/octet-stream' });
-    var r = await fetch('/api/files/' + key, { method: 'PUT', headers: h, body: file });
-    if (!r.ok) throw new Error('Upload failed (' + r.status + ').');
-    return r.json();
-  }
-
-  function list(v) {
-    return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-  }
-
-  /* ---- submission ---- */
-  $('pubGo').addEventListener('click', async function () {
-    var u = M.user();
-    if (!u) { M.requireSignIn(); return; }
-
-    var first = markInvalid();
-    if (first || !RULES.icon() || !RULES.file() || !RULES.platforms()) {
-      if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      $('pubStatus').innerHTML = '<b class="pub-bad">Some required fields are missing.</b>';
+    var rows = subs.filter(function (s) {
+      return filter === 'all' || (filter === 'action' ? needsAction(s) : s.state === filter);
+    });
+    if (!rows.length) {
+      $('subList').innerHTML = '<div class="pub-empty">' + (subs.length
+        ? 'Nothing here.'
+        : 'No submission yet. Start one with <b>New submission</b>: you choose the type first, then fill in the steps.') + '</div>';
       return;
     }
+    $('subList').innerHTML = '<div class="pub-scroll"><table class="pub-table"><thead><tr>' +
+      '<th>Name</th><th>Status</th><th>Type</th><th>Version</th><th>Updated</th><th></th></tr></thead><tbody>' +
+      rows.map(function (s) {
+        var d = s.data || {};
+        var open = s.state === 'draft' || needsAction(s) ? 'Continue' : 'Open';
+        return '<tr><td><a class="nm" href="' + editUrl(s.id) + '">' + M.esc(d.name || 'Untitled draft') + '</a>' +
+          (s.mode === 'version' ? ' <span class="pub-saved">new version</span>' : '') + '</td>' +
+          '<td>' + tag(s.state) + '</td>' +
+          '<td class="mono">' + M.esc(KIND[s.kind] || '-') + '</td>' +
+          '<td class="mono">' + M.esc(d.version || '-') + '</td>' +
+          '<td class="mono">' + M.esc(M.date(s.updated_at)) + '</td>' +
+          '<td class="act"><a class="btn btn-secondary btn-sm" href="' + editUrl(s.id) + '">' + open + '</a></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
 
-    var btn = $('pubGo');
-    btn.disabled = true;
-    var slug = M.slugify($('f-slug').value);
-    var version = $('f-version').value.trim();
-    var kind = $('f-kind').value;
-    var base = 'u/' + u.id + '/' + kind + '/' + slug + '/' + version + '/';
-
+  async function loadItems() {
     try {
-      $('pubStatus').textContent = 'Uploading the icon...';
-      var ic = await upload(uploaded.icon, base + 'icon-' + uploaded.icon.name.replace(/[^\w.-]/g, '_'));
-
-      $('pubStatus').textContent = 'Uploading the package...';
-      var fl = await upload(uploaded.file, base + uploaded.file.name.replace(/[^\w.-]/g, '_'));
-
-      var shots = [];
-      for (var si = 0; si < uploaded.shots.length; si++) {
-        $('pubStatus').textContent = 'Uploading screenshot ' + (si + 1) + ' of ' + uploaded.shots.length + '...';
-        var sf = uploaded.shots[si];
-        var sk = await upload(sf, base + 'shot-' + (si + 1) + '-' + sf.name.replace(/[^\w.-]/g, '_'));
-        shots.push('/api/files/' + sk.key);
+      var r = await M.api('/catalog?mine=1&sort=recent&limit=500');
+      // One row per entry: the newest version of each identifier.
+      var by = {};
+      (r.items || []).forEach(function (it) {
+        var k = it.kind + '/' + it.slug;
+        if (!by[k] || String(by[k].updated_at) < String(it.updated_at)) by[k] = Object.assign({}, it);
+      });
+      var counts = {};
+      (r.items || []).forEach(function (it) { var k = it.kind + '/' + it.slug; counts[k] = (counts[k] || 0) + 1; });
+      var items = Object.keys(by).map(function (k) { by[k].versions = counts[k]; return by[k]; });
+      if (!items.length) {
+        $('itemList').innerHTML = '<div class="pub-empty">Nothing published yet. Entries appear here once a moderator approves them.</div>';
+        return;
       }
-
-      $('pubStatus').textContent = 'Saving the entry...';
-      var res = await M.api('/catalog', { method: 'POST', body: {
-        kind: kind, slug: slug, version: version,
-        name: $('f-name').value.trim(),
-        summary: $('f-summary').value.trim(),
-        description: $('f-summary').value.trim(),
-        readme: $('f-readme').value,
-        changelog: $('f-changelog').value,
-        display_name: $('f-display').value.trim(),
-        publisher: M.slugify($('f-display').value),
-        icon_path: ic.key,
-        screenshots: shots,
-        storage_path: fl.key, file_name: uploaded.file.name,
-        file_size: fl.size, sha256: fl.sha256,
-        tags: list($('f-tags').value).slice(0, 12),
-        categories: list($('f-cats').value).slice(0, 6),
-        min_app: $('f-minapp').value.trim(),
-        max_app: ($('f-maxapp') ? $('f-maxapp').value.trim() : ''),
-        visibility: ($('f-visibility') ? $('f-visibility').value : 'public'),
-        org_slug: ($('f-org') ? $('f-org').value : ''),
-        license: $('f-license').value,
-        platforms: platforms(),
-        dependencies: list($('f-deps').value),
-        repo_url: $('f-repo').value.trim(),
-        homepage: $('f-home').value.trim(),
-        issues_url: $('f-issues').value.trim(),
-      }});
-
-      $('pubStatus').innerHTML =
-        '<b class="pub-good">Submitted.</b> Your entry is <b>pending</b> review. ' +
-        'You can find it in <a class="link" href="/account/">your account</a>.';
-      setTimeout(function () {
-        location.href = '/extensions/item/?id=' + encodeURIComponent(res.item.id);
-      }, 1600);
+      $('itemList').innerHTML = '<div class="pub-scroll"><table class="pub-table"><thead><tr>' +
+        '<th>Entry</th><th>Status</th><th>Type</th><th>Latest</th><th>Versions</th><th></th></tr></thead><tbody>' +
+        items.map(function (it) {
+          return '<tr><td><a class="nm" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">' + M.esc(it.name) + '</a></td>' +
+            '<td>' + M.badge(it.approved) + '</td>' +
+            '<td class="mono">' + M.esc(KIND[it.kind] || it.kind) + '</td>' +
+            '<td class="mono">' + M.esc(it.version) + '</td>' +
+            '<td class="mono">' + it.versions + '</td>' +
+            '<td class="act"><button class="btn btn-secondary btn-sm" type="button" data-version="' + M.esc(it.id) + '">New version</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
     } catch (e) {
-      btn.disabled = false;
-      $('pubStatus').innerHTML = '<b class="pub-bad">' + M.esc(e.message) + '</b>';
+      $('itemList').innerHTML = '<div class="pub-empty">Your entries could not be read: ' + M.esc(e.message) + '</div>';
     }
-  });
+  }
 
-  /* ---- local draft ---- */
-  var DRAFT = 'ss-publish-draft';
-  $('pubDraft').addEventListener('click', function () {
-    var d = {};
-    form.querySelectorAll('input[type=text],input[type=url],select,textarea').forEach(function (el) {
-      d[el.id] = el.value;
-    });
-    try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) {}
-    $('pubStatus').innerHTML = '<b>Draft saved</b> in this tab. Files are not kept.';
-  });
-  try {
-    var d = JSON.parse(sessionStorage.getItem(DRAFT) || '{}');
-    Object.keys(d).forEach(function (k) { var el = $(k); if (el) el.value = d[k]; });
-    if (Object.keys(d).length) slugTouched = true;
-  } catch (e) {}
+  async function loadSubs() {
+    try {
+      var r = await M.api('/submissions');
+      subs = r.items || [];
+      drawSubs();
+    } catch (e) {
+      $('subList').innerHTML = '<div class="pub-empty">Your submissions could not be read: ' + M.esc(e.message) + '</div>';
+    }
+  }
 
-  /* The organisations one is a member of feed the selector. */
+  $('subTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.adm-tab'); if (!b) return;
+    filter = b.dataset.f; drawSubs();
+  });
+  $('pubNew').addEventListener('click', async function () {
+    if (!M.user()) { M.requireSignIn(); return; }
+    this.disabled = true; status('Creating a draft...');
+    try { await create({}); } catch (e) { this.disabled = false; status(e.message, true); }
+  });
+  $('itemList').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-version]'); if (!b) return;
+    b.disabled = true; status('Preparing the new version...');
+    try { await create({ item_id: b.dataset.version }); } catch (err) { b.disabled = false; status(err.message, true); }
+  });
+  $('pubSignIn').addEventListener('click', function () { M.requireSignIn(); });
+
   M.onClerk(async function () {
-    var sel = $('f-org');
-    if (sel && !sel.dataset.filled) {
-      sel.dataset.filled = '1';
-      try {
-        var r = await M.api('/orgs');
-        (r.items || []).forEach(function (o) {
-          var opt = document.createElement('option');
-          opt.value = o.slug; opt.textContent = o.name;
-          sel.appendChild(opt);
-        });
-      } catch (e) {}
-    }
-  });
-
-  M.onClerk(function () {
     var u = M.user();
-    if (u && !$('f-display').value) {
-      $('f-display').value = u.fullName || u.username || '';
-      refresh();
-    }
+    $('pubGate').hidden = !!u;
+    dash.hidden = !u;
+    if (!u || started) return;
+    started = true;
+    try {
+      if (await fromQuery()) return;
+    } catch (e) { status(e.message, true); }
+    loadSubs();
+    loadItems();
   });
-
-  refresh();
 })();

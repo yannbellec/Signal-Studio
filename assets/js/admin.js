@@ -21,6 +21,18 @@
     var head = '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 8px">' +
       '<span style="font-size:12px;font-weight:600;letter-spacing:.32px;color:var(--fg2)">Static analysis</span>' +
       '<span class="scan-verdict ' + M.esc(verdict) + '">' + M.esc(verdict) + '</span></div>';
+    /* Entries sent through the publishing steps carry the report of
+       the automated checks run on the package at submission. */
+    if (rep && Array.isArray(rep.checks)) {
+      var MARK = { pass: 'ok', warn: 'look', fail: 'failed' };
+      return head + '<div style="padding:12px 16px;background:var(--bg)">' +
+        rep.checks.map(function (c) {
+          return '<div class="scan-find">' +
+            '<span class="scan-sev ' + (c.status === 'pass' ? 'info' : c.status === 'warn' ? 'medium' : 'critical') + '">' +
+              M.esc(MARK[c.status] || c.status) + '</span>' +
+            '<div>' + M.esc(c.label) + (c.detail ? '<br /><span class="scan-where">' + M.esc(c.detail) + '</span>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }
     if (!rep || !rep.findings) {
       return head + '<div style="font-size:13px;color:var(--fg2)">' +
         (verdict === 'pending'
@@ -67,10 +79,12 @@
         '<div style="font-size:12px;font-weight:600;letter-spacing:.32px;color:var(--fg2);margin-bottom:8px">Submitted description</div>' +
         '<div class="mk-content" style="font-size:13.5px">' + M.md(it.readme || it.description || '-') + '</div>' +
       '</div>' +
-      '<input class="adm-note" placeholder="Reason, sent to the author if rejected..." />' +
+      scanBlock(it) +
+      '<input class="adm-note" placeholder="Note to the author: required to reject or to ask for changes" />' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
         '<a class="btn btn-secondary" href="' + M.esc(it.url || '#') + '" download>Download the package</a>' +
         '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View the entry</a>' +
+        (it.submission_id ? '<a class="btn btn-secondary" href="/publish/edit/?id=' + encodeURIComponent(it.submission_id) + '">Open the submission</a>' : '') +
       '</div>' +
     '</div>';
   }
@@ -78,6 +92,7 @@
   function item(it) {
     var acts = state === 'pending'
       ? '<button class="btn btn-primary" data-act="approve">Approve</button>' +
+        '<button class="btn btn-secondary" data-act="changes">Request changes</button>' +
         '<button class="btn btn-secondary" data-act="reject">Reject</button>'
       : '<button class="btn btn-secondary" data-act="requeue">Send back to pending</button>' +
         (state === 'approved' ? '<button class="btn btn-secondary" data-act="reject">Remove</button>' : '');
@@ -100,7 +115,7 @@
 
   async function decide(el, id, decision) {
     var note = el.querySelector('.adm-note');
-    if (decision === 'reject' && !(note.value || '').trim()) {
+    if ((decision === 'reject' || decision === 'changes') && !(note.value || '').trim()) {
       note.focus();
       note.classList.add('adm-note-bad');
       el.classList.add('open');

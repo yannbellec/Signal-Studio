@@ -79,11 +79,6 @@
     }
     return 0;
   }
-  function bumpPatch(v){
-    var p=String(v||'1.0.0').split('.').map(Number);
-    while(p.length<3)p.push(0);
-    p[2]=(p[2]||0)+1; return p.join('.');
-  }
   async function sha256Hex(buf){
     var d=await crypto.subtle.digest('SHA-256',buf);
     return Array.from(new Uint8Array(d)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
@@ -174,16 +169,6 @@
     if (!r.ok) throw new Error(await authError(r, 'Upload failed'));
     var j = await r.json();
     return { path: j.key, size: j.size, sha256: j.sha256 || hash };
-  }
-
-  async function insertRow(row) {
-    var r = await apiFetch('/catalog', {
-      method: 'POST',
-      headers: await headers({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(row)
-    });
-    if (!r.ok) throw new Error(await authError(r, 'Publish failed'));
-    return (await r.json()).item;
   }
 
   async function patchRow(id, patch) {
@@ -602,26 +587,6 @@
     }
     function safeName(n){ return String(n).replace(/[^\w.-]/g,'_'); }
 
-    function dropZone(el,label){
-      var drop=el.querySelector('.cat-drop'), input=drop.querySelector('input[type=file]');
-      drop.addEventListener('click',function(){input.click();});
-      drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}});
-      drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
-      drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
-      drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change'));});
-      input.addEventListener('change',function(){
-        var f=input.files[0];
-        drop.querySelector('span').textContent=f?f.name+' · '+fmtSize(f.size):label;
-        drop.classList.toggle('has',!!f);
-      });
-      return input;
-    }
-    function dropHtml(label){
-      return '<div class="cat-drop" tabindex="0" role="button"><input type="file" hidden accept="'+esc(cfg.accept)+'" />'+
-        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.3 15h1.4V6.4l3 3 1-1L8 3.7 3.3 8.4l1 1 3-3zM2 1h12v1.4H2z" fill="currentColor"/></svg>'+
-        '<span>'+esc(label)+'</span></div>';
-    }
-
     /* Metadata edits apply to every version, so one slug never shows
        under two different names depending on which version you hit. */
     function openEdit(x){
@@ -659,102 +624,23 @@
       });
     }
 
+    /* A new version goes through the same steps as a first
+       publication: /publish/ prepares a draft with everything
+       carried over except the file, and opens it. */
     function openNewVersion(x){
       if(!x) return;
-      var l=x.latest;
-      var m=modal('New version of '+l.name,'New version',
-        '<code>'+esc(x.slug)+'</code> &middot; latest is '+esc(l.version)+'. Name, image, author and details carry over.',
-        dropHtml('Drop the new file or click to browse')+
-        '<div class="cat-fields">'+
-          '<label>Version<input class="v-num" value="'+esc(bumpPatch(l.version))+'" /></label>'+
-          '<label>Minimum app version<input class="v-min" value="'+esc(l.min_app||'')+'" placeholder="0.9.0" /></label>'+
-        '</div>'+
-        '<label class="cat-full">What changed<textarea class="v-notes" rows="3" placeholder="Release notes, shown on the item page."></textarea></label>',
-        'Publish version');
-      var input=dropZone(m.el,'Drop the new file or click to browse');
-      m.ok.addEventListener('click',async function(){
-        var f=input.files[0], ver=m.el.querySelector('.v-num').value.trim();
-        if(!f){m.status('Pick a file.');return;}
-        if(!ver){m.status('Version is required.');return;}
-        if(x.versions.some(function(v){return v.version===ver;})){ m.status('Version '+ver+' already exists.');return; }
-        m.ok.disabled=true; m.status('Uploading...');
-        try{
-          var up=await uploadFile(f,kind,x.slug,ver);
-          var notes=m.el.querySelector('.v-notes').value.trim();
-          var row=await insertRow({
-            kind:kind, slug:x.slug, version:ver,
-            name:l.name, summary:l.summary||'', description:l.description||'',
-            display_name:authorOf(l),
-            icon_path:l.icon_path||'',
-            tags:tagsOf(l), categories:catOf(l)?[catOf(l)]:[],
-            license:l.license||'', repo_url:l.repo_url||'',
-            min_app:m.el.querySelector('.v-min').value.trim()||l.min_app||'',
-            changelog:notes,
-            storage_path:up.path, file_name:f.name, file_size:up.size, sha256:up.sha256,
-            metadata:Object.assign({},l.metadata||{},notes?{changelog:notes}:{})
-          });
-          rows.unshift(row); m.close(); paint(); toast('Version '+ver+' published'+(row&&row.approved===1?'.':'. It is public once a moderator approves it.'));
-        }catch(e){ m.status(e.message); m.ok.disabled=false; }
-      });
+      location.href='/publish/?item='+encodeURIComponent(x.latest.id);
     }
 
-    /* -- Publish new item ------------------------------------ */
+    /* Publishing has its own pages (/publish/): a draft saved to the
+       account, step by step, automated checks, then review. The
+       button opens a new draft of this kind there. */
     function openPublish(){
       if(!user){
         if(window.Clerk) window.Clerk.openSignIn({afterSignInUrl:location.href});
         return;
       }
-      var m=modal('Publish','Publish '+(/^[aeiou]/i.test(cfg.label)?'an ':'a ')+cfg.label,
-        esc(cfg.hint)+' Max 5 MB. Need screenshots, platforms or a long readme? Use the <a href="/publish/">full publish form</a>.',
-        dropHtml('Drop a file or click to browse')+
-        '<div class="cat-fields">'+
-          '<label>Display name<input class="m-name" /></label>'+
-          '<label>Slug<input class="f-slug" /></label>'+
-          '<label>Version<input class="f-version" placeholder="1.0.0" /></label>'+
-          '<label>Minimum app version<input class="f-min" placeholder="0.9.0" /></label>'+
-        '</div>'+
-        imageField('')+
-        detailFields({})+
-        authorField(user.name,false),
-        'Publish');
-      var input=dropZone(m.el,'Drop a file or click to browse');
-      var img=wireImage(m.el,m.status);
-      var author=wireAuthor(m.el,user.name);
-      input.addEventListener('change',function(){
-        var f=input.files[0]; if(!f) return;
-        var base=f.name.replace(/\.[^.]+$/,'');
-        var s=m.el.querySelector('.f-slug'), n=m.el.querySelector('.m-name');
-        if(!s.value) s.value=base.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-        if(!n.value) n.value=base.replace(/[-_]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
-      });
-      m.ok.addEventListener('click',async function(){
-        var f=input.files[0];
-        if(!f){m.status('Pick a file first.');return;}
-        var slug=m.el.querySelector('.f-slug').value.trim();
-        var name=m.el.querySelector('.m-name').value.trim();
-        var ver=m.el.querySelector('.f-version').value.trim()||'1.0.0';
-        if(!slug||!name){m.status('Name and slug are required.');return;}
-        m.ok.disabled=true;
-        try{
-          var icon='';
-          if(img.file){
-            m.status('Uploading the image...');
-            icon=(await uploadFile(img.file,kind,slug,ver,'icon-'+safeName(img.file.name))).path;
-          }
-          m.status('Uploading the file...');
-          var up=await uploadFile(f,kind,slug,ver);
-          var d=readDetails(m.el);
-          var row=await insertRow(Object.assign(d,{
-            kind:kind, slug:slug, version:ver, name:name,
-            summary:d.description.slice(0,200),
-            display_name:author(),
-            icon_path:icon,
-            min_app:m.el.querySelector('.f-min').value.trim(),
-            storage_path:up.path, file_name:f.name, file_size:up.size, sha256:up.sha256
-          }));
-          rows.unshift(row); m.close(); paint(); toast(row&&row.approved===1?'Published.':'Published. It shows here for you now, and for everyone once a moderator approves it.');
-        }catch(e){ m.status(e.message); m.ok.disabled=false; }
-      });
+      location.href='/publish/?new=1&kind='+encodeURIComponent(kind);
     }
 
     /* -- Boot ------------------------------------------------ */
