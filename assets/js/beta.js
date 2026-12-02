@@ -41,7 +41,7 @@
     }
     var btn = $('betaGo');
     btn.disabled = true;
-    $('betaStatus').textContent = 'Sending…';
+    $('betaStatus').textContent = 'Sending...';
 
     var body = [
       'Name: ' + $('b-name').value.trim(),

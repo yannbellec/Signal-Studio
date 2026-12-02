@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  /* ── Backend ─────────────────────────────────────────────
+  /* -- Backend ---------------------------------------------
      Everything now goes through our own origin. Previously this
      pointed at a Supabase project subdomain; on the free plan
      that project is paused after a week without enough database
@@ -44,7 +44,7 @@
     return h;
   }
 
-  /* ── Per-kind presentation ───────────────────────────────── */
+  /* -- Per-kind presentation --------------------------------- */
   var KINDS = {
     extension: { label:'extension', plural:'extensions', accept:'.zip',
                  badge:'EXTENSION', hint:'A zipped card folder (card.json + run.py).' },
@@ -60,7 +60,7 @@
                  badge:'INSTRUMENT',hint:'A signed instrument package (.ssinstrument).' }
   };
 
-  /* ── Utils ───────────────────────────────────────────────── */
+  /* -- Utils ------------------------------------------------- */
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function fmtSize(b){if(!b)return '';if(b<1024)return b+' B';if(b<1048576)return Math.round(b/1024)+' KB';return (b/1048576).toFixed(1)+' MB';}
   function initials(n){return String(n||'A').replace('@','').trim().slice(0,2).toUpperCase();}
@@ -97,7 +97,7 @@
     return {id:u.id, name:u.fullName||u.username||(mail?mail.split('@')[0]:'')||''};
   }
 
-  /* ── API ─────────────────────────────────────────────────
+  /* -- API -------------------------------------------------
      One helper for every call, so timeouts, retries and error
      shaping are decided once. A slow network used to surface as
      a raw browser error string rendered into the grid. */
@@ -235,7 +235,7 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  /* ── Toast ───────────────────────────────────────────────── */
+  /* -- Toast ------------------------------------------------- */
   var toastEl;
   function toast(msg,kind){
     if(!toastEl){toastEl=document.createElement('div');toastEl.className='cat-toast';document.body.appendChild(toastEl);}
@@ -245,7 +245,7 @@
     toastEl._t=setTimeout(function(){toastEl.className='cat-toast';},3200);
   }
 
-  /* ── Confirm ─────────────────────────────────────────────── */
+  /* -- Confirm ----------------------------------------------- */
   function confirmDialog(title,body,danger){
     return new Promise(function(resolve){
       var el=document.createElement('div');
@@ -263,7 +263,7 @@
     });
   }
 
-  /* ── Card markup ─────────────────────────────────────────
+  /* -- Card markup -----------------------------------------
      The mockup's marketplace row: a 40 px glyph (or the image the
      author uploaded), name, publisher, description, then downloads,
      version and category. */
@@ -356,7 +356,7 @@
 
   function skeleton(n){var s='';for(var i=0;i<n;i++)s+='<div class="cat-skel"></div>';return s;}
 
-  /* ── Controller ──────────────────────────────────────────── */
+  /* -- Controller -------------------------------------------- */
   function mount(root){
     var kind=root.dataset.kind;
     var cfg=KINDS[kind]||KINDS.extension;
@@ -441,7 +441,7 @@
       });
     }
 
-    /* ── Owner actions ─────────────────────────────────────── */
+    /* -- Owner actions --------------------------------------- */
     async function delVersion(id){
       var row=rows.filter(function(r){return String(r.id)===String(id);})[0];
       if(!row) return;
@@ -478,7 +478,7 @@
       }catch(e){ toast(e.message,'err'); }
     }
 
-    /* ── Shared modal parts (Carbon modal) ──────────────────
+    /* -- Shared modal parts (Carbon modal) ------------------
        Same fields in the three windows, so publishing, editing and
        adding a version ask the same things in the same place. */
     var IMG_ACCEPT='image/png,image/jpeg,image/webp,image/svg+xml';
@@ -583,7 +583,7 @@
         '<div class="cat-fields">'+
           '<label>Licence<select class="m-lic"><option value="">Not stated</option>'+
             LICENSES.map(function(l){return '<option'+(l===lic?' selected':'')+'>'+l+'</option>';}).join('')+'</select></label>'+
-          '<label>Source repository<input class="m-repo" type="url" value="'+esc(c.repo_url||'')+'" placeholder="https://github.com/…" /></label>'+
+          '<label>Source repository<input class="m-repo" type="url" value="'+esc(c.repo_url||'')+'" placeholder="https://github.com/..." /></label>'+
         '</div>';
     }
     function readDetails(el){
@@ -644,11 +644,11 @@
         m.ok.disabled=true;
         try{
           if(img.file){
-            m.status('Uploading the image…');
+            m.status('Uploading the image...');
             var up=await uploadFile(img.file,kind,x.slug,l.version,'icon-'+safeName(img.file.name));
             patch.icon_path=up.path;
           }else if(img.removed){ patch.icon_path=''; }
-          m.status('Saving…');
+          m.status('Saving...');
           for(var i=0;i<x.versions.length;i++){
             var u=await patchRow(x.versions[i].id,patch);
             var idx=rows.findIndex(function(r){return r.id===u.id;});
@@ -677,7 +677,7 @@
         if(!f){m.status('Pick a file.');return;}
         if(!ver){m.status('Version is required.');return;}
         if(x.versions.some(function(v){return v.version===ver;})){ m.status('Version '+ver+' already exists.');return; }
-        m.ok.disabled=true; m.status('Uploading…');
+        m.ok.disabled=true; m.status('Uploading...');
         try{
           var up=await uploadFile(f,kind,x.slug,ver);
           var notes=m.el.querySelector('.v-notes').value.trim();
@@ -698,7 +698,7 @@
       });
     }
 
-    /* ── Publish new item ──────────────────────────────────── */
+    /* -- Publish new item ------------------------------------ */
     function openPublish(){
       if(!user){
         if(window.Clerk) window.Clerk.openSignIn({afterSignInUrl:location.href});
@@ -738,10 +738,10 @@
         try{
           var icon='';
           if(img.file){
-            m.status('Uploading the image…');
+            m.status('Uploading the image...');
             icon=(await uploadFile(img.file,kind,slug,ver,'icon-'+safeName(img.file.name))).path;
           }
-          m.status('Uploading the file…');
+          m.status('Uploading the file...');
           var up=await uploadFile(f,kind,slug,ver);
           var d=readDetails(m.el);
           var row=await insertRow(Object.assign(d,{
@@ -757,7 +757,7 @@
       });
     }
 
-    /* ── Boot ──────────────────────────────────────────────── */
+    /* -- Boot ------------------------------------------------ */
     async function refresh(){
       grid.innerHTML=skeleton(6);
       try{

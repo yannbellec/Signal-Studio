@@ -67,7 +67,7 @@
         '<div style="font-size:12px;font-weight:600;letter-spacing:.32px;color:var(--fg2);margin-bottom:8px">Submitted description</div>' +
         '<div class="mk-content" style="font-size:13.5px">' + M.md(it.readme || it.description || '-') + '</div>' +
       '</div>' +
-      '<input class="adm-note" placeholder="Reason, sent to the author if rejected…" />' +
+      '<input class="adm-note" placeholder="Reason, sent to the author if rejected..." />' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
         '<a class="btn btn-secondary" href="' + M.esc(it.url || '#') + '" download>Download the package</a>' +
         '<a class="btn btn-secondary" href="/extensions/item/?id=' + encodeURIComponent(it.id) + '">View the entry</a>' +
@@ -117,10 +117,10 @@
     }
   }
 
-  /* ---------- signalements ---------- */
+  /* ---------- reports ---------- */
   async function loadReports() {
     if (window.Skeleton) Skeleton.rows(list, 4);
-    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else list.innerHTML = '<div class="mk-loading">Loading...</div>';
     try {
       var r = await M.api('/admin/reports?state=open');
       var items = r.items || [];
@@ -162,7 +162,7 @@
   /* ---------- journal d'audit ---------- */
   async function loadLog() {
     if (window.Skeleton) Skeleton.rows(list, 4);
-    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else list.innerHTML = '<div class="mk-loading">Loading...</div>';
     try {
       var r = await M.api('/admin/log');
       var items = r.items || [];
@@ -182,10 +182,10 @@
     }
   }
 
-  /* ---------- erreurs ---------- */
+  /* ---------- errors ---------- */
   async function loadErrors() {
     if (window.Skeleton) Skeleton.rows(list, 4);
-    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else list.innerHTML = '<div class="mk-loading">Loading...</div>';
     try {
       var r = await M.api('/errors?sort=count');
       var items = r.items || [];
@@ -301,7 +301,7 @@
     if (state === 'reports') return loadReports();
     if (state === 'log') return loadLog();
     if (window.Skeleton) Skeleton.rows(list, 4);
-    else list.innerHTML = '<div class="mk-loading">Loading…</div>';
+    else list.innerHTML = '<div class="mk-loading">Loading...</div>';
     try {
       var r = await M.api('/admin/queue?state=' + state);
       var c = r.counts || {};

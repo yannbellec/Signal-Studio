@@ -1,8 +1,8 @@
 # Design contract
 
 Read this before changing anything visual. It exists because the
-alternative — re-deciding the palette and the spacing on every
-prompt — is exactly how the site ended up looking like every
+alternative, re-deciding the palette and the spacing on every
+prompt, is exactly how the site ended up looking like every
 other generated landing page. The choices below are written down
 once so they stop being re-made.
 
@@ -32,7 +32,7 @@ help with belief or with downloading does not belong on the page.
 
 A menu bar at the top, a status bar at the bottom, and everything
 between them arranged in panes. Not a landing page that
-advertises a tool — a surface that looks like the tool.
+advertises a tool, a surface that looks like the tool.
 
 This does the work that a "scientific" look normally tries to do
 with serif type and beige, without landing in either of the two
@@ -73,7 +73,7 @@ surface, not a new colour.
 **IBM Plex Sans** and **IBM Plex Mono**. Nothing else, no serif.
 
 Plex was drawn for technical documentation, it is not the default
-of any AI builder, and Plex Mono is a genuine editor face — which
+of any AI builder, and Plex Mono is a genuine editor face, which
 is the point, since the site is meant to read like the
 application.
 
@@ -95,15 +95,15 @@ unit. Not as an ornament above every heading.
 identifier, a body.
 
 ```
-┌──────────────────────────────────────────┐
-│ canvas   ccep_soz_pipeline.sbuilder ● live│   ← .pane-bar
-├──────────────────────────────────────────┤
-│                                          │
-│              (content)                   │   ← .pane-body
-│                                          │
-├──────────────────────────────────────────┤
-│ Windows build, dark theme.               │   ← .pane-foot
-└──────────────────────────────────────────┘
++------------------------------------------+
+| canvas   ccep_soz_pipeline.sbuilder * live|   <- .pane-bar
+|------------------------------------------|
+|                                          |
+|              (content)                   |   <- .pane-body
+|                                          |
+|------------------------------------------|
+| Windows build, dark theme.               |   <- .pane-foot
+`------------------------------------------+
 ```
 
 Everything is a pane: a download, a screenshot, a validation
@@ -139,7 +139,7 @@ Scroll-triggered fade-ups on every section are the generic
 default and read as generated. `.reveal` is kept as a no-op so
 existing markup renders immediately rather than staying invisible.
 
-Motion that answers a click — opening, expanding, confirming — is
+Motion that answers a click, opening, expanding, confirming, is
 always welcome, because it shows what changed.
 
 `prefers-reduced-motion` is honoured globally in `tokens.css`.
@@ -163,7 +163,7 @@ the platform detected, and whether the catalogue API is
 answering.
 
 It is the one element allowed to be loud, and it earns it by
-being functional — it is also how you find out the backend is
+being functional, it is also how you find out the backend is
 down, from any page.
 
 Chanel's rule applies to everything else: before shipping, remove
@@ -179,7 +179,7 @@ one accessory.
   that was broken worst, and it costs more with this audience than
   any styling ever will.
 - An empty state is an invitation to act. A failure state says
-  what happened and what to do — never a raw browser error string
+  what happened and what to do, never a raw browser error string
   rendered into the page.
 - Name things the way a user would: they open a card, not a
   manifest-declared processing node.

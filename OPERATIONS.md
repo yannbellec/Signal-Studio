@@ -136,7 +136,7 @@ Then put the database id into `[env.staging]` in `wrangler.toml`.
 
 **Links and anchors** rebuilds the generated pages, runs `check_site.py`
 over all 12,408 references, and **fails if a generated page was committed
-stale** — which catches someone editing a generated page by hand instead
+stale**, which catches someone editing a generated page by hand instead
 of its source.
 
 **HTML validation** on one page per family, since generated pages share a
@@ -146,12 +146,12 @@ template and validating all 154 would be slow and redundant.
 
 | Metric | Threshold |
 |---|---|
-| Performance | ≥ 0.90 |
-| Accessibility | ≥ 0.95 |
-| Largest contentful paint | ≤ 2500 ms |
-| Cumulative layout shift | ≤ 0.05 |
-| Script bytes | ≤ 180 KB |
-| Stylesheet bytes | ≤ 120 KB |
+| Performance | >= 0.90 |
+| Accessibility | >= 0.95 |
+| Largest contentful paint | <= 2500 ms |
+| Cumulative layout shift | <= 0.05 |
+| Script bytes | <= 180 KB |
+| Stylesheet bytes | <= 120 KB |
 
 The byte budgets are the ones that matter over time. Performance decays
 one convenience library at a time, and a number in CI is the only thing

@@ -126,7 +126,7 @@ function Inspector({ card, gears, selected, onPick }) {
         <dl className="gi-params">{gear.params.map((p) => (
           <div key={p.key}>
             <dt><code>{p.key}</code><span>{p.type}</span></dt>
-            <dd>default <b>{p.default || '—'}</b>{p.unit ? ` ${p.unit}` : ''}</dd>
+            <dd>default <b>{p.default || ', '}</b>{p.unit ? ` ${p.unit}` : ''}</dd>
             {p.auto && <dd className="gi-auto">{p.auto}</dd>}
           </div>
         ))}</dl>

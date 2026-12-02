@@ -86,7 +86,7 @@ already in use".
 
 ## Bindings
 
-Workers & Pages → signastudio → Settings → Bindings:
+Workers & Pages -> signastudio -> Settings -> Bindings:
 
 | Type | Variable | Points at |
 |---|---|---|

@@ -122,7 +122,7 @@
     set('f-minapp', 'min_app', 20);
   })();
 
-  /* ---- icone ---- */
+  /* ---- icon ---- */
   $('f-icon').addEventListener('change', function (e) {
     var f = e.target.files[0];
     if (!f) return;
@@ -188,7 +188,7 @@
     refresh();
   }
 
-  /* ---- televersement vers R2 ---- */
+  /* ---- upload to R2 ---- */
   async function upload(file, key) {
     var h = await M.headers({ 'content-type': file.type || 'application/octet-stream' });
     var r = await fetch('/api/files/' + key, { method: 'PUT', headers: h, body: file });
@@ -200,7 +200,7 @@
     return String(v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
-  /* ---- soumission ---- */
+  /* ---- submission ---- */
   $('pubGo').addEventListener('click', async function () {
     var u = M.user();
     if (!u) { M.requireSignIn(); return; }
@@ -220,21 +220,21 @@
     var base = 'u/' + u.id + '/' + kind + '/' + slug + '/' + version + '/';
 
     try {
-      $('pubStatus').textContent = 'Uploading the icon…';
+      $('pubStatus').textContent = 'Uploading the icon...';
       var ic = await upload(uploaded.icon, base + 'icon-' + uploaded.icon.name.replace(/[^\w.-]/g, '_'));
 
-      $('pubStatus').textContent = 'Uploading the package…';
+      $('pubStatus').textContent = 'Uploading the package...';
       var fl = await upload(uploaded.file, base + uploaded.file.name.replace(/[^\w.-]/g, '_'));
 
       var shots = [];
       for (var si = 0; si < uploaded.shots.length; si++) {
-        $('pubStatus').textContent = 'Uploading screenshot ' + (si + 1) + ' of ' + uploaded.shots.length + '…';
+        $('pubStatus').textContent = 'Uploading screenshot ' + (si + 1) + ' of ' + uploaded.shots.length + '...';
         var sf = uploaded.shots[si];
         var sk = await upload(sf, base + 'shot-' + (si + 1) + '-' + sf.name.replace(/[^\w.-]/g, '_'));
         shots.push('/api/files/' + sk.key);
       }
 
-      $('pubStatus').textContent = 'Saving the entry…';
+      $('pubStatus').textContent = 'Saving the entry...';
       var res = await M.api('/catalog', { method: 'POST', body: {
         kind: kind, slug: slug, version: version,
         name: $('f-name').value.trim(),
@@ -274,7 +274,7 @@
     }
   });
 
-  /* ---- brouillon local ---- */
+  /* ---- local draft ---- */
   var DRAFT = 'ss-publish-draft';
   $('pubDraft').addEventListener('click', function () {
     var d = {};

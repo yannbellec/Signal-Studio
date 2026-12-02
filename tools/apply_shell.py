@@ -32,7 +32,7 @@ SITE = "https://eeg.studio"
 # path -> (nav key, <title>, meta description)
 PAGES = {
     "index.html": (
-        "", "Signal Studio — a node workspace for EEG, sEEG and iEEG",
+        "", "Signal Studio, a node workspace for EEG, sEEG and iEEG",
         "Signal Studio is a desktop workspace for neural recordings. Every processing step "
         "is a card you can open, adjust and inspect, and each one is checked against an "
         "independent reference implementation."),
@@ -41,45 +41,45 @@ PAGES = {
         "Installers for macOS and Windows, published as GitHub releases with checksums. "
         "The application checks the same feed for updates."),
     "docs/index.html": (
-        "/docs/", "Documentation — Signal Studio",
+        "/docs/", "Documentation, Signal Studio",
         "How cards, workflows and models fit together, how to author a card, and how "
         "each built-in card is validated against a reference implementation."),
     "software/index.html": (
-        "/software/", "The interface — Signal Studio",
+        "/software/", "The interface, Signal Studio",
         "The builder canvas, the gears view inside a single card, and the visualizer that "
         "produces publication figures."),
     "cards/index.html": (
-        "/cards/", "Cards — Signal Studio",
+        "/cards/", "Cards, Signal Studio",
         "The catalogue of processing cards: filters, artefact removal, time-frequency "
         "decomposition, statistics and machine learning."),
     "workflows/index.html": (
-        "/workflows/", "Workflows — Signal Studio",
+        "/workflows/", "Workflows, Signal Studio",
         "Complete node graphs for real analyses. Download one, open it, point it at your "
         "own recording."),
     "extensions/index.html": (
-        "/extensions/", "Extensions — Signal Studio",
+        "/extensions/", "Extensions, Signal Studio",
         "Cards written by other people: specialised filters, custom classifiers, file "
         "formats and paradigm-specific views."),
     "instruments/index.html": (
-        "/instruments/", "Instruments — Signal Studio",
+        "/instruments/", "Instruments, Signal Studio",
         "Faceplates and skins for cards. Purely visual: they change how a card looks, "
         "never what it computes."),
     "community/index.html": (
-        "/community/", "Community — Signal Studio",
+        "/community/", "Community, Signal Studio",
         "Questions, pipelines and answers from people using Signal Studio on their own "
         "recordings."),
     "changelog/index.html": (
-        "/changelog/", "Changelog — Signal Studio",
+        "/changelog/", "Changelog, Signal Studio",
         "What changed in each release, and what is being worked on next."),
     "faq/index.html": (
-        "/faq/", "FAQ — Signal Studio",
+        "/faq/", "FAQ, Signal Studio",
         "Licensing, privacy, supported formats, and how Signal Studio sits next to MNE "
         "and EEGLAB."),
     "publications/index.html": (
-        "/publications/", "Publications — Signal Studio",
+        "/publications/", "Publications, Signal Studio",
         "Published analyses rebuilt as card pipelines, with the datasets they were run on."),
     "account/index.html": (
-        "", "Your account — Signal Studio",
+        "", "Your account, Signal Studio",
         "Your published cards, workflows and models."),
 }
 

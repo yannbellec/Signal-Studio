@@ -65,7 +65,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     patch = out_dir / f"SignalStudio-{v_old}-to-{v_new}-{plat}.patch"
 
-    print(f"diffing {old.name} -> {new.name} …")
+    print(f"diffing {old.name} -> {new.name} ...")
     bsdiff4.file_diff(str(old), str(new), str(patch))
 
     full = new.stat().st_size

@@ -9,7 +9,7 @@ nav, the cards, the footer: unchanged. What follows is added on top.
 
 **The EEG traces.** They draw once on load, in the application frame on
 the home page, under the title
-`ccep_soz_pipeline.sbuilder · 144ch · 2048Hz`, with the stimulation
+`ccep_soz_pipeline.sbuilder, 144ch, 2048Hz`, with the stimulation
 marker at t=0 and the legend, in place of the "APP SCREENSHOT SLOT"
 square. A comment in `index.html` says how to put a real screenshot
 there instead.
@@ -48,7 +48,7 @@ docs page** and **under every extension page**: same component, same
 API, same database, so a message posted under a page appears in the
 forum. No feature removed.
 
-**The marketplace.** `/extensions/item/?id=…`: identity band with icon,
+**The marketplace.** `/extensions/item/?id=...`: identity band with icon,
 publisher, version and statistics; Details / Installation / Versions /
 Discussion tabs; content column on the left, metadata on the right
 (information, categories, resources, SHA-256 checksum). Layout taken

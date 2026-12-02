@@ -3,7 +3,7 @@
    Move the existing Supabase data into D1.
 
    Run it while the Supabase project is awake. If it is paused,
-   open the Supabase dashboard and restore it first — a paused
+   open the Supabase dashboard and restore it first, a paused
    project does not resolve in DNS, which is the whole reason
    for this migration.
 

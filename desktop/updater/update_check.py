@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-update_check.py — ask the site whether a newer build exists.
+update_check.py, ask the site whether a newer build exists.
 
 Runs as a child process of the application, the same way
 market_search.py already does. The application builds with

@@ -1,4 +1,4 @@
-# Updater — wiring it into the application
+# Updater, wiring it into the application
 
 The application has no native HTTP call sites. It builds with
 `JUCE_USE_CURL=0`, and everything that touches the network goes
@@ -10,7 +10,7 @@ path, so nothing about the build changes.
 
 | Script | Runs | Prints |
 |---|---|---|
-| `update_check.py` | at startup, and from Help → Check for updates | one JSON object on stdout |
+| `update_check.py` | at startup, and from Help -> Check for updates | one JSON object on stdout |
 | `update_download.py` | only after the user agrees | progress as JSON lines on stderr, a result object on stdout |
 
 Ship both next to the existing market scripts, in the same
@@ -45,7 +45,7 @@ static constexpr const char* kUpdateEdPublicKey =
 ## Calling it
 
 ```cpp
-// UpdateChecker.cpp — sketch, matching the existing child-process pattern.
+// UpdateChecker.cpp, sketch, matching the existing child-process pattern.
 
 juce::var UpdateChecker::checkNow()
 {
@@ -102,12 +102,12 @@ args.add ("--launch");
 ```
 
 Read stderr line by line to drive the progress bar; each line is
-`{"event":"progress","read":…,"total":…,"pct":…}`.
+`{"event":"progress","read":...,"total":...,"pct":...}`.
 
 ## Behaviour worth getting right
 
 **Check quietly, ask loudly.** Run the check once at startup, then
-at most once a day. Show nothing at all when the check fails —
+at most once a day. Show nothing at all when the check fails.
 an "update server unreachable" dialog on every launch is how
 people learn to dismiss your dialogs.
 

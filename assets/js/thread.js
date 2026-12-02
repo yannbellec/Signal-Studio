@@ -41,7 +41,7 @@
       if (r.parent_id && byId[r.parent_id]) byId[r.parent_id]._kids.push(r);
       else roots.push(r);
     });
-    // La reponse acceptee remonte en tete, quel que soit son age.
+    // The accepted answer moves to the top, whatever its age.
     roots.sort(function (a, b) {
       if (a.accepted !== b.accepted) return b.accepted - a.accepted;
       return String(a.created_at).localeCompare(String(b.created_at));
@@ -85,7 +85,7 @@
       '<button data-mod="' + (post.locked ? 'unlock' : 'lock') + '">' +
         (post.locked ? 'Unlock' : 'Lock') + '</button>' +
       '<button data-mod="category">Change category</button>' +
-      '<button data-mod="merge">Merge into…</button>' +
+      '<button data-mod="merge">Merge into...</button>' +
       '<button class="danger" data-mod="hide">Hide thread</button>' +
       '<button class="danger" data-mod="ban">Ban author</button>' +
       '</div>';
@@ -139,7 +139,7 @@
       return;
     }
     window.MDEditor.mount(host, {
-      placeholder: parentId ? 'Reply to this…' : 'Write your reply. Markdown works.',
+      placeholder: parentId ? 'Reply to this...' : 'Write your reply. Markdown works.',
       submitLabel: 'Post reply',
       onSubmit: async function (text, clear) {
         try {

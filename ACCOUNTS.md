@@ -41,14 +41,14 @@ location, pronouns. ORCID is checked against its real format
 (`0000-0000-0000-0000`, last character may be X) before saving, because
 a malformed identifier on a publisher page is worse than none.
 
-The public version is at `/publisher/?slug=…`.
+The public version is at `/publisher/?slug=...`.
 
 ## API tokens
 
 For publishing from a script or from CI without your password.
 
 ```
-Authorization: Bearer ss_…
+Authorization: Bearer ss_...
 ```
 
 **A token is shown once.** Only its SHA-256 is stored, so reading the
@@ -77,7 +77,7 @@ An organisation carries a name, description, website and its ROR
 identifier.
 
 The publish form gains a **Publish as** selector listing your
-organisations. Public page at `/org/?slug=…`.
+organisations. Public page at `/org/?slug=...`.
 
 ## Data export and deletion
 

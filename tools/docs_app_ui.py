@@ -90,7 +90,7 @@ Concentric. It is only about looks.</p>
     ["<b>New Card...</b>", "Makes a new card of your own from a template. See <a class=\"link\" href=\"/docs/create-first-card/\">your first card</a>."],
     ["<b>Save Graph...</b>, <b>Open Graph...</b>", "Same as in File."],
     ["<b>Export pipeline with artifacts...</b>", "Same as in File."],
-    ["<b>Connect Claude Desktop → Show Setup...</b>", "Shows how to let the Claude Desktop app drive Signal Studio. <a class=\"link\" href=\"/docs/ai-mcp/\">More</a>"],
+    ["<b>Connect Claude Desktop -> Show Setup...</b>", "Shows how to let the Claude Desktop app drive Signal Studio. <a class=\"link\" href=\"/docs/ai-mcp/\">More</a>"],
     ["<b>Empty</b> " + kbd("Ctrl", "N"), "Empties the canvas."],
 ])}
 

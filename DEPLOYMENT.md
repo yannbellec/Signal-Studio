@@ -15,15 +15,15 @@ Cloudflare account ... 5991f3aa57061befb43cfd69cee7e81e
 
 ## 1. Connect the database and the storage
 
-Cloudflare → **Workers & Pages** → **signastudio** → **Settings**
-→ **Bindings** → **Add**.
+Cloudflare -> **Workers & Pages** -> **signastudio** -> **Settings**
+-> **Bindings** -> **Add**.
 
 | Type | Variable | Value |
 |---|---|---|
 | D1 database | `DB` | signalstudio |
 | R2 bucket | `FILES` | signalstudio-files |
 
-Then **Variables and Secrets** → **Add** (type *Text*, not Secret):
+Then **Variables and Secrets** -> **Add** (type *Text*, not Secret):
 
 | Name | Value |
 |---|---|
@@ -37,7 +37,7 @@ public, and knowing it gives no access.
 ## 2. Redeploy
 
 Bindings take effect only at the next deployment. Either a push, or
-**Deployments → … → Retry deployment**.
+**Deployments -> ... -> Retry deployment**.
 
 ## 3. Check
 

@@ -62,7 +62,7 @@
       '</div>' +
       '<div class="forum-wrap">' +
         '<div class="composer">' +
-          '<textarea rows="3" placeholder="A question or a note about this page…"></textarea>' +
+          '<textarea rows="3" placeholder="A question or a note about this page..."></textarea>' +
           '<div class="composer-row">' +
             '<button class="btn btn-primary" type="button">Publish</button>' +
             '<span class="count" data-composer-msg>Visible to everyone, under your account name.</span>' +

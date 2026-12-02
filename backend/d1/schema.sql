@@ -1,5 +1,5 @@
 -- ============================================================
--- Signal Studio — Cloudflare D1 schema
+-- Signal Studio, Cloudflare D1 schema
 --
 -- Replaces the Supabase Postgres schema. Two reasons for the
 -- move, both structural rather than cosmetic:

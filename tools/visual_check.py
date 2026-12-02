@@ -2,7 +2,7 @@
 """
 Visual regression: screenshots compared against a committed baseline.
 
-Catches the class of breakage nobody notices in review — a CSS change
+Catches the class of breakage nobody notices in review, a CSS change
 that only affects one page, a layout that collapses at one width.
 
 Compares pixel by pixel with a tolerance, because font rendering and
@@ -54,7 +54,7 @@ def shots(base_url, out_dir):
         for label, width in WIDTHS:
             page = browser.new_page(viewport={"width": width, "height": 1000},
                                     device_scale_factor=1)
-            # Le mouvement rend toute comparaison inutile.
+            # The motion makes any comparison useless.
             page.emulate_media(reduced_motion="reduce")
             for name, path in PAGES:
                 page.goto(base_url + path, wait_until="networkidle", timeout=30000)

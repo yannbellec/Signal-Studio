@@ -1,10 +1,10 @@
-/* Signal Studio — Clerk Auth */
+/* Signal Studio, Clerk Auth */
 (function () {
   'use strict';
 
   var PK = 'pk_live_Y2xlcmsuZWVnLnN0dWRpbyQ';
 
-  /* ── Diagnostic overlay ─────────────────────────────────── */
+  /* -- Diagnostic overlay ----------------------------------- */
   function showOverlay(msg, isError) {
     var existing = document.getElementById('ss-auth-overlay');
     if (existing) existing.remove();
@@ -20,7 +20,7 @@
     return el;
   }
 
-  /* ── Attach clicks immediately ───────────────────────────── */
+  /* -- Attach clicks immediately ----------------------------- */
   function attachButtons() {
     document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
       // Remove any existing listeners by cloning
@@ -39,8 +39,8 @@
           return;
         }
 
-        // Clerk not ready yet — show spinner and poll
-        var overlay = showOverlay('⏳ Loading…');
+        // Clerk not ready yet, show spinner and poll
+        var overlay = showOverlay('Loading...');
         var attempts = 0;
         var poll = setInterval(function () {
           attempts++;
@@ -56,10 +56,10 @@
             clearInterval(poll);
             overlay.remove();
             showOverlay(
-              '❌ Authentication service failed to load.<br><br>' +
+              'Authentication service failed to load.<br><br>' +
               'Please check your Clerk dashboard:<br>' +
-              '• Domains → add <b>eeg.studio</b><br>' +
-              '• Social connections → enable providers',
+              '- Domains -> add <b>eeg.studio</b><br>' +
+              '- Social connections -> enable providers',
               true
             );
           }
@@ -71,7 +71,7 @@
   // Attach immediately (DOM is ready since script is at bottom of body)
   attachButtons();
 
-  /* ── Load Clerk SDK and init ─────────────────────────────── */
+  /* -- Load Clerk SDK and init ------------------------------- */
   function initClerk() {
     if (!window.Clerk) return;
     // Clerk v6: must pass the UI bundle ctor so prebuilt components (openSignIn) work.
@@ -83,11 +83,11 @@
       })
       .catch(function (err) {
         console.error('[Auth] Clerk.load error:', err);
-        showOverlay('❌ ' + (err && err.message ? err.message : err), true);
+        showOverlay('' + (err && err.message ? err.message : err), true);
       });
   }
 
-  // The <script async> in <head> may or may not be done by now — poll for it
+  // The <script async> in <head> may or may not be done by now, poll for it
   var initAttempts = 0;
   var initPoll = setInterval(function () {
     initAttempts++;
@@ -95,7 +95,7 @@
     if (initAttempts > 100) { clearInterval(initPoll); } // give up after 10s
   }, 100);
 
-  /* ── Nav: swap button ↔ avatar widget ────────────────────── */
+  /* -- Nav: swap button <-> avatar widget ---------------------- */
   function updateNav(user) {
     document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
       var navRight = btn.closest('.hdr-right, .nav-right') || btn.parentElement;

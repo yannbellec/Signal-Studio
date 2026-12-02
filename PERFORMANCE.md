@@ -42,7 +42,7 @@ Lazy loading on everything except the logo and favicons: deferring the
 logo would delay the first useful paint.
 
 **WebP with PNG fallback**, saving 181 KB. Converted only where it is
-actually smaller — a WebP heavier than its source is pointless. `og.png`
+actually smaller, a WebP heavier than its source is pointless. `og.png`
 stays PNG because not every social network reads WebP.
 
 ## ARIA and keyboard
@@ -52,17 +52,17 @@ baking them into every template. The markup is generated in eight
 places, and one script that finds the patterns is easier to keep correct
 than eight templates that must each remember.
 
-**Tabs** — six tab sets get `tablist` / `tab` / `tabpanel`, arrow keys,
+**Tabs**, six tab sets get `tablist` / `tab` / `tabpanel`, arrow keys,
 Home and End. One tab in the tab order, arrows do the rest, so you do
 not cross ten tabs to reach the content. Verified: arrow right moves to
 RIS, End jumps to CITATION.cff.
 
-**Accordions** — 11 FAQ items get `aria-expanded` and `role="region"`,
+**Accordions**, 11 FAQ items get `aria-expanded` and `role="region"`,
 and the panel is hidden from the accessibility tree when closed so a
 screen reader does not read invisible content. The clickable `div`
 becomes a real button, keyboard-operable.
 
-**Documentation rail** — `role="navigation"`, collapsible groups with
+**Documentation rail**, `role="navigation"`, collapsible groups with
 `aria-expanded`, `aria-current="page"` on the current page, and up/down
 arrows within the rail.
 
@@ -107,7 +107,7 @@ focus.
 
 While removing the Google Fonts tags I discovered that `docs/_source.html`
 had been overwritten earlier in this project with a generated page,
-which silently emptied **16 documentation pages** — they read "this page
+which silently emptied **16 documentation pages**, they read "this page
 is still to be written" in both languages.
 
 They have been rewritten into the generator: overview, install,
@@ -123,7 +123,7 @@ that can be overwritten, so this cannot recur.
 1. **Screen reader testing.** The ARIA is correct by the specification
    and verified in the DOM, but nobody has run NVDA or VoiceOver over
    it. Still the largest gap, and the accessibility statement says so.
-2. **Regenerate the visual baseline** — the dark theme and the font
+2. **Regenerate the visual baseline**, the dark theme and the font
    change alter every screenshot.
 3. **The `og.png` social card** does not have a dark variant. It is
    shown on other people's sites, so it does not need one.

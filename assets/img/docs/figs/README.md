@@ -15,11 +15,11 @@ python make_figures.py S001R03.edf OUTDIR EEGBCI_DIR [only,these]
 |---|---|---|
 | fig-events-epochs | events and the epochs cut around them | C3, band-pass 1-30 Hz, epochs -0.5 to 2 s |
 | fig-car | 3 channels before and after common average reference | band-pass 1-40 Hz, same vertical scale, mean of 64 channels removed |
-| fig-notch-lowpass | spectrum before and after a 60 Hz notch and a 30 Hz low-pass | Welch, 2 s windows, mean of 64 channels, dB re 1 µV²/Hz |
+| fig-notch-lowpass | spectrum before and after a 60 Hz notch and a 30 Hz low-pass | Welch, 2 s windows, mean of 64 channels, dB re 1 µV^2/Hz |
 | fig-ica | Fp1 before and after removing one ICA component | Picard ICA, 20 components, on 1-40 Hz data; removed: the component with the highest absolute correlation with Fp1 |
-| fig-averaging | single epochs and their average at C4 | 15 epochs, baseline -0.5 to 0 s; band: mean ± 1.96 standard errors |
+| fig-averaging | single epochs and their average at C4 | 15 epochs, baseline -0.5 to 0 s; band: mean +/- 1.96 standard errors |
 | fig-threshold | largest peak-to-peak per epoch | max over the 64 channels of (max - min) in each epoch; threshold 500 µV for the example |
-| fig-psd | mean power spectrum | Welch, 2 s windows; band: ±1 SD over the 64 channels |
+| fig-psd | mean power spectrum | Welch, 2 s windows; band: +/-1 SD over the 64 channels |
 | fig-connectivity | alpha wPLI between 12 electrodes | mne-connectivity, wPLI, 8-13 Hz, 15 epochs |
 | fig-specparam | spectrum split into a 1/f background and peaks | specparam, mean of O1, Oz, O2, 2-40 Hz, peak width 1-12 Hz, up to 6 peaks |
 | fig-tfr | power change over time and frequency at C3, imagined right fist | Morlet, 6-35 Hz, cycles = f/2, baseline -1.0 to -0.2 s, percent change; 22 trials, no statistics |

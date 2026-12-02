@@ -6,15 +6,15 @@ only one of it.
 
 ```
    a GitHub release, with installers attached
-                │
-      ┌─────────┴──────────┐
-      │                    │
+                |
+      +---------+----------+
+      |                    |
  /api/release/latest   releases.json          (and, from the same data,
  Pages Function        static, in this repo     /api/release/appcast.xml
  cached 5 min          written by CI            for Sparkle/WinSparkle)
-      │                    │
-      └─────────┬──────────┘
-                │
+      |                    |
+      `---------+----------+
+                |
      the site        the desktop updater
 ```
 
@@ -31,8 +31,8 @@ it is private. Release assets on a private repository need an
 `Authorization` header to download, and a plain `<a href>` in a
 browser cannot send one.
 
-**Create a second, public repository for releases** —
-`NeuraCrypt/signalstudio-releases` — holding only the installers
+**Create a second, public repository for releases**.
+`NeuraCrypt/signalstudio-releases`, holding only the installers
 and the manifests. The source stays private. This is the standard
 arrangement and `wrangler.toml` already points at that name.
 
@@ -67,8 +67,8 @@ anything for that platform.
 python3 tools/sign_release.py --generate-key
 ```
 
-Private half → the `SPARKLE_ED_PRIVATE_KEY` secret on the
-releases repository. Public half → compiled into the application
+Private half -> the `SPARKLE_ED_PRIVATE_KEY` secret on the
+releases repository. Public half -> compiled into the application
 (see `desktop/updater/README.md`). The private key never touches
 a developer machine or the server that serves the files. If the
 host is compromised and the key is there too, an attacker can
@@ -90,7 +90,7 @@ Copy `tools/release-repo-workflows/publish-release.yml` into
 Nothing else is manual. To check before publishing:
 
 ```bash
-GH_TOKEN=… python3 tools/make_manifest.py \
+GH_TOKEN=... python3 tools/make_manifest.py \
   --repo NeuraCrypt/signalstudio-releases --out /tmp/r.json
 ```
 
@@ -114,7 +114,7 @@ a data attribute:
 
 Platform detection uses the user-agent, and for Macs also the
 WebGL renderer string, since Apple Silicon reports itself as
-Intel in the UA. Getting it wrong is harmless — the universal
+Intel in the UA. Getting it wrong is harmless, the universal
 build runs either way.
 
 ---
@@ -127,8 +127,8 @@ child process, as `market_search.py` already is. The updater
 keeps that boundary.
 
 ```
-desktop/updater/update_check.py      → one JSON object on stdout
-desktop/updater/update_download.py   → progress on stderr, result on stdout
+desktop/updater/update_check.py      -> one JSON object on stdout
+desktop/updater/update_download.py   -> progress on stderr, result on stdout
 ```
 
 Ship them beside the existing market scripts. `README.md` in that
@@ -137,7 +137,7 @@ folder has the C++ for calling them.
 **Two checks before anything runs.** SHA-256 against the manifest,
 which catches a truncated download; and an Ed25519 signature
 against the key compiled into the application, which catches a
-substituted file. The checksum alone would not — whoever can
+substituted file. The checksum alone would not, whoever can
 replace the installer can replace `SHA256SUMS` next to it.
 
 **Four behaviours worth getting right:**
@@ -147,7 +147,7 @@ replace the installer can replace `SHA256SUMS` next to it.
   unreachable" dialog on every launch teaches people to dismiss
   your dialogs.
 - *Never update unasked.* Install now, remind me later, skip this
-  version — and remember the skip.
+  version, and remember the skip.
 - *Close before installing.* An installer cannot replace files
   that are still open. The script starts the installer and
   returns; the app should save and quit.
@@ -163,7 +163,7 @@ replace the installer can replace `SHA256SUMS` next to it.
 data. Sparkle on macOS and WinSparkle on Windows share the
 appcast format and the same Ed25519 signature scheme, with the
 public key embedded in the app and a signature on each enclosure
-— so one feed serves both, and you get native update dialogs.
+so one feed serves both, and you get native update dialogs.
 
 The Python route is written first because WinSparkle is a DLL
 with a C API and Sparkle is a Cocoa framework: taking that path
@@ -178,8 +178,8 @@ open.
 
 - [ ] `signalstudio-releases` created, **public**
 - [ ] `python3 tools/sign_release.py --generate-key`
-- [ ] private key → `SPARKLE_ED_PRIVATE_KEY` on the releases repo
-- [ ] public key → the C++ constant
+- [ ] private key -> `SPARKLE_ED_PRIVATE_KEY` on the releases repo
+- [ ] public key -> the C++ constant
 - [ ] `publish-release.yml` copied to the releases repo
 - [ ] `SITE_REPO_TOKEN` secret set, so it can ping this repo
 - [ ] a release published with a Windows and a macOS asset

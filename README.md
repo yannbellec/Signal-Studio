@@ -7,32 +7,32 @@ repository is what is served. Everything public is in English only.
 
 ```
 /
-├── index.html              home
-├── download/               downloads per platform
-├── docs/                   documentation (one page per component, side rail)
-├── faq/                    FAQ by category
-├── changelog/              release notes + roadmap (#roadmap)
-├── software/               product overview
-├── workflows/              workflow gallery
-├── extensions/             extensions / modules
-├── instruments/            skins marketplace
-├── validation/             C++ against MNE-Python comparisons, test results, PDF reports
-├── benchmarks/             execution time per card and engine
-├── datasets/               openly licensed example recordings
-├── community/              forum
-├── account/                user profile (Clerk)
-│
-├── assets/
-│   ├── css/                modules, loaded in order (see below)
-│   ├── js/
-│   │   ├── auth.js         Clerk integration
-│   │   └── vendor/         third party dependencies (gpu-io)
-│   └── img/                logo
-│
-├── functions/              Cloudflare Pages Functions (the /api)
-├── backend/                database schema and migrations
-│
-└── _redirects              old .html URLs -> clean URLs
+|-- index.html              home
+|-- download/               downloads per platform
+|-- docs/                   documentation (one page per component, side rail)
+|-- faq/                    FAQ by category
+|-- changelog/              release notes + roadmap (#roadmap)
+|-- software/               product overview
+|-- workflows/              workflow gallery
+|-- extensions/             extensions / modules
+|-- instruments/            skins marketplace
+|-- validation/             C++ against MNE-Python comparisons, test results, PDF reports
+|-- benchmarks/             execution time per card and engine
+|-- datasets/               openly licensed example recordings
+|-- community/              forum
+|-- account/                user profile (Clerk)
+|
+|-- assets/
+|   |-- css/                modules, loaded in order (see below)
+|   |-- js/
+|   |   |-- auth.js         Clerk integration
+|   |   `-- vendor/         third party dependencies (gpu-io)
+|   `-- img/                logo
+|
+|-- functions/              Cloudflare Pages Functions (the /api)
+|-- backend/                database schema and migrations
+|
+`-- _redirects              old .html URLs -> clean URLs
 ```
 
 ## CSS

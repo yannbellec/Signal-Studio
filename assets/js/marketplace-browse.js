@@ -148,7 +148,7 @@
       facets = r.facets || {};
       if (side) side.innerHTML = sidebar();
 
-      // Sans filtre ni recherche, on montre la vue editoriale.
+      // Without a filter or a search, show the editorial view.
       filtering = !!(state.q || state.category || state.tag || state.author || state.compat);
 
       if (!items.length) {

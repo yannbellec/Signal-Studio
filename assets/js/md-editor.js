@@ -103,7 +103,7 @@ window.MDEditor = (function () {
     var prev = host.querySelector('.md-preview');
     var menu = host.querySelector('.md-mentions');
 
-    /* ---- onglets ---- */
+    /* ---- tabs ---- */
     host.querySelectorAll('.md-tab').forEach(function (t) {
       t.addEventListener('click', function () {
         host.querySelectorAll('.md-tab').forEach(function (x) { x.classList.remove('active'); });
@@ -119,7 +119,7 @@ window.MDEditor = (function () {
       });
     });
 
-    /* ---- barre d'outils ---- */
+    /* ---- toolbar ---- */
     function wrap(before, after) {
       var s = ta.selectionStart, e = ta.selectionEnd;
       var sel = ta.value.slice(s, e);
@@ -146,14 +146,14 @@ window.MDEditor = (function () {
       });
     });
 
-    /* ---- images : collage, glisser-deposer, bouton ---- */
+    /* ---- images: paste, drag and drop, button ---- */
     async function attach(file) {
       if (!file || !/^image\//.test(file.type)) return;
       if (file.size > 8 * 1024 * 1024) { (window.Toast ? Toast.error : alert)('Images must be under 8 MB.'); return; }
       var user = window.Clerk && window.Clerk.user;
       if (!user) { (window.Toast ? Toast.error : alert)('Sign in to attach an image.'); return; }
 
-      var mark = '![uploading…]()';
+      var mark = '![uploading...]()';
       var at = ta.selectionStart;
       ta.value = ta.value.slice(0, at) + mark + ta.value.slice(at);
 
@@ -238,14 +238,14 @@ window.MDEditor = (function () {
       });
     });
 
-    /* ---- envoi ---- */
+    /* ---- send ---- */
     host.querySelector('.md-send').addEventListener('click', function () {
       var v = ta.value.trim();
       if (!v) return;
       if (opts.onSubmit) opts.onSubmit(v, function () { ta.value = ''; prev.innerHTML = ''; });
     });
 
-    // Ctrl/Cmd + Enter envoie, comme partout ailleurs
+    // Ctrl/Cmd + Enter sends, as everywhere else
     ta.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         host.querySelector('.md-send').click();

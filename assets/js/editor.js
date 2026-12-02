@@ -213,7 +213,7 @@ window.ItemEditor = (function () {
         var files = Array.prototype.slice.call(e.target.files), sm = document.getElementById('edShotMsg');
         e.target.value = '';
         for (var i = 0; i < files.length && shots.length < 8; i++) {
-          sm.textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + '…';
+          sm.textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + '...';
           try { shots.push((await M.upload(files[i], item.kind + '/' + item.slug + '/shots', { image: true })).url); drawShots(); }
           catch (err) { sm.textContent = err.message; return; }
         }
@@ -253,12 +253,12 @@ window.ItemEditor = (function () {
           '</div></fieldset>';
       }).catch(function () {});
 
-      /* ---- enregistrement ---- */
+      /* ---- saving ---- */
       document.getElementById('edSave').addEventListener('click', async function () {
         var msg = document.getElementById('edMsg');
         var btn = this;
         btn.disabled = true;
-        msg.textContent = 'Saving…';
+        msg.textContent = 'Saving...';
 
         function val(id) {
           var el = document.getElementById('ed-' + id);
@@ -271,7 +271,7 @@ window.ItemEditor = (function () {
 
         try {
           if (newIcon) {
-            msg.textContent = 'Uploading the icon…';
+            msg.textContent = 'Uploading the icon...';
             var key = 'u/' + (item.author_id || 'admin') + '/' + item.kind + '/' +
                       item.slug + '/' + item.version + '/icon-' +
                       newIcon.name.replace(/[^\w.-]/g, '_');

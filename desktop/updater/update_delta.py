@@ -19,7 +19,7 @@ Any failure at any step falls back to downloading the full installer.
 A slow update is a nuisance; a corrupt one is a broken machine.
 
     python update_delta.py --current 0.9.0 --platform windows \
-        --cached-installer C:/…/SignalStudio-0.9.0-windows-x64.msi
+        --cached-installer C:/.../SignalStudio-0.9.0-windows-x64.msi
 """
 
 import argparse

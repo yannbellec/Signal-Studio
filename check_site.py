@@ -79,17 +79,17 @@ for page in pages:
             if frag not in tids:
                 if is_tab_hash(target_page):
                     continue
-                errors.append(f"[ANCRE MORTE] {rel} -> {target_page}#{frag}")
+                errors.append(f"[DEAD ANCHOR] {rel} -> {target_page}#{frag}")
         else:
             if frag not in ids:
-                errors.append(f"[ANCRE MORTE] {rel} -> #{frag}")
+                errors.append(f"[DEAD ANCHOR] {rel} -> #{frag}")
 
 # --- 3. CSS present --------------------------------------------------------
 css_needed = {"tokens.css", "nav.css", "base.css", "hero.css",
               "sections.css", "utilities.css", "auth.css"}
 css_have = {p.name for p in (ROOT / "assets/css").glob("*.css")}
 if css_needed - css_have:
-    errors.append(f"[CSS MANQUANT] {css_needed - css_have}")
+    errors.append(f"[CSS MISSING] {css_needed - css_have}")
 
 # --- 4. every page loads the 7 stylesheets ------------------------------
 for page in pages:
@@ -102,8 +102,8 @@ for page in pages:
 print(f"pages   : {len(pages)}")
 print(f"refs    : {checked} checked")
 if errors:
-    print(f"\n❌ {len(errors)} problem(s):")
+    print(f"\n{len(errors)} problem(s):")
     for e in errors:
         print("  " + e)
     sys.exit(1)
-print("\n✅ everything resolves: no dead link, no broken anchor, CSS linked everywhere")
+print("\neverything resolves: no dead link, no broken anchor, CSS linked everywhere")

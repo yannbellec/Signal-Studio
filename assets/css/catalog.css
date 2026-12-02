@@ -1,9 +1,9 @@
 /* ============================================================
-   Signal Studio — Catalog UI (extensions / cards / workflows /
+   Signal Studio, Catalog UI (extensions / cards / workflows /
    models / skins). Loads AFTER auth.css.
    ============================================================ */
 
-/* ── Toolbar above the grid ──────────────────────────────── */
+/* -- Toolbar above the grid -------------------------------- */
 .cat-bar {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 24px; flex-wrap: wrap; margin-bottom: 28px;
@@ -29,7 +29,7 @@
   width: 15px; height: 15px; color: var(--ink-4); pointer-events: none;
 }
 
-/* ── Grid ────────────────────────────────────────────────── */
+/* -- Grid -------------------------------------------------- */
 .cat-grid {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
 }
@@ -47,7 +47,7 @@
 }
 .cat-card:hover .cat-dl { border-color: var(--blue); color: var(--blue); }
 
-/* ── Empty / error states ────────────────────────────────── */
+/* -- Empty / error states ---------------------------------- */
 .cat-empty {
   grid-column: 1 / -1; padding: 56px 24px; text-align: center;
   color: var(--ink-3); font-size: 14.5px;
@@ -56,7 +56,7 @@
 }
 .cat-err { color: #c0392b; border-color: #e8c4be; }
 
-/* ── Loading skeletons ───────────────────────────────────── */
+/* -- Loading skeletons ------------------------------------- */
 .cat-skel {
   height: 300px; border-radius: 12px;
   border: 1px solid var(--line); background: var(--bg-card);
@@ -70,7 +70,7 @@
 }
 @keyframes cat-shimmer { 100% { transform: translateX(100%); } }
 
-/* ── Publish modal ───────────────────────────────────────── */
+/* -- Publish modal ----------------------------------------- */
 .cat-modal {
   display: none; position: fixed; inset: 0; z-index: 10000;
   background: rgba(13,13,12,.55); backdrop-filter: blur(3px);
@@ -151,7 +151,7 @@
 .cat-modal-btns { display: flex; gap: 8px; }
 .cat-status { font-size: 13px; color: var(--ink-3); }
 
-/* ── Responsive ──────────────────────────────────────────── */
+/* -- Responsive -------------------------------------------- */
 @media (max-width: 980px) {
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -165,7 +165,7 @@
 }
 
 /* ============================================================
-   Owner controls — shown inline on cards you published
+   Owner controls, shown inline on cards you published
    ============================================================ */
 .cat-card-own { border-color: var(--blue-soft); }
 .cat-card-own:hover { border-color: var(--blue); }
@@ -245,7 +245,7 @@
 .cat-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .cat-toast.err { background: #b3392c; }
 
-/* ── Catalogue failure state ───────────────────────────────
+/* -- Catalogue failure state -------------------------------
    Added with the migration to /api. The old code injected
    the raw e.message into the grid, so a paused database
    showed "NetworkError when attempting to fetch resource"

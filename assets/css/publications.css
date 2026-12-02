@@ -1,16 +1,16 @@
 /* ============================================================
-   Signal Studio — Publications dashboard
+   Signal Studio, Publications dashboard
    Loads after catalog.css.
    ============================================================ */
 
-/* ── Gate / loading ──────────────────────────────────────── */
+/* -- Gate / loading ---------------------------------------- */
 .pub-gate, .pub-loading {
   text-align: center; padding: 80px 24px; color: var(--ink-3);
 }
 .pub-gate h2 { font-size: 22px; font-weight: 500; margin-bottom: 8px; color: var(--ink); }
 .pub-gate p { font-size: 14.5px; margin-bottom: 20px; }
 
-/* ── Stats bar ───────────────────────────────────────────── */
+/* -- Stats bar --------------------------------------------- */
 .pub-stats {
   display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 32px;
   align-items: center; padding: 22px 26px; margin-bottom: 30px;
@@ -33,7 +33,7 @@
 }
 .pub-muted { color: var(--ink-4); font-size: 13px; }
 
-/* ── Toolbar ─────────────────────────────────────────────── */
+/* -- Toolbar ----------------------------------------------- */
 .pub-toolbar {
   display: flex; justify-content: space-between; align-items: center;
   gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
@@ -59,7 +59,7 @@
   outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft);
 }
 
-/* ── Item card ───────────────────────────────────────────── */
+/* -- Item card --------------------------------------------- */
 .pub-list { display: flex; flex-direction: column; gap: 14px; }
 .pub-item {
   background: var(--bg-card); border: 1px solid var(--line);
@@ -90,7 +90,7 @@
 }
 .pub-desc { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; margin: 0 0 10px; }
 
-/* ── Actions row ─────────────────────────────────────────── */
+/* -- Actions row ------------------------------------------- */
 .pub-actions {
   display: flex; gap: 8px; flex-wrap: wrap;
   padding-top: 14px; margin-top: 12px; border-top: 1px solid var(--line);
@@ -104,7 +104,7 @@
 .pub-danger-text { color: #b3392c; }
 .pub-danger-text:hover { border-color: #e8c4be; background: #fdf3f1; color: #8f2d22; }
 
-/* ── Versions table ──────────────────────────────────────── */
+/* -- Versions table ---------------------------------------- */
 .pub-versions { margin-top: 14px; }
 .pub-vtable { width: 100%; border-collapse: collapse; font-size: 13px; }
 .pub-vtable th {
@@ -132,14 +132,14 @@
 .pub-mini:hover { border-color: var(--blue); color: var(--blue); }
 .pub-mini-danger:hover { border-color: #d9a49b; color: #b3392c; background: #fdf3f1; }
 
-/* ── Empty / error ───────────────────────────────────────── */
+/* -- Empty / error ----------------------------------------- */
 .pub-empty {
   padding: 56px 24px; text-align: center; color: var(--ink-3); font-size: 14.5px;
   border: 1px dashed var(--line-2); border-radius: 12px; background: var(--bg-card);
 }
 .pub-err { color: #b3392c; border-color: #e8c4be; }
 
-/* ── Modals ──────────────────────────────────────────────── */
+/* -- Modals ------------------------------------------------ */
 .pub-modal {
   display: none; position: fixed; inset: 0; z-index: 10001;
   background: rgba(13,13,12,.55); backdrop-filter: blur(3px);
@@ -209,7 +209,7 @@
 }
 .pub-btn-danger:hover { background: #932b20; border-color: #932b20; }
 
-/* ── Toast ───────────────────────────────────────────────── */
+/* -- Toast ------------------------------------------------- */
 .pub-toast {
   position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 20px);
   z-index: 10002; padding: 12px 20px; border-radius: 10px;
@@ -220,7 +220,7 @@
 .pub-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .pub-toast.err { background: #b3392c; }
 
-/* ── Responsive ──────────────────────────────────────────── */
+/* -- Responsive -------------------------------------------- */
 @media (max-width: 860px) {
   .pub-stats { grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .pub-stat-wide { grid-column: 1 / -1; justify-content: flex-start; }

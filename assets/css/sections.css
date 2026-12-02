@@ -477,7 +477,7 @@ body.has-beta-bar { padding-top: 33px; }
   font-weight: 400;
   margin-left: 5px;
 }
-.beta-tag { /* ancien carre : neutralise */
+.beta-tag { /* old square: neutralised */
   background: none; border: 0; padding: 0;
   color: var(--ink-3); font-weight: 400; text-transform: lowercase; letter-spacing: .06em;
 }

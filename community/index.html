@@ -269,7 +269,7 @@ d.setAttribute('data-theme',m);})();
   var replyCounts = {};
   var unansweredIds = null;
 
-  // markdown → safe html: escape first, then apply limited inline md
+  // markdown -> safe html: escape first, then apply limited inline md
   function md(text){
     var s = esc(text);
     // code `x`
@@ -363,7 +363,7 @@ d.setAttribute('data-theme',m);})();
 
   function loadPosts(append){
     clearError();
-    if(!append) listEl.innerHTML='<div class="forum-loading">Loading…</div>';
+    if(!append) listEl.innerHTML='<div class="forum-loading">Loading...</div>';
     // fetch reply counts (cheap aggregate) then posts
     sb.rpc('post_reply_counts').then(function(rc){
       replyCounts={}; (rc.data||[]).forEach(function(r){ replyCounts[r.post_id]=r.n; });
@@ -444,7 +444,7 @@ d.setAttribute('data-theme',m);})();
   function openProfile(authorId,name,img){
     var ov=document.getElementById('ppOverlay'); var card=document.getElementById('ppCard');
     ov.classList.add('open');
-    card.innerHTML='<button class="pp-close" id="ppClose">✕</button><div class="pp-head">'+(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" />':'')+'<div><strong>'+esc(name)+'</strong></div></div><div id="ppPosts" style="opacity:.6">Loading…</div><div id="ppSkins"></div>';
+    card.innerHTML='<button class="pp-close" id="ppClose">✕</button><div class="pp-head">'+(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" />':'')+'<div><strong>'+esc(name)+'</strong></div></div><div id="ppPosts" style="opacity:.6">Loading...</div><div id="ppSkins"></div>';
     document.getElementById('ppClose').onclick=function(){ ov.classList.remove('open'); };
     ov.onclick=function(e){ if(e.target===ov) ov.classList.remove('open'); };
     sb.from('posts').select('*').eq('author_id',authorId).order('created_at',{ascending:false}).limit(50).then(function(res){
@@ -510,7 +510,7 @@ d.setAttribute('data-theme',m);})();
     var curBody=(bodyEl.getAttribute('data-raw')||'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
     titleEl.innerHTML='<input type="text" id="et-'+id+'">';
     document.getElementById('et-'+id).value=curTitle;
-    bodyEl.innerHTML='<textarea id="eb-'+id+'"></textarea><div style="margin-top:6px;"><button class="act-btn" id="save-'+id+'">💾 Save</button> <button class="act-btn" id="cancel-'+id+'">Cancel</button></div>';
+    bodyEl.innerHTML='<textarea id="eb-'+id+'"></textarea><div style="margin-top:6px;"><button class="act-btn" id="save-'+id+'">Save</button> <button class="act-btn" id="cancel-'+id+'">Cancel</button></div>';
     document.getElementById('eb-'+id).value=curBody;
     document.getElementById('save-'+id).onclick=function(){
       var nt=document.getElementById('et-'+id).value.trim();
@@ -535,7 +535,7 @@ d.setAttribute('data-theme',m);})();
     var box=document.getElementById('replies-'+postId); if(!box) return;
     if(openReplies[postId]){ box.classList.remove('open'); openReplies[postId]=false; return; }
     openReplies[postId]=true; box.classList.add('open');
-    box.innerHTML='<div style="font-size:.8rem;opacity:.5;padding:6px 0;">Loading…</div>';
+    box.innerHTML='<div style="font-size:.8rem;opacity:.5;padding:6px 0;">Loading...</div>';
     loadReplies(postId);
   }
   function loadReplies(postId){
@@ -554,7 +554,7 @@ d.setAttribute('data-theme',m);})();
       var edt=mine?'<button class="reply-del" data-redit="'+r.id+'" data-post="'+postId+'">Edit</button>':'';
       return '<div class="reply"><div class="reply-byline">'+av+'<span class="author-link" data-author="'+esc(r.author_id)+'" data-name="'+esc(r.author_name)+'" data-img="'+esc(r.author_img||'')+'">'+esc(r.author_name)+'</span> / <span>'+timeAgo(r.created_at)+'</span>'+edt+del+'</div><div class="reply-body" data-rbody="'+r.id+'" data-rraw="'+esc(r.body).replace(/"/g,'&quot;')+'">'+md(r.body)+'</div></div>';
     }).join('')||'<div style="font-size:.82rem;opacity:.5;padding:6px 0;">No replies yet.</div>';
-    if(currentUser) html+='<div class="reply-form"><input type="text" id="ri-'+postId+'" placeholder="Write a reply…"><button data-rid="'+postId+'">Reply</button></div>';
+    if(currentUser) html+='<div class="reply-form"><input type="text" id="ri-'+postId+'" placeholder="Write a reply..."><button data-rid="'+postId+'">Reply</button></div>';
     else html+='<div class="reply-gate">Sign in to reply.</div>';
     box.innerHTML=html;
     var btn=box.querySelector('.reply-form button');
@@ -579,7 +579,7 @@ d.setAttribute('data-theme',m);})();
   function editReply(rid,postId){
     var el=document.querySelector('[data-rbody="'+rid+'"]');
     var raw=(el.getAttribute('data-rraw')||'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-    el.innerHTML='<input type="text" id="er-'+rid+'" style="width:100%;font:inherit;border:1px solid var(--border,#ddd);border-radius:8px;padding:6px 8px"><div style="margin-top:5px"><button class="reply-del" id="ers-'+rid+'">💾 Save</button> <button class="reply-del" id="erc-'+rid+'">Cancel</button></div>';
+    el.innerHTML='<input type="text" id="er-'+rid+'" style="width:100%;font:inherit;border:1px solid var(--border,#ddd);border-radius:8px;padding:6px 8px"><div style="margin-top:5px"><button class="reply-del" id="ers-'+rid+'">Save</button> <button class="reply-del" id="erc-'+rid+'">Cancel</button></div>';
     document.getElementById('er-'+rid).value=raw;
     document.getElementById('ers-'+rid).onclick=function(){
       var nv=document.getElementById('er-'+rid).value.trim(); if(!nv) return;
@@ -647,7 +647,7 @@ d.setAttribute('data-theme',m);})();
     if(!isAdmin) return;
     var ov=document.getElementById('ppOverlay'); var card=document.getElementById('ppCard');
     ov.classList.add('open');
-    card.innerHTML='<button class="pp-close" id="ppClose">✕</button><h3>Reported content</h3><div id="adminReports" style="opacity:.6">Loading…</div>';
+    card.innerHTML='<button class="pp-close" id="ppClose">✕</button><h3>Reported content</h3><div id="adminReports" style="opacity:.6">Loading...</div>';
     document.getElementById('ppClose').onclick=function(){ ov.classList.remove('open'); };
     ov.onclick=function(e){ if(e.target===ov) ov.classList.remove('open'); };
     sb.from('reports').select('*').order('created_at',{ascending:false}).then(function(res){

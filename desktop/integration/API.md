@@ -39,27 +39,27 @@ An entry:
       "slug": "band-pass",
       "version": "1.0.0",
       "name": "Band Pass",
-      "summary": "…",
-      "description": "…",
-      "readme": "…markdown…",
+      "summary": "...",
+      "description": "...",
+      "readme": "...markdown...",
       "tags": ["filter","temporal"],
       "categories": ["preprocessing"],
-      "author_name": "…",
-      "display_name": "…",
+      "author_name": "...",
+      "display_name": "...",
       "publisher": "yann-bellec",
       "unique_id": "yann-bellec.band-pass",
-      "icon_url": "/api/files/…"    or an absolute URL, or null,
-      "url": "/api/files/…"         the file to download,
+      "icon_url": "/api/files/..."    or an absolute URL, or null,
+      "url": "/api/files/..."         the file to download,
       "file_name": "band-pass.zip",
       "file_size": 12345,
-      "sha256": "…",
+      "sha256": "...",
       "downloads": 42,
       "rating": 4.5,               or null,
       "rating_count": 8,
       "min_app": "0.9.0",
       "platforms": ["windows","macos"],
       "dependencies": ["signalstudio.notch>=1.0"],
-      "version_from": "…", "updated_at": "…", "created_at": "…"
+      "version_from": "...", "updated_at": "...", "created_at": "..."
     }
 
 IMPORTANT: `url` and `icon_url` can be **relative**
@@ -91,7 +91,7 @@ checksum of the file and compares it. If they differ, do not install.
 ## Software updates
 
     GET /api/release/latest
-    -> { "ok": true, "version": "0.9.2", "assets": [ … ], … }
+    -> { "ok": true, "version": "0.9.2", "assets": [ ... ], ... }
 
 See `desktop/updater/README.md` for the details. `update_check.py` and
 `update_download.py` are already written.
@@ -100,9 +100,9 @@ See `desktop/updater/README.md` for the details. `update_check.py` and
 
 | Before (Supabase) | Now (eeg.studio) |
 |---|---|
-| `…supabase.co/rest/v1/cards?select=*` | `/api/catalog?kind=card` |
+| `...supabase.co/rest/v1/cards?select=*` | `/api/catalog?kind=card` |
 | header `apikey: <key>` | nothing |
-| `…/storage/v1/object/public/cards/<path>` | `url` field of the entry |
+| `.../storage/v1/object/public/cards/<path>` | `url` field of the entry |
 | filter `?kind=eq.card` (PostgREST) | `?kind=card` |
 | sort `?order=downloads.desc` | `?sort=downloads` |
 

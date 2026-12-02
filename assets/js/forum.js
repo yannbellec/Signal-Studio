@@ -56,7 +56,7 @@
 
   async function load() {
     if (window.Skeleton) Skeleton.rows(host, 6);
-    else host.innerHTML = '<div class="forum-loading">Loading…</div>';
+    else host.innerHTML = '<div class="forum-loading">Loading...</div>';
     var qs = new URLSearchParams();
     if (state.q) qs.set('q', state.q);
     if (state.category) qs.set('category', state.category);

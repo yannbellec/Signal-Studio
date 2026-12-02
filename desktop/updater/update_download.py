@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-update_download.py — fetch an installer, check it, run it.
+update_download.py, fetch an installer, check it, run it.
 
 Two independent checks before anything is executed:
 

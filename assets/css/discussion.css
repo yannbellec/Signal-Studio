@@ -20,7 +20,7 @@
   border-bottom: 0;
 }
 .forum-search, .forum-sort, .forum-cats .pill {
-  border-radius: 3px;            /* angles droits, comme demande */
+  border-radius: 3px;            /* square corners, as requested */
 }
 .forum-search {
   display: flex; align-items: center; gap: 7px;
@@ -125,7 +125,7 @@
   border: 1px dashed var(--line-2); border-radius: var(--r-md); background: var(--bg-card);
 }
 
-/* ---------- etats ---------- */
+/* ---------- states ---------- */
 .forum-empty, .forum-error, .forum-loading, .notif-empty {
   padding: 40px 24px; text-align: center; color: var(--ink-3); font-size: 14px;
   background: var(--bg-card);

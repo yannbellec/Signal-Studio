@@ -210,7 +210,7 @@
       for (var i = 0; i < words.length && at < 0; i++) at = low.indexOf(words[i]);
       if (at < 0) return esc((body || '').slice(0, 130));
       var from = Math.max(0, at - 45);
-      var text = (from ? '…' : '') + body.slice(from, from + 150) + '…';
+      var text = (from ? '...' : '') + body.slice(from, from + 150) + '...';
       var html = esc(text);
       words.forEach(function (w) {
         html = html.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'),

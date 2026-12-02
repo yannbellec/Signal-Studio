@@ -3,7 +3,7 @@
 Builds the changelog page from the GitHub releases, marking semantic
 version steps and breaking changes.
 
-A release body may carry a line starting with `BREAKING:` — those are
+A release body may carry a line starting with `BREAKING:`, those are
 lifted out and shown in their own box, because a breaking change buried
 in a bullet list is a breaking change nobody read.
 """
@@ -30,7 +30,7 @@ def main():
 </div></div>
 <div class="pub-shell">
 
-  <div id="clList"><div class="mk-loading">Loading releases…</div></div>
+  <div id="clList"><div class="mk-loading">Loading releases...</div></div>
 
   <h2 id="versioning" {H2}>How versions are numbered</h2>
   <p {P}>Semantic versioning, in the usual three parts.</p>

@@ -22,8 +22,8 @@ All three are now handled.
 
 | From | Reaches |
 |---|---|
-| `/admin/` → **All entries** | Every entry, any state, searchable |
-| `/admin/` → Pending | An **Edit** button next to Approve and Reject |
+| `/admin/` -> **All entries** | Every entry, any state, searchable |
+| `/admin/` -> Pending | An **Edit** button next to Approve and Reject |
 | `/account/` | Your own publications |
 | Any entry page | An **Edit this entry** button, for the author or a moderator |
 
@@ -31,21 +31,21 @@ All three are now handled.
 
 Everything on an entry, in five groups:
 
-**Identity** — name, version, identifier, developer name, icon
+**Identity**, name, version, identifier, developer name, icon
 (replaceable, uploaded on save), summary.
 
-**Description** — full markdown description, release notes, tags,
+**Description**, full markdown description, release notes, tags,
 categories.
 
-**Compatibility** — minimum and maximum app version, platforms,
+**Compatibility**, minimum and maximum app version, platforms,
 dependencies, licence.
 
-**Links** — repository, homepage, bug reports.
+**Links**, repository, homepage, bug reports.
 
-**State** — visibility (public, unlisted, draft), listed or not,
+**State**, visibility (public, unlisted, draft), listed or not,
 deprecated with its reason and its replacement.
 
-**Moderation**, administrators only — review state, note to the author,
+**Moderation**, administrators only, review state, note to the author,
 author display name.
 
 ## Three deliberate restrictions

@@ -13,7 +13,7 @@ server answered badly". It is **the hostname does not exist**.
 
 Why: a Supabase project on the free plan is treated as inactive
 if it does not receive enough database activity over the previous
-week — a few user requests a day is roughly the bar. Inactive
+week, a few user requests a day is roughly the bar. Inactive
 projects are paused, and a paused project's subdomain stops
 resolving. Projects on a paid plan are never paused for
 inactivity.
@@ -26,7 +26,7 @@ was a cycle.
 
 ## The options
 
-1. **Cloudflare D1 + R2 behind Pages Functions** — the site is
+1. **Cloudflare D1 + R2 behind Pages Functions**, the site is
    already on Cloudflare Pages. D1 has no paused state, no cold
    start that removes a DNS record, and everything runs on
    `eeg.studio`: no third-party subdomain in the path, and no
@@ -60,14 +60,14 @@ wrangler.toml             bindings
 
 | Route | Does |
 |---|---|
-| `GET /api/catalog/health` | `{ok, items}` — what the status bar reads |
+| `GET /api/catalog/health` | `{ok, items}`, what the status bar reads |
 | `GET /api/catalog?kind=&q=&sort=` | list, with FTS5 search |
 | `POST /api/catalog` | publish (signed in) |
 | `PATCH/DELETE /api/catalog/:id` | edit, remove (owner or admin) |
 | `GET/PUT /api/files/*` | R2 objects |
 | `GET /api/release/latest` | the release manifest, cached |
 | `GET /api/release/appcast.xml` | Sparkle/WinSparkle feed |
-| `GET/POST /api/forum/posts…` | forum |
+| `GET/POST /api/forum/posts...` | forum |
 | `GET/POST/PATCH/DELETE /api/db/:table` | PostgREST-shaped, for the community page |
 | `POST /api/rpc/:name` | the four stored procedures the pages call |
 | `GET /api/me` | the verified session |
@@ -79,18 +79,18 @@ was whatever the browser sent. Now the Clerk JWT is verified
 against the JWKS with WebCrypto, and `author_id` is taken from
 the verified `sub`. It cannot be set from the client at all.
 
-**Upload paths.** Keys are namespaced `u/<user id>/…` and the
+**Upload paths.** Keys are namespaced `u/<user id>/...` and the
 server refuses any other prefix, so one author cannot overwrite
 another's file.
 
 ### Improvements in the schema
 
-- **FTS5** — catalogue search runs server-side instead of a
+- **FTS5**, catalogue search runs server-side instead of a
   `LIKE` scan in the browser.
-- **`reply_count` by trigger** — no second query per read.
-- **notifications by trigger** — a reply on your post creates the
+- **`reply_count` by trigger**, no second query per read.
+- **notifications by trigger**, a reply on your post creates the
   notification in the database, so a client cannot skip it.
-- **a `releases` table** — a copy of the last manifest, so a
+- **a `releases` table**, a copy of the last manifest, so a
   GitHub outage is invisible to the download page.
 
 ### The compatibility shim
@@ -100,8 +100,8 @@ The community page is about five hundred lines written against
 pausing would have been a large change with a large blast radius
 and no behavioural gain.
 
-`assets/js/pgrest-shim.js` presents the same shape —
-`from(...).select().eq().order()` — and sends it to `/api/db/…`
+`assets/js/pgrest-shim.js` presents the same shape.
+`from(...).select().eq().order()`, and sends it to `/api/db/...`
 on this origin. It implements only what the page uses, and throws
 loudly on anything else rather than failing quietly. `cards.js`
 and `publications.js` were repointed directly, since they used
@@ -117,7 +117,7 @@ rendered in red in the middle of the catalogue. That is a stack
 trace, not an interface.
 
 It is now a proper failure state: a plain sentence, reassurance
-that nothing was lost, and a **Try again** button — plus one
+that nothing was lost, and a **Try again** button, plus one
 automatic retry after a short pause, since a cold worker or a
 dropped mobile connection recovers on the second attempt and a
 real outage does not.
@@ -142,7 +142,7 @@ wrangler d1 execute signalstudio --remote --file=backend/d1/schema.sql
 ```
 
 **3. Export from Supabase.** Wake the project in the dashboard
-first — a paused project does not resolve, which is the whole
+first, a paused project does not resolve, which is the whole
 reason you are here.
 
 ```bash
@@ -177,10 +177,10 @@ curl https://eeg.studio/api/db/posts?limit=1   # the forum
 ```
 
 Then load `/community/` and `/cards/` and watch the status bar.
-It should read **catalog · N items**.
+It should read **catalog, N items**.
 
 **7. Keep Supabase for a fortnight**, read-only, in case a count
-turns out wrong. Then delete the project — leaving it there is
+turns out wrong. Then delete the project, leaving it there is
 how you end up debugging the old one by accident.
 
 ---
@@ -189,8 +189,8 @@ how you end up debugging the old one by accident.
 
 The free D1 tier is generous for this workload, but it is not
 unlimited: reads are metered per day. If the catalogue ever grows
-past that, the fix is caching at the edge — most of these
-responses already carry `cache-control` — before it is a bigger
+past that, the fix is caching at the edge, most of these
+responses already carry `cache-control`, before it is a bigger
 plan.
 
 The one thing that cannot silently regress: the status bar polls

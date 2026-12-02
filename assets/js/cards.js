@@ -1,10 +1,10 @@
-/* Signal Studio — Cards catalog client (site)
+/* Signal Studio, Cards catalog client (site)
    Upload/download cards against the shared Supabase DB + Storage.
    Requires: Clerk (for author identity) already loaded via auth.js.       */
 (function () {
   'use strict';
 
-  // ── Config ────────────────────────────────────────────────
+  // -- Config ------------------------------------------------
       var BUCKET = 'cards';
 
   // Same origin now. The Supabase project this used to point at is on
@@ -17,7 +17,7 @@
     
   };
 
-  // ── Helpers ───────────────────────────────────────────────
+  // -- Helpers -----------------------------------------------
   async function sha256Hex(bytes) {
     var buf = await crypto.subtle.digest('SHA-256', bytes);
     return Array.from(new Uint8Array(buf))
@@ -34,7 +34,7 @@
     };
   }
 
-  // ── List catalog (site + app read the SAME endpoint) ──────
+  // -- List catalog (site + app read the SAME endpoint) ------
   // kind optional: 'card' | 'workflow' | 'extension'
   async function listCards(kind) {
     var q = REST + '/cards?select=*&order=updated_at.desc';
@@ -44,7 +44,7 @@
     return res.json();
   }
 
-  // ── Upload a card ─────────────────────────────────────────
+  // -- Upload a card -----------------------------------------
   // file: File (JSON or .py). meta: {slug, version, name, description, kind, min_app_ver}
   async function uploadCard(file, meta) {
     var user = currentUser();
@@ -93,7 +93,7 @@
     return (await ins.json())[0];
   }
 
-  // ── Download a card (public URL) ──────────────────────────
+  // -- Download a card (public URL) --------------------------
   function downloadUrl(card) {
     return STORAGE + '/' + card.storage_path;
   }

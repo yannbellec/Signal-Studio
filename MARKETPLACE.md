@@ -48,9 +48,9 @@ links to it.
 
 Three states, set at publication and changeable later:
 
-- **public** — listed in the catalogue and in search
-- **unlisted** — reachable by direct link, never appears in a list
-- **draft** — visible only to its author
+- **public**, listed in the catalogue and in search
+- **unlisted**, reachable by direct link, never appears in a list
+- **draft**, visible only to its author
 
 The filtering is in the SQL, not in the display.
 

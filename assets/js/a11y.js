@@ -18,7 +18,7 @@
   function nextId(prefix) { return prefix + '-' + (++uid); }
 
   /* ==========================================================
-     ONGLETS
+     TABS
      ARIA pattern: tablist / tab / tabpanel, arrow keys to change
      tab, Home and End for the ends. Only one tab is
      in the tab order; the arrow keys do the rest, which

@@ -3,7 +3,7 @@
 ## Channels
 
 Three: **stable**, **beta**, **nightly**. The channel is read from the
-tag, not from a list kept by hand — `-nightly`, `-alpha`, `-beta`, `-rc`
+tag, not from a list kept by hand, `-nightly`, `-alpha`, `-beta`, `-rc`
 in the tag decide it. Publishing to a channel is naming the tag
 correctly, which is one fewer thing to forget.
 
@@ -90,7 +90,7 @@ patch saves under 30%, where serving the whole installer is simpler. The
 release workflow builds them automatically against the previous release.
 
 **Applying them:** `desktop/updater/update_delta.py` asks
-`/api/release/delta?from=…&platform=…` and gets either a patch or the
+`/api/release/delta?from=...&platform=...` and gets either a patch or the
 full installer.
 
 The safety order matters, and is why this is more code than it looks:
