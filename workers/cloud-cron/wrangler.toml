@@ -1,0 +1,11 @@
+# Signal Studio Cloud clock: calls the sweep every minute.
+# The secret CLOUD_CRON_SECRET is set with "wrangler secret put".
+name = "signalstudio-cloud-cron"
+main = "index.js"
+compatibility_date = "2026-08-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+SWEEP_URL = "https://eeg.studio/api/cloud/internal/sweep"

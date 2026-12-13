@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv bash
+# Talks to eeg.studio: billing heartbeat, file sync, jobs.
+cd /config
+exec s6-setuidgid abc env HOME=/config DISPLAY=:1 python3 /opt/ss-cloud/agent.py

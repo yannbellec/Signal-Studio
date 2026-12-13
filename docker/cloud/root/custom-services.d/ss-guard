@@ -1,0 +1,3 @@
+#!/usr/bin/with-contenv bash
+# Who may open the desktop: checks the link signed by eeg.studio.
+exec python3 /opt/ss-cloud/guard.py

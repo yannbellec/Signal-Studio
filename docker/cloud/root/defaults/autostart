@@ -1,0 +1,4 @@
+# Started by the desktop session. Waits until the agent has copied the
+# user's files, then opens Signal Studio. If the app closes, it opens
+# again, because a cloud machine without the app has no use.
+bash -c 'while [ ! -f "$HOME/.ss-cloud/ready" ]; do sleep 1; done; while true; do /opt/signal-studio/signal-studio; sleep 2; done'

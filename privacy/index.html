@@ -266,12 +266,25 @@ d.setAttribute('data-theme',m);})();
   <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">If that ever changes, this page changes first, and a banner will ask
     before anything is set.</p>
 
+    <h2 id="cloud" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Signal Studio Cloud</h2>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Signal Studio Cloud is optional and paid. When you use it, your data is processed on a machine we rent for you, so the rule above (nothing leaves your computer) does not apply to what you put in the cloud. This is what happens:</p>
+  <ul style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin:0 0 14px;padding-left:20px">
+    <li>Files you upload, or save in the Cloud folder of a machine, are stored in your cloud storage (Cloudflare R2) until you delete them or close your account.</li>
+    <li>A machine is rented from RunPod in a data centre in the European Union or Iceland. It exists only while you use it. When it stops, its disk is deleted.</li>
+    <li>We keep, for each machine: which machine type, when it started and stopped, and what it cost. For each job: its name, its state, its log and where its results are stored.</li>
+    <li>Payments are taken by Paddle, who sells the credit to you. Paddle receives your name, email, address and card. We receive from Paddle a customer number, the pack bought and the amount, never the card.</li>
+    <li>The machine reports every 30 seconds whether someone used it recently (keyboard or mouse in the last seconds), to stop it when nobody does. Nothing you type or see is recorded.</li>
+  </ul>
+  <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Credit history and invoices are kept for 10 years, because accounting law requires it. Everything else of the cloud is deleted with your account.</p>
+
   <h2 id="processors" style="font-size:26px;font-weight:400;margin:44px 0 14px;letter-spacing:-0.02em">Who else touches it</h2>
   <table class="spec">
     <tr><th>Who</th><th>What for</th><th>Where</th></tr>
     <tr><td>Cloudflare</td><td>Hosting, database (D1), file storage (R2)</td><td>See <a class="link" href="/data-location/">data location</a></td></tr>
     <tr><td>Clerk</td><td>Sign-in and session management</td><td>United States</td></tr>
     <tr><td>GitHub</td><td>Hosting the installers you download</td><td>United States</td></tr>
+    <tr><td>RunPod</td><td>The machines of Signal Studio Cloud, only if you use it</td><td>European Union and Iceland data centres</td></tr>
+    <tr><td>Paddle</td><td>Selling Signal Studio Cloud credit, only if you buy it</td><td>United Kingdom and European Union</td></tr>
   </table>
   <p style="max-width:72ch;color:var(--ink-2);line-height:1.68;margin-bottom:14px">Nobody else. No data broker, no advertising network, no analytics vendor.</p>
 
