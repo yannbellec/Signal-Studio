@@ -24,6 +24,11 @@ const SECURITY_HEADERS = {
    sixty requests. */
 const LIMITS = [
   { test: (p, m) => p.startsWith('/api/files/') && m === 'PUT', max: 20,  window: 10, name: 'upload' },
+  // Cloud storage sends big files in parts of 32 MB, and each rented
+  // machine reports every 30 seconds: neither must use the write limit.
+  { test: (p, m) => p.startsWith('/api/cloud/files/') && m === 'PUT', max: 2000, window: 10, name: 'cloud-upload' },
+  { test: (p) => p.startsWith('/api/cloud/agent/') || p.startsWith('/api/cloud/files/'), max: 600, window: 1, name: 'cloud-agent' },
+  { test: (p) => p.startsWith('/api/cloud/webhooks/') || p.startsWith('/api/cloud/internal/'), max: 600, window: 1, name: 'cloud-hooks' },
   { test: (p, m) => p.startsWith('/api/') && m !== 'GET',        max: 60,  window: 1,  name: 'write' },
   { test: (p) => p.startsWith('/api/errors'),                    max: 30,  window: 1,  name: 'errors' },
   { test: (p) => p.startsWith('/api/'),                          max: 300, window: 1,  name: 'read' },

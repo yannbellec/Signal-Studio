@@ -1,0 +1,91 @@
+# ============================================================
+# Builds the two Signal Studio Cloud machine images (CPU and GPU)
+# from the latest Linux release, and pushes them to Docker Hub.
+#
+# Needs two repository secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN.
+# The image name can be changed with the repository variable
+# CLOUD_IMAGE_REPO (default signalstudio/cloud). Without the secrets,
+# the images are built but not pushed.
+#
+# Run it by hand after each release (Actions > Cloud image > Run),
+# or let it run when docker/cloud/ changes on main.
+# ============================================================
+name: Cloud image
+
+on:
+  workflow_dispatch:
+    inputs:
+      deb_url:
+        description: 'Linux .deb to install (empty = latest release)'
+        required: false
+  push:
+    branches: [main]
+    paths: ['docker/cloud/**', '.github/workflows/cloud-image.yml']
+  pull_request:
+    paths: ['docker/cloud/**', '.github/workflows/cloud-image.yml']
+
+concurrency:
+  group: cloud-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Agent and guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: python3 -m unittest discover -s docker/cloud/tests -v
+
+  build:
+    name: Image (${{ matrix.flavor }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [cpu, gpu]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the Linux package
+        id: deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_URL: ${{ github.event.inputs.deb_url }}
+        run: |
+          if [ -n "$INPUT_URL" ]; then url="$INPUT_URL"; else
+            url=$(gh api repos/NeuraCrypt/signalstudio-releases/releases/latest \
+                  --jq '.assets[] | select(.name | endswith("_amd64.deb")) | .browser_download_url' | head -n1)
+          fi
+          if [ -z "$url" ]; then echo "::error::No _amd64.deb found in the latest release"; exit 1; fi
+          ver=$(basename "$url" | sed -E 's/^signal-studio_([^_]+)_amd64\.deb$/\1/')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        id: login
+        if: github.event_name != 'pull_request'
+        env:
+          U: ${{ secrets.DOCKERHUB_USERNAME }}
+          T: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$U" ] || [ -z "$T" ]; then echo "push=false" >> "$GITHUB_OUTPUT"; echo "::warning::No Docker Hub secrets: building without pushing"; exit 0; fi
+          echo "$T" | docker login -u "$U" --password-stdin
+          echo "push=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build${{ steps.login.outputs.push == 'true' && ' and push' || '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: docker/cloud
+          file: docker/cloud/Dockerfile
+          build-args: |
+            FLAVOR=${{ matrix.flavor }}
+            SS_DEB_URL=${{ steps.deb.outputs.url }}
+          push: ${{ steps.login.outputs.push == 'true' }}
+          tags: |
+            ${{ vars.CLOUD_IMAGE_REPO || 'signalstudio/cloud' }}:${{ matrix.flavor }}
+            ${{ vars.CLOUD_IMAGE_REPO || 'signalstudio/cloud' }}:${{ matrix.flavor }}-${{ steps.deb.outputs.version }}

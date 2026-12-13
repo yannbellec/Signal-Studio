@@ -14,6 +14,8 @@
    impossible to forget on one of them.
    ============================================================ */
 
+import { cloudRoute } from '../../backend/cloud/router.js';
+
 /* ---------- small helpers ---------------------------------- */
 
 const json = (data, status = 200, extra = {}) =>
@@ -1563,6 +1565,12 @@ export async function onRequest(context) {
   }
 
   if (!env.DB) return bad('database binding missing', 503);
+
+  /* ---- /api/cloud: Signal Studio Cloud (backend/cloud/) -- */
+  if (seg(0) === 'cloud') {
+    return cloudRoute({ request, env, url, parts, method },
+                      { authenticate, verifyClerk, isAdmin, logAccount });
+  }
 
   /* ---- /api/submissions: drafts, checks, review ---------- */
   if (seg(0) === 'submissions') {

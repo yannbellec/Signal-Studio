@@ -1,0 +1,5 @@
+#!/usr/bin/with-contenv bash
+# Runs once when the machine boots, before the services.
+mkdir -p /config/.ss-cloud /config/Cloud
+rm -f /config/.ss-cloud/ready
+chown -R abc:abc /config/.ss-cloud /config/Cloud

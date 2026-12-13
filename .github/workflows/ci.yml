@@ -63,6 +63,14 @@ jobs:
         # An INSERT with one "?" too few is valid SQL: only
         # running it shows the error. That is what broke Publish with a 500.
         run: node --no-warnings tools/api_smoke.mjs
+      - name: Cloud, from payment to billing to stop, on the same database
+        run: |
+          node tools/build_cloud_schema.mjs --check
+          node --no-warnings tools/cloud_smoke.mjs
+      - name: Cloud cron worker
+        run: node --no-warnings workers/cloud-cron/test.mjs
+      - name: Cloud machine agent and guard
+        run: python3 -m unittest discover -s docker/cloud/tests
 
   # ---------- HTML validity ----------
   html:
