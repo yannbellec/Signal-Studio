@@ -255,7 +255,7 @@ await expect('new machine may open the files', call('POST', '/cloud/agent/heartb
   (r) => r.body.wait_for_state === 'stopped');
 
 /* ---------- 6. a job on the GPU machine ---------- */
-const job = await expect('create job', call('POST', '/cloud/jobs', { as: USER, body: { name: 'EEGNet training', machine: 'gpu-standard', inputs: ['sub-01.edf'] } }), 201);
+const job = await expect('create job', call('POST', '/cloud/jobs', { as: USER, body: { name: 'EEGNet training', machine: 'gpu-standard', inputs: ['sub-01.edf'], files: ['sub-01.edf'] } }), 201);
 const jid = job.body.id;
 await expect('submit before upload', call('POST', `/cloud/jobs/${jid}/submit`, { as: USER, body: {} }), 409);
 await call('PUT', `/cloud/files/put?path=jobs/${jid}/in/graph.json`, { as: USER, raw: '{"nodes":[]}' });

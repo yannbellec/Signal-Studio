@@ -81,8 +81,10 @@ Variables (plain text):
 ## Images
 
 Set the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, then run
-Actions > Cloud image. It installs the latest `_amd64.deb` of
-`NeuraCrypt/signalstudio-releases`. Run it again after each Linux release.
+Actions > Cloud image. It installs the newest `_amd64.deb` published in
+`NeuraCrypt/signalstudio-releases` (releases and pre-releases). If none is
+published there, give the address of a `.deb` in the `deb_url` field of the run,
+or in the repository variable `CLOUD_DEB_URL`. Run it again after each Linux release.
 
 ## Clock
 

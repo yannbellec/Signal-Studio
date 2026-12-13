@@ -54,21 +54,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_URL: ${{ github.event.inputs.deb_url }}
+          VAR_URL: ${{ vars.CLOUD_DEB_URL }}
         run: |
-          if [ -n "$INPUT_URL" ]; then url="$INPUT_URL"; else
-            url=$(gh api repos/NeuraCrypt/signalstudio-releases/releases/latest \
-                  --jq '.assets[] | select(.name | endswith("_amd64.deb")) | .browser_download_url' | head -n1)
+          set -o pipefail
+          url="${INPUT_URL:-$VAR_URL}"
+          if [ -z "$url" ]; then
+            # Newest release or pre-release of the public releases repository
+            # that carries a Linux .deb.
+            url=$(gh api "repos/NeuraCrypt/signalstudio-releases/releases?per_page=30" \
+                  --jq '[.[] | select(.draft | not) | .assets[] | select(.name | endswith("_amd64.deb")) | .browser_download_url][0] // empty' 2>/dev/null || true)
           fi
-          if [ -z "$url" ]; then echo "::error::No _amd64.deb found in the latest release"; exit 1; fi
-          ver=$(basename "$url" | sed -E 's/^signal-studio_([^_]+)_amd64\.deb$/\1/')
+          if [ -z "$url" ] || ! echo "$url" | grep -q '^https://'; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::No Linux .deb found. Publish one in NeuraCrypt/signalstudio-releases, or give its URL in deb_url."
+              exit 1
+            fi
+            echo "::notice::No Linux .deb published yet: the image is not built on this run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ver=$(basename "$url" | sed -E 's/^signal-studio_([^_]+)_amd64\.deb$/\1/' | tr -c 'A-Za-z0-9_.\n-' '-')
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
+        if: steps.deb.outputs.skip != 'true'
 
       - name: Log in to Docker Hub
         id: login
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.deb.outputs.skip != 'true'
         env:
           U: ${{ secrets.DOCKERHUB_USERNAME }}
           T: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -78,6 +93,7 @@ jobs:
           echo "push=true" >> "$GITHUB_OUTPUT"
 
       - name: Build${{ steps.login.outputs.push == 'true' && ' and push' || '' }}
+        if: steps.deb.outputs.skip != 'true'
         uses: docker/build-push-action@v6
         with:
           context: docker/cloud

@@ -605,9 +605,13 @@ async function jobsRoute({ request, env, url, method, user, b, c, apiBase }) {
     // input files under jobs/<id>/in/, then calls submit.
     const body = await readJson(request);
     const inputs = Array.isArray(body.inputs) ? body.inputs.map(x => cleanPath(x)).filter(Boolean).slice(0, 500) : [];
+    // files: every file to download on the machine, inputs and their
+    // side files (.eeg and .vmrk of a .vhdr, .fdt of a .set ...).
+    const files = Array.isArray(body.files) ? body.files.map(x => cleanPath(x)).filter(Boolean).slice(0, 2000) : inputs;
+    for (const i of inputs) if (!files.includes(i)) files.push(i);
     const graph = cleanPath(body.graph || 'graph.json') || 'graph.json';
     const id = uuid();
-    const spec = { graph, inputs, exports: body.exports !== false, plots: body.plots !== false,
+    const spec = { graph, inputs, files, exports: body.exports !== false, plots: body.plots !== false,
                    timeout_minutes: clampInt(body.timeout_minutes, 1, 24 * 60, 6 * 60) };
     await env.DB.prepare(
       `INSERT INTO cloud_jobs (id, user_id, machine_type, name, state, spec) VALUES (?1,?2,?3,?4,'uploading',?5)`
@@ -641,7 +645,7 @@ async function jobsRoute({ request, env, url, method, user, b, c, apiBase }) {
       `SELECT path FROM cloud_files WHERE user_id = ?1 AND substr(path, 1, ?2) = ?3`
     ).bind(user.id, prefix.length, prefix).all();
     const names = new Set((have.results || []).map(r => r.path.slice(prefix.length)));
-    const missing = [spec.graph, ...(spec.inputs || [])].filter(n => !names.has(n));
+    const missing = [spec.graph, ...(spec.files || spec.inputs || [])].filter(n => !names.has(n));
     if (missing.length) return bad('Files not uploaded yet: ' + missing.slice(0, 5).join(', '), 409);
 
     await env.DB.prepare(

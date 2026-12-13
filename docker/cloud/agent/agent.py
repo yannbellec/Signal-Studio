@@ -150,7 +150,7 @@ def run_job(api: sc.Api, mcp: Mcp, job: dict, work: Path, report) -> str:
             raise Cancelled()
 
     say(0.02, "Downloading inputs")
-    names = [spec.get("graph", "graph.json"), *spec.get("inputs", [])]
+    names = [spec.get("graph", "graph.json"), *spec.get("files", spec.get("inputs", []))]
     for i, name in enumerate(names):
         api.download(prefix + "in/" + name, inbox / name)
         say(0.02 + 0.18 * (i + 1) / len(names), "Downloaded " + name)
