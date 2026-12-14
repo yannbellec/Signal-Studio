@@ -91,4 +91,4 @@ export function cleanPath(p) {
   return s;
 }
 
-export const euros = (cents) => (cents / 100).toFixed(2) + ' EUR';
+export const dollars = (cents) => (cents < 0 ? '-$' : '$') + (Math.abs(cents) / 100).toFixed(2);

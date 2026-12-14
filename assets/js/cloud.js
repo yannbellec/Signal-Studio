@@ -16,7 +16,7 @@
 
   var cfg = null, machines = [], account = null, pollTimer = null, started = false;
 
-  function eur(cents) { return (cents / 100).toFixed(2) + ' EUR'; }
+  function usd(cents) { return (cents < 0 ? '-$' : '$') + (Math.abs(cents) / 100).toFixed(2); }
   function status(t, bad) { $('clStatus').innerHTML = t ? (bad ? '<b class="pub-bad">' + M.esc(t) + '</b>' : M.esc(t)) : ''; }
   function banner(html, kind) { $('clBanner').innerHTML = html ? '<div class="pub-banner ' + (kind || '') + '">' + html + '</div>' : ''; }
   function machine(id) { for (var i = 0; i < machines.length; i++) if (machines[i].id === id) return machines[i]; return null; }
@@ -34,13 +34,13 @@
       return '<tr' + (m.available ? '' : ' class="off"') + '><td><div class="nm">' + M.esc(m.label) + '</div><div class="cl-kind">' +
         (m.kind === 'gpu' ? 'GPU' : 'CPU only') + (m.available ? '' : ' - not available now') + '</div></td>' +
         '<td>' + M.esc(m.note) + '</td><td class="mono">' + m.vcpu + ' vCPU</td><td class="mono">' + m.ram_gb + ' GB</td>' +
-        '<td class="mono">' + (m.vram_gb ? m.vram_gb + ' GB' : '-') + '</td><td class="mono price">' + eur(m.price_cents_h) + '</td></tr>';
+        '<td class="mono">' + (m.vram_gb ? m.vram_gb + ' GB' : '-') + '</td><td class="mono price">' + usd(m.price_cents_h) + '</td></tr>';
     });
     $('clPriceRows').innerHTML = rows.join('') || '<tr><td colspan="6">No machine is offered right now.</td></tr>';
     if (cfg) {
       document.querySelectorAll('[data-cl="free_gb"]').forEach(function (e) { e.textContent = cfg.rules.free_storage_gb; });
       document.querySelectorAll('[data-cl="months"]').forEach(function (e) { e.textContent = cfg.rules.credit_months; });
-      document.querySelectorAll('[data-cl="trial"]').forEach(function (e) { e.textContent = eur(cfg.rules.trial_cents); });
+      document.querySelectorAll('[data-cl="trial"]').forEach(function (e) { e.textContent = usd(cfg.rules.trial_cents); });
     }
   }
 
@@ -56,29 +56,29 @@
   function drawAccount() {
     var a = account;
     var b = $('clBalance');
-    b.textContent = eur(a.balance_cents);
+    b.textContent = usd(a.balance_cents);
     b.className = 'cl-bal' + (a.balance_cents < 0 ? ' neg' : (a.balance_cents < 100 ? ' low' : ''));
     var cpu = machine('cpu'), gpu = machine('gpu-standard');
     var notes = [];
     if (cpu && a.balance_cents > 0) notes.push(duration(Math.floor(a.balance_cents * 60 / cpu.price_cents_h)) + ' on ' + cpu.label);
     if (gpu && a.balance_cents > 0) notes.push(duration(Math.floor(a.balance_cents * 60 / gpu.price_cents_h)) + ' on ' + gpu.label);
-    if (!a.card_verified) notes.push('Buy a pack once to start machines.' + (a.trial_granted ? '' : ' The first purchase adds ' + eur(a.rules.trial_cents) + ' of welcome bonus.'));
+    if (!a.card_verified) notes.push('Buy a pack once to start machines.' + (a.trial_granted ? '' : ' The first purchase adds ' + usd(a.rules.trial_cents) + ' of welcome bonus.'));
     if (a.blocked) notes.push('This account is blocked: ' + a.blocked_reason);
     $('clBalanceNote').textContent = notes.join('. ');
 
     var packs = (cfg && cfg.packs) || [];
     $('clPacks').innerHTML = packs.map(function (p) {
-      return '<button class="btn btn-sm" type="button" data-pack="' + M.esc(p.id) + '"' + (p.available ? '' : ' disabled') + '>' + eur(p.cents) + '</button>';
+      return '<button class="btn btn-sm" type="button" data-pack="' + M.esc(p.id) + '"' + (p.available ? '' : ' disabled') + '>' + usd(p.cents) + '</button>';
     }).join('');
     $('clPackNote').textContent = cfg && cfg.payments === 'none' ? 'Payments are not open yet.' : 'Credit is valid for ' + a.rules.credit_months + ' months.';
 
     var plus = cfg && cfg.plus;
     if (a.plan === 'plus') {
       $('clPlan').innerHTML = '<div class="nm">Active</div><div class="pub-note">' + (a.plan_until ? 'Renews or ends on ' + M.date(a.plan_until) + '. ' : '') +
-        'Adds ' + eur(plus.credit_cents) + ' of credit each month and ' + plus.free_storage_gb + ' GB of free storage.</div>' +
+        'Adds ' + usd(plus.credit_cents) + ' of credit each month and ' + plus.free_storage_gb + ' GB of free storage.</div>' +
         '<button class="btn btn-sm" type="button" id="clPlanCancel" style="margin-top:8px">Cancel</button>';
     } else if (plus) {
-      $('clPlan').innerHTML = '<div class="pub-note" style="margin-top:0">' + eur(plus.price_cents_month) + ' per month. Adds ' + eur(plus.credit_cents) +
+      $('clPlan').innerHTML = '<div class="pub-note" style="margin-top:0">' + usd(plus.price_cents_month) + ' per month. Adds ' + usd(plus.credit_cents) +
         ' of credit each month and ' + plus.free_storage_gb + ' GB of free storage. Cancel at any time.</div>' +
         '<button class="btn btn-sm" type="button" id="clPlanGo" style="margin-top:8px"' + (plus.available ? '' : ' disabled') + '>Subscribe</button>';
     }
@@ -100,7 +100,7 @@
     if (!live.length) {
       var rows = machines.map(function (m) {
         return '<tr' + (m.available ? '' : ' class="off"') + '><td><div class="nm">' + M.esc(m.label) + '</div><div class="cl-kind">' + (m.kind === 'gpu' ? 'GPU' : 'CPU only') + '</div></td>' +
-          '<td class="mono price">' + eur(m.price_cents_h) + ' / h</td>' +
+          '<td class="mono price">' + usd(m.price_cents_h) + ' / h</td>' +
           '<td class="act"><button class="btn btn-primary btn-sm" type="button" data-start="' + M.esc(m.id) + '"' +
           (m.available && account.card_verified && !account.blocked ? '' : ' disabled') + '>Start</button></td></tr>';
       });
@@ -112,11 +112,11 @@
       var m = machine(s.machine);
       var running = s.state === 'running';
       var opts = machines.filter(function (x) { return x.id !== s.machine && x.available; })
-        .map(function (x) { return '<option value="' + M.esc(x.id) + '">' + M.esc(x.label) + ' - ' + eur(x.price_cents_h) + ' / h</option>'; }).join('');
+        .map(function (x) { return '<option value="' + M.esc(x.id) + '">' + M.esc(x.label) + ' - ' + usd(x.price_cents_h) + ' / h</option>'; }).join('');
       var used = s.ready_at ? mins(s.ready_at, null) : 0;
       return '<div class="cl-live ' + (running ? '' : 'wait') + '">' +
         '<div class="row"><div class="grow"><div class="nm">' + M.esc(m ? m.label : s.machine) + (s.mode === 'job' ? ' (jobs)' : '') + '</div>' +
-        '<div class="meta">' + M.esc(STATE_TEXT[s.state] || s.state) + (s.ready_at ? ' ' + duration(used) + ' so far, ' + eur(s.billed_cents) + ' billed.' : '') + '</div>' +
+        '<div class="meta">' + M.esc(STATE_TEXT[s.state] || s.state) + (s.ready_at ? ' ' + duration(used) + ' so far, ' + usd(s.billed_cents) + ' billed.' : '') + '</div>' +
         (s.wait_for ? '<div class="meta">Opens your files once the previous machine has saved them.</div>' : '') + '</div>' +
         (running && s.mode !== 'job' ? '<button class="btn btn-primary btn-sm" type="button" data-open="' + s.id + '">Open</button>' : '') +
         (running && opts ? '<select data-switch-to="' + s.id + '" aria-label="Switch to">' + opts + '</select><button class="btn btn-sm" type="button" data-switch="' + s.id + '">Switch</button>' : '') +
@@ -210,7 +210,7 @@
     $('clLedger').innerHTML = '<div class="pub-scroll"><table class="pub-table"><thead><tr><th>Date</th><th>What</th><th>Detail</th><th>Amount</th></tr></thead><tbody>' +
       items.map(function (x) {
         return '<tr><td class="mono">' + M.esc(String(x.created_at).slice(0, 16)) + '</td><td>' + M.esc(KIND[x.kind] || x.kind) + '</td>' +
-          '<td>' + M.esc(x.note) + '</td><td class="mono">' + (x.amount > 0 ? '+' : '') + eur(x.amount) + '</td></tr>';
+          '<td>' + M.esc(x.note) + '</td><td class="mono">' + (x.amount > 0 ? '+' : '') + usd(x.amount) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 

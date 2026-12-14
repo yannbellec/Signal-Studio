@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS cloud_machine_types (
   ram_gb          INTEGER NOT NULL DEFAULT 0,
   vram_gb         INTEGER NOT NULL DEFAULT 0,
   cost_usd_h      REAL NOT NULL,             -- what the provider charges us
-  price_cents_h   INTEGER NOT NULL,          -- what the user pays, EUR cents per hour
+  price_cents_h   INTEGER NOT NULL,          -- what the user pays, US cents per hour
   image           TEXT NOT NULL DEFAULT 'cpu', -- cpu | gpu: which Docker image
   enabled         INTEGER NOT NULL DEFAULT 1,
   sort            INTEGER NOT NULL DEFAULT 0,

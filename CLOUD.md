@@ -20,14 +20,14 @@ the application repository.
 
 ## Money
 
-* Every amount is in euro cents. The balance is the sum of `cloud_ledger`, where rows are only added.
+* Every amount is in US cents (prices are in US dollars). The balance is the sum of `cloud_ledger`, where rows are only added.
 * Each row has a `kind` and a `ref`, unique together: a webhook or a heartbeat received twice adds nothing.
 * A machine is billed per started minute from the agent's hello to the stop:
   `owed = round(minutes x price_per_hour / 60)`, written as the difference with what was already billed.
 * Storage above the free amount: 10 cents per GB per month, counted once a day.
 * Bought credit expires after 12 months, oldest first.
 * A machine type is disabled automatically when the provider cost leaves less than 40 % of the price
-  (after a 15 % exchange safety margin and 7 % payment fees). It is never re-enabled automatically.
+  (after a 5 % safety margin on the provider cost and 7 % payment fees). It is never re-enabled automatically.
 
 ## Settings of the Pages project
 
@@ -63,8 +63,8 @@ Variables (plain text):
 
 ## Paddle
 
-1. Products: one product "Signal Studio Cloud credit" with four one-time prices (10, 20, 50, 100 EUR),
-   and one product "Cloud Plus" with a monthly price of 19 EUR.
+1. Products: one product "Signal Studio Cloud credit" with four one-time prices in US dollars (10, 20, 50, 100 USD),
+   and one product "Cloud Plus" with a monthly price of 19 USD.
 2. Checkout settings: default payment link `https://eeg.studio/cloud/pay/`, and the domain
    `eeg.studio` approved.
 3. Notifications: destination `https://eeg.studio/api/cloud/webhooks/paddle` with the events
