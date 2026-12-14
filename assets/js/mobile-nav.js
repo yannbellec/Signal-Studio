@@ -19,7 +19,8 @@
       ['/changelog/', 'Changelog'],
     ]},
     { label: 'Build', links: [
-      ['/extensions/', 'Marketplace'],
+      ['/extensions/', 'Extensions'],
+      ['/gears/', 'Gears'],
       ['/cards/', 'Cards'],
       ['/workflows/', 'Workflows'],
       ['/publish/', 'Publish'],

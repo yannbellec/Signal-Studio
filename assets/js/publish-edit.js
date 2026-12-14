@@ -229,7 +229,7 @@
           'Shown in the version history of the entry.') +
         '<div class="pub-grid-2">' +
           field('tags', 'Tags', text('tags', { list: 1, ph: 'entropy, spectral, features' }), 'Comma separated, twelve at most.') +
-          field('categories', 'Categories', text('categories', { list: 1, ph: 'Preprocessing, Analysis' }), 'Marketplace sections, six at most.') +
+          field('categories', 'Categories', text('categories', { list: 1, ph: 'Preprocessing, Analysis' }), 'Sections, six at most.') +
         '</div>');
     },
 
