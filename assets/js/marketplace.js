@@ -108,13 +108,13 @@
 
   function render(it) {
     current = it;
-    document.title = it.name + ' - Signal Studio Marketplace';
+    document.title = it.name + ' - Signal Studio';
     var cats = (it.categories || []).map(function (c) { return '<span>' + M.esc(c) + '</span>'; }).join('');
     var tags = (it.tags || []).map(function (t) { return '<span>' + M.esc(t) + '</span>'; }).join('');
 
     root.innerHTML =
     banner(it) + stateBanners(it) + security(it) +
-    '<nav class="doc-crumbs"><a href="/extensions/">Marketplace</a> &middot; ' +
+    '<nav class="doc-crumbs"><a href="/extensions/">Extensions</a> &middot; ' +
       M.esc(it.kind) + ' &middot; ' + M.esc(it.name) + '</nav>' +
 
     '<header class="mk-hero">' +

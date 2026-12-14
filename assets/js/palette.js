@@ -35,7 +35,7 @@
   var NAV = [
     { t: 'Download',            u: '/download/',            k: 'install get windows macos beta' },
     { t: 'Documentation',       u: '/docs/',                k: 'docs guide manual help' },
-    { t: 'Marketplace',         u: '/extensions/',          k: 'cards workflows extensions browse' },
+    { t: 'Extensions',          u: '/extensions/',          k: 'cards workflows extensions browse' },
     { t: 'Publish something',   u: '/publish/',             k: 'submit upload share new' },
     { t: 'My account',          u: '/account/',             k: 'profile settings me' },
     { t: 'My publications',     u: '/account/#overview',    k: 'mine published' },

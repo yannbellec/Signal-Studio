@@ -33,7 +33,7 @@
       document.title = o.name + ' - Signal Studio';
 
       root.innerHTML =
-        '<nav class="doc-crumbs"><a href="/extensions/">Marketplace</a> / Organisation</nav>' +
+        '<nav class="doc-crumbs"><a href="/extensions/">Extensions</a> / Organisation</nav>' +
         '<header class="pub-hero">' +
           '<div class="pub-avatar">' + (o.avatar
             ? '<img src="' + M.esc(o.avatar) + '" alt="" />'

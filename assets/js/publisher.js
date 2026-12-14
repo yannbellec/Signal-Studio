@@ -41,7 +41,7 @@
       document.title = name + ' - Signal Studio';
 
       root.innerHTML =
-        '<nav class="doc-crumbs"><a href="/extensions/">Marketplace</a> / Publisher</nav>' +
+        '<nav class="doc-crumbs"><a href="/extensions/">Extensions</a> / Publisher</nav>' +
         '<header class="pub-hero">' +
           '<div class="pub-avatar">' + (p.avatar
             ? '<img src="' + M.esc(p.avatar) + '" alt="" />'
