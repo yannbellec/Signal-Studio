@@ -345,7 +345,7 @@ export async function cloudRoute({ request, env, url, parts, method }, auth) {
   if (a === 'checkout' && method === 'POST') {
     const body = await readJson(request);
     const pack = packById(body.pack);
-    if (!pack) return bad('Choose a pack: ' + PACKS.map(p => p.id).join(', ') + ' EUR.');
+    if (!pack) return bad('Choose a pack: ' + PACKS.map(p => p.id).join(', ') + ' USD.');
     const acc = await getAccount(env, user);
     try {
       const out = await createCheckout(env, { user, account: acc, pack, returnUrl: siteOrigin(env, url) + '/cloud/pay/' });

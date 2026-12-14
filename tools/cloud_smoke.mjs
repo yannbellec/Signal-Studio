@@ -210,11 +210,11 @@ await expect('connect before ready', call('POST', '/cloud/sessions/' + sid + '/c
 await expect('agent hello', call('POST', '/cloud/agent/hello', { bearer: pod1.SS_AGENT_TOKEN, body: {} }), (r) => r.status === 200 && r.body.session.state === 'running');
 await expect('connect when running', call('POST', '/cloud/sessions/' + sid + '/connect', { as: USER }), (r) => r.status === 200 && r.body.url);
 
-// One hour and one minute later: 61 minutes at 69 cents per hour.
+// One hour and one minute later: 61 minutes at 79 cents per hour.
 db.prepare(`UPDATE cloud_sessions SET ready_at = ?1 WHERE id = ?2`).run(sqlAgo(60.5), sid);
 const hb = await expect('heartbeat bills the minutes', call('POST', '/cloud/agent/heartbeat', { bearer: pod1.SS_AGENT_TOKEN, body: { idle_seconds: 3, busy: false } }),
   (r) => r.status === 200 && r.body.action === 'continue');
-check('61 minutes billed = 70 cents', hb.body.billed_cents === Math.round(61 * 69 / 60), JSON.stringify(hb.body));
+check('61 minutes billed = 80 cents', hb.body.billed_cents === Math.round(61 * 79 / 60), JSON.stringify(hb.body));
 await expect('heartbeat twice bills nothing more', call('POST', '/cloud/agent/heartbeat', { bearer: pod1.SS_AGENT_TOKEN, body: { idle_seconds: 3 } }),
   (r) => r.body.billed_cents === hb.body.billed_cents);
 check('balance went down by the same', (await balance()) === 1200 - hb.body.billed_cents);

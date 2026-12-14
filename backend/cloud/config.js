@@ -1,8 +1,8 @@
 /* ============================================================
    backend/cloud/config.js - what Signal Studio Cloud sells
 
-   Every price is in euro cents. Every provider cost is in US
-   dollars per hour, the way RunPod bills it.
+   Every price is in US cents (prices are in US dollars). Every
+   provider cost is in US dollars per hour, the way RunPod bills it.
 
    The machine list here is only the starting point. It is copied
    into the table cloud_machine_types on first use, and from then
@@ -13,22 +13,22 @@
 
 export const MACHINES = [
   { id: 'cpu', label: 'CPU 8 cores', kind: 'cpu', gpu_type_id: '', cpu_flavor: 'cpu5c',
-    vcpu: 8, ram_gb: 16, vram_gb: 0, cost_usd_h: 0.24, price_cents_h: 69, image: 'cpu', sort: 10,
+    vcpu: 8, ram_gb: 16, vram_gb: 0, cost_usd_h: 0.24, price_cents_h: 79, image: 'cpu', sort: 10,
     note: 'Import, preprocessing, epochs, statistics and plots. No GPU.' },
   { id: 'gpu-standard', label: 'GPU Standard (RTX A4000, 16 GB)', kind: 'gpu', gpu_type_id: 'NVIDIA RTX A4000', cpu_flavor: '',
-    vcpu: 8, ram_gb: 30, vram_gb: 16, cost_usd_h: 0.25, price_cents_h: 89, image: 'gpu', sort: 20,
+    vcpu: 8, ram_gb: 30, vram_gb: 16, cost_usd_h: 0.25, price_cents_h: 99, image: 'gpu', sort: 20,
     note: 'Small deep learning models such as EEGNet and ShallowConvNet.' },
   { id: 'gpu-pro', label: 'GPU Pro (A40, 48 GB)', kind: 'gpu', gpu_type_id: 'NVIDIA A40', cpu_flavor: '',
-    vcpu: 9, ram_gb: 48, vram_gb: 48, cost_usd_h: 0.59, price_cents_h: 179, image: 'gpu', sort: 30,
+    vcpu: 9, ram_gb: 48, vram_gb: 48, cost_usd_h: 0.59, price_cents_h: 209, image: 'gpu', sort: 30,
     note: 'Larger models and long recordings that need a lot of GPU memory.' },
   { id: 'gpu-power', label: 'GPU Power (L40S, 48 GB)', kind: 'gpu', gpu_type_id: 'NVIDIA L40S', cpu_flavor: '',
-    vcpu: 12, ram_gb: 62, vram_gb: 48, cost_usd_h: 1.09, price_cents_h: 299, image: 'gpu', sort: 40,
+    vcpu: 12, ram_gb: 62, vram_gb: 48, cost_usd_h: 1.09, price_cents_h: 349, image: 'gpu', sort: 40,
     note: 'Faster training than the A40 with the same memory.' },
   { id: 'gpu-max', label: 'GPU Max (A100, 80 GB)', kind: 'gpu', gpu_type_id: 'NVIDIA A100 80GB PCIe', cpu_flavor: '',
-    vcpu: 8, ram_gb: 117, vram_gb: 80, cost_usd_h: 2.09, price_cents_h: 549, image: 'gpu', sort: 50,
+    vcpu: 8, ram_gb: 117, vram_gb: 80, cost_usd_h: 2.09, price_cents_h: 649, image: 'gpu', sort: 50,
     note: 'Foundation models for EEG and very large datasets.' },
   { id: 'gpu-ultra', label: 'GPU Ultra (H100, 80 GB)', kind: 'gpu', gpu_type_id: 'NVIDIA H100 PCIe', cpu_flavor: '',
-    vcpu: 16, ram_gb: 188, vram_gb: 80, cost_usd_h: 2.89, price_cents_h: 749, image: 'gpu', sort: 60,
+    vcpu: 16, ram_gb: 188, vram_gb: 80, cost_usd_h: 2.89, price_cents_h: 879, image: 'gpu', sort: 60,
     note: 'The fastest machine. For the heaviest training runs.' },
 ];
 
@@ -68,8 +68,8 @@ export const RULES = {
   link_code_minutes: 10,           // lifetime of the desktop sign-in code
   desktop_token_days: 365,
   min_margin_share: 0.40,          // below this share kept, a machine is disabled
-  fees_share: 0.07,                // payment fees, about 5 % + 0.50 EUR on small packs
-  fx_buffer: 1.15,                 // USD cost converted to EUR with a safety margin
+  fees_share: 0.07,                // payment fees, about 5 % + 0.50 USD on small packs
+  fx_buffer: 1.05,                 // safety margin on the provider cost (both are in USD)
   upload_part_max_mb: 95,          // Workers accept 100 MB per request
 };
 

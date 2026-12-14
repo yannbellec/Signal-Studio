@@ -122,7 +122,7 @@ export async function handleEvent(env, event) {
     } else {
       const pack = packById(custom.pack);
       if (!pack) return 'ignored: unknown pack';
-      cents = pack.cents; note = 'Credit pack ' + pack.id + ' EUR';
+      cents = pack.cents; note = 'Credit pack ' + pack.id + ' USD';
     }
     const added = await addEntry(env, { userId, amount: cents, kind, ref: d.id, note, expiresAt: creditExpiry() });
     // The first payment proves a working card: from now on the
